@@ -11302,10 +11302,25 @@ function beginConversationTurn(message) {
     report('catpaw:scene-ready');
     if (window.parent === window) player.activate();
   }
+  let activeSidebarPage = null;
+  function showSidebarPage(page) {
+    if (activeSidebarPage && activeSidebarPage !== page) activeSidebarPage.close();
+    activeSidebarPage = page;
+    content.hidden = Boolean(page);
+  }
+  function enterSidebarPage(page) {
+    setScheduledPageMode(false);
+    setConversationOpen(false);
+    setRightPanel(null);
+    showSidebarPage(page);
+  }
+  document.querySelector('.sidebar-rail').addEventListener('click', event => {
+    if (!event.target.closest('#capabilityPageNav, #libraryPageNav, #nocodePageNav')) showSidebarPage(null);
+  }, true);
   // Third rail entry: capability marketplace, sharing the composer's installed lists.
-  window.CatPawCapabilityMarket?.create({
+  const marketPage = window.CatPawCapabilityMarket?.create({
     host:win,
-    onOpen() { setScheduledPageMode(false); setConversationOpen(false); setRightPanel(null); },
+    onOpen() { enterSidebarPage(marketPage); },
     getOwned(kind) { return installedAddItems[kind] || []; },
     onInstall(item) {
       const list=installedAddItems[item.kind];
@@ -11326,9 +11341,9 @@ function beginConversationTurn(message) {
     },
   });
   // Fifth rail entry: NoCode websites and applications.
-  window.CatPawNoCodePage?.create({
+  const appsPage = window.CatPawNoCodePage?.create({
     host:win,
-    onOpen() { setScheduledPageMode(false); setConversationOpen(false); setRightPanel(null); },
+    onOpen() { enterSidebarPage(appsPage); },
     onCreate() {
       document.getElementById('homeNav').click();
       prompt.value='帮我创建一个网站或应用，';
@@ -11338,9 +11353,9 @@ function beginConversationTurn(message) {
     },
   });
   // Fourth rail entry: file library; the third capability marketplace remains available.
-  window.CatPawLibraryPage?.create({
+  const libraryPage = window.CatPawLibraryPage?.create({
     host:win,
-    onOpen() { setScheduledPageMode(false); setConversationOpen(false); setRightPanel(null); },
+    onOpen() { enterSidebarPage(libraryPage); },
   });
   const startupParams = new URLSearchParams(location.search);
   const recoveryCase = startupParams.get('recoveryCase');

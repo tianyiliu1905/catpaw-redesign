@@ -61,7 +61,6 @@
     function open(){onOpen();page.hidden=false;host.classList.add('capability-view');document.querySelectorAll('.sidebar-rail [aria-current]').forEach(el=>el.removeAttribute('aria-current'));nav.setAttribute('aria-current','page');render();}
     function close(){page.hidden=true;host.classList.remove('capability-view');nav.removeAttribute('aria-current');}
     nav.addEventListener('click',event=>{event.preventDefault();open()});
-    document.querySelector('.sidebar-rail').addEventListener('click',event=>{if(!event.target.closest('#capabilityPageNav'))close()},true);
     search.addEventListener('input',()=>{state.query=search.value;render()});
     function persist(){try{localStorage.setItem('catpaw-market-custom',JSON.stringify(custom));}catch(_){} }
     const editor=document.createElement('dialog');editor.className='market-editor';host.appendChild(editor);

@@ -1344,7 +1344,7 @@ pointer-events:none;
 /* relative 是给工具台开关当定位基准用的：
    开关绝对定位到本容器右缘，于是右列从 0 展到 460px 时它原地不动 */
 /* Panel containers do not paint a second silhouette inside the shared surface. */
-.window:is(.capability-view,.library-view,.nocode-view) > .content{
+.content[hidden]{
   display:none;
 }
 .content,

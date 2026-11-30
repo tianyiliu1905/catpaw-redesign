@@ -31,7 +31,6 @@
   function open(){onOpen();page.hidden=false;host.classList.add('library-view');document.querySelectorAll('.sidebar-rail [aria-current]').forEach(el=>el.removeAttribute('aria-current'));nav.setAttribute('aria-current','page');render();}
   function close(){page.hidden=true;host.classList.remove('library-view');nav.removeAttribute('aria-current');closeMenu();}
   nav.addEventListener('click',event=>{event.preventDefault();open()});
-  document.querySelector('.sidebar-rail').addEventListener('click',event=>{if(!event.target.closest('#libraryPageNav'))close()},true);
   search.addEventListener('input',()=>{state.query=search.value;closeMenu();render()});
   page.querySelector('.library-scroll').addEventListener('scroll',closeMenu);
   page.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu()});
