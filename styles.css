@@ -4019,6 +4019,7 @@ button.composer-dialog-row:hover,.composer-dialog-back:hover{ background:var(--h
   bottom:-9px;
   width:80px;
   height:80px;
+  scale:.8;
   color:var(--ds-text-6);
   stroke:currentColor;
   stroke-width:1.25px;
@@ -4027,8 +4028,13 @@ button.composer-dialog-row:hover,.composer-dialog-back:hover{ background:var(--h
   pointer-events:none;
 }
 .quick .pill .pill-art :is(path,rect,circle){vector-effect:non-scaling-stroke}
+.quick .pill .web-devices-art{translate:-3px -3px}
 .quick .pill .analysis-bars-art{right:-2px}
+.quick .pill .search-globe-art{width:74px;height:74px;right:-2px;bottom:-6px}
+.quick .pill:is(:hover,:focus-visible,.strategy-prompt-hover) .pill-art{color:inherit}
 :root[data-theme="dark"] .quick .pill .pill-art{--pill-art-paper:var(--gray-3)}
+
+.analysis-incoming{opacity:0}
 
 @media (prefers-reduced-motion:no-preference){
   .web-desktop-hero{animation:webDesktopHero 4.8s ease-in-out -3.6s infinite paused}
@@ -4036,22 +4042,17 @@ button.composer-dialog-row:hover,.composer-dialog-back:hover{ background:var(--h
   .web-mobile-content{animation:webMobileContent 4.8s ease-in-out -3.6s infinite paused}
   .web-phone{animation:webPhoneFloat 4.8s ease-in-out infinite paused}
 
-  .analysis-bars rect{
+  .analysis-bars path{
     transform-box:fill-box;
     transform-origin:center bottom;
-    --bar-scale:1.45;
-    animation:analysisBarPulse 2.4s ease-in-out infinite paused;
+    animation:analysisBarFlow 4.5s linear infinite paused;
   }
-  .analysis-bars rect:nth-child(2){--bar-scale:.56;animation-duration:2.8s}
-  .analysis-bars rect:nth-child(3){--bar-scale:1.9;animation-duration:2s}
+  .analysis-bars path:nth-child(1){animation-delay:-3.375s}
+  .analysis-bars path:nth-child(2){animation-delay:-2.25s}
+  .analysis-bars path:nth-child(3){animation-delay:-1.125s}
 
-  .design-slide-title{animation:designSlideTitle 5s ease-in-out -3.75s infinite paused}
-  .design-slide-chart{transform-origin:57px 88px;animation:designSlideChart 5s ease-in-out -3.75s infinite paused}
-  .design-poster-title{animation:designPosterTitle 5s ease-in-out -3.75s infinite paused}
-  .design-flower{transform-origin:112px 106px;animation:designFlowerBloom 5s ease-in-out -3.75s infinite paused}
-
-  .search-land{animation:searchGlobeRoll 7.2s linear infinite paused}
-  .search-lens{transform-origin:94px 75px;animation:searchLensOrbit 4.8s linear infinite paused}
+  .search-globe-art{--globe-cycle:2.8s}
+  .search-land{animation:searchGlobeRoll var(--globe-cycle) linear infinite paused}
 
   .quick .pill:is(:focus-visible,.strategy-prompt-hover) .pill-art *{animation-play-state:running}
   @media (hover:hover) and (pointer:fine){
@@ -4059,13 +4060,12 @@ button.composer-dialog-row:hover,.composer-dialog-back:hover{ background:var(--h
   }
 }
 
-@media (prefers-reduced-motion:reduce){
-  .search-lens{transform:translate(-6px,-6px)}
-}
 
 @keyframes searchGlobeRoll{
-  from{transform:translateX(0)}
-  to{transform:translateX(-156px)}
+  0%{transform:translateX(0);animation-timing-function:ease-in-out}
+  16%{transform:translateX(8px);animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+  /* Two map widths return the continents to their starting position. */
+  70%,100%{transform:translateX(-312px)}
 }
 @keyframes webDesktopHero {
   0%, 6%, 100% { opacity:0; transform:translateY(3px); }
@@ -4090,35 +4090,11 @@ button.composer-dialog-row:hover,.composer-dialog-back:hover{ background:var(--h
   56%, 76% { transform:translateY(-4px); }
 }
 
-@keyframes analysisBarPulse {
-  0%, 100% { transform:scaleY(1); }
-  50% { transform:scaleY(var(--bar-scale)); }
-}
-
-@keyframes designSlideTitle {
-  0%, 100% { opacity:.45; transform:translateY(2px); }
-  18%, 80% { opacity:1; transform:translateY(0); }
-}
-
-@keyframes designSlideChart {
-  0%, 12%, 100% { opacity:.45; transform:scaleY(.55); }
-  34%, 80% { opacity:1; transform:scaleY(1); }
-}
-
-@keyframes designPosterTitle {
-  0%, 28%, 100% { opacity:.45; transform:translateY(-3px); }
-  48%, 80% { opacity:1; transform:translateY(0); }
-}
-
-@keyframes designFlowerBloom {
-  0%, 38%, 100% { opacity:.55; transform:scale(.7) rotate(-12deg); }
-  62% { opacity:1; transform:scale(1.06) rotate(3deg); }
-  70%, 80% { opacity:1; transform:scale(1) rotate(0); }
-}
-
-@keyframes searchLensOrbit {
-  from { transform:translate(-6px,-6px) translateX(-4px) rotate(0deg) translateX(4px) rotate(0deg); }
-  to { transform:translate(-6px,-6px) translateX(-4px) rotate(360deg) translateX(4px) rotate(-360deg); }
+@keyframes analysisBarFlow{
+  0%{transform:translateX(118px) scaleY(1);opacity:1}
+  13%{transform:translateX(102.66px) scaleY(1);opacity:1}
+  85%{transform:translateX(17.7px) scaleY(.34);opacity:1}
+  100%{transform:translateX(0) scaleY(0);opacity:0}
 }
 
 .pill-copy{ position:relative; z-index:1; display:flex; flex-direction:column; gap:3px; min-width:0; }
