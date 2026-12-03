@@ -1,4 +1,5 @@
 @import url("./tool-icon-motion.css");
+@import url("./catpaw-action-menu.css");
 
 /* ============================================================
    CatPaw Desktop — 视觉还原
@@ -158,6 +159,11 @@
   /* macOS 窗口作为最大容器，比内部面板再圆润一档。 */
   --radius-window: 28px;
 
+  --workbench-preview-header-height: 52px;
+  --sidebar-panel-header-height: 54px;
+  --page-toolbar-inset: 56px;
+  --sidebar-panel-inset: 10px;
+  --sidebar-panel-header-gap: 6px;
   --sidebar-rail-w: 80px;
   /* 80px 导航栏 + Figma 中 240px 的任务面板；拖拽宽度仍由 JS 覆盖。 */
   --sidebar-w: 320px;
@@ -529,6 +535,33 @@ stroke-width:1.8;
 :root[data-theme="dark"] .sidebar-rail .rail-icon{ filter:invert(1); }
 
 /* -- 标题栏 -- */
+.sidebar-panel-header{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  height:var(--sidebar-panel-header-height);
+  min-width:0;
+}
+.sidebar-panel-title{
+  flex:1;
+  min-width:0;
+  margin:0 0 0 8px;
+  overflow:hidden;
+  color:var(--task-panel-text);
+  font:var(--weight-emphasis) 18px/24px var(--font);
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+.sidebar-panel-actions{
+  display:flex;
+  align-items:center;
+  flex:none;
+  gap:8px;
+  -webkit-app-region: no-drag;
+}
+.sidebar-panel-actions .icon-btn{ flex:none; width:28px; height:28px; color:var(--ds-fill-7); }
+.sidebar-panel-actions .icon-btn:focus-visible{ outline:2px solid var(--brand-green); outline-offset:2px; }
+.sidebar-panel-actions .icon-btn > :is(img,svg){ display:block; width:18px; height:18px; }
 .titlebar{
   grid-column:1 / -1;
   grid-row:1;
@@ -1082,7 +1115,6 @@ color:var(--text-1); font:inherit; font-size:var(--type-sm); text-align:left; cu
 .row-menu{
   position:fixed;
   z-index:200;
-  min-width:156px;
 
   /* 从触发点方向展开。这里不用 visibility 控制显隐：
      JS 在测量阶段要临时借用 visibility，两边会打架；
@@ -1097,50 +1129,6 @@ color:var(--text-1); font:inherit; font-size:var(--type-sm); text-align:left; cu
   opacity: 1;
   transform: none;
 }
-
-.row-menu-item{
-  display:flex;
-  align-items:center;
-  gap:var(--space-2);
-  width:100%;
-  height:28px;
-  padding:0 var(--space-2);
-  border:none;
-  background:transparent;
-  border-radius:var(--radius-sm);
-  font-family:inherit;
-  font-size:var(--type-sm);
-  color: var(--text-1);
-  cursor:pointer;
-  text-align:left;
-  white-space:nowrap;
-  transition: background .12s ease;
-}
-.row-menu-item:hover,
-.row-menu-item:focus-visible{ background:var(--hover); outline:none; }
-.row-menu-item .ic{ width:14px; height:14px; color:currentColor; flex:none; }
-
-/* 分栏线：与文件夹选择器同一套写法，靠 ::after 画在项与项之间，
-   而不是额外插一个空元素 */
-.row-menu-item[data-divider]{
-  margin-top:var(--space-1);
-  padding-top:var(--space-1);
-  position: relative;
-}
-.row-menu-item[data-divider]::before{
-  content:"";
-  position:absolute;
-  left: 8px; right: 8px; top: -3px;
-  height: .5px;
-  background: var(--gray-4);
-}
-
-/* 删除：文字与图标同时转红。
-   只标红图标不够——扫视菜单时读的是文字，颜色得落在文字上。
-   hover 时底色也转淡红，把「这一项不一样」贯彻到按下的那一刻。 */
-.row-menu-item.danger,
-.row-menu-item.danger .ic{ color: var(--ds-danger-6); }
-.row-menu-item.danger:hover{ background: rgba(229,72,77,.09); }
 
 /* 文件树右键菜单与左侧三点菜单共用紧凑密度，仅为长文案保留宽度。 */
 .tree-context-menu{
@@ -3267,7 +3255,7 @@ to  { clip-path: inset(0 -2% 0 0); }
 /* 浮层菜单的文字和功能图标共用标准黑色；禁用态与状态色保持独立。 */
 :is(.composer-add-menu, .composer-slash-menu, .composer-add-dialog,
     .expert-switch-menu, .folder-menu, .branch-menu, .tool-folder-menu,
-    .workspace-create-menu, .row-menu, .folder-sort-menu, .access-menu,
+    .workspace-create-menu, .folder-sort-menu, .access-menu,
     .folder-storage-menu, .composer-foot-more-menu, .file-actions-menu,
     .scheduled-page-action-menu, .scheduled-more-menu, .artifact-selection-menu){
   --text-1:var(--menu-text);
@@ -3288,7 +3276,6 @@ to  { clip-path: inset(0 -2% 0 0); }
   background:var(--surface-bg);
   box-shadow:var(--menu-large-shadow);
 }
-.row-menu,
 .folder-sort-menu,
 .access-menu,
 .folder-storage-menu,
@@ -5186,6 +5173,7 @@ font:var(--weight-body) var(--type-sm)/1.5 var(--font);
 .file-close-actions button:focus-visible{ background:var(--hover); }
 .file-close-actions #fileCloseSave{ background:var(--ds-fill-10); border-color:var(--text-1); color:#fff; }
 .file-close-actions #fileCloseSave:hover{ background:var(--text-2); }
+.library-preview .tool-file-preview-head{ height:var(--workbench-preview-header-height); }
 .tool-file-preview-head{
   flex:none;
   height:50px;

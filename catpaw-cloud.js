@@ -29,6 +29,7 @@
     './clarification-demo.js?v=20261110-question-icon',
     './capability-market.js?v=20261130-sidebar-navigation',
     './nocode-page.js?v=20261130-sidebar-navigation',
+    './library-upload-demo.js',
     './library-page.js?v=20261130-sidebar-navigation',
     './widget-value-cases.js?v=20261110-current',
     './app.js?v=20261130-sidebar-navigation',

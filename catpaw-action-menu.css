@@ -1,0 +1,75 @@
+/* Compact action menus share this surface. Each trigger owns its placement. */
+.row-menu,
+.compact-action-menu {
+  --text-1: var(--menu-text);
+  --text-2: var(--menu-text);
+  --text-3: var(--menu-text);
+  --text-4: var(--menu-text);
+  min-width: 156px;
+  padding: var(--menu-small-padding) var(--menu-small-padding) 0;
+  border: 0;
+  border-radius: var(--menu-radius);
+  overflow: clip;
+  background: var(--menu-bg);
+  box-shadow: var(--menu-shadow);
+  color: var(--menu-text);
+  font-weight: var(--weight-body);
+}
+
+:is(.row-menu, .compact-action-menu) .row-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-1);
+  font: var(--weight-body) var(--type-sm)/var(--line-md) var(--font);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .12s ease;
+}
+
+.row-menu-item:hover,
+.row-menu-item:focus-visible {
+  background: var(--hover);
+  outline: none;
+}
+
+.row-menu-item .ic,
+.row-menu-item > :is(img, svg) {
+  width: 14px;
+  height: 14px;
+  color: currentColor;
+  flex: none;
+}
+
+.row-menu-item[data-divider] {
+  position: relative;
+  margin-top: var(--space-1);
+  padding-top: var(--space-1);
+}
+
+.row-menu-item[data-divider]::before {
+  content: "";
+  position: absolute;
+  left: var(--space-2);
+  right: var(--space-2);
+  top: -3px;
+  height: .5px;
+  background: var(--gray-4);
+}
+
+.row-menu-item.danger,
+.row-menu-item.danger .ic {
+  color: var(--ds-danger-6);
+}
+
+.row-menu-item.danger:hover {
+  background: rgba(229,72,77,.09);
+}

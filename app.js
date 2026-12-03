@@ -87,12 +87,11 @@
     sidebarTextMotions.clear();
   }
 
-  function revealSidebarText() {
+  function revealSidebarText(sidebar = document.getElementById('sidebar'), selector) {
     cancelSidebarTextMotion();
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const sidebar = document.getElementById('sidebar');
     const bounds = sidebar.getBoundingClientRect();
-    const labels = Array.from(sidebar.querySelectorAll(
+    const labels = Array.from(sidebar.querySelectorAll(selector ||
       '.project-title, .sidebar-pinned .nav-item > span, .sidebar-scroll .section-toggle > span, ' +
       '.sidebar-scroll .task-name, .sidebar-scroll .group-name, .sidebar-scroll .expand-btn, ' +
       '.scheduled-sidebar-pinned .nav-item > span, .scheduled-sidebar-title, .scheduled-sidebar-schedule'
@@ -8287,7 +8286,10 @@ const mainView = document.querySelector('.main');
         if (scheduledPageTasks[Number(row.dataset.scheduledPageIndex)] === canonicalTask) row.setAttribute('aria-current', 'page');
       });
     }
-    if (open) updateConversationTaskTitle(task);
+    if (open) {
+      updateConversationTaskTitle(task);
+      conversationTaskMore.style.display = task.dataset.libraryConversation === 'true' ? 'none' : '';
+    }
     if (content.classList.contains('wb-expanded')) renderWorkspaceTabs();
     if (!summaryPopover.hidden || isScheduledPanelOpen()) renderSummaryContents();
     if (open) {
@@ -9461,8 +9463,10 @@ function beginConversationTurn(message) {
       prepareLocalImage(entry);
       const extension = node.name.split('.').pop().toLowerCase();
       const icon = artifactIconByExtension[extension] || 'doc';
-      const preview = `<img src="assets/artifact-${icon}.svg" alt="">`;
-      return `<div class="composer-file-card" title="${esc(node.name).replace(/"/g, '&quot;')}"><span class="composer-file-preview" aria-hidden="true">${preview}</span><span class="composer-file-name">${esc(node.name)}</span><button class="composer-file-remove" type="button" data-library-file-remove="${index}" aria-label="移除文件：${esc(node.name).replace(/"/g, '&quot;')}" title="移除文件"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5m0-11-11 11"/></svg></button></div>`;
+      const folder = node.kind === 'folder';
+      const preview = `<img src="${folder ? 'assets/library-page/folder.svg' : `assets/artifact-${icon}.svg`}" alt="">`;
+      const removeLabel = folder ? '移除文件夹' : '移除文件';
+      return `<div class="composer-file-card" title="${esc(node.name).replace(/"/g, '&quot;')}"><span class="composer-file-preview" aria-hidden="true">${preview}</span><span class="composer-file-name">${esc(node.name)}</span><button class="composer-file-remove" type="button" data-library-file-remove="${index}" aria-label="${removeLabel}：${esc(node.name).replace(/"/g, '&quot;')}" title="${removeLabel}"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5m0-11-11 11"/></svg></button></div>`;
     }).join('');
   }
   libraryFileCards.forEach((container, input) => container.addEventListener('click', event => {
@@ -9473,8 +9477,7 @@ function beginConversationTurn(message) {
     input.dispatchEvent(new Event('input', { bubbles: true }));
     input.focus();
   }));
-  function attachLibraryFile(entry) {
-    const input = addTarget();
+  function attachLibraryFile(entry, input = addTarget()) {
     if (!input || !entry) return;
     const entries = selectedLibraryFiles.get(input);
     if (!entries.some(item => item.node === entry.node)) entries.push(entry);
@@ -11352,10 +11355,60 @@ function beginConversationTurn(message) {
       prompt.setSelectionRange(prompt.value.length,prompt.value.length);
     },
   });
-  // Fourth rail entry: file library; the third capability marketplace remains available.
+  const libraryConversations = new Map();
+  const libraryConversationTurns = new Map([
+    ['门店履约指标看板', ['把门店履约数据整理成网页看板。', '已生成看板页面，可以在浏览器中查看。']],
+    ['复盘周五午市出餐超时', ['帮我复盘周五午市抽查的 30 单，下次开餐前该怎么准备？', '6 单超过 12 分钟，都出现在第二批烤盘换盘时。下次午市提前备齐第二批配菜，换盘时核对餐号，再抽查同时段的 30 单。']],
+    ['对比湖滨店与运河店客流', ['比较湖滨店和运河店周四的午市、晚市客流。', '湖滨店午市 86 人、晚市 112 人；运河店午市 104 人、晚市 92 人。两店全天客流接近，高峰落在不同餐段。']],
+    ['整理试营业晚班交接事项', ['把试营业晚班已完成和早班待跟进的事整理成一份交接记录。', '晚班已盘点 48 张取餐牌，更换了 2 号取餐屏的电源线。早班要在 09:30 前复测叫号，并核对 6 套儿童餐具是否到货。']],
+    ['整理门店例会纪要和待办', ['整理本周例会纪要，把午市排队问题和后续待办列出来。', '本周例会复盘了午市排队情况。请各门店在周五前汇总高峰时段的等位记录。']],
+    ['策划周六午市新品试吃活动', ['帮我安排周六午市的新品试吃，写清楚怎么收集反馈。', '每桌可以选一份试吃小碟。餐后请服务员记录顾客对口味和分量的反馈。']],
+  ]);
+  function openLibraryConversation(file) {
+    const title = String(file.conversationTitle || '').trim();
+    if (!title) return;
+    const sidebarTask = [...document.querySelectorAll('.sidebar-scroll .task')].find(
+      row => row.querySelector('.task-name')?.textContent.trim() === title
+    );
+    let task = sidebarTask || libraryConversations.get(title);
+    if (!task) {
+      task = document.createElement('a');
+      task.dataset.libraryConversation = 'true';
+      const name = document.createElement('span');
+      name.className = 'task-name';
+      name.textContent = title;
+      task.append(name);
+      libraryConversations.set(title, task);
+    }
+    if (!conversationExamples.has(task)) {
+      const turn = libraryConversationTurns.get(title);
+      const turns = turn ? [{ prompt: turn[0], reply: `${turn[1]}\n\n已整理为《${file.name}》。` }] : [];
+      conversationExamples.set(task, { files: [], turns });
+      if (!turn) {
+        conversationThreads.set(task, '<p class="conversation-prototype-receipt">当前设备未保存这条对话的历史消息。</p>');
+      }
+      if (sidebarTask) {
+        task.addEventListener('click', event => {
+          if (event.target.closest('.row-acts')) return;
+          event.preventDefault();
+          setConversationOpen(true, task);
+        });
+      }
+    }
+    showSidebarPage(null);
+    setConversationOpen(true, task);
+    conversationPrompt.focus({ preventScroll: true });
+  }
   const libraryPage = window.CatPawLibraryPage?.create({
     host:win,
+    renderMarkdown,
     onOpen() { enterSidebarPage(libraryPage); },
+    onOpenConversation: openLibraryConversation,
+    onAddToTask(file) {
+      document.getElementById('homeNav').click();
+      attachLibraryFile({ node: file, chain: [file] }, prompt);
+    },
+    revealSidebarText, cancelSidebarTextMotion,
   });
   const startupParams = new URLSearchParams(location.search);
   const recoveryCase = startupParams.get('recoveryCase');

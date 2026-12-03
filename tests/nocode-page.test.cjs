@@ -30,5 +30,12 @@ test('type, search and updated ordering preserve the gallery records',()=>{
 test('design thumbnails and toolbar icons exist locally; no temporary URLs remain',()=>{
  const source=fs.readFileSync('nocode-page.js','utf8');for(const name of new Set([...source.matchAll(/['"]([a-z0-9]+\.(?:svg|png))['"]/g)].map(x=>x[1])))assert.ok(fs.statSync('assets/nocode-page/'+name).size>0,name);
  assert.ok(!source.includes('figma.com/api'));
- const html=fs.readFileSync('index.html','utf8');assert.ok(html.includes('id="nocodePageNav"'));assert.ok(html.indexOf('src="./nocode-page.js"')<html.indexOf('src="./app.js"'));
+ const html=fs.readFileSync('index.html','utf8');assert.ok(html.includes('id="nocodePageNav"'));assert.match(html,/src="\.\/catpaw-cloud\.js[?"]/);
+ const loader=fs.readFileSync('catpaw-cloud.js','utf8');
+ const scripts=loader.match(/var APP_SCRIPTS = \[([\s\S]*?)\];/)[1];
+ const filenames=Array.from(scripts.matchAll(/'\.\/([^'?]+)(?:\?[^']*)?'/g),match=>match[1]);
+ assert.ok(filenames.includes('library-upload-demo.js')&&filenames.indexOf('library-upload-demo.js')<filenames.indexOf('library-page.js'));
+ for(const dependency of ['nocode-page.js','library-page.js']){
+  assert.ok(filenames.includes(dependency)&&filenames.indexOf(dependency)<filenames.indexOf('app.js'),dependency+' must load before app.js');
+ }
 });
