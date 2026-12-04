@@ -19,13 +19,16 @@
   }
 </script>
 <title>CatPaw</title>
-<link rel="stylesheet" href="./styles.css?v=20261130-card-illustrations" />
+<link rel="stylesheet" href="./styles.css?v=20261204-annotation-button-focus" />
 <link rel="stylesheet" href="./credits-demo.css?v=20261111-ds-audit">
 <link rel="stylesheet" href="./capability-market.css?v=20261110-palette-sync">
-<link rel="stylesheet" href="./nocode-page.css">
+<link rel="stylesheet" href="./nocode-page.css?v=20261201-site-editor">
+<link rel="stylesheet" href="./nocode-editor.css?v=20261204-centered-preview">
+<link rel="stylesheet" href="./nocode-composer.css?v=20261204-preview-annotation-count">
 <link rel="stylesheet" href="./library-page.css">
 <link rel="stylesheet" href="./catpaw-checkbox.css">
-<link rel="stylesheet" href="./artifact-editing-demo.css?v=20261110-palette-sync">
+<link rel="stylesheet" href="./artifact-editing-demo.css?v=20261204-annotation-markers">
+<link rel="stylesheet" href="./annotation-properties.css">
 <link rel="stylesheet" href="./ppt-workbar.css?v=20261110-palette-sync">
 <link rel="stylesheet" href="./assets/widget-design-system.css?v=20261110-palette-sync">
 <link rel="stylesheet" href="./supplier-conversation-demo.css?v=ds014">
@@ -46,8 +49,16 @@
       <feFlood flood-color="var(--text-3)"/>
       <feComposite in2="SourceAlpha" operator="in"/>
     </filter>
+    <filter id="artifact-toolbar-icon-color" color-interpolation-filters="sRGB">
+      <feFlood flood-color="var(--text-2)"/>
+      <feComposite in2="SourceAlpha" operator="in"/>
+    </filter>
     <filter id="artifact-action-icon-hover-color" color-interpolation-filters="sRGB">
       <feFlood flood-color="var(--text-1)"/>
+      <feComposite in2="SourceAlpha" operator="in"/>
+    </filter>
+    <filter id="annotation-selected-icon-color" color-interpolation-filters="sRGB">
+      <feFlood flood-color="var(--brand-green-strong)"/>
       <feComposite in2="SourceAlpha" operator="in"/>
     </filter>
   </defs>
@@ -968,8 +979,11 @@
           <svg viewBox="0 0 24 24" class="ic"><path d="M13 3H7a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-8a2 2 0 0 0-.6-1.4l-5-5A2 2 0 0 0 13 3Z"/><path d="M14 3.5V7a2 2 0 0 0 2 2h3.5"/></svg>
           <span id="toolFilePreviewTitle">选择文件</span>
           <button class="file-mode-toggle" id="toolFileHistoryToggle" type="button" aria-pressed="false" hidden>版本记录</button>
-          <button class="file-region-button" id="toolFileHtmlCrop" type="button" data-reference-crop aria-pressed="false" hidden><span class="file-ppt-action-label">标注区域</span></button>
-          <button class="file-mode-toggle" id="toolFileModeToggle" type="button" hidden>编辑代码</button>
+          <button class="ds-button preview-annotation" id="toolFileHtmlCrop" type="button" data-reference-crop="批注" aria-pressed="false" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" filter="url(#artifact-action-icon-hover-color)"><image href="assets/figma-window-pointer.svg" width="24" height="24"/></svg>
+            <span class="file-ppt-action-label">批注</span>
+          </button>
+          <button class="ds-button" id="toolFileModeToggle" type="button" hidden>编辑</button>
           <button class="file-edit-save" id="toolFileEditSave" type="button" hidden>保存</button>
           <button class="file-edit-discard" id="toolFileEditDiscard" type="button" hidden>取消</button>
           <div class="file-ppt-actions" id="toolFilePptActions" hidden>
@@ -979,7 +993,7 @@
             <button class="file-region-button" id="toolFileWordComment" type="button" data-reference-crop aria-pressed="false" title="标注区域"><span class="file-ppt-action-label">标注区域</span></button>
           </div>
           <button class="file-share-button" id="toolFileShare" type="button" title="分享产物" aria-label="分享当前产物" hidden>
-            <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4"/><path d="M4 13v5a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-5"/></svg>
+            <img class="ic artifact-share-icon" src="assets/artifact-share-figma.svg" alt="">
           </button>
           <div class="file-actions" id="fileActions" hidden>
             <button class="file-actions-trigger" id="fileActionsTrigger" type="button" title="更多文件操作" aria-label="更多文件操作" aria-haspopup="menu" aria-controls="fileActionsMenu" aria-expanded="false">
@@ -1041,11 +1055,15 @@
 
     <!-- 面板全屏时浮在预览上方的快捷对话框，不占用文件内容布局。 -->
     <div class="fullscreen-chat" id="fullscreenChat" hidden>
+      <div class="fullscreen-annotation-summary">
+        <button class="fullscreen-annotation-count" id="fullscreenAnnotationCount" type="button" aria-controls="fullscreenReferences" aria-expanded="false" hidden></button>
+      </div>
       <div class="artifact-reference-drafts" id="fullscreenReferences" aria-label="引用的产物内容" hidden></div>
       <button class="fullscreen-chat-attach" id="fullscreenChatAttach" type="button" title="引用当前文件" aria-label="引用当前文件">
         <svg viewBox="0 0 24 24" class="ic"><path d="M12 5v14M5 12h14"/></svg>
       </button>
       <textarea id="fullscreenChatInput" rows="1" aria-label="针对当前文件提出修改要求" placeholder="针对当前文件提出修改要求"></textarea>
+      <textarea id="fullscreenSiteInput" rows="1" aria-label="针对当前网站提出修改要求" placeholder="针对当前网站提出修改要求" hidden></textarea>
       <button class="fullscreen-chat-send" id="fullscreenChatSend" type="button" title="发送" aria-label="发送" disabled>
         <svg viewBox="0 0 24 24" class="ic"><path d="m5.5 11.5 6.5-6.5 6.5 6.5M12 5v14"/></svg>
       </button>
@@ -1300,6 +1318,8 @@
   </div>
 </dialog>
 
+<div id="htmlAnnotationHover" class="html-annotation-hover" aria-hidden="true" hidden></div>
+
 <template id="strategyArtifactEditingTask">
   <span class="task"><span class="task-name">把季度复盘要点汇总成幻灯片</span></span>
 </template>
@@ -1308,6 +1328,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
 <script src="./assets/case-covers/posters.js"></script>
 <script src="./catpaw-cloud-config.js"></script>
-<script src="./catpaw-cloud.js?v=20261130-sidebar-navigation"></script>
+<script src="./catpaw-cloud.js?v=20261204-centered-preview"></script>
 </body>
 </html>

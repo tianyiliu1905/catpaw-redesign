@@ -26,93 +26,566 @@
     ];
   }
   function renderPpt(preview,item) {return window.PptWorkbench.render(item,slides);}
+  function htmlAnnotationTarget(host, title, event, site = false) {
+    const {clientX, clientY, target} = event;
+    if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return null;
+    const containsPoint = (rect, x, y, tolerance = 0) => rect && rect.width > 0 && rect.height > 0 &&
+      x >= rect.left - tolerance && x <= rect.left + rect.width + tolerance &&
+      y >= rect.top - tolerance && y <= rect.top + rect.height + tolerance;
+
+    function clipped(rect, bounds) {
+      const left = Math.max(rect.left, bounds.left), top = Math.max(rect.top, bounds.top);
+      const right = Math.min(rect.left + rect.width, bounds.left + bounds.width);
+      const bottom = Math.min(rect.top + rect.height, bounds.top + bounds.height);
+      return right > left && bottom > top ? {left, top, right, bottom, width:right-left, height:bottom-top} : null;
+    }
+
+    function textAt(element, x, y, tolerance = 0) {
+      const doc = element.ownerDocument;
+      const range = doc?.createRange?.();
+      if (!range) return null;
+      // Inlines can draw text while passing pointer events through to their parent.
+      const caret = doc.caretPositionFromPoint?.(x, y)?.offsetNode || doc.caretRangeFromPoint?.(x, y)?.startContainer;
+      const nodes = Array.from(element.childNodes || []);
+      if (caret?.nodeType === 3 && caret.parentElement !== element && element.contains(caret)) nodes.unshift(caret);
+      for (const node of nodes) {
+        if (node.nodeType !== 3 || !node.textContent.trim()) continue;
+        const value = node.textContent;
+        let startOffset = value.length - value.trimStart().length;
+        let endOffset = value.trimEnd().length;
+        range.setStart(node, startOffset);
+        range.setEnd(node, endOffset);
+        const rects = range.getClientRects ? Array.from(range.getClientRects()) : [range.getBoundingClientRect()];
+        const rect = rects.find(box => containsPoint(box, x, y, tolerance));
+        if (!rect) continue;
+        const line = rects.indexOf(rect);
+        if (event.type === 'pointermove') return {rect,node,line};
+        if (rects.length > 1) {
+          // The same text node can wrap across several lines or bidirectional fragments.
+          // Locate the first and last DOM offsets painted inside the highlighted fragment.
+          function touchesFragment(start, end) {
+            range.setStart(node,start);
+            range.setEnd(node,end);
+            return Array.from(range.getClientRects()).some(box => box.width > 0 &&
+              Math.abs(box.top - rect.top) < 0.5 && box.left < rect.left + rect.width && box.left + box.width > rect.left);
+          }
+          function firstOffset(low, high, matches) {
+            while (low < high) {
+              const middle = Math.floor((low + high) / 2);
+              if (matches(middle)) high = middle;
+              else low = middle + 1;
+            }
+            return low;
+          }
+          startOffset = firstOffset(startOffset,endOffset, offset => touchesFragment(startOffset,offset + 1));
+          endOffset = firstOffset(startOffset,endOffset, offset => !touchesFragment(offset,endOffset));
+          const fragment = value.slice(startOffset,endOffset);
+          if (!fragment.trim()) continue;
+          // Keep wrapping spaces in the surrounding copy when this line is replaced.
+          startOffset += fragment.length - fragment.trimStart().length;
+          endOffset -= fragment.length - fragment.trimEnd().length;
+        }
+        return {text:value.slice(startOffset,endOffset), rect, node, line, startOffset, endOffset};
+      }
+      return null;
+    }
+
+    if (title && (!target || target === title.parentElement || title.contains(target))) {
+      const bounds = title.getBoundingClientRect();
+      const hit = containsPoint(bounds, clientX, clientY, 5) && textAt(title, clientX, clientY, 5);
+      const rect = hit && clipped(hit.rect, bounds);
+      if (rect) return {kind:'text', rect, text:hit.text, element:hit.node.parentElement, textNode:hit.node,
+        line:hit.line, startOffset:hit.startOffset, endOffset:hit.endOffset, isTitle:true};
+    }
+    if (!host || (target && !host.contains(target) && target.closest?.('.reference-html') !== host)) return null;
+    if (target?.closest?.('.artifact-annotation-canvas, .reference-crop-box, .artifact-selection-menu')) return null;
+    const frame = host.querySelector(site ? ':scope > iframe' : 'iframe');
+    const inline = site && !frame;
+    const doc = inline ? host.ownerDocument : frame?.contentDocument;
+    if (!doc?.elementFromPoint) return null;
+    function previewCoordinates() {
+      const bounds = frame?.getBoundingClientRect?.() || host.getBoundingClientRect();
+      const scaleX = frame?.offsetWidth ? bounds.width / frame.offsetWidth : 1;
+      const scaleY = frame?.offsetHeight ? bounds.height / frame.offsetHeight : 1;
+      const originX = inline ? 0 : bounds.left + (frame.clientLeft || 0) * scaleX;
+      const originY = inline ? 0 : bounds.top + (frame.clientTop || 0) * scaleY;
+      return {bounds,scaleX,scaleY,originX,originY};
+    }
+    const coordinates = previewCoordinates();
+    const {bounds,scaleX,scaleY,originX,originY} = coordinates;
+    if (!containsPoint(bounds, clientX, clientY)) return null;
+    const x = (clientX - originX) / scaleX, y = (clientY - originY) / scaleY;
+    const element = doc.elementFromPoint(x, y);
+    if (!element || (inline && (element === host || !host.contains(element)))) return null;
+    const hit = textAt(element, x, y);
+    if (!hit && (element === doc.documentElement || element === doc.body)) return null;
+    function projectRect(source, {bounds,scaleX,scaleY,originX,originY} = previewCoordinates()) {
+      const viewport = site ? siteViewport(host) : host.closest?.('.tool-file-preview-body')?.getBoundingClientRect();
+      const visible = viewport ? clipped(bounds, viewport) : bounds;
+      return visible && clipped({
+        left:originX + source.left * scaleX, top:originY + source.top * scaleY,
+        width:source.width * scaleX, height:source.height * scaleY
+      }, visible);
+    }
+    const rect = projectRect(hit?.rect || element.getBoundingClientRect(),coordinates);
+    if (!rect) return null;
+    const text = hit?.text || element.getAttribute?.('aria-label') || element.getAttribute?.('alt') ||
+      (element.innerText || element.textContent || '').trim().replace(/\s+/g, ' ') || element.localName || '元素';
+    return {kind:hit ? 'text' : 'element', rect, text, isTitle:false, host,
+      element:hit?.node.parentElement || element, textNode:hit?.node, line:hit?.line,
+      startOffset:hit?.startOffset, endOffset:hit?.endOffset, projectRect};
+  }
+  function siteViewport(host) {
+    const rect = host.getBoundingClientRect();
+    return {left:rect.left + host.clientLeft, top:rect.top + host.clientTop, width:host.clientWidth, height:host.clientHeight};
+  }
   function create(options) {
     const {root, getWorkspace, getTask, focusComposer, openReference} = options;
     const drafts = new Map();
     const registry = new Map();
     let nextId = 0, pending = null, drag = null, cropMode = false, activeCropButton = null, generation = 0;
+    let site = null, siteHighlightHost = null;
     const menu = document.createElement('div');
     menu.className = 'artifact-selection-menu';
     menu.setAttribute('role','dialog'); menu.setAttribute('aria-label','引用所选内容'); menu.hidden = true;
-    menu.innerHTML = '<div class="artifact-selection-toolbar"><span class="artifact-selection-label"></span><button type="button" data-selection-comment aria-expanded="false" aria-controls="artifactCommentEditor"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h7"/></svg>添加批注</button><button type="button" data-selection-add><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 3C7 3 3 6.8 3 11.5c0 1.5.42 2.92 1.15 4.15L3.57 19q-.27 1.55 1.16 1.13l3.97-.71c1.04.38 2.15.58 3.3.58 5 0 9-3.8 9-8.5S17 3 12 3Z"/><path d="M12 8.5v6M9 11.5h6"/></svg>添加到对话</button></div><div class="artifact-annotation" hidden><div class="artifact-annotation-tools" role="toolbar" aria-label="截图标注工具"><button type="button" data-annotation-tool="circle" aria-label="画圆形" title="画圆形"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg></button><button type="button" data-annotation-tool="rect" aria-label="画矩形" title="画矩形"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1"/></svg></button><button type="button" data-annotation-tool="line" aria-label="画直线" title="画直线"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 19 20 5"/></svg></button><button type="button" data-annotation-tool="arrow" aria-label="画箭头" title="画箭头"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 19 20 5m-7 0h7v7"/></svg></button><button type="button" data-annotation-tool="pen" aria-label="画笔" title="画笔"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m4 20 4.5-1 10-10-3.5-3.5-10 10L4 20Zm9-13 3.5 3.5M4 20l5-1"/></svg></button><button type="button" data-annotation-tool="text" aria-label="文本" title="文本"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 6h16M12 6v13m-4 0h8"/></svg></button></div><input class="artifact-annotation-text" type="text" aria-label="标注文字" placeholder="输入文字，再点击原位置放置" hidden><div class="artifact-annotation-preview"><canvas class="artifact-annotation-canvas" aria-label="原产物选区，可使用上方工具标注"></canvas></div></div><div class="artifact-comment-editor" id="artifactCommentEditor" hidden><textarea rows="3" aria-label="所选内容的批注" placeholder="这块内容希望怎么改？"></textarea><div class="artifact-comment-footer"><span>批注会随选区一起带入对话</span><button type="button" data-comment-cancel>取消批注</button></div></div>';
+    menu.innerHTML = `
+      <div class="artifact-selection-toolbar">
+        <span class="artifact-selection-label"></span>
+        <button type="button" data-selection-comment aria-expanded="false" aria-controls="artifactCommentEditor"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h7"/></svg>添加批注</button>
+        <button type="button" data-selection-add aria-label="添加到对话" title="添加到对话"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 3C7 3 3 6.8 3 11.5c0 1.5.42 2.92 1.15 4.15L3.57 19q-.27 1.55 1.16 1.13l3.97-.71c1.04.38 2.15.58 3.3.58 5 0 9-3.8 9-8.5S17 3 12 3Z"/><path d="M12 8.5v6M9 11.5h6"/></svg><span>添加到对话</span></button>
+      </div>
+      <div class="artifact-comment-editor" id="artifactCommentEditor" hidden>
+        <button type="button" data-comment-expand aria-label="展开属性面板" title="展开属性面板" aria-expanded="false" aria-controls="artifactProperties">
+          <svg viewBox="0 0 24 24" class="ic" aria-hidden="true" filter="url(#artifact-toolbar-icon-color)"><image href="assets/annotation-ruler-pen.svg" width="24" height="24"/></svg>
+        </button>
+        <button type="button" data-comment-delete aria-label="删除批注" title="删除批注">
+          <svg viewBox="0 0 24 24" class="ic" aria-hidden="true">
+            <defs><filter id="annotation-delete-ink" color-interpolation-filters="sRGB"><feFlood flood-color="currentColor"/><feComposite in2="SourceAlpha" operator="in"/></filter></defs>
+            <image href="assets/annotation-trash.svg" width="24" height="24" filter="url(#annotation-delete-ink)"/>
+          </svg>
+        </button>
+        <textarea id="artifactCommentInput" rows="3" aria-label="所选内容的批注"></textarea>
+        <button type="button" data-selection-send aria-label="发送" title="发送">
+          <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m5.5 11.5 6.5-6.5 6.5 6.5M12 5v14"/></svg>
+        </button>
+        <div class="artifact-comment-footer"><span>批注会随选区一起带入对话</span><button type="button" data-comment-cancel>取消批注</button></div>
+      </div>
+      <div class="artifact-annotation" hidden><div class="artifact-annotation-tools" role="toolbar" aria-label="截图标注工具"><button type="button" data-annotation-tool="circle" aria-label="画圆形" title="画圆形"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg></button><button type="button" data-annotation-tool="rect" aria-label="画矩形" title="画矩形"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1"/></svg></button><button type="button" data-annotation-tool="line" aria-label="画直线" title="画直线"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 19 20 5"/></svg></button><button type="button" data-annotation-tool="arrow" aria-label="画箭头" title="画箭头"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 19 20 5m-7 0h7v7"/></svg></button><button type="button" data-annotation-tool="pen" aria-label="画笔" title="画笔"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m4 20 4.5-1 10-10-3.5-3.5-10 10L4 20Zm9-13 3.5 3.5M4 20l5-1"/></svg></button></div><div class="artifact-annotation-preview"><canvas class="artifact-annotation-canvas" aria-label="原产物选区，可使用上方工具标注"></canvas></div></div>
+      <section id="artifactProperties" class="artifact-properties" aria-label="元素属性" hidden></section>`;
     document.body.append(menu);
     const commentButton=menu.querySelector('[data-selection-comment]');
     const addButton=menu.querySelector('[data-selection-add]');
+    const selectionToolbar=addButton.parentElement;
+    const sendButton=menu.querySelector('[data-selection-send]');
+    const deleteButton=menu.querySelector('[data-comment-delete]');
+    const expandButton=menu.querySelector('[data-comment-expand]');
     const commentEditor=menu.querySelector('.artifact-comment-editor');
     const commentInput=menu.querySelector('textarea');
+    const propertiesPanel=menu.querySelector('.artifact-properties');
+    let propertyTarget=null, inlineEdit=null;
+    const properties = propertiesPanel && window.ArtifactProperties.create(propertiesPanel, {
+      onApply:propertiesApplied, onCancel:() => closeProperties(true)
+    });
     const annotationPanel=menu.querySelector('.artifact-annotation');
     const annotationCanvas=menu.querySelector('.artifact-annotation-canvas');
-    const annotationText=menu.querySelector('.artifact-annotation-text');
     let annotationBase=null,annotationShapes=[],annotationDraft=null,annotationTool='pen',annotationPointer=null;
     let selectionRect=null;
-    const draftContainers = [document.getElementById('conversationReferences'),document.getElementById('fullscreenReferences')];
-    const entries = () => drafts.get(getTask()) || [];
+    const {htmlTitle, htmlHover} = options;
+    let hoverHost = null;
+    function clearHtmlHover() {
+      if (!hoverHost) return;
+      delete hoverHost.dataset.annotationHover;
+      hoverHost = null;
+      htmlHover.hidden = true;
+    }
+    function updateHtmlHover(event) {
+      if (!htmlHover || !cropMode || (!site && activeCropButton !== options.htmlCropButton) || drag || !menu.hidden ||
+          event.pointerType === 'touch' || event.buttons) {
+        clearHtmlHover();
+        return;
+      }
+      const host = site?.host || event.target.closest?.('.reference-html');
+      const hit = (host || htmlTitle?.contains(event.target)) && htmlAnnotationTarget(host, site ? null : htmlTitle, event, Boolean(site));
+      if (!hit) { clearHtmlHover(); return; }
+      const nextHost = hit.isTitle ? htmlTitle : host;
+      if (hoverHost !== nextHost) clearHtmlHover();
+      hoverHost = nextHost;
+      hoverHost.dataset.annotationHover = hit.kind;
+      htmlHover.dataset.kind = hit.kind;
+      const {left, top, width, height} = hit.rect;
+      Object.assign(htmlHover.style, {left:left+'px', top:top+'px', width:width+'px', height:height+'px'});
+      htmlHover.style.setProperty('--pointer-x', event.clientX+'px');
+      htmlHover.style.setProperty('--pointer-y', event.clientY+'px');
+      htmlHover.hidden = false;
+    }
+    const conversationDrafts = document.getElementById('conversationReferences');
+    const fullscreenDrafts = document.getElementById('fullscreenReferences');
+    const entries = (task = getTask()) => drafts.get(task) || [];
+    const previewTask = () => options.taskForArtifact(getWorkspace()?.chain) || getTask();
     function clearHighlights() {
+      siteHighlightHost?.querySelector(':scope > .reference-crop-box')?.remove();
+      siteHighlightHost = null;
+      htmlTitle?.classList.remove('reference-title-selected');
       root.querySelectorAll('.reference-cell-selected,.reference-page-selected').forEach(el=>el.classList.remove('reference-cell-selected','reference-page-selected'));
       if (window.CSS?.highlights) CSS.highlights.delete('artifact-word-selection');
       root.querySelectorAll('.reference-crop-box').forEach(el=>el.hidden=true);
     }
-    function hide(clear = false) {generation++;menu.hidden=true;menu.classList.remove('artifact-annotation-inline');pending=null; selectionRect=null;commentInput.value='';commentEditor.hidden=true;commentButton.setAttribute('aria-expanded','false');annotationBase=null;annotationShapes=[];annotationDraft=null;annotationPointer=null;annotationCanvas?.remove();if(annotationPanel)annotationPanel.hidden=true;if(clear) clearHighlights();}
+    function hide(clear = false) {
+      finishTextEdit();
+      closeProperties();
+      clearHtmlHover();
+      generation++;
+      menu.hidden = true;
+      menu.classList.remove('artifact-annotation-inline');
+      pending = propertyTarget = selectionRect = null;
+      commentInput.value = '';
+      commentEditor.hidden = true;
+      commentButton.setAttribute('aria-expanded','false');
+      annotationBase = annotationDraft = annotationPointer = null;
+      annotationShapes = [];
+      annotationCanvas?.remove();
+      if (annotationPanel) annotationPanel.hidden = true;
+      if (clear) clearHighlights();
+    }
+    function setCropButtonState(button, pressed) {
+      const text = button.dataset.referenceCrop || (pressed ? '取消框选' : '标注区域');
+      const label = button.querySelector('.file-ppt-action-label') || button;
+      label.textContent = text;
+      button.title = text;
+      button.setAttribute('aria-pressed', String(pressed));
+    }
     function cancel() {
       const previous=activeCropButton;
       hide(true);drag=null;cropMode=false;activeCropButton=null;root.classList.remove('reference-cropping');
       [...new Set([options.pptCropButton,options.wordCropButton,options.htmlCropButton,previous].filter(Boolean))].forEach(button=>{
-        button.setAttribute('aria-pressed','false');
-        const label=button.querySelector('.file-ppt-action-label');
-        if(label)label.textContent='标注区域';else button.textContent='标注区域';
-        button.title='标注区域';
+        setCropButtonState(button,false);
       });
+      site?.host.classList.remove('site-annotation-active');
+      site = null;
     }
     function toggleCrop(crop){
       const next=activeCropButton!==crop||!cropMode;
-      hide(true);
-      [...new Set([options.pptCropButton,options.wordCropButton,options.htmlCropButton,activeCropButton].filter(Boolean))].forEach(button=>{
-        button.setAttribute('aria-pressed','false');
-        const label=button.querySelector('.file-ppt-action-label');
-        if(label)label.textContent='标注区域';
-        button.title='标注区域';
-      });
+      cancel();
       cropMode=next;activeCropButton=next?crop:null;
-      crop.setAttribute('aria-pressed',String(cropMode));
-      const label=crop.querySelector('.file-ppt-action-label');
-      if(label)label.textContent=cropMode?'取消框选':'标注区域';else crop.textContent=cropMode?'取消框选':'标注区域';
-      crop.title=cropMode?'取消框选':'标注区域';
+      setCropButtonState(crop,cropMode);
       root.classList.toggle('reference-cropping',cropMode);
     }
+    function toggleSite(context) {
+      const next = site?.host !== context.host;
+      cancel();
+      if (!next) return;
+      site = context;
+      activeCropButton = site.button;
+      cropMode = true;
+      setCropButtonState(site.button,true);
+      site.host.classList.add('site-annotation-active');
+    }
+    function cancelSite(host) {
+      if (site && (!host || site.host === host)) cancel();
+      else if (siteHighlightHost && (!host || siteHighlightHost === host)) {
+        siteHighlightHost.querySelector(':scope > .reference-crop-box')?.remove();
+        siteHighlightHost = null;
+      }
+    }
     function base(item,kind,label) { return {id:`selection-${++nextId}`,node:item.node,chain:item.chain.slice(),task:options.taskForArtifact(item.chain) || getTask(),kind,label,fileName:item.node.name}; }
+    function positionPropertiesPanel(bar, bounds) {
+      const gap = 8, minSideWidth = 240;
+      const rightSpace = bounds.right - bar.right - gap;
+      const leftSpace = bar.left - gap - bounds.left;
+      let width = Math.min(360, bounds.right - bounds.left);
+      let left, top, maxHeight;
+      if (rightSpace >= minSideWidth || leftSpace >= minSideWidth) {
+        const onRight = rightSpace >= minSideWidth;
+        width = Math.min(width, onRight ? rightSpace : leftSpace);
+        left = onRight ? bar.right + gap : bar.left - gap - width;
+        // Align to the bar until the panel needs extra space for its controls and footer.
+        top = Math.max(bounds.top, Math.min(bar.top, bounds.bottom - 220));
+        maxHeight = bounds.bottom - top;
+      } else {
+        const above = bar.top - gap - bounds.top;
+        const below = bounds.bottom - bar.bottom - gap;
+        const placeBelow = below >= 220 || below >= above;
+        left = Math.max(bounds.left, Math.min(bar.right, bounds.right) - width);
+        maxHeight = Math.max(0, placeBelow ? below : above);
+        top = placeBelow ? bar.bottom + gap : null;
+      }
+      propertiesPanel.style.width = width + 'px';
+      propertiesPanel.style.left = left + 'px';
+      propertiesPanel.style.setProperty('--artifact-properties-max-height', maxHeight + 'px');
+      propertiesPanel.style.top = top === null ? 'auto' : top + 'px';
+      propertiesPanel.style.bottom = top === null ? (innerHeight - bar.top + gap) + 'px' : 'auto';
+    }
     function positionMenu() {
       if(!selectionRect)return;
       const rect=annotationBase&&pending?.annotationScreenshot?annotationCanvas.getBoundingClientRect():selectionRect;
+      const anchorHost = propertyTarget?.host || (propertyTarget?.isTitle && htmlTitle) || (pending?.annotationScreenshot && (site?.host || root));
+      const pane = anchorHost?.closest?.('.wb-pane')?.getBoundingClientRect();
+      const leftEdge = Math.max(8,pane?.left ?? 8);
+      const rightEdge = Math.min(innerWidth-8,pane?.right ?? innerWidth-8);
+      if (pane) menu.style.setProperty('--annotation-pane-width',Math.max(0,rightEdge-leftEdge)+'px');
       const width=menu.offsetWidth,height=menu.offsetHeight;
-      menu.style.left=`${Math.max(8,Math.min(rect.left,innerWidth-width-8))}px`;
-      menu.style.top=`${rect.bottom+height+12<innerHeight ? rect.bottom+7 : Math.max(8,rect.top-height-7)}px`;
+      menu.style.left=Math.max(leftEdge,Math.min(rect.left,rightEdge-width))+'px';
+      const top = rect.bottom+height+12<innerHeight ? rect.bottom+7 : Math.max(8,rect.top-height-7);
+      menu.style.top=top+'px';
+      if (propertiesPanel && !propertiesPanel.hidden) {
+        positionPropertiesPanel(menu.getBoundingClientRect(), {
+          left:leftEdge, right:rightEdge, top:Math.max(8,pane?.top ?? 8),
+          bottom:Math.min(innerHeight,pane?.bottom ?? innerHeight) - 8
+        });
+      }
     }
     if(typeof ResizeObserver!=='undefined')new ResizeObserver(positionMenu).observe(menu);
-    function show(ref, rect) {
-      pending=ref;selectionRect=rect;commentInput.value=ref.comment||'';commentEditor.hidden=!ref.comment;
+    function isWebAnnotation(ref) {
+      return ['html-title','html-region','site-region'].includes(ref?.kind);
+    }
+    function setPropertiesExpanded(expanded) {
+      const label = expanded ? '收起属性面板' : '展开属性面板';
+      expandButton.setAttribute('aria-expanded', String(expanded));
+      expandButton.setAttribute('aria-label', label);
+      expandButton.title = label;
+      menu.classList.toggle('properties-open',expanded);
+    }
+    function closeProperties(returnFocus = false) {
+      if (!properties) return;
+      if (!propertiesPanel.hidden) properties.close();
+      setPropertiesExpanded(false);
+      if (returnFocus) {
+        positionMenu();
+        expandButton.focus({preventScroll:true});
+      }
+    }
+    function measureTarget(hit) {
+      const {element,textNode:node} = hit;
+      let source = element.getBoundingClientRect();
+      if (node?.isConnected) {
+        const range = element.ownerDocument.createRange();
+        range.setStart(node,Math.min(hit.startOffset ?? 0,node.length));
+        range.setEnd(node,Math.min(hit.endOffset ?? node.length,node.length));
+        const lines = range.getClientRects();
+        source = lines.length ? range.getBoundingClientRect() : source;
+      }
+      return hit.projectRect ? hit.projectRect(source) : source;
+    }
+    function updateTextAnchor(hit, rect) {
+      if (!rect || !pending) return;
+      selectionRect = rect;
+      const viewport = site ? siteViewport(hit.host) : hit.host.getBoundingClientRect();
+      pending.box = relativeBox(rect,viewport);
+      if (!inlineEdit) drawBox(pending.box,hit.host,'text');
+      positionMenu();
+    }
+    function finishTextEdit(action = 'commit') {
+      if (!inlineEdit) return;
+      const {field,hit,before,after,original,changed,selectionStyle} = inlineEdit;
+      inlineEdit = null;
+      let value = original;
+      if (action === 'delete') value = '';
+      else if (action === 'commit' && changed) value = field.textContent ? field.innerText : '';
+      const node = hit.textNode;
+      node.data = before.data + value + after.data;
+      field.replaceWith(node);
+      before.remove();
+      after.remove();
+      selectionStyle?.remove();
+      hit.endOffset = hit.startOffset + value.length;
+      hit.text = value;
+      pending.text = value;
+      if (value !== original) (site || options).onTextEdit?.(hit,pending);
+      if (value) updateTextAnchor(hit,measureTarget(hit));
+      else hide(true);
+    }
+    function beginTextEdit(hit) {
+      const node = hit.textNode, doc = node.ownerDocument;
+      const field = doc.createElement('span');
+      field.className = 'artifact-inline-text';
+      field.contentEditable = 'plaintext-only';
+      field.setAttribute('role','textbox');
+      field.setAttribute('aria-label','编辑所选文字');
+      field.style.cssText = 'all:unset;display:inline;cursor:text;user-select:text;outline:0';
+      const original = node.data.slice(hit.startOffset,hit.endOffset);
+      field.textContent = original;
+      const before = doc.createTextNode(node.data.slice(0,hit.startOffset));
+      const after = doc.createTextNode(node.data.slice(hit.endOffset));
+      const frame = doc.defaultView.frameElement;
+      let selectionStyle;
+      if (frame) {
+        selectionStyle = doc.createElement('style');
+        const green = getComputedStyle(hit.host).getPropertyValue('--brand-green');
+        selectionStyle.textContent = '.artifact-inline-text::selection{background:color-mix(in srgb,' + green + ' 25%,transparent);color:inherit}';
+        doc.head.append(selectionStyle);
+      }
+      const edit = {field,hit,before,after,original,selectionStyle,frame,changed:false};
+      inlineEdit = edit;
+      node.replaceWith(before,field,after);
+      hit.host.querySelector('.reference-crop-box').hidden = true;
+      field.addEventListener('input',() => {
+        edit.changed = true;
+        updateTextAnchor(hit,hit.projectRect(field.getBoundingClientRect()));
+      });
+      field.addEventListener('blur',() => {
+        if (inlineEdit?.field === field) finishTextEdit();
+      });
+      field.addEventListener('keydown',event => {
+        event.stopPropagation();
+        if (event.isComposing || (event.key !== 'Escape' && event.key !== 'Enter')) return;
+        event.preventDefault();
+        finishTextEdit(event.key === 'Escape' ? 'revert' : 'commit');
+        (menu.hidden ? activeCropButton : commentInput)?.focus({preventScroll:true});
+      });
+      field.focus({preventScroll:true});
+      const range = doc.createRange();
+      range.selectNodeContents(field);
+      const selection = doc.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    // Capture mode intercepts iframe pointer events. Place the native text caret at the
+    // corresponding point inside the frame so clicking and dragging still edit in place.
+    function placeFrameCaret(event, extend = false) {
+      const edit = inlineEdit;
+      if (!edit?.frame) return false;
+      const {frame,field} = edit, doc = field.ownerDocument;
+      const bounds = frame.getBoundingClientRect();
+      const x = (event.clientX - bounds.left) * frame.offsetWidth / bounds.width - frame.clientLeft;
+      const y = (event.clientY - bounds.top) * frame.offsetHeight / bounds.height - frame.clientTop;
+      if (!extend && !Array.from(field.getClientRects()).some(rect =>
+        x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom)) return false;
+      const point = doc.caretPositionFromPoint?.(x,y);
+      const range = point ? null : doc.caretRangeFromPoint?.(x,y);
+      const node = point?.offsetNode || range?.startContainer;
+      if (!node || !field.contains(node)) return false;
+      const offset = point?.offset ?? range.startOffset;
+      event.preventDefault();
+      const selection = doc.getSelection();
+      if (extend || event.shiftKey) selection.extend(node,offset);
+      else selection.collapse(node,offset);
+      edit.pointerId = event.pointerId;
+      return true;
+    }
+    async function propertiesApplied(element, propertyChanges) {
+      const hit = propertyTarget;
+      if (!pending || !hit || hit.element !== element) return;
+      const owner = site;
+      const rect = measureTarget(hit);
+      const text = hit.textNode?.textContent ?? (element.getAttribute('aria-label') || element.getAttribute('alt') || element.textContent);
+      const ref = {...pending, text:text.trim().replace(/\s+/g, ' '), comment:commentInput.value.trim(), propertyChanges};
+      let thumbnail;
+      if (rect && hit.host) {
+        const viewport = owner ? siteViewport(hit.host) : hit.host.getBoundingClientRect();
+        ref.box = relativeBox(rect,viewport);
+        if (hit.kind === 'element') {
+          delete ref.image;
+          thumbnail = captureHtmlRegion(hit.host,ref,viewport,Boolean(owner))
+            .then(canvas => canvas.toDataURL('image/png')).catch(() => null);
+        }
+      }
+      if (owner) owner.onStage(ref);
+      else restoreDraft([ref],ref.task);
+      hide(true);
+      activeCropButton?.focus({preventScroll:true});
+      // A slow image capture must never delay or re-add an applied annotation.
+      if (thumbnail) {
+        const image = await thumbnail;
+        if (!image) return;
+        ref.image = image;
+        if (owner) owner.refreshDraftPreview(ref);
+        else if (entries(ref.task).includes(ref)) renderDrafts();
+      }
+    }
+    function show(ref, rect, hit = null) {
+      closeProperties();
+      propertyTarget = hit;
+      const webAnnotation = isWebAnnotation(ref);
+      const drawing = Boolean(ref.annotationScreenshot && annotationPanel);
+      const compact = webAnnotation || drawing;
+      const editableText = hit?.kind === 'text' && !hit.isTitle;
+      if (deleteButton) {
+        deleteButton.title = editableText ? '删除所选文字' : '删除批注';
+        deleteButton.setAttribute('aria-label',deleteButton.title);
+      }
+      commentInput.placeholder = compact ? '' : '这块内容希望怎么改？';
+      menu.classList.toggle('artifact-web-comment',webAnnotation);
+      menu.classList.toggle('artifact-target-comment',webAnnotation && !drawing);
+      menu.classList.toggle('artifact-annotation-inline',drawing);
+      if (drawing && !webAnnotation) commentEditor.append(addButton);
+      else if (addButton.parentElement === commentEditor) selectionToolbar.append(addButton);
+      commentInput.rows = compact ? 1 : 3;
+      pending=ref;selectionRect=rect;commentInput.value=ref.comment||'';commentEditor.hidden=!compact&&!ref.comment;
       commentButton.setAttribute('aria-expanded',String(!commentEditor.hidden));
-      menu.classList.toggle('artifact-annotation-inline',Boolean(ref.annotationScreenshot&&annotationPanel));
       if(annotationPanel)annotationPanel.hidden=!ref.annotationScreenshot;
       menu.querySelector('.artifact-selection-label').textContent=ref.label;menu.hidden=false;positionMenu();
+      if (editableText) beginTextEdit(hit);
+      else if (compact) commentInput.focus({preventScroll:true});
     }
     function card(ref, removable) {
-      return `<div class="artifact-reference-card"><button type="button" data-artifact-reference="${ref.id}" title="回到引用位置：${escape(ref.label)}">${ref.image ? `<img src="${ref.image}" alt="引用的页面或区域">` : `<span class="artifact-reference-type">${ref.kind==='excel'?'表格':ref.kind==='material'?'资料':'文字'}</span>`}<span class="artifact-reference-copy"><strong>${escape(ref.fileName)} · ${escape(ref.label)}</strong>${ref.comment ? `<span class="artifact-reference-comment">${escape(ref.comment)}</span>` : ''}<small>${escape(ref.text)}</small></span></button>${removable ? `<button class="artifact-reference-remove" type="button" data-artifact-reference-remove="${ref.id}" aria-label="移除引用：${escape(ref.label)}">×</button>`:''}</div>`;
+      const annotation = ref.kind === 'html-title' || ref.kind === 'html-region';
+      return `<div class="artifact-reference-card"${annotation ? ' data-web-annotation' : ''}><button type="button" data-artifact-reference="${ref.id}" title="回到引用位置：${escape(ref.label)}">${ref.image ? `<img src="${ref.image}" alt="引用的页面或区域">` : `<span class="artifact-reference-type">${ref.kind==='excel'?'表格':ref.kind==='material'?'资料':'文字'}</span>`}<span class="artifact-reference-copy"><strong>${escape(ref.fileName)} · ${escape(ref.label)}</strong>${ref.comment ? `<span class="artifact-reference-comment">${escape(ref.comment)}</span>` : ''}<small>${escape(ref.text)}</small></span></button>${removable ? `<button class="artifact-reference-remove" type="button" data-artifact-reference-remove="${ref.id}" aria-label="移除引用：${escape(ref.label)}">×</button>`:''}</div>`;
+    }
+    function renderDraftList(container, refs) {
+      container.hidden = !refs.length;
+      container.innerHTML = refs.map(ref => card(ref,true)).join('');
     }
     function renderDrafts() {
-      draftContainers.forEach(el=>{el.hidden=!entries().length;el.innerHTML=entries().map(ref=>card(ref,true)).join('');});
+      renderDraftList(conversationDrafts,entries());
+      renderDraftList(fullscreenDrafts,entries(previewTask()));
       options.referencesChanged?.();
     }
+    function restoreDraft(refs, task = getTask()) {
+      const list = entries(task).slice();
+      for (const ref of refs) {
+        if (!list.some(entry => entry.id === ref.id)) list.push(ref);
+        registry.set(ref.id,ref);
+      }
+      drafts.set(task,list);
+      renderDrafts();
+    }
     function renderSent(refs = []) {return refs.length ? `<div class="artifact-sent-references">${refs.map(ref=>card(ref,false)).join('')}</div>`:'';}
-    function add() {
+    function submitSelection() {
+      finishTextEdit();
       if(!pending) return;
       const ref={...pending,comment:commentInput.value.trim()};
+      if (isWebAnnotation(ref)) {
+        if (ref.kind !== 'site-region' && options.shouldStageWebAnnotation?.(ref)) {
+          cancel();
+          restoreDraft([ref],ref.task);
+          document.getElementById('fullscreenChatInput')?.focus({preventScroll:true});
+          return;
+        }
+        const send = ref.kind === 'site-region' ? site.onSend : options.onSend;
+        if (send(ref) === false) return;
+        if (ref.kind !== 'site-region') registry.set(ref.id,ref);
+        cancel();
+        return;
+      }
       options.ensureTask(ref.task);
       const list=entries().slice();
       if(!list.some(entry=>entry.node===ref.node&&entry.label===ref.label&&entry.text===ref.text&&(entry.comment||'')===ref.comment&&JSON.stringify(entry.box)===JSON.stringify(ref.box)&&entry.image===ref.image)){list.push(ref);registry.set(ref.id,ref);}
       drafts.set(getTask(),list);hide();renderDrafts();focusComposer();
     }
-    menu.addEventListener('pointerdown',event=>{if(event.target!==commentInput&&event.target!==annotationText)event.preventDefault();});
-    addButton.addEventListener('click',add);
+    menu.addEventListener('pointerdown',event=>{if(event.target!==commentInput&&!propertiesPanel?.contains(event.target))event.preventDefault();});
+    addButton.addEventListener('click',submitSelection);
+    sendButton?.addEventListener('click',submitSelection);
+    deleteButton?.addEventListener('click', () => {
+      const hit = propertyTarget;
+      if (hit?.kind === 'text' && !hit.isTitle) {
+        if (inlineEdit) finishTextEdit('delete');
+        else {
+          hit.textNode.deleteData(hit.startOffset,hit.endOffset-hit.startOffset);
+          (site || options).onTextEdit?.(hit,pending);
+        }
+      }
+      hide(true);
+      activeCropButton?.focus({preventScroll:true});
+    });
+    expandButton?.addEventListener('click', () => {
+      finishTextEdit();
+      if (!propertyTarget || !properties) return;
+      if (!propertiesPanel.hidden) {closeProperties(true);return;}
+      properties.open(propertyTarget.element,propertyTarget.textNode);
+      setPropertiesExpanded(true);
+      positionMenu();
+      expandButton.focus({preventScroll:true});
+    });
     commentButton.addEventListener('click',()=>{
       commentEditor.hidden=false;commentButton.setAttribute('aria-expanded','true');positionMenu();commentInput.focus({preventScroll:true});
     });
@@ -122,17 +595,27 @@
     menu.querySelector('[data-comment-cancel]').addEventListener('click',dismissComment);
     commentInput.addEventListener('keydown',event=>{
       if(event.isComposing)return;
-      if(event.key==='Enter'&&(event.metaKey||event.ctrlKey)){event.preventDefault();event.stopPropagation();add();}
-      if(event.key==='Escape'){event.preventDefault();event.stopPropagation();dismissComment();}
+      const compact = isWebAnnotation(pending) || pending?.annotationScreenshot;
+      const singleLine = compact && commentInput.rows === 1;
+      if(event.key==='Enter'){
+        if(event.metaKey||event.ctrlKey||(singleLine&&!event.shiftKey)){event.preventDefault();event.stopPropagation();submitSelection();}
+        else if(singleLine&&event.shiftKey){commentInput.rows=4;positionMenu();}
+      }
+      if(event.key==='Escape'){
+        event.preventDefault();event.stopPropagation();
+        if(!compact){dismissComment();return;}
+        if(propertiesPanel && !propertiesPanel.hidden){closeProperties(true);return;}
+        if(commentInput.rows>1){commentInput.rows=1;positionMenu();return;}
+        const button = activeCropButton;
+        cancel();
+        button?.focus({preventScroll:true});
+      }
     });
     function drawAnnotation(shape,ctx,width,height) {
       const a=shape.start,b=shape.end||a;
       const x=a.x*width,y=a.y*height,dx=(b.x-a.x)*width,dy=(b.y-a.y)*height;
-      ctx.save();ctx.strokeStyle='#ef4444';ctx.fillStyle='#ef4444';ctx.lineWidth=Math.max(2,Math.min(width,height)/180);ctx.lineCap='round';ctx.lineJoin='round';
-      if(shape.tool==='text'){
-        ctx.font=`600 ${Math.max(16,Math.round(Math.min(width,height)/18))}px sans-serif`;
-        ctx.textBaseline='top';ctx.fillText(shape.text,x,y);
-      }else if(shape.tool==='circle'){
+      ctx.save();ctx.strokeStyle='#ef4444';ctx.lineWidth=Math.max(2,Math.min(width,height)/180);ctx.lineCap='round';ctx.lineJoin='round';
+      if(shape.tool==='circle'){
         ctx.beginPath();ctx.ellipse(x+dx/2,y+dy/2,Math.max(1,Math.abs(dx)/2),Math.max(1,Math.abs(dy)/2),0,0,Math.PI*2);ctx.stroke();
       }else if(shape.tool==='rect'){
         ctx.strokeRect(x,y,dx,dy);
@@ -160,16 +643,12 @@
     }
     function startAnnotation(snapshot) {
       if(!annotationCanvas||!annotationPanel)return;
-      const host=root.querySelector(pending?.kind==='html-region'?'.reference-html':pending?.kind==='word-region'?'.word-page':'.reference-slide');
+      const host=site?.host || root.querySelector(pending?.kind==='html-region'?'.reference-html':pending?.kind==='word-region'?'.word-page':'.reference-slide');
       if(!host||!pending?.box)return;
       annotationBase=snapshot;annotationShapes=[];annotationDraft=null;annotationTool='pen';annotationPointer=null;
       annotationCanvas.width=snapshot.width;annotationCanvas.height=snapshot.height;
-      annotationCanvas.style.left=`${pending.box.x*100}%`;
-      annotationCanvas.style.top=`${pending.box.y*100}%`;
-      annotationCanvas.style.width=`${pending.box.w*100}%`;
-      annotationCanvas.style.height=`${pending.box.h*100}%`;
+      placeBox(annotationCanvas,pending.box,site?.host);
       host.append(annotationCanvas);
-      if(annotationText){annotationText.value='';annotationText.hidden=true;}
       annotationPanel.querySelectorAll('[data-annotation-tool]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.annotationTool==='pen')));
       renderAnnotation();positionMenu();
     }
@@ -179,17 +658,11 @@
         const button=event.target.closest('[data-annotation-tool]');if(!button)return;
         annotationTool=button.dataset.annotationTool;annotationDraft=null;
         annotationPanel.querySelectorAll('[data-annotation-tool]').forEach(tool=>tool.setAttribute('aria-pressed',String(tool===button)));
-        annotationText.hidden=annotationTool!=='text';
-        if(annotationTool==='text')annotationText.focus({preventScroll:true});
         renderAnnotation();positionMenu();
       });
       annotationCanvas.addEventListener('pointerdown',event=>{
         if(event.button!==0||!annotationBase)return;
         event.preventDefault();const start=annotationPoint(event);
-        if(annotationTool==='text'){
-          const text=annotationText.value.trim();if(!text){annotationText.focus({preventScroll:true});return;}
-          annotationShapes.push({tool:'text',start,text});annotationText.value='';renderAnnotation();pending.image=annotationCanvas.toDataURL('image/png');annotationText.focus({preventScroll:true});return;
-        }
         annotationPointer=event.pointerId;
         annotationDraft={tool:annotationTool,start,end:start,points:annotationTool==='pen'?[start]:undefined};
         if(event.isTrusted)annotationCanvas.setPointerCapture?.(event.pointerId);
@@ -277,8 +750,9 @@
           const restoreScroll=()=>frame?.contentWindow?.scrollTo(ref.scrollX||0,ref.scrollY||0);
           frame?.addEventListener('load',restoreScroll,{once:true});
           restoreScroll();
-          if(host&&ref.box)drawBox(ref.box,host);
+          if(host&&ref.box)drawBox(ref.box,host,ref.targetKind);
         }
+        if(ref.kind==='html-title')htmlTitle?.classList.add('reference-title-selected');
         if(ref.kind==='word-region'){
           const page=root.querySelector('.word-page');
           page?.scrollIntoView({block:'center'});
@@ -299,13 +773,87 @@
         }
       });
     }
-    function drawBox(box,host=root.querySelector('.reference-slide')) {
+    function placeBox(element, box, scrollHost) {
+      const x = box.x * 100 + '%', y = box.y * 100 + '%';
+      element.style.left = scrollHost?.scrollLeft ? `calc(${x} + ${scrollHost.scrollLeft}px)` : x;
+      element.style.top = scrollHost?.scrollTop ? `calc(${y} + ${scrollHost.scrollTop}px)` : y;
+      element.style.width = box.w * 100 + '%';
+      element.style.height = box.h * 100 + '%';
+    }
+    function locateSite(host, ref) {
+      if (!host || ref?.kind !== 'site-region' || !ref.box) return;
+      cancel();
+      const frame = host.querySelector(':scope > iframe');
+      if (frame?.contentDocument) frame.contentWindow.scrollTo(ref.scrollX,ref.scrollY);
+      else host.scrollTo(ref.scrollX,ref.scrollY);
+      siteHighlightHost = host;
+      drawBox(ref.box,host,ref.targetKind);
+    }
+    function drawBox(box,host=root.querySelector('.reference-slide'),targetKind) {
       if(!host)return;
       let el=host===root.querySelector('.reference-slide')
         ? root.querySelector('.reference-crop-box')
         : host.querySelector('.reference-crop-box');
       if(!el){el=document.createElement('div');el.className='reference-crop-box';host.append(el);}
-      el.hidden=false;el.style.left=`${box.x*100}%`;el.style.top=`${box.y*100}%`;el.style.width=`${box.w*100}%`;el.style.height=`${box.h*100}%`;
+      if(targetKind)el.dataset.kind=targetKind;
+      else delete el.dataset.kind;
+      if (site?.host === host) siteHighlightHost = host;
+      el.hidden=false;
+      placeBox(el,box,siteHighlightHost === host ? host : null);
+    }
+    let offlineSiteImages;
+    function offlineSiteImage(src) {
+      if (location.protocol !== 'file:') return null;
+      const name = src.slice(src.lastIndexOf('/') + 1);
+      const bundled = window.CatPawNoCodePage?.initial.some(item => item.image === name);
+      if (!bundled || new URL('assets/nocode-page/' + name,document.baseURI).href !== src) return null;
+      if (!offlineSiteImages) {
+        // file:// images taint a canvas. Load the encoded starter artwork only on its first offline capture.
+        offlineSiteImages = new Promise(resolve => {
+          const script = document.createElement('script');
+          script.src = new URL('assets/nocode-page/annotation-images.js',document.baseURI).href;
+          script.onload = () => {script.remove();resolve(window.CatPawNoCodeAnnotationImages);};
+          script.onerror = () => {script.remove();offlineSiteImages = null;resolve(null);};
+          document.head.append(script);
+        });
+      }
+      return offlineSiteImages.then(images => images?.[name]);
+    }
+    async function embedSiteImages(originals,copies) {
+      // An SVG used as a canvas image cannot load its own external image resources.
+      const assets = new Map();
+      async function readImage(src) {
+        if (src.startsWith('data:')) return src;
+        if (!assets.has(src)) {
+          assets.set(src,(async () => {
+            const bundled = await offlineSiteImage(src);
+            if (bundled) return bundled;
+            const image = new Image();
+            if (new URL(src,document.baseURI).origin !== location.origin) image.crossOrigin = 'anonymous';
+            image.src = src;
+            await image.decode();
+            const canvas = document.createElement('canvas');
+            canvas.width = image.naturalWidth;
+            canvas.height = image.naturalHeight;
+            canvas.getContext('2d').drawImage(image,0,0);
+            return canvas.toDataURL('image/png');
+          })().catch(() => null));
+        }
+        return assets.get(src);
+      }
+      await Promise.all(originals.map(async (node,index) => {
+        const copy = copies[index];
+        if (node.localName === 'img') {
+          const src = await readImage(node.currentSrc || node.src);
+          if (src) {copy.removeAttribute('srcset');copy.src = src;}
+        }
+        let background = copy.style.backgroundImage;
+        for (const match of background.matchAll(/url\("([^"]+)"\)/g)) {
+          const src = await readImage(match[1]);
+          if (src) background = background.replace(match[0],`url("${src}")`);
+        }
+        copy.style.backgroundImage = background;
+      }));
     }
     async function captureWordRegion(page,box,viewport=null){
       const width=Math.round(viewport?.width||page.getBoundingClientRect().width),height=Math.round(viewport?.height||page.getBoundingClientRect().height);
@@ -316,6 +864,7 @@
         if(!copy)return;
         for(const key of style)copy.style.setProperty(key,style.getPropertyValue(key),style.getPropertyPriority(key));
       });
+      if (viewport?.embedImages) await embedSiteImages(originals,copies);
       source.querySelectorAll('.reference-crop-box,.artifact-annotation-canvas').forEach(node=>node.remove());
       source.style.margin='0';source.style.width=`${width}px`;if(!viewport)source.style.height=`${height}px`;
       source.setAttribute('xmlns','http://www.w3.org/1999/xhtml');
@@ -328,6 +877,25 @@
       return canvas;
     }
     function point(event,rect) {return {x:Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width)),y:Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height))};}
+    function relativeBox(rect, viewport) {
+      return {x:(rect.left-viewport.left)/viewport.width, y:(rect.top-viewport.top)/viewport.height,
+        w:rect.width/viewport.width, h:rect.height/viewport.height};
+    }
+    async function captureHtmlRegion(host,ref,viewport,isSite) {
+      const frame = host.querySelector(isSite ? ':scope > iframe' : 'iframe');
+      const page = frame ? frame.contentDocument.documentElement : host.firstElementChild;
+      return captureWordRegion(page,ref.box,{width:viewport.width,height:viewport.height,
+        scrollX:ref.scrollX,scrollY:ref.scrollY,embedImages:isSite});
+    }
+    function startHtmlSelection(event, host, item) {
+      if (inlineEdit?.field.contains(event.target) || (inlineEdit?.hit.host === host && placeFrameCaret(event))) return;
+      const rect = site ? siteViewport(host) : host.getBoundingClientRect();
+      if (event.clientX > rect.left + rect.width || event.clientY > rect.top + rect.height) return;
+      event.preventDefault();
+      hide(true);
+      drag = {kind:site ? 'site-region' : 'html-region',item,host,rect,start:point(event,rect),
+        hit:htmlAnnotationTarget(host,site ? null : htmlTitle,event,Boolean(site))};
+    }
     root.addEventListener('click',event=>{
       const item=getWorkspace();if(!item?.node?.preview?.referenceDemo||item.pptPresent)return;
       const thumb=event.target.closest('[data-reference-slide]');
@@ -347,44 +915,86 @@
     options.htmlCropButton?.addEventListener('click',()=>{
       if(getWorkspace()?.node?.preview?.kind==='html')toggleCrop(options.htmlCropButton);
     });
+    htmlTitle?.addEventListener('click', event => {
+      if (!cropMode || activeCropButton !== options.htmlCropButton) return;
+      const hit = htmlAnnotationTarget(null, htmlTitle, event);
+      if (!hit) return;
+      hide(true);
+      htmlTitle.classList.add('reference-title-selected');
+      const markerAnchor = options.captureAnnotationAnchor?.(htmlTitle,hit,event);
+      show({...base(getWorkspace(),'html-title','文件名'), text:hit.text, markerAnchor}, hit.rect, hit);
+    });
+    document.addEventListener('pointerout', event => {
+      if (hoverHost && !hoverHost.contains(event.relatedTarget)) clearHtmlHover();
+    });
     root.addEventListener('pointerdown',event=>{
       if(event.button!==0)return;
       const item=getWorkspace();if(!item?.node?.preview?.referenceDemo&&item?.node?.preview?.kind!=='html')return;
       const cell=event.target.closest('td[data-excel-row]');
       if(cell){event.preventDefault();hide(true);const start={r:Number(cell.dataset.excelRow),c:Number(cell.dataset.excelColumn)};drag={kind:'excel',item,start,end:start,cell};markCells(start,start);return;}
       const html=event.target.closest('.reference-html');
-      if(html&&cropMode&&event.target!==annotationCanvas){event.preventDefault();hide(true);const rect=html.getBoundingClientRect();drag={kind:'html-region',item,host:html,rect,start:point(event,rect)};return;}
+      if (html && cropMode && event.target !== annotationCanvas) {
+        startHtmlSelection(event,html,item);
+        return;
+      }
       const slide=event.target.closest('.reference-slide');
       if(slide&&cropMode&&event.target!==annotationCanvas){event.preventDefault();hide(true);const rect=slide.getBoundingClientRect();drag={kind:'ppt',item,host:slide,rect,start:point(event,rect)};return;}
       const page=event.target.closest('.word-page');
       if(page&&cropMode&&item.node.preview.kind==='word'&&event.target!==annotationCanvas){event.preventDefault();hide(true);const rect=page.getBoundingClientRect();drag={kind:'word-region',item,host:page,rect,start:point(event,rect)};}
     });
     document.addEventListener('pointermove',event=>{
-      if(!drag)return;
+      if (inlineEdit?.pointerId != null && inlineEdit.pointerId === event.pointerId) {placeFrameCaret(event,true);return;}
+      if(!drag){updateHtmlHover(event);return;}
       if(drag.kind==='excel'){
         const cell=document.elementFromPoint(event.clientX,event.clientY)?.closest('td[data-excel-row]');
         if(cell&&root.contains(cell)){drag.end={r:Number(cell.dataset.excelRow),c:Number(cell.dataset.excelColumn)};drag.cell=cell;markCells(drag.start,drag.end);}
       } else {
         const p=point(event,drag.rect),a=drag.start;
+        if (drag.hit) {
+          if (Math.hypot((p.x-a.x)*drag.rect.width, (p.y-a.y)*drag.rect.height) < 5) return;
+          drag.hit = null;
+        }
         drag.box={x:Math.min(a.x,p.x),y:Math.min(a.y,p.y),w:Math.abs(a.x-p.x),h:Math.abs(a.y-p.y)};drawBox(drag.box,drag.host);
       }
     });
     document.addEventListener('pointerup',async event=>{
+      if (inlineEdit?.pointerId != null && inlineEdit.pointerId === event.pointerId) {delete inlineEdit.pointerId;return;}
       if(!drag){if(root.contains(event.target))selectWord();return;}
       const selection=drag;drag=null;
       if(selection.kind==='excel'){excelReference(selection.item,selection.start,selection.end,selection.cell.getBoundingClientRect());return;}
-      const {box,item,rect}=selection;
+      const {item,rect,hit}=selection;
+      let box=selection.box;
       const cropGeneration=generation;
-      if(!box||box.w*rect.width<8||box.h*rect.height<8){hide(true);return;}
-      if(selection.kind==='html-region'){
+      if (hit) {
+        box = relativeBox(hit.rect,rect);
+        drawBox(box,selection.host,hit.kind);
+      } else if(!box||box.w*rect.width<8||box.h*rect.height<8){hide(true);return;}
+      if(selection.kind==='html-region' || selection.kind==='site-region'){
+        const activeSite = selection.kind === 'site-region' ? site : null;
+        const stillCurrent = () => generation === cropGeneration && (activeSite ? site === activeSite : getWorkspace() === item);
+        const label = hit ? (hit.kind === 'text' ? '所选文字' : '所选元素') : '标注区域';
+        const ref = activeSite ? {kind:'site-region',id:`selection-${++nextId}`,label,fileName:activeSite.fileName || '网站预览'} : base(item,'html-region',label);
+        const pin = hit ? selection.start : box;
+        const markerAnchor = options.captureAnnotationAnchor?.(selection.host,hit,{
+          clientX:rect.left + pin.x * rect.width, clientY:rect.top + pin.y * rect.height
+        });
+        Object.assign(ref,{box,targetKind:hit?.kind,text:hit?.text||'网页局部截图',markerAnchor});
+        const anchor = hit?.rect || {left:rect.left+box.x*rect.width,top:rect.top+box.y*rect.height,bottom:rect.top+(box.y+box.h)*rect.height};
         try{
-          const frame=selection.host.querySelector('iframe'),page=frame.contentDocument.documentElement;
-          const scrollX=frame.contentWindow.scrollX,scrollY=frame.contentWindow.scrollY;
-          const canvas=await captureWordRegion(page,box,{width:frame.clientWidth,height:frame.clientHeight,scrollX,scrollY});
-          if(generation!==cropGeneration||getWorkspace()!==item)return;
-          show({...base(item,'html-region','标注区域'),box,scrollX,scrollY,image:canvas.toDataURL('image/png'),annotationScreenshot:true,text:'网页局部截图'},{left:rect.left+box.x*rect.width,top:rect.top+box.y*rect.height,bottom:rect.top+(box.y+box.h)*rect.height});
-          startAnnotation(canvas);
-        }catch{options.feedback('截图未完成，请等待网页加载后重新框选。');}
+          const host = selection.host;
+          const frame = host.querySelector(activeSite ? ':scope > iframe' : 'iframe');
+          ref.scrollX = frame ? frame.contentWindow.scrollX : host.scrollLeft;
+          ref.scrollY = frame ? frame.contentWindow.scrollY : host.scrollTop;
+          if (hit?.kind === 'text') {show(ref,anchor,hit);return;}
+          const canvas=await captureHtmlRegion(host,ref,rect,Boolean(activeSite));
+          if(!stillCurrent())return;
+          show({...ref,image:canvas.toDataURL('image/png'),annotationScreenshot:!hit},anchor,hit);
+          if(!hit)startAnnotation(canvas);
+        }catch{
+          if(!stillCurrent())return;
+          if(hit)show(ref,anchor,hit);
+          else options.feedback('截图未完成，请等待网页加载后重新框选。');
+        }
         return;
       }
       if(selection.kind==='word-region'){
@@ -414,14 +1024,45 @@
       const cell=event.target.closest('td[data-excel-row]');
       if(cell&&event.key==='Enter'&&getWorkspace()?.node?.preview?.referenceDemo){event.preventDefault();const p={r:Number(cell.dataset.excelRow),c:Number(cell.dataset.excelColumn)};excelReference(getWorkspace(),p,p,cell.getBoundingClientRect());addButton.focus();}
     });
-    document.addEventListener('pointerdown',event=>{if(!menu.contains(event.target)&&!root.contains(event.target))hide();},true);
-    document.addEventListener('keydown',event=>{if(event.key==='Escape')cancel();});
-    document.addEventListener('scroll',event=>{if(annotationBase&&pending?.annotationScreenshot)positionMenu();else if(!menu.contains(event.target))hide();},true);
-    window.addEventListener('resize',()=>{if(annotationBase&&pending?.annotationScreenshot)positionMenu();else hide();});
-    window.addEventListener('blur',()=>cancel());
+    document.addEventListener('pointerdown',event=>{
+      if (site?.host.contains(event.target)) {
+        if (event.button === 0 && event.target !== annotationCanvas) startHtmlSelection(event,site.host,null);
+        return;
+      }
+      if(!menu.contains(event.target)&&!root.contains(event.target))hide();
+    },true);
+    document.addEventListener('click',event=>{
+      if (!site?.host.contains(event.target)) return;
+      event.preventDefault();
+      event.stopPropagation();
+    },true);
+    document.addEventListener('keydown',event=>{
+      if(event.key!=='Escape' || event.defaultPrevented) return;
+      if(propertiesPanel && !propertiesPanel.hidden) {event.preventDefault();closeProperties(true);}
+      else cancel();
+    });
+    document.addEventListener('scroll',event=>{
+      if(inlineEdit) updateTextAnchor(inlineEdit.hit,inlineEdit.hit.projectRect(inlineEdit.field.getBoundingClientRect()));
+      else if(annotationBase&&pending?.annotationScreenshot)positionMenu();
+      else if(!menu.contains(event.target))hide();
+    },true);
+    window.addEventListener('resize',()=>{
+      if (inlineEdit) updateTextAnchor(inlineEdit.hit,inlineEdit.hit.projectRect(inlineEdit.field.getBoundingClientRect()));
+      else if (propertiesPanel && !propertiesPanel.hidden) {
+        selectionRect = measureTarget(propertyTarget) || selectionRect;
+        positionMenu();
+      } else if (annotationBase && pending?.annotationScreenshot) positionMenu();
+      else hide();
+    });
+    window.addEventListener('blur',()=>{if(!inlineEdit && (!propertiesPanel || propertiesPanel.hidden))cancel();});
     document.addEventListener('click',event=>{
       const remove=event.target.closest('[data-artifact-reference-remove]');
-      if(remove){drafts.set(getTask(),entries().filter(ref=>ref.id!==remove.dataset.artifactReferenceRemove));renderDrafts();return;}
+      if(remove){
+        const task = fullscreenDrafts.contains(remove) ? previewTask() : getTask();
+        drafts.set(task,entries(task).filter(ref=>ref.id!==remove.dataset.artifactReferenceRemove));
+        renderDrafts();
+        return;
+      }
       const link=event.target.closest('[data-artifact-reference]');
       if(link){const ref=registry.get(link.dataset.artifactReference);if(ref)locate(ref);}
     });
@@ -434,10 +1075,10 @@
           try {const source=new Image();source.src=ref.image;await source.decode();const c=document.createElement('canvas');c.width=Math.max(1,Math.round(box.w*960));c.height=Math.max(1,Math.round(box.h*540));c.getContext('2d').drawImage(source,box.x*960,box.y*540,box.w*960,box.h*540,0,0,c.width,c.height);ref.image=c.toDataURL('image/png');}catch{/* Keep full-page snapshot if crop cannot be decoded. */}
           if(getWorkspace()!==item||getTask()!==ref.task)return;show(ref,rect);
         }else pageReference(item,root.querySelector('.reference-slide'));
-        add();
+        submitSelection();
       },
     });
-    return {entries,renderSent,renderDrafts,cancel,
+    return {entries,renderSent,renderDrafts,cancel,toggleSite,cancelSite,locateSite,renderDraftCard:ref=>card(ref,true),
       commentWordSelection(){
         const item=getWorkspace();
         if(item?.node?.preview?.kind!=='word'||!item.node.preview.referenceDemo)return;
@@ -456,15 +1097,8 @@
         const item=getWorkspace();
         if(item?.node?.preview?.kind==='ppt'&&item.node.preview.referenceDemo&&!item.pptPresent)pptWorkbench.action(item,'present');
       },
-      restoreDraft(refs){
-        const list=entries().slice();
-        for(const ref of refs){
-          if(!list.some(entry=>entry.id===ref.id))list.push(ref);
-          registry.set(ref.id,ref);
-        }
-        drafts.set(getTask(),list);renderDrafts();
-      },
-      clear(){drafts.delete(getTask());renderDrafts();},taskChanged(){cancel();renderDrafts();}};
+      restoreDraft,
+      clear(task = getTask()){drafts.delete(task);renderDrafts();},taskChanged(){cancel();renderDrafts();}};
   }
   window.ArtifactEditingDemo={files,renderPpt,create};
 })();

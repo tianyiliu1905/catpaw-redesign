@@ -1,11 +1,43 @@
 /* 策略 3.2：选区与输入框内引用。 */
 .artifact-selection-menu{position:fixed;z-index:250;display:flex;flex-direction:column;align-items:stretch;width:min(460px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;padding:8px;background:var(--menu-bg);border:1px solid var(--gray-5);border-radius:12px;box-shadow:0 6px 24px #0002;font-size:var(--type-md);line-height:var(--line-md);color:var(--text-3)}
 .artifact-selection-menu[hidden]{display:none}
-.artifact-selection-menu.artifact-annotation-inline:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:8px;width:min(380px,calc(100vw - 16px))}
-.artifact-annotation-inline .artifact-selection-toolbar{grid-column:2;grid-row:1;justify-content:flex-end}
-.artifact-annotation-inline .artifact-selection-label,
-.artifact-annotation-inline [data-selection-comment]{display:none}
-.artifact-annotation-inline .artifact-annotation{grid-column:1;grid-row:1;padding:0}
+.artifact-selection-menu.artifact-annotation-inline{
+  width:min(380px,var(--annotation-pane-width,380px),calc(100vw - 16px));
+  gap:var(--space-2);
+  overflow:visible;
+  padding:0;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+  pointer-events:none;
+}
+.artifact-annotation-inline .artifact-selection-toolbar,
+.artifact-annotation-inline .artifact-comment-footer{display:none}
+.artifact-annotation-inline .artifact-comment-editor,
+.artifact-annotation-inline .artifact-annotation{
+  padding:8px;
+  border:1px solid var(--gray-5);
+  border-radius:12px;
+  background:var(--menu-bg);
+  box-shadow:0 6px 24px #0002;
+  pointer-events:auto;
+}
+.artifact-annotation-inline .artifact-comment-editor{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:start;
+  gap:8px;
+}
+.artifact-annotation-inline .artifact-comment-editor textarea{
+  box-sizing:border-box;
+  min-width:0;
+  min-height:32px;
+  padding:5px 8px;
+  line-height:20px;
+  resize:none;
+}
+.artifact-annotation-inline .artifact-annotation{align-self:flex-start;max-width:100%}
+.artifact-annotation-inline .artifact-annotation-tools button{min-width:0;flex-shrink:1}
 .artifact-annotation-inline [data-selection-add]{height:32px}
 .artifact-selection-toolbar{display:flex;align-items:center;gap:8px;min-width:0}
 .artifact-selection-label{flex:1;min-width:0;padding-left:4px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -17,15 +49,12 @@
 .artifact-selection-menu [data-selection-comment] .ic{width:16px;height:16px}
 .artifact-selection-menu [data-selection-add]{gap:6px}
 .artifact-selection-menu [data-selection-add] .ic{width:18px;height:18px}
-.artifact-selection-menu [data-selection-add] span{margin-left:4px}
 .artifact-annotation{display:flex;flex-direction:column;gap:8px;padding:8px 4px 2px}
-.artifact-annotation[hidden],.artifact-annotation-text[hidden]{display:none}
+.artifact-annotation[hidden]{display:none}
 .artifact-annotation-tools{display:flex;align-items:center;gap:4px}
 .artifact-selection-menu .artifact-annotation-tools button{display:grid;place-items:center;width:32px;height:32px;padding:0;background:transparent;color:var(--text-2)}
 .artifact-selection-menu .artifact-annotation-tools button:hover,.artifact-selection-menu .artifact-annotation-tools button[aria-pressed=true]{background:var(--hover);color:var(--text-1)}
 .artifact-annotation-tools .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.artifact-annotation-text{width:100%;padding:7px 10px;border:1px solid var(--gray-5);border-radius:8px;background:var(--surface-bg);color:var(--text-1);font:inherit}
-.artifact-annotation-text:focus-visible{outline:2px solid var(--brand-green);outline-offset:1px}
 .artifact-annotation-preview{display:flex;justify-content:center;max-height:250px;overflow:auto;border:1px solid var(--gray-5);border-radius:8px;background:var(--surface-bg)}
 .artifact-annotation-preview:empty{display:none}
 .artifact-annotation-canvas{display:block;max-width:100%;height:auto;touch-action:none;cursor:crosshair}
@@ -41,6 +70,76 @@
 .artifact-comment-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;color:var(--text-3)}
 .artifact-comment-footer button{padding:4px 6px;background:transparent;color:var(--text-3)}
 .artifact-selection-menu button:focus-visible{outline:2px solid var(--brand-green);outline-offset:2px}
+.artifact-selection-menu :is([data-comment-expand],[data-comment-delete],[data-selection-send]){display:none}
+.artifact-selection-menu.artifact-web-comment{
+  width:min(360px,var(--annotation-pane-width,360px),calc(100vw - 16px));
+}
+.artifact-selection-menu.artifact-target-comment,
+.artifact-web-comment.artifact-annotation-inline .artifact-comment-editor{
+  padding:var(--space-2);
+  border:0;
+  border-radius:var(--radius-pill);
+  box-shadow:inset 0 0 0 .5px var(--annotation-stroke,var(--ds-border-3)), 0 2px 8px rgb(0 0 0 / 6%);
+}
+.artifact-web-comment.artifact-annotation-inline .artifact-comment-editor{
+  align-items:center;
+}
+.artifact-target-comment .artifact-selection-toolbar,
+.artifact-target-comment .artifact-comment-footer{display:none}
+.artifact-target-comment .artifact-comment-editor{
+  display:grid;
+  grid-template-columns:32px 32px minmax(0,1fr) 32px;
+  align-items:center;
+  gap:4px;
+  padding:0;
+}
+.artifact-target-comment :is([data-comment-expand],[data-comment-delete]),
+.artifact-web-comment [data-selection-send]{
+  display:grid;
+  place-items:center;
+  width:32px;
+  height:32px;
+  padding:0;
+  border-radius:50%;
+}
+.artifact-target-comment [data-comment-expand]{background:transparent;color:var(--text-2)}
+.artifact-target-comment [data-comment-delete]{
+  background:transparent;
+  color:var(--ds-danger-6);
+  color:light-dark(var(--ds-danger-6),var(--ds-danger-4));
+}
+.artifact-web-comment [data-selection-send]{background:var(--ds-fill-10);color:var(--ds-text-7)}
+.artifact-web-comment [data-selection-send]:hover{background:var(--ds-fill-8)}
+.artifact-web-comment [data-selection-send]:focus-visible{outline-color:var(--text-3)}
+.artifact-target-comment [data-comment-expand]:hover{background:var(--hover)}
+.artifact-target-comment [data-comment-delete]:is(:hover,:focus-visible){background:var(--ds-danger-1);color:var(--ds-danger-6)}
+.artifact-web-comment :is([data-comment-expand],[data-comment-delete],[data-selection-send]) .ic{width:16px;height:16px}
+.artifact-web-comment .artifact-comment-editor textarea{
+  box-sizing:border-box;
+  min-width:0;
+  min-height:32px;
+  padding:6px 2px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  line-height:20px;
+  resize:none;
+}
+:is(.artifact-target-comment,.artifact-annotation-inline) .artifact-comment-editor textarea[rows="1"]{white-space:pre;scrollbar-width:none}
+.artifact-web-comment .artifact-comment-editor textarea:focus{outline:0}
+.artifact-inline-text::selection{background:color-mix(in srgb,var(--brand-green) 25%,transparent);color:inherit}
+.artifact-target-comment:focus-within,
+.artifact-web-comment.artifact-annotation-inline .artifact-comment-editor:focus-within{--annotation-stroke:var(--ds-border-4)}
+@media (forced-colors:active){
+  .artifact-selection-menu.artifact-target-comment,
+  .artifact-web-comment.artifact-annotation-inline .artifact-comment-editor{outline:1px solid CanvasText;outline-offset:-1px}
+}
+.artifact-selection-menu.artifact-target-comment.properties-open{
+  z-index:310;
+  overflow:visible;
+}
+.artifact-target-comment .artifact-properties{position:fixed}
+.artifact-target-comment.properties-open [data-comment-expand]{background:var(--hover)}
 .artifact-reference-drafts{display:flex;flex-direction:column;gap:6px;max-height:180px;overflow:auto;margin:0 0 10px}
 .artifact-reference-drafts[hidden]{display:none}
 .artifact-reference-card{display:flex;align-items:center;min-width:0;background:transparent;border:1px solid var(--gray-4);border-radius:10px;padding:8px;gap:6px;text-align:left}
@@ -80,16 +179,79 @@
 .reference-page-selected{outline:2px solid var(--brand-green);outline-offset:3px}
 .reference-cropping .reference-slide{cursor:crosshair}
 .reference-cropping .word-page,.reference-cropping .word-page *{cursor:crosshair;user-select:none}
-.reference-crop-box{position:absolute;border:2px solid var(--brand-green);background:#4bcc7a20;box-shadow:0 0 0 1px #fff8;pointer-events:none}
+.reference-crop-box{position:absolute;border:2px solid var(--brand-green);background:color-mix(in srgb,var(--brand-green) 12.5%,transparent);box-shadow:0 0 0 1px #fff8;pointer-events:none}
 .reference-crop-box[hidden]{display:none}
 .excel-grid td.reference-cell-selected{background:var(--success-bg)!important;outline:1px solid var(--brand-green);outline-offset:-1px}
 .excel-grid:has(.reference-cell-selected){user-select:none}
 ::highlight(artifact-word-selection){background:var(--ds-primary-2);color:var(--ds-primary-6)}
 @media(max-width:850px){.reference-ppt-pages{width:84px}.reference-ppt-canvas{padding:16px 12px 100px}.reference-toolbar{padding:8px;gap:8px}.artifact-selection-label{max-width:130px}}
-@media(max-width:380px){.artifact-selection-menu.artifact-annotation-inline:not([hidden]){grid-template-columns:1fr}.artifact-annotation-inline .artifact-selection-toolbar{grid-column:1;grid-row:2}}
 @media(max-width:420px){.artifact-selection-toolbar{flex-wrap:wrap;justify-content:flex-end}.artifact-selection-label{flex-basis:100%;max-width:none}.artifact-comment-footer{align-items:flex-start}.artifact-comment-footer>span{flex:1}}
 
-.reference-cropping .reference-html{cursor:crosshair;user-select:none}
-.reference-cropping .reference-html>.pv-frame{pointer-events:none}
-.reference-html>.artifact-annotation-canvas{position:absolute;z-index:2;max-width:none;touch-action:none}
-.reference-html:has(>.artifact-annotation-canvas) .reference-crop-box{z-index:3;background:transparent}
+.reference-cropping .reference-html,.site-annotation-active{cursor:crosshair;user-select:none}
+.reference-cropping .reference-html>.pv-frame,.site-annotation-active>iframe{pointer-events:none}
+.nocode-editor-screen.site-annotation-active,.nocode-editor-screen:has(>.reference-crop-box){position:relative}
+.site-annotation-active{touch-action:none}
+.site-annotation-active :where(button,a){cursor:inherit}
+.artifact-annotation-marker-layer{
+  position:fixed;
+  inset:0;
+  z-index:4;
+  overflow:hidden;
+  pointer-events:none;
+  user-select:none;
+}
+.artifact-annotation-marker{
+  position:absolute;
+  display:grid;
+  place-items:center;
+  box-sizing:border-box;
+  min-width:24px;
+  height:24px;
+  padding-inline:var(--space-1);
+  border:1px solid var(--ds-border-1);
+  border-radius:12px 12px 12px 3px;
+  background:color-mix(in srgb,var(--brand-green-strong) 92%,var(--ds-text-1));
+  color:var(--ds-text-7);
+  font:var(--weight-emphasis) var(--type-sm)/1 var(--font);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.artifact-annotation-marker[hidden]{display:none}
+.html-annotation-hover{
+  position:fixed;
+  z-index:200;
+  box-sizing:border-box;
+  pointer-events:none;
+  color:var(--brand-green);
+}
+.html-annotation-hover[data-kind="element"]{
+  border:2px solid currentColor;
+  background:color-mix(in srgb,currentColor 5%,transparent);
+}
+.html-annotation-hover::after{
+  content:"";
+  position:fixed;
+  left:var(--pointer-x);
+  top:var(--pointer-y);
+  width:21px;
+  height:21px;
+  transform:translateY(-100%);
+  border-radius:50% 50% 50% 12%;
+  background:currentColor;
+  box-shadow:0 0 0 1.5px white;
+}
+.html-annotation-hover[data-kind="text"]::after{
+  width:12px;
+  height:12px;
+  transform:translate(5px,calc(-100% - 3px));
+}
+.reference-cropping .reference-html[data-annotation-hover="element"],.site-annotation-active[data-annotation-hover="element"]{cursor:none}
+.reference-cropping .reference-html[data-annotation-hover="text"],
+.site-annotation-active[data-annotation-hover="text"],
+#toolFilePreviewTitle[data-annotation-hover="text"]{cursor:text}
+#toolFilePreviewTitle.reference-title-selected{text-decoration:underline;text-decoration-color:var(--brand-green);text-underline-offset:3px}
+:is(.reference-html,.nocode-editor-screen)>.reference-crop-box[data-kind="text"]{border:0;background:color-mix(in srgb,var(--brand-green) 20%,transparent);box-shadow:none}
+:is(.reference-html,.nocode-editor-screen)>.reference-crop-box[data-kind="element"]{background:transparent}
+:is(.reference-html,.nocode-editor-screen)>.artifact-annotation-canvas{position:absolute;z-index:2;max-width:none;touch-action:none}
+:is(.reference-html,.nocode-editor-screen):has(>.artifact-annotation-canvas)>.reference-crop-box{z-index:3;background:transparent}
+.nocode-editor-screen>.reference-crop-box{z-index:2}

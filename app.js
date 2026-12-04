@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   let artifactSelection;
+  const annotationMarkers = window.ArtifactAnnotationMarkers.create();
   // Summary rendering runs during sidebar initialization, before conversation setup.
   let activeConversationTask = null;
   const strategyScene = new URLSearchParams(window.location.search).get('strategyScene');
@@ -54,6 +55,7 @@
   const conversationExpandBtn = document.getElementById('expandSidebarFromConversation');
   const sidebarResizer = document.getElementById('sidebarResizer');
   const SIDEBAR_COLLAPSE_THRESHOLD = 156;
+  let projectSidebarCollapsed = false;
   let preferredSidebarWidth = null;
   let sidebarResizePointer = null;
   let sidebarCollapseReady = false;
@@ -118,8 +120,7 @@
     });
   }
 
-  function setCollapsed(collapsed) {
-    const wasCollapsed = win.classList.contains('collapsed');
+  function renderSidebarCollapsed(collapsed) {
     if (collapsed) cancelSidebarTextMotion();
     win.classList.toggle('collapsed', collapsed);
     collapseBtn.setAttribute('aria-expanded', String(!collapsed));
@@ -127,6 +128,14 @@
     collapseBtn.setAttribute('aria-label', collapseBtn.title);
     expandBtn.setAttribute('aria-expanded', String(!collapsed));
     conversationExpandBtn.setAttribute('aria-expanded', String(!collapsed));
+  }
+
+  function setCollapsed(collapsed) {
+    const wasCollapsed = win.classList.contains('collapsed');
+    const site = adaptiveLayoutReady && siteWorkspaceForSidebar();
+    if (site) site.sidebarCollapsed = collapsed;
+    else projectSidebarCollapsed = collapsed;
+    renderSidebarCollapsed(collapsed);
     if (adaptiveLayoutReady) syncAdaptiveLayout();
     else if (!collapsed) syncSidebarWidth();
     if (wasCollapsed && !collapsed) revealSidebarText();
@@ -199,6 +208,7 @@
   document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
       e.preventDefault();
+      if (win.classList.contains('site-rail-only')) return;
       setCollapsed(!win.classList.contains('collapsed'));
     }
   });
@@ -2107,6 +2117,7 @@ safeHouseToggle.addEventListener('click', toggleSafeHouse);
   let hintInterval = null;
   let hintTransition = null;
   let promptGuide = '';
+  let siteComposer;
   const greetingTitle = greeting.querySelector('.greeting-title');
   const greetingBubble = greeting.querySelector('.greeting-bubble');
   // 正常布局最窄文字区约 261px；22px 字号、-0.5px 字距下，12 个全角字约 258.5px。
@@ -2238,6 +2249,10 @@ safeHouseToggle.addEventListener('click', toggleSafeHouse);
   }
 
   function refreshSendState() {
+    if (siteComposer?.item) {
+      sendBtn.disabled = !prompt.value.trim() && (!siteComposer.references.length || !homeGoalTag.hidden);
+      return;
+    }
     sendBtn.disabled = prompt.value.trim().length === 0 && (homeGoalTag.hidden ? !promptGuide && !selectedLibraryFiles?.get(prompt)?.length && !selectedSkills?.get(prompt)?.length && !prompt.knowledgeBases?.length : true);
   }
 
@@ -2268,9 +2283,16 @@ promptGuide = text;
 
   sendBtn.addEventListener('click', submit);
 
+  function submitPrototypeRequest({ site, text, files = [], references = [] }) {
+    const context = site ? `编辑网站「${site.name}」` : '';
+    console.log('[CatPaw] 提交需求：', [context, text].filter(Boolean).join(' '), files, ...references);
+  }
+
   function submit() {
     const text = prompt.value.trim();
-    if (!text && (!promptGuide || !homeGoalTag.hidden) && !selectedLibraryFiles.get(prompt).length && !selectedSkills.get(prompt).length && !prompt.knowledgeBases?.length) return;
+    const siteReferences = siteComposer?.references || [];
+    if (siteComposer?.item && !text && !siteReferences.length) return;
+    if (!text && !siteReferences.length && (!promptGuide || !homeGoalTag.hidden) && !selectedLibraryFiles.get(prompt).length && !selectedSkills.get(prompt).length && !prompt.knowledgeBases?.length) return;
     if (!homeGoalTag.hidden) {
       if (!text) return;
       updateGoal(prompt, text);
@@ -2279,8 +2301,14 @@ promptGuide = text;
     const skillReferences = selectedSkills.get(prompt).map(name => `skill:${name}`).join(' ');
     const knowledgeReferences = (prompt.knowledgeBases || []).map(name => `知识库:${name}`).join(' ');
     const connectorReferences = [...selectedConnectors.get(prompt)].map(name => `MCP:${name}`).join(' ');
-    console.log('[CatPaw] 提交需求：', [promptGuide + text, knowledgeReferences, skillReferences, connectorReferences].filter(Boolean).join(' '), selectedLibraryFiles.get(prompt).map(entry => entry.node.name));
+    submitPrototypeRequest({
+      site: siteComposer?.item,
+      text: [promptGuide + text, knowledgeReferences, skillReferences, connectorReferences].filter(Boolean).join(' '),
+      files: selectedLibraryFiles.get(prompt).map(entry => entry.node.name),
+      references: siteReferences,
+    });
     prompt.value = '';
+    if (siteReferences.length) siteComposer.clearReferences();
     clearSkillTags(prompt);
     clearLibraryFileCards(prompt);
     setPromptGuide('');
@@ -2937,8 +2965,11 @@ const fileDetailsTitle = document.getElementById('fileDetailsTitle');
 const fileDetailsContent = document.getElementById('fileDetailsContent');
   const fullscreenChat = document.getElementById('fullscreenChat');
   const fullscreenChatInput = document.getElementById('fullscreenChatInput');
+  const fullscreenSiteInput = document.getElementById('fullscreenSiteInput');
   const fullscreenChatSend = document.getElementById('fullscreenChatSend');
   const fullscreenChatAttach = document.getElementById('fullscreenChatAttach');
+  const fullscreenAnnotationCount = document.getElementById('fullscreenAnnotationCount');
+  let fullscreenComposerOwner = null;
   const artifactShareDialog = document.getElementById('artifactShareDialog');
   const toolFolderPicker = document.getElementById('toolFolderPicker');
   const toolFolderBtn = document.getElementById('toolFolderBtn');
@@ -2946,7 +2977,9 @@ const fileDetailsContent = document.getElementById('fileDetailsContent');
   const toolFolderMenu = document.getElementById('toolFolderMenu');
 
   const CONVERSATION_TAB_ID = 'conversation';
+  const websiteTabIcon = '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-2.5 2.5-3.8 5.5-3.8 9s1.3 6.5 3.8 9c2.5-2.5 3.8-5.5 3.8-9S14.5 5.5 12 3Z"/>';
   const WORKSPACE_META = {
+    nocode: { title: '编辑网站', icon: websiteTabIcon },
     subagent: { title: '子智能体', icon: '<g transform="scale(1.5)"><path d="M8 5.33333V2.66667H5.33333" stroke-width="1.12" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M4 5.33333H12C12.7364 5.33333 13.3333 5.93029 13.3333 6.66667V12C13.3333 12.7364 12.7364 13.3333 12 13.3333H4C3.26362 13.3333 2.66667 12.7364 2.66667 12V6.66667C2.66667 5.93029 3.26362 5.33333 4 5.33333Z" stroke-width="1.12" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M1.33333 9.33333H2.66667" stroke-width="1.12" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M13.3333 9.33333H14.6667" stroke-width="1.12" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M10 8.66667V10" stroke-width="1.12" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M6 8.66667V10" stroke-width="1.12" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g>' },
     conversation: {
       title: '对话',
@@ -2962,7 +2995,7 @@ const fileDetailsContent = document.getElementById('fileDetailsContent');
     },
     browser: {
       title: '新标签页',
-      icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-2.5 2.5-3.8 5.5-3.8 9s1.3 6.5 3.8 9c2.5-2.5 3.8-5.5 3.8-9S14.5 5.5 12 3Z"/>',
+      icon: websiteTabIcon,
     },
     terminal: {
       title: '终端',
@@ -3005,14 +3038,74 @@ const fileDetailsContent = document.getElementById('fileDetailsContent');
   }
 
   let rightPanel = null;
+  function syncSiteComposer() {
+    if (!siteComposer) return;
+    const workspace = openWorkspaces.find(item => item.id === activeWorkspace);
+    if (rightPanel === 'tools' && workspace?.kind === 'nocode') {
+      if (workspace.site !== siteComposer.item) siteComposer.open(workspace.site);
+    } else if (siteComposer.item) {
+      artifactSelection?.cancelSite();
+      siteComposer.close();
+    }
+  }
 let workbenchExpanded = false;
 let fullscreenConversationActive = false;
 let openingFileWorkspace = false;
 
+  function siteWorkspaceForSidebar() {
+    if (rightPanel !== 'tools' || fullscreenConversationActive) return null;
+    return openWorkspaces.find(item => item.id === activeWorkspace && item.kind === 'nocode');
+  }
+
+  function sidebarCollapsedForWorkspace() {
+    return siteWorkspaceForSidebar()?.sidebarCollapsed ?? projectSidebarCollapsed;
+  }
+
+  let annotationMarkerFrame = 0;
+  function syncAnnotationMarkers() {
+    if (annotationMarkerFrame) return;
+    annotationMarkerFrame = requestAnimationFrame(() => {
+      annotationMarkerFrame = 0;
+      const workspace = rightPanel === 'tools' && !fullscreenConversationActive &&
+        openWorkspaces.find(item => item.id === activeWorkspace);
+      let host, title, entries = [];
+      if (workspace?.kind === 'nocode' && workspace.site === siteComposer?.item) {
+        host = workspace.pane.querySelector('.nocode-editor-screen:not(.is-empty)');
+        entries = siteComposer.references.map((ref, index) => ({ref, number:index + 1}));
+      } else if (workspace?.kind === 'file' && workspace.node?.preview?.kind === 'html') {
+        host = toolFilePreviewBody.querySelector('.reference-html');
+        title = toolFilePreviewTitle;
+        const refs = artifactSelection?.entries(taskForArtifact(workspace.chain) || activeConversationTask) || [];
+        // Number across the composer's HTML annotations, but pin only this file's entries.
+        entries = refs.filter(ref => ref.kind === 'html-title' || ref.kind === 'html-region')
+          .map((ref, index) => ({ref, number:index + 1})).filter(entry => entry.ref.node === workspace.node);
+      }
+      annotationMarkers.update(entries.length ? host : null, entries, title);
+    });
+  }
+
   function syncFullscreenChat() {
+    syncAnnotationMarkers();
     const item = openWorkspaces.find((workspace) => workspace.id === activeWorkspace);
-    const visible = content.classList.contains('wb-expanded') && !fullscreenConversationActive && rightPanel === 'tools' && item?.kind === 'file' && Boolean(item.node);
-    fullscreenChat.hidden = !visible;
+    const expanded = rightPanel === 'tools' && content.classList.contains('wb-expanded') && !fullscreenConversationActive;
+    const site = expanded && item?.kind === 'nocode' ? item.site : null;
+    fullscreenChat.hidden = !(site || (expanded && item?.kind === 'file' && item.node));
+    fullscreenChatInput.hidden = Boolean(site);
+    fullscreenSiteInput.hidden = !site;
+    if (site) {
+      fullscreenSiteInput.setAttribute('aria-label', '编辑网站：' + site.name);
+      if (fullscreenSiteInput.value !== prompt.value) fullscreenSiteInput.value = prompt.value;
+    }
+    const label = site ? '引用当前网站' : '引用当前文件';
+    fullscreenChatAttach.title = label;
+    fullscreenChatAttach.setAttribute('aria-label', label);
+    const owner = fullscreenChat.hidden ? null : site || item.node;
+    if (owner !== fullscreenComposerOwner) {
+      fullscreenComposerOwner = owner;
+      fullscreenAnnotationCount.setAttribute('aria-expanded', 'false');
+      if (owner && !site) artifactSelection?.renderDrafts();
+    }
+    if (!fullscreenChat.hidden) refreshFullscreenInput();
   }
 
   let summaryRestoreFrame = 0;
@@ -3046,7 +3139,8 @@ let openingFileWorkspace = false;
 
   function syncWorkbenchWidth() {
     const item = openWorkspaces.find((workspace) => workspace.id === activeWorkspace);
-    content.classList.toggle('wb-file-workspace', rightPanel === 'tools' && ['file', 'browser', 'terminal', 'subagent'].includes(item?.kind) || rightPanel === 'landing' && fileTreeVisible);
+    content.classList.toggle('wb-file-workspace', rightPanel === 'tools' && ['file', 'browser', 'terminal', 'subagent', 'nocode'].includes(item?.kind) || rightPanel === 'landing' && fileTreeVisible);
+    content.classList.toggle('wb-site-editor', rightPanel === 'tools' && item?.kind === 'nocode');
     requestAnimationFrame(syncResizeLayout);
   }
 
@@ -3062,6 +3156,9 @@ let openingFileWorkspace = false;
   function desiredPanelWidth(width, sidebarWidth) {
     const root = getComputedStyle(document.documentElement);
     const key = panelWidthKey();
+    if (key === 'file' && content.classList.contains('wb-site-editor')) {
+      return preferredPanelWidths.file ?? Math.max(360, (width - sidebarWidth) / 2);
+    }
     return preferredPanelWidths[key] ?? (key === 'tree' ? parseFloat(root.getPropertyValue('--workbench-tree-only-w'))
       : key === 'landing' ? parseFloat(root.getPropertyValue('--workbench-landing-w'))
       : key === 'file' ? Math.min(parseFloat(root.getPropertyValue('--workbench-folder-w')), (width - sidebarWidth) * .62)
@@ -3084,11 +3181,13 @@ let openingFileWorkspace = false;
   // 窗口变宽后恢复分栏，不改写用户手动放大和拖拽的偏好。
   function syncAdaptiveLayout() {
     if (!adaptiveLayoutReady) return;
+    const collapsed = sidebarCollapsedForWorkspace();
+    if (win.classList.contains('collapsed') !== collapsed) renderSidebarCollapsed(collapsed);
     const width = win.clientWidth;
     const mainMin = Math.min(320, width);
     const root = getComputedStyle(document.documentElement);
     const sidebarRailWidth = parseFloat(root.getPropertyValue('--sidebar-rail-w'));
-    const sidebarDesired = win.classList.contains('collapsed') ? sidebarRailWidth
+    const sidebarDesired = collapsed ? sidebarRailWidth
       : Math.min(480, preferredSidebarWidth ?? parseFloat(root.getPropertyValue('--sidebar-w')));
     const panelOpen = content.classList.contains('wb-open');
     const panelDesired = panelOpen ? desiredPanelWidth(width, sidebarDesired) : 0;
@@ -3129,11 +3228,14 @@ let openingFileWorkspace = false;
     const availableRight = Math.max(0, width - sidebarDesired - mainMin);
     const rightCandidate = Math.min(panelDesired, availableRight);
     const leftCandidate = Math.min(sidebarDesired, Math.max(0, width - rightCandidate - mainMin));
+    const fullscreenSite = fullPanel && content.classList.contains('wb-site-editor') && !fullscreenConversationActive;
+    const expandedSidebarWidth = fullscreenSite ? sidebarRailWidth
+      : width - sidebarDesired >= (panelWidthKey() === 'file' ? 360 : 300) ? sidebarDesired : 0;
     const leftWidth = fullPanel
-      ? width - sidebarDesired >= (panelWidthKey() === 'file' ? 360 : 300) ? sidebarDesired : 0
+      ? expandedSidebarWidth
       : leftCandidate >= 188 ? leftCandidate : 0;
     const rightWidth = fullPanel ? Math.max(0, width - leftWidth) : rightCandidate;
-    if (sidebarResizePointer === null && !win.classList.contains('collapsed')) {
+    if (!fullscreenSite && sidebarResizePointer === null && !win.classList.contains('collapsed')) {
       win.style.setProperty('--user-sidebar-w', `${Math.round(leftWidth)}px`);
       sidebarResizer.setAttribute('aria-valuenow', String(Math.round(leftWidth)));
     }
@@ -3143,6 +3245,7 @@ let openingFileWorkspace = false;
     } else if (!panelOpen) content.style.removeProperty('--user-panel-w');
     const leftHidden = sidebarResizePointer === null && !win.classList.contains('collapsed') && leftWidth === 0;
     content.classList.remove('wb-auto-collapsed');
+    win.classList.toggle('site-rail-only', fullscreenSite);
     win.classList.toggle('sidebar-auto-collapsed', leftHidden);
     workbench.setAttribute('aria-hidden', String(!panelOpen));
     syncFileTreeToggle();
@@ -3307,6 +3410,7 @@ let openingFileWorkspace = false;
   });
 
   function setRightPanel(panel, { animateOpen = false } = {}) {
+    syncAnnotationMarkers();
     const next = panel || null;
     if (next !== 'tools') content.classList.remove('wb-scheduled-overlay');
     const opening = Boolean(next) && (!content.classList.contains('wb-open') || content.classList.contains('wb-auto-collapsed'));
@@ -3317,6 +3421,7 @@ let openingFileWorkspace = false;
     }
     if (next === 'tools' && openWorkspaces.length === 0 && !workbenchExpanded) ensureDefaultFileWorkspace();
     rightPanel = next;
+    syncSiteComposer();
     document.querySelectorAll('.artifact-version-tag').forEach(tag => tag.setAttribute('aria-expanded', String(next === 'tools' && currentFileWorkspace()?.previewMode === 'history')));
     syncScheduledPanelToggle();
     syncWorkbenchWidth();
@@ -3325,7 +3430,7 @@ let openingFileWorkspace = false;
     const open = Boolean(next);
     content.classList.toggle('wb-open', open);
     workbench.dataset.panel = next || '';
-    if (open && !workbenchExpanded && !win.classList.contains('collapsed')) {
+    if (open && !workbenchExpanded && !sidebarCollapsedForWorkspace()) {
       const root = getComputedStyle(document.documentElement);
       const sidebarWidth = Math.min(480, preferredSidebarWidth ?? parseFloat(root.getPropertyValue('--sidebar-w')));
       const panelMin = panelWidthKey() === 'tree' ? 180 : panelWidthKey() === 'file' ? 360 : 300;
@@ -3360,8 +3465,9 @@ let openingFileWorkspace = false;
       scheduledPanelToggle.classList.remove('active');
       clearTimeout(panelSwitchTimer);
       rightPanel = null;
+      syncSiteComposer();
       document.querySelectorAll('.artifact-version-tag').forEach(tag => tag.setAttribute('aria-expanded', 'false'));
-      content.classList.remove('wb-open', 'wb-file-workspace', 'wb-expanded', 'wb-file-active', 'wb-conversation-active', 'wb-panel-switch', 'wb-scheduled-overlay');
+      content.classList.remove('wb-open', 'wb-file-workspace', 'wb-site-editor', 'wb-expanded', 'wb-file-active', 'wb-conversation-active', 'wb-panel-switch', 'wb-scheduled-overlay');
       if (conversationPage.parentNode !== conversationPageHome) conversationPageHome.insertBefore(conversationPage, conversationPageNextSibling);
       workbenchExpanded = false;
       fullscreenConversationActive = false;
@@ -3377,7 +3483,7 @@ let openingFileWorkspace = false;
       wbToggle.dataset.tooltip = '打开工具';
       wbToggle.setAttribute('aria-label', wbToggle.dataset.tooltip);
       syncFileTreeToggle();
-      fullscreenChat.hidden = true;
+      syncFullscreenChat();
       syncSummaryTriggerPosition();
       requestAnimationFrame(syncResizeLayout);
       return;
@@ -3416,6 +3522,7 @@ let openingFileWorkspace = false;
       saveActiveWorkspaceState();
       fullscreenConversationActive = true;
       content.classList.add('wb-conversation-active');
+      syncAdaptiveLayout();
       renderWorkspaceTabs();
       syncFullscreenChat();
       return;
@@ -3431,6 +3538,7 @@ let openingFileWorkspace = false;
     fullscreenConversationActive = false;
     content.classList.remove('wb-conversation-active');
     activeWorkspace = id;
+    syncSiteComposer();
     document.querySelectorAll('.artifact-version-tag').forEach(tag => tag.setAttribute('aria-expanded', String(isArtifactHistoryOpen())));
     if (item.kind === 'terminal') fileTreeVisible = false;
     renderWorkspaceTabs();
@@ -3439,7 +3547,7 @@ let openingFileWorkspace = false;
     syncWorkbenchWidth();
     setWorkbenchExpanded(workbenchExpanded);
     wbPanes.forEach((pane) => pane.classList.toggle('active', pane.dataset.pane === item.kind));
-    workbench.querySelectorAll('.subagent-workspace-pane').forEach(pane => pane.classList.toggle('active', pane.dataset.workspaceId === id));
+    workbench.querySelectorAll('.wb-pane[data-workspace-id]').forEach(pane => pane.classList.toggle('active', pane.dataset.workspaceId === id));
     if (item.kind === 'browser') {
       urlInput.value = item.url || '';
       if (!saveCurrent || document.activeElement === workspaceAdd || document.activeElement?.closest('.workspace-create-menu')) {
@@ -3530,6 +3638,8 @@ let openingFileWorkspace = false;
     }
 
     const closingActiveWorkspace = activeWorkspace === id;
+    const restoreTabFocus = confirmed || (item.kind === 'nocode' && workspaceTabs.contains(document.activeElement));
+    item.dispose?.();
     item.pane?.remove();
     openWorkspaces.splice(index, 1);
 
@@ -3540,6 +3650,7 @@ let openingFileWorkspace = false;
       workbench.classList.remove('file-split', 'tree-revealed');
       workbench.classList.add('file-preview-only');
       setWorkbench(false);
+      if (restoreTabFocus && item.kind === 'nocode') document.getElementById('nocodePageNav').focus({ preventScroll: true });
       return;
     }
 
@@ -3550,7 +3661,7 @@ let openingFileWorkspace = false;
     } else {
       renderWorkspaceTabs();
     }
-    if (confirmed) workspaceTabs.querySelector(`[data-workspace-tab="${fullscreenConversationActive ? CONVERSATION_TAB_ID : activeWorkspace}"]`)?.focus();
+    if (restoreTabFocus) workspaceTabs.querySelector(`[data-workspace-tab="${fullscreenConversationActive ? CONVERSATION_TAB_ID : activeWorkspace}"]`)?.focus();
   }
 
   fileCloseCancel.addEventListener('click', () => dismissFileCloseDialog());
@@ -3594,23 +3705,63 @@ let openingFileWorkspace = false;
   }
 
   wbExpandToggle.addEventListener('click', () => setWorkbenchExpanded(!workbenchExpanded));
-  fullscreenChatInput.addEventListener('input', () => {
-    fullscreenChatInput.style.height = 'auto';
-    fullscreenChatInput.style.height = `${Math.min(fullscreenChatInput.scrollHeight, 112)}px`;
-    fullscreenChatSend.disabled = !fullscreenChatInput.value.trim() && !artifactSelection?.entries().length;
+  function activeFullscreenInput() {
+    return fullscreenSiteInput.hidden ? fullscreenChatInput : fullscreenSiteInput;
+  }
+  function refreshFullscreenInput() {
+    const input = activeFullscreenInput();
+    const website = input === fullscreenSiteInput;
+    const file = website ? null : currentFileWorkspace();
+    const refs = website
+      ? siteComposer?.references || []
+      : artifactSelection?.entries(taskForArtifact(file?.chain) || activeConversationTask) || [];
+    let count = 0;
+    if (website) count = refs.length;
+    else if (file?.node?.preview?.kind === 'html') {
+      count = refs.filter(ref => ref.kind === 'html-title' || ref.kind === 'html-region').length;
+    }
+    const label = count ? `${count}条批注` : '';
+    if (fullscreenAnnotationCount.textContent !== label) fullscreenAnnotationCount.textContent = label;
+    fullscreenAnnotationCount.hidden = !count;
+    fullscreenAnnotationCount.setAttribute('aria-controls', website ? 'fullscreenSiteReferences' : 'fullscreenReferences');
+    if (!count) fullscreenAnnotationCount.setAttribute('aria-expanded', 'false');
+    input.style.height = 'auto';
+    input.style.height = `${Math.min(input.scrollHeight, 112)}px`;
+    const hasReferences = refs.length && (!website || homeGoalTag.hidden);
+    fullscreenChatSend.disabled = !input.value.trim() && !hasReferences;
+  }
+  fullscreenAnnotationCount.addEventListener('click', () => {
+    const open = fullscreenAnnotationCount.getAttribute('aria-expanded') === 'true';
+    fullscreenAnnotationCount.setAttribute('aria-expanded', String(!open));
   });
-  fullscreenChatInput.addEventListener('keydown', (e) => {
+  fullscreenChatInput.addEventListener('input', refreshFullscreenInput);
+  fullscreenSiteInput.addEventListener('input', () => {
+    prompt.value = fullscreenSiteInput.value;
+    prompt.dispatchEvent(new Event('input', { bubbles: true }));
+    refreshFullscreenInput();
+  });
+  function sendFullscreenRequest() {
+    if (fullscreenSiteInput.hidden) return sendFullscreenFileRequest();
+    if (!fullscreenSiteInput.value.trim() && !siteComposer?.references.length) return;
+    submit();
+    fullscreenSiteInput.value = prompt.value;
+    refreshFullscreenInput();
+    fullscreenSiteInput.focus();
+  }
+  fullscreenChat.addEventListener('keydown', (e) => {
+    if (e.target !== activeFullscreenInput()) return;
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
     e.preventDefault();
-    sendFullscreenFileRequest();
+    sendFullscreenRequest();
   });
-  fullscreenChatSend.addEventListener('click', sendFullscreenFileRequest);
+  fullscreenChatSend.addEventListener('click', sendFullscreenRequest);
   fullscreenChatAttach.addEventListener('click', () => {
-    const node = currentFileWorkspace()?.node;
-    if (node) {
-      fullscreenChatInput.value = `${fullscreenChatInput.value.trimEnd()}${fullscreenChatInput.value ? ' ' : ''}@${node.name} `;
-      fullscreenChatInput.dispatchEvent(new Event('input', { bubbles: true }));
-      fullscreenChatInput.focus();
+    const input = activeFullscreenInput();
+    const target = input === fullscreenSiteInput ? siteComposer.item : currentFileWorkspace()?.node;
+    if (target) {
+      input.value = `${input.value.trimEnd()}${input.value ? ' ' : ''}@${target.name} `;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.focus();
     }
   });
 summaryPopover.addEventListener('click', event => {
@@ -3883,9 +4034,10 @@ renderToolFolderPicker();
 }
 
 /* 文件树右键菜单挂到 body，避免被目录面板的 overflow 裁切。 */
+const artifactShareIcon = toolFileShare.querySelector('.artifact-share-icon').outerHTML;
 const TREE_CONTEXT_ITEMS = [
 { act: 'modify', label: '对话修改', svg: '<path d="M4 18.5V21h2.5L18.9 8.6a2.1 2.1 0 0 0-3-3L3.5 18Z"/><path d="m13.8 7.7 3 3"/>' },
-{ act: 'share', label: '分享产物', svg: '<path d="M12 16V3m-4 4 4-4 4 4"/><path d="M4 13v5a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-5"/>' },
+{ act: 'share', label: '分享产物', icon: artifactShareIcon },
 { act: 'template', label: '存为模版', svg: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8m-8 4h8"/>' },
 { act: 'chat', label: '添加到对话', svg: '<path d="M12 3C7 3 3 6.8 3 11.5c0 1.5.42 2.92 1.15 4.15L3.57 19q-.27 1.55 1.16 1.13l3.97-.71c1.04.38 2.15.58 3.3.58 5 0 9-3.8 9-8.5S17 3 12 3Z"/><path d="M12 8.5v6M9 11.5h6"/>' },
 { act: 'copy-path', label: '复制路径', divider: true, svg: '<path d="M3 15.5V5.8A2.8 2.8 0 0 1 5.8 3h8.4A2.8 2.8 0 0 1 17 5.8V6M3 15.5A2.5 2.5 0 0 0 5.5 18H8"/><rect x="8" y="9" width="13" height="12" rx="3"/>' },
@@ -3900,7 +4052,8 @@ treeContextMenu.setAttribute('role', 'menu');
 treeContextMenu.hidden = true;
 treeContextMenu.innerHTML = TREE_CONTEXT_ITEMS.map((item) =>
 `<button class="row-menu-item" type="button" role="menuitem" data-tree-context-act="${item.act}"${item.divider ? ' data-divider' : ''}>` +
-`<svg viewBox="0 0 24 24" class="ic">${item.svg}</svg><span>${item.label}</span></button>`
+(item.icon || `<svg viewBox="0 0 24 24" class="ic">${item.svg}</svg>`) +
+`<span>${item.label}</span></button>`
 ).join('');
 document.body.appendChild(treeContextMenu);
 
@@ -3952,7 +4105,7 @@ console.warn('[CatPaw] 无法复制文件路径：', error);
 function appendFileToConversation(node) {
 const value = `@${node.name} `;
 let input = prompt;
-if (!fullscreenChat.hidden) input = fullscreenChatInput;
+if (!fullscreenChat.hidden) input = activeFullscreenInput();
 else if (!conversationPage.hidden) input = conversationPrompt;
 if (input === conversationPrompt) conversationFileMentions.add(value.trimEnd());
 input.value = `${input.value}${input.value && !/\s$/.test(input.value) ? ' ' : ''}${value}`;
@@ -3985,6 +4138,16 @@ const preview = node.preview;
 
   function currentFileWorkspace() {
     return openWorkspaces.find((workspace) => workspace.id === activeWorkspace && workspace.kind === 'file');
+  }
+
+  function savePreviewHtml(hit, preview) {
+    const doc = hit.textNode.ownerDocument;
+    if (doc !== hit.host.querySelector('iframe')?.contentDocument) return;
+    // Keep the surrounding document, including its doctype and comments.
+    const serializer = new XMLSerializer();
+    preview.html = Array.from(doc.childNodes, node =>
+      node === doc.documentElement ? node.outerHTML : serializer.serializeToString(node)
+    ).join('');
   }
 
   function supportsRenderedPreview(node) {
@@ -4068,7 +4231,7 @@ const preview = node.preview;
     const editing = canToggleMode && item.previewMode === 'source';
     toolFileHtmlCrop.hidden = editing || item.node?.preview?.kind !== 'html';
     toolFileModeToggle.hidden = historyMode || !canToggleMode || editing;
-    toolFileModeToggle.textContent = '编辑代码';
+    toolFileModeToggle.textContent = item.node?.preview?.kind === 'html' ? '编辑' : '编辑代码';
     toolFileEditSave.hidden = !editing;
     toolFileEditDiscard.hidden = !editing;
     toolFileEditSave.disabled = !editing;
@@ -4077,7 +4240,13 @@ const preview = node.preview;
     toolFileShare.hidden = editing || !isArtifactNode(item.node);
     setFileActionsMenu(false);
     activeFilePath = treeVisible ? item.path || null : null;
-    toolFilePreviewTitle.textContent = item.node ? item.node.name + (item.node.artifactVersion ? ` · 第 ${item.node.artifactVersion} 版` : '') : '选择文件';
+    const previewTitle = item.node ? item.node.name + (item.node.artifactVersion ? ` · 第 ${item.node.artifactVersion} 版` : '') : '选择文件';
+    if (item.node?.preview?.kind === 'html') {
+      // Keep edits to the annotated filename local to this rendered preview.
+      const label = document.createElement('span');
+      label.textContent = previewTitle;
+      toolFilePreviewTitle.replaceChildren(label);
+    } else toolFilePreviewTitle.textContent = previewTitle;
     const historyToggle = document.getElementById('toolFileHistoryToggle');
     historyToggle.hidden = item.node?.name !== '门店履约异常明细.xlsx';
     historyToggle.textContent = historyMode ? '返回文件预览' : '版本记录';
@@ -4099,6 +4268,7 @@ const preview = node.preview;
     }
     toolFilePreviewBody.scrollTop = 0;
     renderToolTree();
+    syncAnnotationMarkers();
   }
 
   function openFileWorkspace(node, chain, options) {
@@ -4206,12 +4376,37 @@ const preview = node.preview;
     return [...conversationExamples].find(([, example]) => example.folderId === chain?.[0]?.id && example.files.includes(name))?.[0] || null;
   }
 
+  function ensureArtifactConversation(task) {
+    if (!task || (!conversationPage.hidden && activeConversationTask === task)) return;
+    const item = currentFileWorkspace();
+    const expanded = workbenchExpanded;
+    const scrollTop = toolFilePreviewBody.scrollTop;
+    setConversationOpen(true, task);
+    if (item?.node) openArtifactPreview(item.node,item.chain);
+    if (expanded) setWorkbenchExpanded(true);
+    toolFilePreviewBody.scrollTop = scrollTop;
+  }
+
+  function sendFileAnnotation(ref) {
+    if (!ref.task) {
+      window.alert('此文件尚未关联到任务对话，批注已保留。');
+      return false;
+    }
+    ensureArtifactConversation(ref.task);
+    deliverConversationMessage({
+      text: ref.comment,
+      attachments: [],
+      references: [{...ref, comment: ''}]
+    });
+    return true;
+  }
+
   function sendFullscreenFileRequest() {
     const text = fullscreenChatInput.value.trim();
     const item = currentFileWorkspace();
-    const references = artifactSelection?.entries().slice() || [];
+    const task = taskForArtifact(item?.chain);
+    const references = artifactSelection?.entries(task || activeConversationTask).slice() || [];
     if ((!text && !references.length) || !item?.node) return;
-    const task = taskForArtifact(item.chain);
     if (!task) {
       window.alert('此文件尚未关联到示例任务，无法发送到任务对话。输入内容已保留。');
       return;
@@ -4227,7 +4422,7 @@ const preview = node.preview;
     const message = { text: text.startsWith(reference) ? text.slice(reference.length).trim() : text,
       attachments: references.length ? [] : [{ node: item.node, chain: item.chain }], references };
     beginConversationTurn(message);
-    artifactSelection?.clear();
+    artifactSelection?.clear(task);
     fullscreenChatInput.value = '';
     fullscreenChatInput.dispatchEvent(new Event('input', { bubbles: true }));
     fullscreenChatInput.focus();
@@ -7380,7 +7575,7 @@ const mainView = document.querySelector('.main');
     },
     share: {
       label: '分享',
-      icon: '<img class="ic conversation-artifact-share-icon" src="assets/artifact-share-figma.svg" alt="">',
+      icon: artifactShareIcon,
       run: shareArtifact,
     },
   };
@@ -8244,6 +8439,7 @@ const mainView = document.querySelector('.main');
     artifactSelection?.taskChanged();
     mainView.classList.toggle('conversation-open', open);
     conversationPage.hidden = !open;
+    syncSiteComposer();
     syncBackgroundAgentDemo(open, task);
     window.CatPawWidgetCases?.syncControls();
     syncExpertForContext();
@@ -8592,36 +8788,40 @@ function beginConversationTurn(message) {
       attachments: [...files],
       references: artifactSelection?.entries().slice() || [],
     };
-  if (activeConversationTask === conversationTask && resumeConversationStageWithMessage(message)) {
-    showConversationFeedback('已按补充要求继续');
-  } else if (activeConversationTask === interventionTask && queueDemo.resume(message)) {
-    showConversationFeedback('已按补充要求继续');
-  } else if (activeConversationTask === interventionTask && queueDemo.enqueue(message)) {
-    showConversationFeedback('已加入待发送队列');
-  } else if (browserTasks.has(activeConversationTask) && browserControlDemo.acceptsQueuedMessages && browserQueues.get(activeConversationTask).enqueue(message)) {
-    showConversationFeedback('已加入待发送队列');
-  } else if (awaitingDemoPrompt(activeConversationTask)) {
-    startedConversationDemos.add(activeConversationTask);
-    conversationThread.insertAdjacentHTML('beforeend',
-      renderConversationTurnTime(new Date()) + renderUserMessage(message.text, message.attachments, false, message.references) +
-      `<div class="conversation-message assistant-message"><div class="assistant-content">${renderConversationStage(!reducedMotion.matches)}</div></div>`);
-    renderConversationTurnNav();
-    syncStageDemoControls();
-    if (reducedMotion.matches) scheduleStageAutoAdvance(conversationThread.querySelector('.conversation-stage-demo'));
-    requestAnimationFrame(() => {
-      const sentMessage = Array.from(conversationThread.querySelectorAll('.user-message')).at(-1);
-      if (!sentMessage) return;
-      conversationScroll.scrollTop += sentMessage.getBoundingClientRect().top - conversationScroll.getBoundingClientRect().top - 12;
-    });
-  } else {
-    beginConversationTurn(message);
-  }
+    deliverConversationMessage(message);
     conversationPrompt.value = '';
     artifactSelection?.clear();
     clearSkillTags(conversationPrompt);
     clearLibraryFileCards(conversationPrompt);
-  resizeConversationPrompt();
-}
+    resizeConversationPrompt();
+  }
+
+  function deliverConversationMessage(message) {
+    if (activeConversationTask === conversationTask && resumeConversationStageWithMessage(message)) {
+      showConversationFeedback('已按补充要求继续');
+    } else if (activeConversationTask === interventionTask && queueDemo.resume(message)) {
+      showConversationFeedback('已按补充要求继续');
+    } else if (activeConversationTask === interventionTask && queueDemo.enqueue(message)) {
+      showConversationFeedback('已加入待发送队列');
+    } else if (browserTasks.has(activeConversationTask) && browserControlDemo.acceptsQueuedMessages && browserQueues.get(activeConversationTask).enqueue(message)) {
+      showConversationFeedback('已加入待发送队列');
+    } else if (awaitingDemoPrompt(activeConversationTask)) {
+      startedConversationDemos.add(activeConversationTask);
+      conversationThread.insertAdjacentHTML('beforeend',
+        renderConversationTurnTime(new Date()) + renderUserMessage(message.text, message.attachments, false, message.references) +
+        `<div class="conversation-message assistant-message"><div class="assistant-content">${renderConversationStage(!reducedMotion.matches)}</div></div>`);
+      renderConversationTurnNav();
+      syncStageDemoControls();
+      if (reducedMotion.matches) scheduleStageAutoAdvance(conversationThread.querySelector('.conversation-stage-demo'));
+      requestAnimationFrame(() => {
+        const sentMessage = Array.from(conversationThread.querySelectorAll('.user-message')).at(-1);
+        if (!sentMessage) return;
+        conversationScroll.scrollTop += sentMessage.getBoundingClientRect().top - conversationScroll.getBoundingClientRect().top - 12;
+      });
+    } else {
+      beginConversationTurn(message);
+    }
+  }
 
   conversationExamples.forEach((example, task) => {
     task.addEventListener('click', (e) => {
@@ -8645,6 +8845,7 @@ function beginConversationTurn(message) {
   });
   function returnHome(event) {
     event.preventDefault();
+    if (siteComposer?.item) setWorkbench(false);
     setScheduledPageMode(false);
     setConversationOpen(false);
   }
@@ -8661,6 +8862,7 @@ function beginConversationTurn(message) {
   });
   newTaskNav.addEventListener('click', (e) => {
     e.preventDefault();
+    if (siteComposer?.item) setWorkbench(false);
     if (addMenuPage === 'knowledge') closeAddMenu();
     clearKnowledgeSelection(prompt);
     clearKnowledgeSelection(conversationPrompt);
@@ -10151,7 +10353,8 @@ function beginConversationTurn(message) {
   function setGoalMode(input, enabled) {
     const tag = input === conversationPrompt ? conversationGoalTag : homeGoalTag;
     tag.hidden = !enabled;
-    input.placeholder = enabled ? '描述具体的技术目标、约束与验收口径' : input === conversationPrompt ? '继续对话' : '描述你的需求，输出专业结果';
+    const regularPlaceholder = input === conversationPrompt ? '继续对话' : siteComposer?.item ? '输入更改的内容' : '描述你的需求，输出专业结果';
+    input.placeholder = enabled ? '描述具体的技术目标、约束与验收口径' : regularPlaceholder;
     if (input === prompt) {
       promptChip.hidden = enabled || !promptGuide;
       syncComposerTags(input);
@@ -10474,22 +10677,26 @@ function beginConversationTurn(message) {
 
   artifactSelection = window.ArtifactEditingDemo.create({
     root:toolFilePreviewBody,
+    htmlTitle:toolFilePreviewTitle,
+    htmlHover:document.getElementById('htmlAnnotationHover'),
     pptCropButton:toolFilePptCrop,
     htmlCropButton:toolFileHtmlCrop,
     wordCropButton:toolFileWordComment,
     getWorkspace:currentFileWorkspace,
     getTask:()=>activeConversationTask,
     taskForArtifact,
-    ensureTask:task=>{
-      if(task && (conversationPage.hidden || activeConversationTask!==task)) {
-        const item=currentFileWorkspace(), expanded=workbenchExpanded;
-        setConversationOpen(true,task);
-        if(item?.node) openArtifactPreview(item.node,item.chain);
-        if(expanded) setWorkbenchExpanded(true);
-      }
+    ensureTask:ensureArtifactConversation,
+    onSend:sendFileAnnotation,
+    captureAnnotationAnchor:annotationMarkers.capture,
+    shouldStageWebAnnotation:ref => !fullscreenChat.hidden && !fullscreenChatInput.hidden && currentFileWorkspace()?.node === ref.node,
+    onTextEdit(hit, ref) {
+      if (ref.node?.preview?.kind === 'html') savePreviewHtml(hit, ref.node.preview);
     },
     renderWorkspace:renderToolFileWorkspace,
-    referencesChanged:()=>fullscreenChatInput.dispatchEvent(new Event('input', {bubbles:true})),
+    referencesChanged() {
+      refreshFullscreenInput();
+      syncAnnotationMarkers();
+    },
     focusComposer:()=>{
       const item=currentFileWorkspace();
       const owner=taskForArtifact(item?.chain);
@@ -11344,9 +11551,93 @@ function beginConversationTurn(message) {
     },
   });
   // Fifth rail entry: NoCode websites and applications.
+  siteComposer = window.CatPawNoCodeComposer?.create({
+    prompt,
+    fullscreenInput: fullscreenSiteInput,
+    referencesChanged:syncAnnotationMarkers,
+    renderReference: ref => artifactSelection.renderDraftCard(ref),
+    locateReference(ref) {
+      const workspace = openWorkspaces.find(item => item.id === activeWorkspace);
+      if (workspace?.kind !== 'nocode') return;
+      const page = workspace.pane.querySelector('[data-tool="page"]');
+      if (page.getAttribute('aria-pressed') !== 'true') page.click();
+      artifactSelection.locateSite(workspace.pane.querySelector('.nocode-editor-screen'), ref);
+    },
+    syncTags: () => syncComposerTags(prompt),
+    refresh() {
+      autoResize();
+      refreshSendState();
+      if (!fullscreenChat.hidden) refreshFullscreenInput();
+    },
+  });
+  function openSiteEditor(site) {
+    showSidebarPage(null);
+    let workspace = openWorkspaces.find(item => item.kind === 'nocode' && item.site.id === site.id);
+    if (!workspace) {
+      openWorkspaces = openWorkspaces.filter(item => !(item.kind === 'file' && item.implicit && !item.node));
+      const pane = document.createElement('section');
+      workspace = { id: `nocode-${++workspaceSeq}`, kind: 'nocode', pane };
+      pane.className = 'wb-pane nocode-workspace-pane';
+      pane.dataset.pane = 'nocode';
+      pane.dataset.workspaceId = workspace.id;
+      workbench.append(pane);
+      openWorkspaces.push(workspace);
+    }
+    if (!workspace.site || workspace.title !== site.name || workspace.site.html !== site.html || workspace.site.thumbnail !== site.thumbnail) {
+      workspace.dispose?.();
+      workspace.title = site.name;
+      workspace.site = site;
+      workspace.pane.setAttribute('aria-label', `网站编辑器：${site.name}`);
+      workspace.dispose = window.CatPawNoCodeEditor.mount(workspace.pane, site, {
+        onAnnotate(button, host) {
+          artifactSelection.toggleSite({
+            button, host, fileName: site.name,
+            onTextEdit(hit) {
+              if (typeof site.html === 'string') savePreviewHtml(hit, site);
+              else window.CatPawNoCodeEditor.saveStarterText(site, host, hit.textNode);
+              appsPage.saveSiteContent(site);
+            },
+            onStage: ref => siteComposer.addReference(ref),
+            refreshDraftPreview(ref) {
+              if (siteComposer.references.includes(ref)) siteComposer.renderReferences();
+            },
+            onSend(ref) {
+              if (siteComposer.item !== site) return false;
+              if (!fullscreenChat.hidden && !fullscreenSiteInput.hidden) {
+                siteComposer.addReference(ref);
+                fullscreenSiteInput.focus({preventScroll:true});
+                return true;
+              }
+              submitPrototypeRequest({ site, text: ref.comment, references: [ref] });
+              const toolbar = button.closest('.nocode-editor-toolbar');
+              toolbar.querySelector('.nocode-feedback')?.remove();
+              const status = document.createElement('span');
+              status.className = 'nocode-feedback';
+              status.setAttribute('role', 'status');
+              toolbar.append(status);
+              status.textContent = '批注已发送';
+              setTimeout(() => status.remove(), 2500);
+              button.focus({preventScroll:true});
+              return true;
+            },
+          });
+        },
+        onCancelAnnotation(host) { artifactSelection.cancelSite(host); },
+        onViewChange:syncAnnotationMarkers,
+      });
+    }
+    document.getElementById('homeNav').setAttribute('aria-current', 'page');
+    fileTreeVisible = false;
+    workspace.sidebarCollapsed = true;
+    activateWorkspace(workspace.id);
+    workbenchExpanded = true;
+    setRightPanel('tools');
+    workspaceTabs.querySelector(`[data-workspace-tab="${workspace.id}"]`)?.focus({ preventScroll: true });
+  }
   const appsPage = window.CatPawNoCodePage?.create({
     host:win,
     onOpen() { enterSidebarPage(appsPage); },
+    onEdit: openSiteEditor,
     onCreate() {
       document.getElementById('homeNav').click();
       prompt.value='帮我创建一个网站或应用，';

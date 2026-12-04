@@ -1,0 +1,60 @@
+.main:has(.nocode-composer-active) {
+  padding-inline: var(--space-4);
+}
+
+.hero:has(.nocode-composer-active) {
+  --home-composer-width: min(100%, 828px);
+}
+
+.nocode-composer-active {
+  --nocode-composer-cover-width: clamp(48px, 18cqi, 92px);
+}
+
+.nocode-composer-thumbnail {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-start: var(--space-3);
+  width: var(--nocode-composer-cover-width);
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid var(--gray-5);
+  border-radius: var(--radius-sm);
+  background: var(--gray-3);
+}
+
+.nocode-composer-active .prompt-entry {
+  margin-inline-start: calc(var(--nocode-composer-cover-width) + var(--space-2));
+}
+
+.nocode-composer-label {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  color: var(--accent-blue);
+  font: var(--weight-body) var(--type-md) / 20px var(--font);
+  white-space: nowrap;
+  cursor: text;
+}
+
+.nocode-composer-label .ic {
+  width: 16px;
+  height: 16px;
+}
+
+.nocode-composer-active .prompt-hint {
+  display: none;
+}
+
+.hero .nocode-composer-active .prompt::placeholder {
+  color: var(--text-4);
+}
+
+.fullscreen-chat:has(#fullscreenSiteInput:not([hidden])):not(:has(.fullscreen-annotation-count:not([hidden]))) {
+  border-radius: var(--radius-pill);
+}
+
+.fullscreen-chat:has(#fullscreenSiteInput:not([hidden])) #fullscreenReferences {
+  display: none;
+}
