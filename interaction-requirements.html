@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>交互需求记录 · CatPaw Desktop</title>
+  <link rel="icon" href="assets/logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="catpaw-primary-button.css">
+  <link rel="stylesheet" href="interaction-requirements/pages.css">
+  <style>
+    main {
+      width: min(960px, calc(100% - 64px));
+      margin: clamp(32px, 5vw, 72px) auto 64px;
+    }
+    .cover {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 8px;
+      min-height: 184px;
+      aspect-ratio: 4;
+      overflow: hidden;
+      padding: clamp(20px, 3vw, 36px) clamp(24px, 4vw, 48px);
+      border-radius: var(--radius-lg);
+      background: #225530;
+      color: white;
+    }
+    .cover img, .cover::after {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+    .cover img { object-fit: cover; object-position: 50% 45%; }
+    .cover::after {
+      content: "";
+      background: linear-gradient(15deg, rgb(6 34 17 / 78%), transparent 65%);
+    }
+    .brand { font-size: 16px; font-weight: 550; line-height: 22px; }
+    .cover h1 {
+      font-size: clamp(32px, 4.4vw, 52px);
+      line-height: 1.18;
+      letter-spacing: -.035em;
+      font-weight: 600;
+    }
+    .dialog-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+    .list-heading {
+      display: grid;
+      grid-template-columns: 1fr minmax(0, 224px) auto;
+      align-items: center;
+      gap: var(--space-3);
+      margin: clamp(32px, 4vw, 48px) 0 var(--space-5);
+    }
+    .requirement-search {
+      width: 100%;
+      min-width: 0;
+      height: 32px;
+      padding: 0 10px 0 34px;
+      border: 1px solid var(--ds-border-3);
+      border-radius: var(--radius-sm);
+      color: var(--ds-text-2);
+      background: var(--ds-background-2) url("assets/figma-task-search.svg") 10px center / 16px no-repeat;
+    }
+    .requirement-search::placeholder { color: var(--ds-text-4); }
+    .requirement-search:focus { border-color: var(--ds-text-3); outline: none; }
+    .list-heading h2, dialog h2 { font-size: var(--type-title); line-height: var(--line-title); }
+    .list-heading h2 { display: flex; align-items: baseline; gap: var(--space-2); }
+    .count { color: var(--ds-text-4); font-size: var(--type-md); font-weight: 400; }
+    .plus { font: 20px/16px var(--font); width: 16px; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    col.status-col { width: 20%; }
+    col.date-col { width: 18%; }
+    th, td { text-align: start; padding-inline-end: 12px; }
+    thead th {
+      padding-block: 0 12px;
+      color: var(--ds-text-4);
+      font-size: var(--type-sm);
+      font-weight: 400;
+    }
+    thead, tbody tr { border-bottom: 1px solid var(--ds-border-3); }
+    td { padding-block: 16px; vertical-align: middle; }
+    th:last-child, td:last-child { text-align: end; padding-inline-end: 0; }
+    td time { color: var(--ds-text-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+    .record-name {
+      display: block;
+      max-width: 100%;
+      padding: 4px 0;
+      border: 0;
+      background: transparent;
+      color: var(--ds-text-2);
+      font-size: var(--type-lg);
+      text-align: start;
+      overflow-wrap: anywhere;
+      cursor: pointer;
+    }
+    .record-name:hover { text-decoration: underline; text-underline-offset: 4px; }
+    a.record-name { text-decoration-color: var(--ds-border-4); text-underline-offset: 4px; }
+    .record-name:focus-visible, .status:focus-visible, input:focus-visible {
+      outline: 2px solid var(--ds-text-3);
+      outline-offset: 3px;
+    }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      border: 0;
+      cursor: pointer;
+      background: var(--ds-fill-2);
+      color: var(--ds-text-3);
+      font-size: var(--type-sm);
+      line-height: var(--line-sm);
+      white-space: nowrap;
+    }
+    .status::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+    .status[data-state="active"] { background: var(--ds-link-1); color: var(--ds-link-6); }
+    .status[data-state="ready"] { background: var(--ds-primary-1); color: var(--ds-success-6); }
+    .empty { padding: 40px 0; text-align: center; color: var(--ds-text-4); }
+    dialog {
+      width: min(416px, calc(100% - 32px));
+      max-height: calc(100dvh - 32px);
+      padding: var(--space-5);
+      border: 1px solid var(--ds-border-3);
+      border-radius: var(--radius-lg);
+      background: var(--ds-background-2);
+      color: var(--ds-text-2);
+      box-shadow: var(--soft-shadow);
+    }
+    dialog::backdrop { background: rgb(0 0 0 / 28%); }
+    .editor-field { margin-top: 20px; border: 0; min-width: 0; }
+    .editor-field > label, legend { display: block; margin-bottom: var(--space-2); }
+    .editor-field > input {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid var(--ds-border-4);
+      border-radius: var(--radius-sm);
+      background: var(--ds-background-2);
+      color: inherit;
+    }
+    .editor-field > input:focus { border-color: var(--ds-text-3); outline: none; }
+    .radios { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+    .radios label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .radios input { accent-color: var(--ds-fill-10); }
+    .hint, .error { margin-top: var(--space-4); font-size: var(--type-sm); color: var(--ds-text-4); }
+    .error { color: var(--ds-danger-6); }
+    .dialog-footer { justify-content: flex-end; margin-top: var(--space-5); gap: var(--space-2); }
+    .dialog-footer .remove { margin-inline-end: auto; color: var(--ds-danger-6); }
+    @media (max-width: 600px) {
+      main { width: calc(100% - 40px); margin-block: 24px 40px; }
+      .cover { min-height: 0; aspect-ratio: 2.55; padding: 16px 20px; border-radius: var(--radius-md); }
+      .brand { font-size: 14px; }
+      .list-heading { margin-block: 28px 20px; grid-template-columns: minmax(0, 1fr) auto; }
+      .list-heading h2 { grid-column: 1 / -1; }
+      col.status-col { width: 80px; }
+      col.date-col { width: 78px; }
+      td, th { padding-inline-end: 8px; }
+      td time { font-size: var(--type-sm); }
+      .record-name { font-size: var(--type-md); }
+    }
+    @media (forced-colors: active) {
+      .editor-field > input:focus, .requirement-search:focus { outline: 2px solid Highlight; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="cover">
+      <img src="assets/demo-wallpaper-emerald-valley.jpg" alt="">
+      <p class="brand" lang="en">CatPaw Desktop</p>
+      <h1>交互需求记录</h1>
+    </header>
+    <section aria-labelledby="list-title">
+      <div class="list-heading">
+        <h2 id="list-title">需求列表 <span class="count" id="count" aria-live="polite" aria-atomic="true"></span></h2>
+        <input type="search" id="requirement-search" class="requirement-search" placeholder="搜索需求名称" aria-label="搜索需求名称" aria-controls="records">
+        <button type="button" id="add" aria-haspopup="dialog" class="catpaw-primary-regular catpaw-toolbar-create"><span class="plus" aria-hidden="true">+</span>新增需求</button>
+      </div>
+      <table aria-labelledby="list-title">
+        <colgroup><col><col class="status-col"><col class="date-col"></colgroup>
+        <thead><tr><th scope="col">名称</th><th scope="col">状态</th><th scope="col">时间</th></tr></thead>
+        <tbody id="records"></tbody>
+      </table>
+      <p class="empty" id="empty" hidden>暂无需求记录</p>
+    </section>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="record-form">
+      <h2 id="editor-title">新增需求</h2>
+      <div class="editor-field">
+        <label for="record-name">名称</label>
+        <input id="record-name" name="title" maxlength="180" required autofocus>
+      </div>
+      <fieldset class="editor-field">
+        <legend>状态</legend>
+        <div class="radios">
+          <label><input type="radio" name="state" value="pending" checked>待处理</label>
+          <label><input type="radio" name="state" value="active">制作中</label>
+          <label><input type="radio" name="state" value="ready">已有原型</label>
+        </div>
+      </fieldset>
+      <div class="editor-field">
+        <label for="record-date">时间</label>
+        <input id="record-date" name="date" type="date" min="0001-01-01" max="9999-12-31" required>
+      </div>
+      <p class="hint">记录保存在当前浏览器中。</p>
+      <p class="error" id="error" role="alert" hidden>无法保存更改，请检查浏览器的本地存储权限和可用空间。</p>
+      <div class="dialog-footer">
+        <button type="button" id="remove" class="ds-button ghost remove" hidden>删除</button>
+        <button type="button" id="cancel" class="ds-button">取消</button>
+        <button type="submit" class="catpaw-primary-regular">保存</button>
+      </div>
+    </form>
+  </dialog>
+  <script>
+    const startingRecords = [
+      { id: 'client-library', title: '客户端资料库能力建设', state: 'ready', date: '2026-12-03' },
+      { id: 'annotations', title: '批注能力', state: 'active', date: '2026-12-04' }
+    ];
+    const storagePrefix = 'catpaw.interaction-requirements.v1.';
+    const form = document.querySelector('#record-form');
+    const editor = document.querySelector('#editor');
+    const rows = document.querySelector('#records');
+    const search = document.querySelector('#requirement-search');
+    const empty = document.querySelector('#empty');
+    const add = document.querySelector('#add');
+    const remove = document.querySelector('#remove');
+    const error = document.querySelector('#error');
+    const statusLabels = new Map(Array.from(form.elements.state, radio => [radio.value, radio.parentElement.textContent]));
+    let editingId = null;
+    let records = new Map();
+
+    function loadRecords() {
+      records = new Map(startingRecords.map(record => [record.id, record]));
+      try {
+        for (const key of Object.keys(localStorage)) {
+          if (!key.startsWith(storagePrefix)) continue;
+          const id = key.slice(storagePrefix.length);
+          let record;
+          try { record = JSON.parse(localStorage.getItem(key)); } catch { continue; }
+          if (record === null) records.delete(id);
+          else if (typeof record.title === 'string' && statusLabels.has(record.state) && /^\d{4}-\d{2}-\d{2}$/.test(record.date)) {
+            records.set(id, { ...record, id });
+          }
+        }
+      } catch { /* Keep the prototype records readable when storage is unavailable. */ }
+    }
+
+    function render() {
+      const query = search.value.trim().toLowerCase();
+      const sorted = [...records.values()]
+        .filter(record => record.title.toLowerCase().includes(query))
+        .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'zh-CN'));
+      rows.replaceChildren();
+      for (const record of sorted) {
+        const row = rows.insertRow();
+        const original = startingRecords.find(item => item.id === record.id);
+        const name = document.createElement(original ? 'a' : 'button');
+        if (original) {
+          const detailURL = new URL('interaction-requirements/' + record.id + '.html', location.href);
+          const context = new URLSearchParams();
+          if (record.title !== original.title) context.set('name', record.title);
+          if (query) context.set('q', search.value);
+          detailURL.hash = context.toString();
+          name.href = detailURL.href;
+        } else {
+          name.type = 'button';
+          name.title = '编辑需求';
+          name.setAttribute('aria-haspopup', 'dialog');
+          name.addEventListener('click', () => openEditor(record));
+        }
+        name.className = 'record-name';
+        name.dataset.id = record.id;
+        name.textContent = record.title;
+        row.insertCell().append(name);
+        const status = document.createElement('button');
+        status.type = 'button';
+        status.className = 'status';
+        status.dataset.state = record.state;
+        status.textContent = statusLabels.get(record.state);
+        status.title = '编辑需求';
+        status.setAttribute('aria-label', record.title + '，' + status.textContent + '，编辑需求');
+        status.setAttribute('aria-haspopup', 'dialog');
+        status.addEventListener('click', () => openEditor(record));
+        row.insertCell().append(status);
+        const date = document.createElement('time');
+        date.dateTime = record.date;
+        date.textContent = record.date.replaceAll('-', '.');
+        row.insertCell().append(date);
+      }
+      document.querySelector('#count').textContent = sorted.length;
+      empty.textContent = query ? '未找到匹配的需求' : '暂无需求记录';
+      empty.hidden = sorted.length > 0;
+    }
+
+    function openEditor(record) {
+      editingId = record?.id ?? null;
+      document.querySelector('#editor-title').textContent = record ? '编辑需求' : '新增需求';
+      form.elements.title.value = record?.title ?? '';
+      form.elements.title.setCustomValidity('');
+      form.elements.state.value = record?.state ?? 'pending';
+      form.elements.date.value = record?.date ?? new Date().toLocaleDateString('sv-SE');
+      remove.hidden = !record;
+      error.hidden = true;
+      editor.showModal();
+    }
+
+    function persist(id, record) {
+      try {
+        if (record === null && !startingRecords.some(item => item.id === id)) localStorage.removeItem(storagePrefix + id);
+        else localStorage.setItem(storagePrefix + id, JSON.stringify(record));
+      } catch {
+        error.hidden = false;
+        return;
+      }
+      editor.close();
+      loadRecords();
+      render();
+      const target = [...rows.querySelectorAll('.record-name')].find(name => name.dataset.id === id);
+      (target ?? (search.value.trim() ? search : add)).focus();
+    }
+
+    search.addEventListener('input', render);
+    add.addEventListener('click', () => openEditor());
+    document.querySelector('#cancel').addEventListener('click', () => editor.close());
+    form.elements.title.addEventListener('input', () => form.elements.title.setCustomValidity(''));
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const title = form.elements.title.value.trim();
+      if (!title) {
+        form.elements.title.setCustomValidity('请输入需求名称');
+        form.elements.title.reportValidity();
+        return;
+      }
+      const id = editingId ?? crypto.getRandomValues(new Uint32Array(4)).join('-');
+      persist(id, { title, state: form.elements.state.value, date: form.elements.date.value });
+    });
+    remove.addEventListener('click', () => {
+      if (editingId && confirm('确定删除这条需求吗？')) persist(editingId, null);
+    });
+    window.addEventListener('storage', event => {
+      if (event.key === null || event.key.startsWith(storagePrefix)) {
+        loadRecords();
+        render();
+      }
+    });
+    // History navigation can restore the search field after the initial render.
+    window.addEventListener('pageshow', () => requestAnimationFrame(render));
+    const returnQuery = new URLSearchParams(location.hash.slice(1)).get('q');
+    if (returnQuery !== null) {
+      search.value = returnQuery;
+      history.replaceState(history.state, '', location.href.split('#')[0]);
+    }
+    loadRecords();
+    render();
+  </script>
+</body>
+</html>
