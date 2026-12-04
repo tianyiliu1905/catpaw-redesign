@@ -3,7 +3,7 @@ body {
   color: var(--ds-text-2);
   background: var(--ds-background-2);
 }
-.detail-header-inner, .review-bar-inner, main { width: var(--review-width); margin-inline: auto; }
+.detail-header-inner, .review-background, .review-bar-inner, main { width: var(--review-width); margin-inline: auto; }
 .detail-header-inner { min-height: 68px; }
 .detail-header h1 { font-size: var(--type-title); }
 .prd-link, .prototype-link {
@@ -41,7 +41,7 @@ body :is(button, a, summary):focus-visible {
   outline: 2px solid var(--ds-text-3);
   outline-offset: 3px;
 }
-.chapter {
+.review-background, .chapter {
   display: grid;
   grid-template-columns: clamp(220px, 20vw, 292px) minmax(0, 1fr);
   align-items: start;
@@ -50,7 +50,10 @@ body :is(button, a, summary):focus-visible {
   scroll-margin-top: 54px;
 }
 .chapter + .chapter { border-top: 1px solid var(--ds-border-3); }
-.chapter h2 { font-size: var(--type-title-xl); line-height: var(--line-title-xl); }
+.review-background h2, .chapter h2 { font-size: var(--type-title-xl); line-height: var(--line-title-xl); }
+.background-copy { display: grid; gap: var(--space-2); max-width: 52em; line-height: 1.65; }
+.background-copy p:last-child { color: var(--ds-text-3); font-size: var(--type-md); }
+.background-copy a { color: inherit; text-underline-offset: 3px; }
 .chapter-intro { color: var(--ds-text-3); margin-top: 6px; }
 .requirements { margin-top: 24px; border-top: 1px solid var(--ds-border-3); padding-top: 16px; }
 .requirements dt { margin: 16px 0 4px; color: var(--ds-text-1); font-weight: var(--weight-emphasis); }
@@ -101,7 +104,8 @@ figcaption p { margin-top: 3px; }
 #frame-note { flex: none; padding: 10px 16px; }
 body:has(#frame-dialog[open]) { overflow: hidden; }
 @media (max-width: 900px) {
-  .chapter { grid-template-columns: 1fr; gap: 22px; }
+  .review-background, .chapter { grid-template-columns: 1fr; gap: 22px; }
+  .review-background { gap: var(--space-2); }
   .requirements { margin-top: 16px; }
   .frame-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 }
