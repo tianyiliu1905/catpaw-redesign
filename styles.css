@@ -527,9 +527,10 @@ stroke-width:1.8;
 .sidebar-rail .rail-icon.rail-icon-selected{ display:none; }
 .sidebar-rail .nav-item[aria-current="page"] .rail-icon:not(.rail-icon-selected){ display:none; }
 .sidebar-rail .nav-item[aria-current="page"] .rail-icon-selected{ display:block; }
-.sidebar-rail .nav-item:hover{ background:var(--surface-bg); }
-.sidebar-rail .nav-item[aria-current="page"]:not(:hover){ background:rgba(0,0,0,.05); }
-:root[data-theme="dark"] .sidebar-rail .nav-item[aria-current="page"]:not(:hover){ background:rgba(255,255,255,.12); }
+.sidebar-rail .nav-item:hover{ background:rgba(0,0,0,.035); }
+.sidebar-rail .nav-item[aria-current="page"]{ background:rgba(0,0,0,.05); }
+:root[data-theme="dark"] .sidebar-rail .nav-item:hover{ background:rgba(255,255,255,.07); }
+:root[data-theme="dark"] .sidebar-rail .nav-item[aria-current="page"]{ background:rgba(255,255,255,.12); }
 .sidebar-rail .nav-item:focus-visible,.rail-brand:focus-visible{ outline:2px solid var(--brand-green); outline-offset:2px; }
 .rail-account{ display:grid; place-items:center; width:32px; height:32px; border-radius:50%; background:#3bb96b url("assets/figma-rail-avatar.svg") center / contain no-repeat; color:#fff; font-size:14px; font-weight:var(--weight-body); line-height:1.5; }
 :root[data-theme="dark"] .sidebar-rail .rail-icon{ filter:invert(1); }
