@@ -1,4 +1,33 @@
+.review-background, .chapter {
+  padding-block: clamp(36px, 4.5vw, 64px);
+}
+.chapter { row-gap: 36px; }
+.chapter-intro { margin-top: 10px; }
+.requirements {
+  margin-top: clamp(24px, 2.6vw, 36px);
+  padding-top: 24px;
+}
+.requirements dt { margin-bottom: 8px; }
+.requirements dd + dt { margin-top: clamp(24px, 2.6vw, 36px); }
+.frame-grid {
+  row-gap: clamp(36px, 4.2vw, 60px);
+  column-gap: 24px;
+}
+figcaption { padding-top: 16px; }
+figcaption p { margin-top: 6px; }
 .frame-thumb img { aspect-ratio: auto 1.52; }
+.requirement-note {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
+  color: var(--ds-text-3);
+  background: var(--ds-fill-2);
+  font-size: var(--type-sm);
+  font-weight: 400;
+  line-height: 20px;
+  vertical-align: baseline;
+}
 #frame-dialog { margin: auto; }
 .lightbox-head button:disabled { color: var(--ds-text-4); cursor: default; }
 .lightbox-head button:disabled:hover { background: transparent; }
