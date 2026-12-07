@@ -60,7 +60,7 @@ Also called the **large panel**. Use it to browse, search, and select content or
 
 The sidebar task’s “更多” menu defines the **small panel** for a short list of commands. The sidebar, conversation header, conversation artifact cards, workspace file tree, and Library upload, create, source-filter, and column-visibility menus share its visual styles. See the [menu examples](./catpaw-design-system.html#compact-action-menu) and [shared stylesheet](./catpaw-action-menu.css).
 
-- **Surface.** Start at 156 px wide with 4 px of padding at the top and sides, 0 px at the bottom, a 16 px radius, `--menu-bg`, and `--menu-shadow`. Allow width for longer labels and trailing details. The file-tree and conversation artifact menus start at 180 px.
+- **Surface.** Start at 144 px wide (`--menu-min-width`) with 4 px of padding at the top and sides, 0 px at the bottom, a 12 px radius (`--menu-radius`), `--menu-bg`, and `--menu-shadow`. Allow width for longer labels and trailing details. The file-tree and conversation artifact menus start at 180 px.
 - **Rows.** Use a minimum height of 32 px, 8 px side padding, and an 8 px hover radius. Pair a 14 px icon with a 12/22 px regular label (400) and an 8 px gap. Keep the same weight on hover and keyboard focus. Where actions form groups, use a 0.5 px divider inset 8 px from each row edge. Place “删除” in the final group with its icon and label in `--ds-danger-6`.
 - **Placement.** The sidebar menu opens 4 px below the trigger, aligned to its right edge. In Quick Access, “全部空间” and “设置显示列” each align to their own trigger’s right edge and open 8 px below the shared toolbar row. Flip upward or adjust horizontal alignment to fit the window.
 - **Other applications.** Use this reference for Library file-row actions, workspace tab creation and file-preview actions, NoCode site-card actions, scheduled-task actions, and the PPT text toolbar’s “更多操作”. Library creation rows retain their file-type icons and right-aligned extensions.
@@ -93,6 +93,12 @@ The main area shows the home page (`.hero`) or the active conversation (`.conver
 
 In “烤棠总部资料库”, “开始上传” closes the file picker and opens a collapsible upload panel in the lower-right corner of the Library content area. Use a 420 px panel with 16 px edge insets on desktop. On small screens, fit the available width and clear the theme controls. Show the completed file count in the header, transfer speed over a green progress strip, and bytes transferred and a percentage for each active file. After the files are saved, show “全部上传成功”, the task count and total size. Selecting a completed filename locates it in the headquarters file list.
 
+Library file lists expose a 14 × 14 px checkbox to the left of the file icon on row hover or keyboard focus. An unchecked checkbox has a transparent fill. The 32 px gutter to the left of the first cell participates in row and header hover, including when the pointer enters directly from outside the table. Hovering the table header exposes “选择当前列表全部资料”. Selecting any row keeps all checkboxes visible, and the header shows a mixed state for partial selection. Selection replaces the filters with “已选择 N 项”, “下载”, “移动到”, and “删除”. The count clears selection. Select-all covers the current filtered list, and changing the view or filters clears selection. Batch moves include folder descendants and save together. Batch deletion asks for confirmation and offers undo. Read-only team files disable move and delete. Download stays enabled whenever the list has a selection. Selected folders include their non-deleted descendant files, and duplicate files are downloaded once. Empty folders and unavailable demo originals show feedback when activated.
+
+“移动到” uses a centered folder-browser dialog, up to 560 × 520 px, with a title, close control, clickable breadcrumbs, and scrollable folder rows. Start in the first selected file's current directory. “全部空间” returns to the available writable spaces. Selecting a folder opens it, and the footer stays visible with “取消” and “移动到此处”. Disable confirmation at the shared current location or the space overview. Exclude selected folders and their descendants from destination navigation.
+
+“快速访问”, “我的产物”, and “个人空间” share a filename column width of `clamp(220px, 30cqi, 400px)`, measured against the Library content pane. Their visible metadata columns divide the remaining table width equally after reserving the filename and action columns. Keep the action column at 44 px, or 92 px for cloud outputs. Use a 740 px minimum table width with horizontal scrolling in narrow panes so hiding columns or switching views preserves the shared filename width.
+
 ### Summary
 
 The summary (“摘要”, `.summary-popover`) gathers the current task’s outputs and recently opened items for a quick check of the results. The [workspace](#workspace) provides the full file tree and tools.
@@ -122,9 +128,11 @@ Use the same sizes for Chinese, English, and numerals. Use body-level type for n
 
 Use a **4 px** spacing rhythm and the `--space-1` through `--space-6` scale. Floating menus use the corresponding `--menu-*` padding token for each variant.
 
+Full desktop page headers use a 52 px top inset (`--page-toolbar-inset`) and share a 48 px horizontal gutter (`--page-content-inset`) with their content. Apply these tokens to the Library, Scheduled Tasks, NoCode, and capability marketplace. Keep each page's compact-screen overrides for narrower windows, and align its header and content gutters at every breakpoint.
+
 ### Radius
 
-Choose from `--radius-*` by role, including `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-panel`, and `--radius-window`. Floating menus use `--menu-radius`, currently **16 px**.
+Choose from `--radius-*` by role, including `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-panel`, and `--radius-window`. Floating menus use `--menu-radius`, mapped to `--radius-md` at **12 px**.
 
 ### Shadow
 

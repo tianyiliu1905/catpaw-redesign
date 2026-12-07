@@ -144,7 +144,8 @@
   /* 浮动菜单分为内容型大面板和操作型小面板。 */
   --menu-bg: var(--ds-background-2);
   --menu-text: var(--ds-text-1);
-  --menu-radius: 16px;
+  --menu-radius: var(--radius-md);
+  --menu-min-width: 144px;
   --menu-shadow: 0 0 0 .5px rgba(0,0,0,.07),
                  0 8px 28px rgba(0,0,0,.14),
                  0 2px 6px rgba(0,0,0,.06);
@@ -382,7 +383,7 @@ section#sources ul{padding-inline-start:20px}.source-link{display:inline-block;m
 .menu-specimens figure{margin:0;padding:16px 16px 24px;background:var(--ds-background-3);border:1px solid var(--line);border-radius:14px}
 .menu-specimens figcaption{margin-bottom:20px;color:var(--muted);font-size:13px}
 .menu-specimens :is(.row-menu,.compact-action-menu){width:max-content;max-width:100%;margin-inline:auto}
-.menu-specimens .compact-action-menu{width:160px}
+.menu-specimens .compact-action-menu{width:var(--menu-min-width)}
 .menu-specimens svg.ic{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .menu-specimens .file-extension{margin-inline-start:auto;color:var(--ds-text-5)}
 :root[data-theme=dark] .menu-specimens .upload-file-icon{filter:brightness(0) invert(.85)}
@@ -474,7 +475,7 @@ section#sources ul{padding-inline-start:20px}.source-link{display:inline-block;m
     <div>
       <h3>面板规格</h3>
       <dl>
-        <dt>容器</dt><dd>最小宽 156px，圆角 16px，上方和左右内边距各 4px，下方内边距 0。使用浮层底色与菜单阴影，文件树和产物菜单最小宽 180px。</dd>
+        <dt>容器</dt><dd>最小宽 144px，圆角 12px，上方和左右内边距各 4px，下方内边距 0。使用浮层底色与菜单阴影，文件树和产物菜单最小宽 180px。</dd>
         <dt>菜单项</dt><dd>最小高度 32px，圆角 8px，左右各留 8px。图标 14px，图文间距 8px；文字 12px / 22px，常规字重 400。</dd>
         <dt>分组</dt><dd>分隔线粗 0.5px，距菜单项两侧各 8px。删除操作独立成组，图标和文字均使用危险色。</dd>
         <dt>定位</dt><dd>侧栏菜单距触发器 4px，默认向下展开、右缘对齐；下方空间不足时向上展开。</dd>

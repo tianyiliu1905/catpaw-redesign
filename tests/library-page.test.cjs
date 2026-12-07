@@ -214,10 +214,18 @@ test('team knowledge opens topics from its directory, cites sources, and republi
  h.click(teamControl,{teamTab:'wiki'});
  assert.match(view.innerHTML,/<aside aria-label="主题目录">/);
  assert.match(view.innerHTML,/<h2>营业前准备与检查<\/h2>/);
- h.click(teamControl,{topic:'1'});
+ assert.match(view.innerHTML,/<ul class="wiki-subtopics" aria-label="营业前准备与检查的子主题">/);
+ h.click(teamControl,{topic:'subtopic:team-operations'});
+ assert.match(view.innerHTML,/<h2>开店前检查<\/h2>/);
+ assert.match(view.innerHTML,/data-topic="subtopic:team-operations" aria-current="page"/);
+ assert.match(view.innerHTML,/来源资料（1）.*data-source="team-operations"/s);
+ h.click(teamControl,{topic:'subtopic:team-checklist'});
+ assert.match(view.innerHTML,/<h2>晨会与确认<\/h2>/);
+ assert.match(view.innerHTML,/来源资料（1）.*data-source="team-checklist"/s);
+ h.click(teamControl,{topic:'team-service'});
  assert.match(view.innerHTML,/<h2>巡检与闭店交接<\/h2>/);
  assert.match(view.innerHTML,/wiki-topic-card/);
- h.click(teamControl,{topic:'0'});
+ h.click(teamControl,{topic:'team-operations'});
  assert.match(view.innerHTML,/<h2>营业前准备与检查<\/h2>/);
  assert.match(view.innerHTML,/来源资料（2）/);
  assert.doesNotMatch(view.innerHTML,/知识总览|data-directory/);
@@ -228,6 +236,7 @@ test('team knowledge opens topics from its directory, cites sources, and republi
  assert.match(h.children['.library-feedback'].innerHTML,/无法访问/);
  h.flush();
  assert.match(view.innerHTML,/来源资料（1）/);
+ assert.doesNotMatch(view.innerHTML,/data-topic="subtopic:team-checklist"/);
  assert.doesNotMatch(view.innerHTML,/更新中/);
 });
 test('Quick Access defaults to 最近浏览, excludes unopened files and offers sharing and favorites',()=>{
@@ -317,13 +326,25 @@ test('Create offers four types and saves the confirmed name in the selected spac
 function movePicker(h,id){
  h.click('[data-library-more]',{libraryMore:id});
  h.click('[data-library-action]',{libraryAction:'move'});
+ return moveBrowser(h);
+}
+function moveBrowser(h){
  const dialog=h.nodes.find(node=>node.className?.includes('library-create-dialog'));
  assert.equal(dialog.open,true);
- const options=new Map(Array.from(dialog.innerHTML.matchAll(/name="destination" value="(\d+)" required><span>([^<]*)</g),m=>[m[2],m[1]]));
- return {dialog,options,choose(label){
-  assert.ok(options.has(label),label);
-  const form=dialog.querySelector('form');
-  form.elements={destination:{value:options.get(label)}};
+ const form=dialog.querySelector('form');
+ const navigate=index=>form.onclick({target:{closest:selector=>selector==='[data-move-target]'?{dataset:{moveTarget:String(index)}}:null}});
+ const options=()=>new Map(Array.from(form.querySelector('.library-move-folders').innerHTML.matchAll(/data-move-target="(\d+)" title="([^"]+)"/g),m=>[m[2],m[1]]));
+ navigate(-1);
+ return {dialog,get options(){return options();},browse(label){
+  navigate(-1);
+  let current='';
+  while(current!==label){
+   const next=Array.from(options()).find(([path])=>path===label||label.startsWith(path+' / '));
+   assert.ok(next,label);
+   current=next[0];navigate(next[1]);
+  }
+ },choose(label){
+  this.browse(label);
   form.onsubmit({preventDefault(){}});
  }};
 }
@@ -340,7 +361,8 @@ test('Moving a folder commits its descendants together and excludes its subtree 
  const h=setup(saved);h.api.open();
  const picker=movePicker(h,'move-parent');
  const destination='我的产物 / 云端 / 归档';
- assert.ok(!picker.options.has('个人空间'));
+ picker.browse('个人空间');
+ assert.equal(picker.dialog.querySelector('form').querySelector('[type="submit"]').disabled,true);
  for(const label of picker.options.keys())assert.doesNotMatch(label,/待归档|第一周|门店培训与服务|新店筹备资料库/);
  const store=h.ctx.localStorage,write=store.setItem;
  store.setItem=()=>{throw Error('storage full')};
@@ -428,6 +450,113 @@ test('Quick Access filters tabs by the displayed owning space',()=>{
  tab('viewed');
  assert.match(rows(),/未归档\.md/);
  assert.doesNotMatch(rows(),/个人产物\.md|收到的团队资料\.md|发给好友的资料\.md/);
+});
+
+test('Quick Access combines source, space and tab while preserving the independent Personal Space filter',()=>{
+ const base={section:'personal',content:'',updated:1,visited:2};
+ const files=[
+  {...base,id:'personal-upload',name:'个人上传.md',source:'upload',favorite:true},
+  {...base,id:'team-upload',section:'supply',name:'团队上传.md',source:'upload',sharedWithMe:true},
+  {...base,id:'output',section:'outputs',name:'对话产物.md',conversationTitle:'复盘午市',favorite:true},
+  {...base,id:'personal-chat',name:'对话记录.md',source:'conversation',sharedWithMe:true},
+  {...base,id:'manual',name:'新建文档.md'}
+ ];
+ const h=setup(files);
+ const pick=(filterKey,filterOption)=>h.click('[data-filter-option]',{filterKey,filterOption});
+ const section=librarySection=>h.click('[data-library-section]',{librarySection});
+ const tab=libraryTab=>h.click('[data-library-tab]',{libraryTab});
+ const visible=()=>files.filter(file=>h.children.tbody.innerHTML.includes(`data-library-open="${file.id}"`)).map(file=>file.id);
+ const assertSourceControls=activeFilter=>{
+  assert.equal(h.children['th.library-source'].hidden,activeFilter===null);
+  assert.equal(h.children['[data-column-option="source"]'].hidden,activeFilter===null);
+  for(const filter of ['source','quickSource']){
+   assert.equal(h.children[`[data-library-filter="${filter}"]`].hidden,filter!==activeFilter);
+  }
+ };
+ h.api.open();
+ assertSourceControls('quickSource');
+ assert.match(h.page.innerHTML,/<th[^>]*class="library-source"[^>]*>来源<\/th>/);
+ assert.equal(contextCell(h,'personal-upload','source'),'个人上传');
+ assert.equal(contextCell(h,'output','source'),'来自对话');
+ assert.equal(contextCell(h,'manual','source'),'—');
+ pick('quickSource','upload');pick('space','personal');
+ assert.deepEqual(visible(),['personal-upload']);
+ tab('favorites');assert.deepEqual(visible(),['personal-upload']);
+ tab('shared');assert.deepEqual(visible(),[]);
+ pick('space','supply');assert.deepEqual(visible(),['team-upload']);
+ section('personal');
+ assertSourceControls('source');
+ assert.equal(contextCell(h,'personal-upload','source'),'个人上传');
+ assert.equal(contextCell(h,'personal-chat','source'),'来自对话');
+ assert.equal(contextCell(h,'manual','source'),'—');
+ pick('source','conversation');assert.deepEqual(visible(),['personal-chat']);
+ section('quick');tab('shared');
+ assert.deepEqual(visible(),['team-upload']);
+ pick('space','personal');pick('quickSource','conversation');
+ tab('favorites');assert.deepEqual(visible(),['output']);
+ pick('quickSource','all');tab('viewed');
+ assert.deepEqual(visible(),['personal-upload','output','personal-chat','manual']);
+ section('personal');
+ assert.deepEqual(visible(),['personal-chat']);
+ pick('source','all');assert.deepEqual(visible(),['personal-upload','personal-chat','manual']);
+ section('outputs');
+ assertSourceControls(null);
+ assert.equal(contextCell(h,'output','source'),undefined);
+});
+
+test('Batch deletion preserves selection on failed saves and restores folder descendants with undo',()=>{
+ const h=setup();
+ h.ctx.CSS={escape:value=>value};
+ h.api.open();
+ h.click('[data-library-section]',{librarySection:'personal'});
+ const select=id=>h.page.listeners.change({target:{matches:()=>true,dataset:{librarySelect:id},checked:true}});
+ select('folder-meetings');
+ select('sample-feedback');
+ const toolbar=h.nodes.find(node=>node.className==='library-batch-actions');
+ assert.match(toolbar.innerHTML,/已选择 2 项/);
+ h.click('[data-library-batch]',{libraryBatch:'remove'});
+ const dialog=h.nodes.find(node=>node.className?.includes('library-create-dialog'));
+ const form=dialog.querySelector('form');
+ const storage=h.ctx.localStorage,write=storage.setItem;
+ storage.setItem=()=>{throw Error('storage full')};
+ form.onsubmit({preventDefault(){}});
+ assert.match(form.querySelector('.library-move-error').textContent,/未能保存/);
+ assert.match(toolbar.innerHTML,/已选择 2 项/);
+ assert.equal(dialog.open,true);
+ storage.setItem=write;
+ form.onsubmit({preventDefault(){}});
+ const ids=['folder-meetings','sample-meeting-notes','sample-feedback'];
+ const saved=()=>JSON.parse(storage.getItem('catpaw-library-files'));
+ assert.ok(saved().filter(file=>ids.includes(file.id)).every(file=>file.deleted));
+ h.children['.library-feedback'].querySelector('button').onclick();
+ assert.ok(saved().filter(file=>ids.includes(file.id)).every(file=>!file.deleted));
+});
+
+test('Batch movement preserves a selected folder hierarchy and retries failed saves atomically',()=>{
+ const h=setup();
+ h.ctx.CSS={escape:value=>value};
+ h.api.open();
+ for(const id of ['folder-meetings','sample-meeting-notes','sample-feedback']){
+  h.page.listeners.change({target:{matches:()=>true,dataset:{librarySelect:id},checked:true}});
+ }
+ h.click('[data-library-batch]',{libraryBatch:'move'});
+ const picker=moveBrowser(h);
+ picker.browse('烤棠总部资料库');
+ const dialog=picker.dialog;
+ const form=dialog.querySelector('form');
+ const storage=h.ctx.localStorage,write=storage.setItem,before=storage.getItem('catpaw-library-files');
+ storage.setItem=()=>{throw Error('storage full')};
+ form.onsubmit({preventDefault(){}});
+ assert.equal(storage.getItem('catpaw-library-files'),before);
+ assert.match(form.querySelector('.library-move-error').textContent,/未能保存/);
+ storage.setItem=write;
+ form.onsubmit({preventDefault(){}});
+ const saved=JSON.parse(storage.getItem('catpaw-library-files'));
+ for(const id of ['folder-meetings','sample-meeting-notes','sample-feedback']){
+  assert.equal(saved.find(file=>file.id===id).section,'headquarters');
+ }
+ assert.equal(saved.find(file=>file.id==='sample-meeting-notes').parentId,'folder-meetings');
+ assert.equal(saved.find(file=>file.id==='folder-meetings').parentId,null);
 });
 
 test('Headquarters upload demo commits the selection once and preserves existing files on replay',()=>{

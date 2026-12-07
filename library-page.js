@@ -85,6 +85,10 @@
  const sourceLabels={all:'全部来源',upload:'个人上传',conversation:'来自对话'};
  const spaceLabels={all:'全部空间',personal:sections.personal,...Object.fromEntries(teamSpaces.map(key=>[key,sections[key]]))};
  function ownerSpace(file){return teamSpaces.includes(file.section)?file.section:'personal';}
+ function fileSource(file){
+  if(file.source==='upload'||file.source==='conversation')return file.source;
+  return String(file.conversationTitle||'').trim()?'conversation':null;
+ }
  function filterPicker(key,description,labels){
   const menuId='library-'+key+'-menu';
   return `<div class="library-filter" data-library-filter="${key}" hidden>
@@ -95,7 +99,7 @@
  }
  function columnPicker(){
   const eye='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5Z"/><circle cx="10" cy="10" r="2"/><path class="eye-slash" d="m3 3 14 14"/></svg>';
-  const options=[['space','归属空间'],['location','定位'],['visit','最近浏览时间'],['size','大小']];
+  const options=[['space','归属空间'],['source','来源'],['location','定位'],['visit','最近浏览时间'],['size','大小']];
   return `<details class="library-columns"><summary aria-label="设置显示列" title="设置显示列"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M7 3v14m5-14v14"/></svg></summary>
    <fieldset class="compact-action-menu"><legend class="library-visually-hidden">显示列</legend>${options.map(([key,label])=>`<label class="row-menu-item" data-column-option="${key}"><input type="checkbox" class="library-visually-hidden" data-column="${key}" checked><span>${label}</span>${eye}</label>`).join('')}</fieldset></details>`;
  }
@@ -182,7 +186,7 @@
   ['opening','launch','新店筹备验收清单.md','陈清','2026-11-23T15:00','开业前验收','按区域核验设备、物料和岗位排班，登记负责人并跟进试营业反馈。']
  ].map(([section,key,name,author,stamp,heading,text])=>{
   const content='## '+heading+'\n\n'+text;
-  return {id:'team-'+key,section,name,author,content,size:new Blob([content]).size,updated:Date.parse(stamp),visited:Date.parse(stamp)+20*60000};
+  return {id:'team-'+key,section,name,author,content,source:'upload',size:new Blob([content]).size,updated:Date.parse(stamp),visited:Date.parse(stamp)+20*60000};
  });
  const headquartersExamples={
   'team-operations':[
@@ -207,22 +211,28 @@
  function compileTopics(section,files){
   const documents=files.filter(file=>file.kind!=='folder'&&file.section===section&&!file.deleted);
   const topics=[];
-  function topic(title,group,ids,summary=''){
+  function topic(title,group,ids,summary='',withSubtopics=false){
    const sources=documents.filter(file=>ids.includes(file.id));
    if(!sources.length)return;
-   const paragraphs=sources.map(file=>{
+   const sourceLinks=sources.map(({id,name})=>({id,name}));
+   const children=[];
+   const paragraphs=sources.map((file,index)=>{
     const lines=file.content.split(/\n+/).filter(Boolean);
     const heading=lines[0]?.startsWith('#')?lines.shift().replace(/^#+\s*/, ''):file.name;
     const text=/\.(md|txt)$/i.test(file.name)||file.id==='team-service'?lines.join('\n'):'';
+    if(withSubtopics)children.push({
+     id:'subtopic:'+file.id,title:heading,summary:text,
+     paragraphs:headquartersExamples[file.id]||[],sources:[sourceLinks[index]]
+    });
     return {heading,text};
    });
    if(section==='headquarters'){
     for(const file of sources)paragraphs.push(...(headquartersExamples[file.id]||[]));
    }
-   topics.push({title,group,summary,paragraphs:paragraphs.filter(p=>p.text||paragraphs.length===1),sources:sources.map(({id,name})=>({id,name}))});
+   topics.push({id:ids[0],title,group,summary,paragraphs:paragraphs.filter(p=>p.text||paragraphs.length===1),sources:sourceLinks,children});
   }
   if(section==='headquarters'){
-   topic('营业前准备与检查','门店运营',['team-operations','team-checklist'],'结合运营手册与检查清单，整理门店营业前的准备要求。');
+   topic('营业前准备与检查','门店运营',['team-operations','team-checklist'],'结合运营手册与检查清单，整理门店营业前的准备要求。',true);
    topic('巡检与闭店交接','门店运营',['team-service']);
    topic('门店问题跟进与资料更新','总部协作',['team-handover']);
   }
@@ -270,10 +280,10 @@
     file.conversationTitle=sampleOutputConversations.get(file.id);
    }
   }
-  const state={section:'quick',tab:'viewed',outputStorage:'local',personalSource:'all',quickSpace:'all',query:''};const icon=file=>`<img src="${base+file}" alt="" class="library-control-icon">`;
+  const state={section:'quick',tab:'viewed',outputStorage:'local',personalSource:'all',quickSpace:'all',quickSource:'all',query:''};const icon=file=>`<img src="${base+file}" alt="" class="library-control-icon">`;
   const page=document.createElement('section');page.className='library-page';page.hidden=true;page.setAttribute('aria-label','资料库');host.appendChild(page);
   const nav=document.getElementById('libraryPageNav');
-  page.innerHTML=`<div class="library-nav-track"><div class="library-nav-clip">${navigation}</div></div><div class="library-main"><div class="sidebar-panel-actions library-collapsed-head" hidden>${sidebarButton(false)}${notificationButton}</div><header class="nocode-toolbar"><div class="library-heading-group"><h1 data-library-heading>快速访问</h1><span class="team-access-tag" hidden>仅查看</span></div><div class="library-header-actions"><button type="button" class="team-manage" data-team-manage aria-label="管理" aria-description="前往企业管理后台" data-tooltip="前往企业管理后台" hidden>管理</button><span class="library-toolbar-divider" aria-hidden="true"></span>${searchButton}<button type="button" class="library-new-folder" data-output-folder aria-label="新建文件夹" data-tooltip="新建文件夹" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#folder-plus-glyph"/></svg></button><div class="nocode-tools"><div class="library-upload"><button type="button" class="library-upload-trigger" data-library-upload aria-expanded="false" aria-controls="libraryUploadPanel">${icon('upload.svg')}<span>上传</span></button><div class="compact-action-menu library-upload-panel" id="libraryUploadPanel" hidden><button type="button" class="row-menu-item" data-upload-kind="file">${icon('bd52f.svg')}上传文件</button><button type="button" class="row-menu-item" data-upload-kind="folder"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3l2 2h6a2 2 0 0 1 2 2v1M2 8h14M14 17v-6m-3 3 3-3 3 3"/></svg>上传文件夹</button></div></div><div class="library-create"><button type="button" class="nocode-create" data-library-create aria-expanded="false" aria-controls="libraryCreatePanel">${icon('97bb6.svg')}创建</button><div id="libraryCreatePanel" class="compact-action-menu library-upload-panel library-create-panel" hidden>${Object.entries(createTypes).map(([type,entry])=>`<button type="button" class="row-menu-item" data-create-kind="${type}">${fileIcon({name:entry.ext,kind:type})}<span>${entry.label}</span><small>${entry.ext}</small></button>`).join('')}</div></div></div></div></header><div class="library-scroll"><div class="library-team-view" hidden></div><div class="team-switch quick-switch">${filterPicker('source','筛选资料来源',sourceLabels)}<div class="library-tabs quick-tabs" role="tablist" aria-label="资料库分类">${[['viewed','最近浏览'],['shared','与我共享'],['favorites','我收藏的']].map(([id,name])=>`<button type="button" role="tab" data-library-tab="${id}">${name}</button>`).join('')}</div><div class="library-tabs output-tabs" role="tablist" aria-label="产物位置" hidden><button type="button" role="tab" data-output-storage="local">本地</button><button type="button" role="tab" data-output-storage="cloud">云端</button></div><div class="quick-view-actions">${filterPicker('space','筛选归属空间',spaceLabels)}${columnPicker()}</div></div><table class="library-table"><thead><tr><th scope="col">名称</th><th scope="col" class="library-space">归属空间</th><th scope="col" class="library-location">定位</th>${sortHeader('visited','最近浏览时间')}${sortHeader('size','大小')}<th scope="col"><span class="library-visually-hidden">操作</span></th></tr></thead><tbody></tbody></table><p class="library-empty" hidden></p></div></div><div id="libraryFileMenu" class="library-menu compact-action-menu" role="menu" hidden></div><p class="library-feedback" role="status" hidden></p>`;
+  page.innerHTML=`<div class="library-nav-track"><div class="library-nav-clip">${navigation}</div></div><div class="library-main"><div class="sidebar-panel-actions library-collapsed-head" hidden>${sidebarButton(false)}${notificationButton}</div><header class="nocode-toolbar"><div class="library-heading-group"><h1 data-library-heading>快速访问</h1><span class="team-access-tag" hidden>仅查看</span></div><div class="library-header-actions"><button type="button" class="team-manage" data-team-manage aria-label="管理" aria-description="前往企业管理后台" data-tooltip="前往企业管理后台" hidden>管理</button><span class="library-toolbar-divider" aria-hidden="true"></span>${searchButton}<button type="button" class="library-new-folder" data-output-folder aria-label="新建文件夹" data-tooltip="新建文件夹" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#folder-plus-glyph"/></svg></button><div class="nocode-tools"><div class="library-upload"><button type="button" class="library-upload-trigger" data-library-upload aria-expanded="false" aria-controls="libraryUploadPanel">${icon('upload.svg')}<span>上传</span></button><div class="compact-action-menu library-upload-panel" id="libraryUploadPanel" hidden><button type="button" class="row-menu-item" data-upload-kind="file">${icon('bd52f.svg')}上传文件</button><button type="button" class="row-menu-item" data-upload-kind="folder"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3l2 2h6a2 2 0 0 1 2 2v1M2 8h14M14 17v-6m-3 3 3-3 3 3"/></svg>上传文件夹</button></div></div><div class="library-create"><button type="button" class="nocode-create" data-library-create aria-expanded="false" aria-controls="libraryCreatePanel">${icon('97bb6.svg')}创建</button><div id="libraryCreatePanel" class="compact-action-menu library-upload-panel library-create-panel" hidden>${Object.entries(createTypes).map(([type,entry])=>`<button type="button" class="row-menu-item" data-create-kind="${type}">${fileIcon({name:entry.ext,kind:type})}<span>${entry.label}</span><small>${entry.ext}</small></button>`).join('')}</div></div></div></div></header><div class="library-scroll"><div class="library-team-view" hidden></div><div class="team-switch quick-switch">${filterPicker('source','筛选资料来源',sourceLabels)}<div class="library-tabs quick-tabs" role="tablist" aria-label="资料库分类">${[['viewed','最近浏览'],['shared','与我共享'],['favorites','我收藏的']].map(([id,name])=>`<button type="button" role="tab" data-library-tab="${id}">${name}</button>`).join('')}</div><div class="library-tabs output-tabs" role="tablist" aria-label="产物位置" hidden><button type="button" role="tab" data-output-storage="local">本地</button><button type="button" role="tab" data-output-storage="cloud">云端</button></div><div class="quick-view-actions">${filterPicker('space','筛选归属空间',spaceLabels)}${filterPicker('quickSource','筛选资料来源',sourceLabels)}${columnPicker()}</div></div><table class="library-table"><thead><tr><th scope="col">名称</th><th scope="col" class="library-space">归属空间</th><th scope="col" class="library-source">来源</th><th scope="col" class="library-location">定位</th>${sortHeader('visited','最近浏览时间')}${sortHeader('size','大小')}<th scope="col"><span class="library-visually-hidden">操作</span></th></tr></thead><tbody></tbody></table><p class="library-empty" hidden></p></div></div><div id="libraryFileMenu" class="library-menu compact-action-menu" role="menu" hidden></div><p class="library-feedback" role="status" hidden></p>`;
   const searchPanel=document.createElement('dialog');
   searchPanel.id='librarySearchPanel';
   searchPanel.className='library-search-dialog';
@@ -370,6 +380,7 @@
   }
   const filters={
    source:bindFilter('source',sourceLabels,value=>{state.personalSource=value;}),
+   quickSource:bindFilter('quickSource',sourceLabels,value=>{state.quickSource=value;}),
    space:bindFilter('space',spaceLabels,value=>{state.quickSpace=value;})
   };
   const uploadPanel=page.querySelector('#libraryUploadPanel');
@@ -385,6 +396,7 @@
   const createDialog=document.createElement('dialog');
   createDialog.className='nocode-rename library-create-dialog';
   createDialog.setAttribute('aria-labelledby','libraryCreateTitle');
+  createDialog.addEventListener('close',()=>{if(!createDialog.open)createDialog.removeAttribute('data-mode');});
   host.appendChild(createDialog);
   function showCreatePanel(open){
    createPanel.hidden=!open;
@@ -392,6 +404,7 @@
    if(open)createPanel.querySelector('button').focus();
   }
   function startCreation(type,trigger=createTrigger){
+   createDialog.removeAttribute('data-mode');
    const entry=createTypes[type];
    const section=state.section==='quick'?'personal':state.section;
    const storage=section==='outputs'?state.outputStorage:undefined;
@@ -448,53 +461,84 @@
    }
    return subtree;
   }
-  function chooseMoveDestination(file){
-   if(!file||file.deleted)return;
-   const subtree=fileSubtree(file);
+  function chooseMoveDestination(files){
+   const roots=(Array.isArray(files)?files:[files]).filter(file=>file&&!file.deleted);
+   if(!roots.length)return;
+   const subtree=roots.flatMap(fileSubtree);
    if(subtree.some(item=>viewOnlySpace(item.section)))return;
    const moving=new Set(subtree.map(item=>item.id));
+   const descendants=new Set(roots.flatMap(file=>fileSubtree(file).slice(1).map(child=>child.id)));
+   const movingRoots=new Set(roots.filter(file=>!descendants.has(file.id)).map(file=>file.id));
    const targets=[{section:'personal',label:sections.personal},
     {section:'outputs',storage:'local',label:sections.outputs+' / 本地'},
     {section:'outputs',storage:'cloud',label:sections.outputs+' / 云端'},
-    ...teamSpaces.filter(section=>!viewOnlySpace(section)).map(section=>({section,label:sections[section]}))];
+    ...teamSpaces.filter(section=>!viewOnlySpace(section)).map(section=>({section,label:sections[section]}))]
+    .map(target=>({...target,name:target.label,parentIndex:-1}));
    const folders=items.filter(item=>item.kind==='folder'&&!item.deleted&&!moving.has(item.id));
    const listed=new Set();
-   for(const target of targets){
+   for(let parentIndex=0;parentIndex<targets.length;parentIndex++){
+    const target=targets[parentIndex];
     for(const folder of folders){
      if(listed.has(folder.id))continue;
      if((folder.section||'personal')!==target.section||(folder.parentId||null)!==(target.parentId||null))continue;
      if(target.section==='outputs'&&(folder.storage||'local')!==target.storage)continue;
      listed.add(folder.id);
-     targets.push({...target,parentId:folder.id,label:target.label+' / '+folder.name});
+     targets.push({...target,parentIndex,parentId:folder.id,name:folder.name,label:target.label+' / '+folder.name});
     }
    }
-   const destinations=targets.filter(target=>target.section!==(file.section||'personal')||
-    (target.section==='outputs'&&target.storage!==(file.storage||'local'))||
-    (target.parentId||null)!==(file.parentId||null));
-   createDialog.innerHTML=`<form><h2 id="libraryCreateTitle">移动到</h2><fieldset class="library-move-destinations" aria-label="目标位置">
-    ${destinations.map((target,index)=>`<label><input type="radio" name="destination" value="${index}" required><span>${escape(target.label)}</span></label>`).join('')}
-    </fieldset><p class="library-move-error" role="alert"></p><div><button type="button" data-dismiss>取消</button><button type="submit" class="ds-button primary" disabled>移动</button></div></form>`;
+   let current=-1;
+   createDialog.setAttribute('data-mode','move');
+   createDialog.innerHTML=`<form><header><h2 id="libraryCreateTitle">移动到</h2><button type="button" data-dismiss aria-label="关闭">×</button></header>
+    <nav class="library-move-breadcrumbs" aria-label="目标位置"></nav>
+    <div class="library-move-folders" aria-label="目标文件夹"></div>
+    <p class="library-move-error" role="alert"></p><footer><button type="button" data-dismiss>取消</button><button type="submit" class="ds-button primary" disabled>移动到此处</button></footer></form>`;
    const form=createDialog.querySelector('form');
    const submit=form.querySelector('[type="submit"]');
-   createDialog.querySelector('[data-dismiss]').onclick=()=>createDialog.close();
-   form.onchange=()=>{submit.disabled=!form.elements.destination.value;};
+   function browse(index){
+    current=index;
+    const crumbs=[];
+    for(let i=current;i>=0;i=targets[i].parentIndex)crumbs.unshift(i);
+    const crumb=(index,name)=>`<button type="button" data-move-target="${index}"${index===current?' aria-current="location"':''}>${escape(name)}</button>`;
+    form.querySelector('.library-move-breadcrumbs').innerHTML=[crumb(-1,'全部空间'),...crumbs.map(i=>crumb(i,targets[i].name))].join('<span aria-hidden="true">›</span>');
+    const folders=targets.map((target,i)=>({target,i})).filter(({target})=>target.parentIndex===current);
+    form.querySelector('.library-move-folders').innerHTML=folders.map(({target,i})=>
+     `<button type="button" data-move-target="${i}" title="${escape(target.label)}">${fileIcon({kind:'folder',name:target.name})}<span>${escape(target.name)}</span></button>`
+    ).join('')||'<p class="library-move-empty">此文件夹中没有子文件夹</p>';
+    const target=targets[current];
+    submit.disabled=!target||roots.every(file=>target.section===(file.section||'personal')&&
+     (target.section!=='outputs'||target.storage===(file.storage||'local'))&&
+     (target.parentId||null)===(file.parentId||null));
+    form.querySelector('.library-move-error').textContent='';
+   }
+   form.onclick=event=>{
+    if(event.target.closest('[data-dismiss]')){createDialog.close();return;}
+    const destination=event.target.closest('[data-move-target]');
+    if(!destination)return;
+    browse(Number(destination.dataset.moveTarget));
+    form.querySelector('.library-move-breadcrumbs [aria-current]')?.focus({preventScroll:true});
+   };
    form.onsubmit=event=>{
     event.preventDefault();
-    const target=destinations[form.elements.destination.value];
-    if(!target||!createDialog.open)return;
+    const target=targets[current];
+    if(!target||submit.disabled||!createDialog.open)return;
     const next=items.map(item=>{
      if(!moving.has(item.id))return item;
      const moved={...item,section:target.section,storage:target.storage};
-     if(item.id===file.id){moved.parentId=target.parentId||null;moved.updated=Date.now();}
+     if(movingRoots.has(item.id)){moved.parentId=target.parentId||null;moved.updated=Date.now();}
      return moved;
     });
     try{localStorage.setItem('catpaw-library-files',JSON.stringify(next));}
     catch(_){form.querySelector('.library-move-error').textContent='未能保存，请重试。';return;}
     items=next;
     createDialog.close();
-    syncKnowledge();render();focusFileActions(file);
+    selectedFiles.clear();
+    syncKnowledge();render();focusFileActions(roots[0]);
     feedback('已移动到 '+target.label);
    };
+   const initial=targets.findIndex(target=>target.section===(roots[0].section||'personal')&&
+    (target.section!=='outputs'||target.storage===(roots[0].storage||'local'))&&
+    (target.parentId||null)===(roots[0].parentId||null));
+   browse(initial);
    createDialog.showModal();
   }
   function commitDemoUpload(samples){
@@ -613,10 +657,10 @@
    wikiScrollTimers.set(pane,setTimeout(()=>pane.classList.remove('is-scrolling'),650));
   },{capture:true,passive:true});
   const descriptions={...teamDescriptions},wiki={},pending=new Map();
-  let teamTab='files',topicIndex=0;
+  let teamTab='files',topicId=null;
   function signature(section,files=items){
    const sources=files.filter(file=>file.kind!=='folder'&&file.section===section&&!file.deleted).sort((a,b)=>a.id.localeCompare(b.id));
-   return (section==='headquarters'?'examples-v3:':'')+JSON.stringify(sources.map(file=>[file.id,file.name,file.updated,file.size]));
+   return (section==='headquarters'?'subtopics-v1:':'')+JSON.stringify(sources.map(file=>[file.id,file.name,file.updated,file.size]));
   }
   for(const section of teamSpaces){
    const key='catpaw-wiki-'+section;
@@ -660,30 +704,87 @@
   });
   let librarySort=null,teamSort=null;
   const quickTable=page.querySelector('.library-table');
+  const selectedFiles=new Set();
+  let visibleFiles=[],selectionContext='';
+  const batchToolbar=document.createElement('div');
+  batchToolbar.className='library-batch-actions';
+  batchToolbar.hidden=true;
+  page.querySelector('.quick-view-actions').appendChild(batchToolbar);
+  function selectionCheckbox(file){
+   const id=file?file.id:'all';
+   return `<input type="checkbox" class="ds-checkbox library-select" data-library-select="${escape(id)}" aria-label="${file?'选择 '+escape(file.name):'选择当前列表全部资料'}"${selectedFiles.has(id)?' checked':''}>`;
+  }
+  function batchMarkup(){
+   if(!selectedFiles.size)return '';
+   const files=visibleFiles.filter(file=>selectedFiles.has(file.id));
+   const editable=files.every(file=>!viewOnlySpace(file.section));
+   return `<button type="button" class="library-selection-count" data-library-batch="clear" aria-label="清除选择，已选择 ${files.length} 项">已选择 ${files.length} 项</button>${
+    ['download','move','remove'].map(key=>`<button type="button" data-library-batch="${key}"${key!=='download'&&!editable?' disabled':''}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${fileActions[key][1]}</svg>${fileActions[key][0]}</button>`).join('')}`;
+  }
+  function prepareSelection(files){
+   visibleFiles=files;
+   const visible=new Set(files.map(file=>file.id));
+   for(const id of selectedFiles)if(!visible.has(id))selectedFiles.delete(id);
+   page.setAttribute('data-selecting',String(selectedFiles.size>0));
+   batchToolbar.hidden=selectedFiles.size===0;
+   batchToolbar.innerHTML=batchMarkup();
+  }
+  function syncSelectionCheckboxes(focusId){
+   page.querySelectorAll('[data-library-select="all"]').forEach(input=>{
+    input.checked=visibleFiles.length>0&&selectedFiles.size===visibleFiles.length;
+    input.indeterminate=selectedFiles.size>0&&!input.checked;
+    input.disabled=visibleFiles.length===0;
+   });
+   const table=teamSpaces.includes(state.section)?teamView:quickTable;
+   if(focusId!==undefined)table.querySelector(`[data-library-select="${CSS.escape(focusId)}"]`)?.focus({preventScroll:true});
+  }
+  page.addEventListener('change',event=>{
+   const checkbox=event.target;
+   if(!checkbox.matches?.('[data-library-select]'))return;
+   const id=checkbox.dataset.librarySelect;
+   if(id==='all'){
+    selectedFiles.clear();
+    if(checkbox.checked)visibleFiles.forEach(file=>selectedFiles.add(file.id));
+   }else if(checkbox.checked)selectedFiles.add(id);
+   else selectedFiles.delete(id);
+   render();
+   const table=teamSpaces.includes(state.section)?teamView:quickTable;
+   table.querySelector(`[data-library-select="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
+  });
   function teamFiles(){
    return filterItems(items.filter(file=>!file.parentId&&file.section===state.section),'edited',state.query,teamSort?.key??'updated',teamSort?.ascending);
   }
   function teamFileMarkup(){
    const files=teamFiles();
+   prepareSelection(files);
    if(!files.length)return '<p class="library-empty">没有找到资料</p>';
    const rows=files.map(file=>{
     const id=escape(file.id),name=escape(file.name);
-    return `<tr><td>${itemButton(file)}</td>
+    return `<tr><td>${selectionCheckbox(file)}${itemButton(file)}</td>
      <td>${escape(file.author||'我')}</td><td>${file.updated?visitFormat.format(file.updated):'—'}</td><td>${file.kind==='folder'?'—':formatSize(file.size)}</td>
      <td><button type="button" class="library-more" data-library-more="${id}" aria-label="${name}的更多操作" aria-controls="libraryFileMenu" aria-haspopup="menu" aria-expanded="false">${icon('d8037.svg')}</button></td></tr>`;
    }).join('');
-   return `<table class="team-files"><thead><tr><th scope="col">名称</th><th scope="col">更新人</th>${sortHeader('updated','修改时间')}${sortHeader('size','大小')}<th scope="col" aria-label="操作"></th></tr></thead><tbody>${rows}</tbody></table>`;
+   return `<table class="team-files"><thead><tr><th scope="col">${selectionCheckbox()}名称</th><th scope="col">更新人</th>${sortHeader('updated','修改时间')}${sortHeader('size','大小')}<th scope="col" aria-label="操作"></th></tr></thead><tbody>${rows}</tbody></table>`;
   }
   function knowledgeMarkup(snapshot){
-   const topics=snapshot.topics;
-   const matches=topics.map((topic,index)=>({topic,index})).filter(({topic})=>!state.query||
-    [topic.title,topic.group,topic.summary,...topic.paragraphs.map(p=>p.text)].join(' ').toLowerCase().includes(state.query.trim().toLowerCase()));
+   const query=state.query.trim().toLowerCase();
+   const matchesQuery=topic=>!query||[topic.title,topic.group,topic.summary,...topic.paragraphs.map(p=>p.text)].join(' ').toLowerCase().includes(query);
+   const matches=snapshot.topics.map(topic=>({
+    ...topic,id:topic.id??topic.sources[0]?.id,children:(topic.children||[]).filter(matchesQuery)
+   })).filter(topic=>matchesQuery(topic)||topic.children.length);
    if(!matches.length)return '<p class="library-empty">暂无匹配的知识主题</p>';
-   const current=matches.find(item=>item.index===topicIndex)||matches[0];
-   const {topic}=current;
-   const groups=[...new Set(matches.map(item=>item.topic.group))];
-   const directory=groups.map(group=>`<section class="wiki-topic-card"><h4>${escape(group)}</h4>${matches.filter(item=>item.topic.group===group).map(item=>
-    `<button data-topic="${item.index}" aria-current="${item.index===current.index?'page':'false'}" title="${escape(item.topic.title)}">${scrollLabel(item.topic.title)}</button>`).join('')}</section>`).join('');
+   const topic=matches.flatMap(root=>[root,...root.children]).find(item=>item.id===topicId)||matches[0];
+   function topicButton(item){
+    return `<button type="button" data-topic="${escape(item.id)}" aria-current="${item.id===topic.id?'page':'false'}" title="${escape(item.title)}">${scrollLabel(item.title)}</button>`;
+   }
+   const groups=[...new Set(matches.map(root=>root.group))];
+   const directory=groups.map(group=>{
+    const rows=matches.filter(root=>root.group===group).map(root=>{
+     const children=root.children.map(child=>`<li>${topicButton(child)}</li>`).join('');
+     return `<li>${topicButton(root)}${children?`<ul class="wiki-subtopics" aria-label="${escape(root.title)}的子主题">${children}</ul>`:''}</li>`;
+    }).join('');
+    return `<section class="wiki-topic-card"><h4>${escape(group)}</h4><ul>${rows}</ul></section>`;
+   }).join('');
    return `<div class="team-wiki">
     <aside aria-label="主题目录">${directory}</aside>
     <article tabindex="0" aria-label="${escape(topic.title)}"><h2>${escape(topic.title)}</h2>
@@ -704,12 +805,14 @@
   function observeScrollLabels(container){
    if(labelObserver)container.querySelectorAll('.library-scroll-label, .library-scroll-label>span').forEach(el=>labelObserver.observe(el));
   }
-  function renderTeam(){
+  function renderTeam(focusId){
    const snapshot=wiki[state.section],reading=teamTab==='wiki';
+   const content=reading?knowledgeMarkup(snapshot):teamFileMarkup();
    teamView.innerHTML=`<div class="team-intro"><p>${escape(descriptions[state.section])}</p></div>
     <div class="team-switch"><div class="library-tabs" role="tablist" aria-label="空间内容"><button role="tab" data-team-tab="files" aria-selected="${!reading}">资料</button><button role="tab" data-team-tab="wiki" aria-selected="${reading}">AI 知识</button></div>
-    ${reading?`<small>${pending.has(state.section)?'更新中 · ':''}上次更新 ${visitFormat.format(snapshot.time)}</small>`:''}</div>
-    ${reading?knowledgeMarkup(snapshot):teamFileMarkup()}`;
+    ${reading?`<small>${pending.has(state.section)?'更新中 · ':''}上次更新 ${visitFormat.format(snapshot.time)}</small>`:`<div class="library-batch-actions">${batchMarkup()}</div>`}</div>
+    ${content}`;
+   syncSelectionCheckboxes(focusId);
    if(reading)observeScrollLabels(teamView);
   }
   function canManageSpace(){
@@ -720,14 +823,17 @@
   function trackLocation(){
    const {section,tab,outputStorage}=state;
    const last=locations[locationIndex];
-   if(!last||last.section!==section||last.tab!==tab||last.outputStorage!==outputStorage||last.teamTab!==teamTab||last.topicIndex!==topicIndex){
-    locations.splice(locationIndex+1,Infinity,{section,tab,outputStorage,teamTab,topicIndex});
+   if(!last||last.section!==section||last.tab!==tab||last.outputStorage!==outputStorage||last.teamTab!==teamTab||last.topicId!==topicId){
+    locations.splice(locationIndex+1,Infinity,{section,tab,outputStorage,teamTab,topicId});
     locationIndex++;
    }
    page.querySelector('[data-library-history="back"]').disabled=locationIndex===0;
    page.querySelector('[data-library-history="forward"]').disabled=locationIndex===locations.length-1;
   }
   function render(){
+   const selectionFocus=document.activeElement?.dataset?.librarySelect;
+   const context=[state.section,state.tab,state.outputStorage,state.personalSource,state.quickSpace,state.quickSource,state.query,teamTab].join('|');
+   if(context!==selectionContext){selectedFiles.clear();selectionContext=context;}
    closeMenu();
    labelObserver?.disconnect();
    hideCloudTooltip();
@@ -741,16 +847,22 @@
    page.querySelector('[data-team-manage]').hidden=!canManageSpace();
    page.querySelector('.team-access-tag').hidden=!viewOnlySpace(state.section);
    const quick=state.section==='quick';
-   filters.source.setVisible(state.section==='personal');
+   const personal=state.section==='personal';
+   const showSource=quick||personal;
+   filters.source.setVisible(personal);
    filters.space.setVisible(quick);
+   filters.quickSource.setVisible(quick);
    const outputs=state.section==='outputs';
-   const showLocation=quick||outputs||state.section==='personal';
+   const showLocation=quick||personal||outputs;
    columns.querySelector('[data-column-option="space"]').hidden=outputs;
    columns.querySelector('[data-column-option="location"]').hidden=!showLocation;
+   columns.querySelector('[data-column-option="source"]').hidden=!showSource;
+   quickTable.querySelector('th.library-source').hidden=!showSource;
    quickTable.querySelector('th.library-space').hidden=outputs;
    quickTable.querySelector('th.library-location').hidden=!showLocation;
    page.querySelector('.library-header-actions').hidden=quick;
-   page.querySelector('[data-output-folder]').hidden=!(outputs||state.section==='personal');
+   page.querySelector('[data-output-folder]').hidden=!(outputs||personal);
+   createPanel.querySelector('[data-create-kind="folder"]').hidden=outputs||personal;
    const inTeam=teamSpaces.includes(state.section);
    page.querySelector('.quick-switch').hidden=inTeam;
    page.querySelector('.quick-tabs').hidden=!quick;
@@ -769,7 +881,7 @@
    quickTable.hidden=inTeam;
    if(inTeam){
     page.querySelector('.library-empty').hidden=true;
-    renderTeam();
+    renderTeam(selectionFocus);
     updateSortHeaders(teamView,teamSort);
     return;
    }
@@ -777,16 +889,22 @@
     ? items.filter(file=>state.quickSpace==='all'||ownerSpace(file)===state.quickSpace)
     : items.filter(file=>!file.parentId&&(file.section||'personal')===state.section&&(!outputs||(file.storage||'local')===state.outputStorage));
    updateSortHeaders(quickTable,librarySort);
-   const visibleItems=state.section==='personal'&&state.personalSource!=='all'?scoped.filter(file=>file.source===state.personalSource):scoped;
+   const source=quick?state.quickSource:personal?state.personalSource:'all';
+   const visibleItems=source==='all'?scoped:scoped.filter(file=>fileSource(file)===source);
    const list=filterItems(visibleItems,quick?state.tab:'edited',state.query,librarySort?.key??'visited',librarySort?.ascending);
+   prepareSelection(list);
+   quickTable.querySelector('th:first-child').innerHTML=selectionCheckbox()+'名称';
    body.innerHTML=list.map(file=>{
     const locationCell=showLocation?`<td class="library-location">${conversationLocation(file)}</td>`:'';
     const spaceCell=outputs?'':`<td class="library-space">${sections[ownerSpace(file)]}</td>`;
-    return `<tr><td>${itemButton(file)}</td>${spaceCell}${locationCell}<td class="library-visited">${visitCell(file.visited,file.sampleToday)}</td><td class="library-size">${file.kind==='folder'?'—':formatSize(file.size)}</td>
+    const sourceCell=showSource?`<td class="library-source">${sourceLabels[fileSource(file)]||'—'}</td>`:'';
+    return `<tr><td>${selectionCheckbox(file)}${itemButton(file)}</td>${spaceCell}${sourceCell}${locationCell}<td class="library-visited">${visitCell(file.visited,file.sampleToday)}</td><td class="library-size">${file.kind==='folder'?'—':formatSize(file.size)}</td>
      <td><div class="library-row-actions">${showCloudHint?cloudHintIcon:''}<button type="button" class="library-more" data-library-more="${escape(file.id)}" aria-label="${escape(file.name)}的更多操作" aria-controls="libraryFileMenu" aria-haspopup="menu" aria-expanded="false">${icon('d8037.svg')}</button></div></td></tr>`;
    }).join('');
+   syncSelectionCheckboxes(selectionFocus);
    if(showLocation)observeScrollLabels(body);
-   const empty=page.querySelector('.library-empty');empty.hidden=Boolean(list.length);empty.textContent=state.query?'没有找到匹配的文件':!quick?'暂无文件':({viewed:'暂无最近浏览的文件',shared:'暂无与我共享的文件',favorites:'暂无收藏的文件'}[state.tab]);
+   const filtered=state.query||source!=='all'||(quick&&state.quickSpace!=='all');
+   const empty=page.querySelector('.library-empty');empty.hidden=Boolean(list.length);empty.textContent=filtered?'没有找到匹配的文件':!quick?'暂无文件':({viewed:'暂无最近浏览的文件',shared:'暂无与我共享的文件',favorites:'暂无收藏的文件'}[state.tab]);
   }
   function focusFileActions(file){
    const table=teamSpaces.includes(state.section)?teamView:quickTable;
@@ -833,7 +951,7 @@
    event.preventDefault();rows[index].focus();
   });
   function open(){onOpen();page.hidden=false;host.classList.add('library-view');document.querySelectorAll('.sidebar-rail [aria-current]').forEach(el=>el.removeAttribute('aria-current'));nav.setAttribute('aria-current','page');render();}
-  function close(){uploadDemo?.closePicker();showCreatePanel(false);if(createDialog.open)createDialog.close();closePreview();showUploadPanel(false);filters.source.close();filters.space.close();columns.open=false;closeSearch();page.hidden=true;host.classList.remove('library-view');nav.removeAttribute('aria-current');closeMenu();}
+  function close(){uploadDemo?.closePicker();showCreatePanel(false);if(createDialog.open)createDialog.close();closePreview();showUploadPanel(false);Object.values(filters).forEach(filter=>filter.close());columns.open=false;closeSearch();page.hidden=true;host.classList.remove('library-view');nav.removeAttribute('aria-current');closeMenu();}
   nav.addEventListener('click',event=>{event.preventDefault();open()});
   let matches=[],selected=0;
   function selectResult(index){
@@ -890,6 +1008,7 @@
    if(event.key==='Escape'&&uploadTrigger.getAttribute?.('aria-expanded')==='true'){showUploadPanel(false);uploadTrigger.focus();return;}
    if(event.key==='Escape'&&!editor.hidden&&editor.contains(event.target)){closePreview(true);return;}
    if(event.key==='Escape'&&columns.open){columns.open=false;columns.querySelector('summary').focus();return;}
+   if(event.key==='Escape'&&selectedFiles.size){selectedFiles.clear();render();quickTable.querySelector('[data-library-select="all"]')?.focus();return;}
    if(event.key==='Escape'){closeMenu();closeSearch(true);}
   });
   document.addEventListener('click',event=>{
@@ -956,6 +1075,44 @@
   }
   function downloadFile(file){if(/\.pdf$/i.test(file.name)&&!file.data){feedback('此示例文件尚未上传原件');return;}const url=file.data||URL.createObjectURL(new Blob([file.content],{type:/\.html?$/i.test(file.name)?'text/html':'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=file.name;a.click();if(!file.data)URL.revokeObjectURL(url);}
   page.addEventListener('click',event=>{
+   const batch=event.target.closest('[data-library-batch]');
+   if(batch){
+    if(batch.disabled)return;
+    const action=batch.dataset.libraryBatch;
+    const files=visibleFiles.filter(file=>selectedFiles.has(file.id));
+    if(action==='clear'){selectedFiles.clear();render();return;}
+    if(!files.length)return;
+    if(action==='download'){
+     const downloads=new Map(files.flatMap(fileSubtree).filter(file=>!file.deleted&&file.kind!=='folder').map(file=>[file.id,file]));
+     if(!downloads.size){feedback('所选文件夹中暂无可下载的文件');return;}
+     downloads.forEach(downloadFile);return;
+    }
+    if(files.some(file=>viewOnlySpace(file.section)))return;
+    if(action==='move'){chooseMoveDestination(files);return;}
+    if(action==='remove'){
+     createDialog.removeAttribute('data-mode');
+     createDialog.innerHTML=`<form><h2 id="libraryCreateTitle">删除所选资料？</h2><p>将所选的 ${files.length} 项资料移至回收站，文件夹内的资料也会一起移入。</p><p class="library-move-error" role="alert"></p><div><button type="button" data-dismiss>取消</button><button type="submit" class="catpaw-primary-regular">删除</button></div></form>`;
+     createDialog.querySelector('[data-dismiss]').onclick=()=>createDialog.close();
+     const form=createDialog.querySelector('form');
+     form.onsubmit=event=>{
+      event.preventDefault();
+      const removed=new Set(files.flatMap(fileSubtree).filter(file=>!file.deleted).map(file=>file.id));
+      const next=items.map(file=>removed.has(file.id)?{...file,deleted:true}:file);
+      try{localStorage.setItem('catpaw-library-files',JSON.stringify(next));}
+      catch(_){form.querySelector('.library-move-error').textContent='未能保存，请重试。';return;}
+      items=next;selectedFiles.clear();createDialog.close();syncKnowledge();render();
+      feedback('已移至回收站',()=>{
+       const restored=items.map(file=>removed.has(file.id)?{...file,deleted:false}:file);
+       try{localStorage.setItem('catpaw-library-files',JSON.stringify(restored));}
+       catch(_){feedback('未能恢复，请重试。');return;}
+       items=restored;syncKnowledge();render();
+      });
+     };
+     createDialog.showModal();
+     createDialog.querySelector('[data-dismiss]').focus();
+    }
+    return;
+   }
    const option=event.target.closest('[data-filter-option]');
    if(option){filters[option.dataset.filterKey].select(option.dataset.filterOption);return;}
    const trigger=event.target.closest('[data-library-search]');
@@ -972,12 +1129,12 @@
    const control=event.target.closest('.library-team-view button');
    if(control){
     const data=control.dataset;
-    if(data.teamTab){teamTab=data.teamTab;topicIndex=0;state.query='';search.value='';render();return;}
+    if(data.teamTab){teamTab=data.teamTab;topicId=null;state.query='';search.value='';render();return;}
     if(data.topic!==undefined){
      const listScroll=teamView.querySelector('.team-wiki>aside').scrollTop;
-     topicIndex=Number(data.topic);render();
+     topicId=data.topic;render();
      teamView.querySelector('.team-wiki>aside').scrollTop=listScroll;
-     teamView.querySelector(`[data-topic="${topicIndex}"]`)?.focus({preventScroll:true});
+     teamView.querySelector('[data-topic][aria-current="page"]')?.focus({preventScroll:true});
      return;
     }
     if(data.source){const file=items.find(item=>item.id===data.source&&!item.deleted);
@@ -990,7 +1147,7 @@
     if(!location)return;
     closePreview();closeSearch();closeMenu();
     locationIndex=next;
-    state.section=location.section;state.tab=location.tab;state.outputStorage=location.outputStorage;teamTab=location.teamTab;topicIndex=location.topicIndex;
+    state.section=location.section;state.tab=location.tab;state.outputStorage=location.outputStorage;teamTab=location.teamTab;topicId=location.topicId;
     state.query='';search.value='';
     render();return;
    }
@@ -1011,7 +1168,7 @@
     return;
    }
    const section=event.target.closest('[data-library-section]');
-   if(section){closePreview();teamTab='files';topicIndex=0;teamSort=null;state.query='';search.value='';state.section=section.dataset.librarySection;closeMenu();render();return;}
+   if(section){closePreview();teamTab='files';topicId=null;teamSort=null;state.query='';search.value='';state.section=section.dataset.librarySection;closeMenu();render();return;}
    const sort=event.target.closest('[data-library-sort]');
    if(sort){
     const inTeam=teamSpaces.includes(state.section);
