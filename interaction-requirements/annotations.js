@@ -2,7 +2,8 @@
   // The published guide has its own host. A local review uses the adjacent prototype.
   if (location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
     for (const link of document.querySelectorAll('.prototype-link')) {
-      link.href = '../index.html' + new URL(link.href).search;
+      const demo = new URL(link.href).searchParams.get('annotationDemo');
+      link.href = '../index.html?annotationDemo=' + encodeURIComponent(demo);
     }
   }
   const sections = [...document.querySelectorAll('.chapter')];
