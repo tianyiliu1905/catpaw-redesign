@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
 
-  function create({ prompt, fullscreenInput, renderReference, locateReference, syncTags, refresh, referencesChanged }) {
+  function create({ prompt, fullscreenInput, renderReference, locateReference, syncTags, refresh, referencesChanged, captureSelections, restoreSelections }) {
     const entry = prompt.parentElement;
     const card = entry.closest('.composer-card');
     const tags = entry.querySelector('.composer-inline-tags');
@@ -19,6 +19,7 @@
     let item = null;
     let references = [];
     let homeDraft;
+    let homeSelections;
     let previousPlaceholder;
     let previousLabel;
 
@@ -29,23 +30,23 @@
       list.hidden = true;
       list.addEventListener('click', event => {
         const button = event.target.closest('button');
-        if (!button) return;
+        if (!button || !item) return;
         // Site and file cards share markup. This list owns only this site's draft.
         event.stopPropagation();
         const removeId = button.dataset.artifactReferenceRemove;
         if (removeId) {
           references = references.filter(ref => ref.id !== removeId);
           renderReferences();
-          refresh();
           (list === fullscreenReferences ? fullscreenInput : prompt).focus();
           return;
         }
         const ref = references.find(entry => entry.id === button.dataset.artifactReference);
-        if (ref) locateReference(ref);
+        if (ref) locateReference(item, ref);
       });
       return list;
     }
     const homeReferences = createReferenceList();
+    homeReferences.id = 'homeSiteReferences';
     const fullscreenReferences = createReferenceList();
     fullscreenReferences.id = 'fullscreenSiteReferences';
     function renderReferences() {
@@ -55,19 +56,20 @@
         list.hidden = !references.length;
       }
       referencesChanged?.();
+      refresh();
     }
     function addReference(ref) {
       if (!item || references.some(entry => entry.id === ref.id)) return;
       references = [...references, ref];
       renderReferences();
-      refresh();
     }
     function clearReferences() {
       references = [];
       renderReferences();
     }
     function saveSiteDraft() {
-      if (prompt.value || references.length) drafts.set(item.id, { text: prompt.value, references });
+      const selections = captureSelections?.();
+      if (prompt.value || references.length || selections) drafts.set(item.id, { text: prompt.value, references, selections });
       else drafts.delete(item.id);
     }
 
@@ -76,6 +78,7 @@
         saveSiteDraft();
       } else {
         homeDraft = prompt.value;
+        homeSelections = captureSelections?.();
         previousPlaceholder = prompt.placeholder;
         previousLabel = prompt.getAttribute('aria-label');
         entry.before(thumbnail);
@@ -91,11 +94,11 @@
       const draft = drafts.get(next.id);
       prompt.value = draft?.text || '';
       references = draft?.references || [];
-      renderReferences();
       prompt.placeholder = '输入更改的内容';
       prompt.setAttribute('aria-label', '编辑网站：' + next.name);
+      restoreSelections?.(draft?.selections);
       syncTags();
-      refresh();
+      renderReferences();
     }
 
     function close() {
@@ -109,11 +112,12 @@
       references = [];
       card.classList.remove('nocode-composer-active');
       prompt.value = homeDraft;
+      restoreSelections?.(homeSelections);
       prompt.placeholder = previousPlaceholder;
       if (previousLabel === null) prompt.removeAttribute('aria-label');
       else prompt.setAttribute('aria-label', previousLabel);
       syncTags();
-      refresh();
+      renderReferences();
     }
 
     return { open, close, addReference, clearReferences, renderReferences, get references() { return references; }, get item() { return item; } };

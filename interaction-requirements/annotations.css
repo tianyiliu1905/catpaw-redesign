@@ -1,0 +1,13 @@
+.frame-thumb img { aspect-ratio: auto 1.52; }
+#frame-dialog { margin: auto; }
+.lightbox-head button:disabled { color: var(--ds-text-4); cursor: default; }
+.lightbox-head button:disabled:hover { background: transparent; }
+@media (max-width: 700px) {
+  .review-bar-inner { flex-wrap: wrap; gap: 4px 16px; padding-block: 6px; }
+  .review-links, .chapter-nav { min-height: 32px; }
+  .chapter { scroll-margin-top: 88px; }
+}
+@media (max-width: 500px) {
+  .lightbox-head { flex-wrap: wrap; }
+  .lightbox-head h2 { flex-basis: 100%; }
+}

@@ -9,11 +9,11 @@
     refresh: '<g transform="translate(0 -.5)"><path d="M20.5 10a9 9 0 1 0 .5 4M20.5 5.5V10H16"/></g>',
     desktop: '<rect x="3" y="3" width="18" height="14" rx="3"/><path d="M12 17v4m-5 0h10"/>',
     phone: '<rect x="5" y="2" width="14" height="20" rx="4"/><path d="M11 18h2"/>',
+    selectElement: '<path d="M3 8V5a2 2 0 0 1 2-2h3m6 0h3a2 2 0 0 1 2 2v1M3 14v3a2 2 0 0 0 2 2h2"/><path d="m10 10 11 4.5-5 1.4-1.5 5.1Z"/>',
+    messages: '<path d="M11 15H7l-4 3V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v4"/><path d="M13 9h7a2 2 0 0 1 2 2v10l-4-2h-5a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2Z"/>',
     chevron: '<path d="m6 9 6 6 6-6"/>',
     more: '<g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></g>',
     external: '<path d="M13 4h7v7m0-7L10 14M10 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-4"/>',
-    design: '<path d="m4 20 1-5L16 4a2.1 2.1 0 0 1 3 3L8 18l-4 2Zm9.5-13.5 3 3"/>',
-    check: '<path d="m5 12 4 4L19 6"/>',
   };
 
   function icon(name) {
@@ -167,7 +167,7 @@
 
   let nextEditorId = 0;
 
-  function mount(container, item, { onAnnotate, onCancelAnnotation, onViewChange }) {
+  function mount(container, item, { onAnnotate, onCancelAnnotation, onResetAnnotation = onCancelAnnotation, onViewChange }) {
     const editor = document.createElement('section');
     editor.className = 'nocode-editor';
     editor.setAttribute('aria-label', '网站编辑器');
@@ -183,22 +183,30 @@
         <div class="nocode-preview-controls" role="group" aria-label="预览控制">
           ${tool('refresh', '刷新', 'refresh')}
           ${tool('device', '手机预览', 'desktop', false)}
-          <label class="nocode-editor-route"><select aria-label="预览页面"><option value="/">/</option>${sectionPath ? '<option>' + sectionPath + '</option>' : ''}</select>${icon('chevron')}</label>
+          <label class="nocode-editor-route">
+            <select aria-label="预览页面">
+              <button type="button"><selectedcontent></selectedcontent></button>
+              <option value="/">/</option>${sectionPath ? '<option>' + sectionPath + '</option>' : ''}
+            </select>${icon('chevron')}
+          </label>
         </div>
         <div class="nocode-editor-end-actions">
+          <div class="nocode-editor-interaction-modes" role="group" aria-label="交互模式">
+            <button type="button" disabled aria-label="选择元素" aria-pressed="false">${icon('selectElement')}</button>
+            <button type="button" disabled aria-label="对话" aria-pressed="true">${icon('messages')}</button>
+          </div>
           <button type="button" class="ds-button preview-annotation" data-tool="annotate" data-reference-crop="批注" aria-pressed="false" title="批注">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" filter="url(#artifact-action-icon-hover-color)"><image href="assets/figma-window-pointer.svg" width="24" height="24"/></svg>
             <span class="file-ppt-action-label">批注</span>
           </button>
           <div class="nocode-editor-deploy-group">
-            <button type="button" class="nocode-editor-deploy" data-tool="deploy" aria-controls="${editorId}-popup" aria-expanded="false"><img class="ic artifact-share-icon" src="assets/artifact-share-figma.svg" alt="">部署</button>
+            <button type="button" class="nocode-editor-deploy" data-tool="deploy" title="部署" aria-label="部署" aria-controls="${editorId}-popup" aria-expanded="false"><img class="ic artifact-share-icon" src="assets/artifact-share-figma.svg" alt=""><span>部署</span></button>
             <div class="nocode-editor-popup" id="${editorId}-popup" hidden><strong>部署网站</strong><p role="status">当前版本仅供本地预览。</p></div>
           </div>
           <div class="file-actions nocode-editor-actions">
             <button class="file-actions-trigger" type="button" data-tool="more" title="更多操作" aria-label="更多操作" aria-haspopup="menu" aria-controls="${editorId}-menu" aria-expanded="false">${icon('more')}</button>
             <div class="compact-action-menu nocode-editor-menu" id="${editorId}-menu" role="menu" aria-label="网站操作" hidden>
               <button class="row-menu-item" type="button" role="menuitem" tabindex="-1" data-tool="open-browser">${icon('external')}浏览器打开</button>
-              <button class="row-menu-item" type="button" role="menuitemcheckbox" aria-checked="false" tabindex="-1" data-tool="design-mode">${icon('design')}Design mode${icon('check')}</button>
             </div>
           </div>
         </div>
@@ -222,14 +230,15 @@
       root.open(standalonePreviewUrl(item, route.value), '_blank', 'noopener');
     }
     function switchView(view) {
-      onCancelAnnotation(screen);
       editor.querySelectorAll('.nocode-editor-modes button').forEach(button => {
         button.setAttribute('aria-pressed', String(button.dataset.tool === view));
       });
       if (view === 'page') {
+        onResetAnnotation(screen);
         showPage(screen);
         if (route.value === sectionPath) scrollToSection();
       } else {
+        onCancelAnnotation(screen);
         screen.classList.add('is-empty');
         screen.classList.remove('is-cover');
         screen.innerHTML = icon(view) + '<p>' + (view === 'data' ? '暂无数据表' : '暂无访问数据') + '</p>';
@@ -272,10 +281,6 @@
         moreButton.focus();
         openBrowserPreview();
       }
-      if (action === 'design-mode') {
-        button.setAttribute('aria-checked', String(editor.classList.toggle('is-design-mode')));
-        moreButton.focus();
-      }
       if (['page', 'stats', 'data'].includes(action)) switchView(action);
       if (action === 'refresh') {
         const selectedView = editor.querySelector('.nocode-editor-modes [aria-pressed="true"]');
@@ -287,7 +292,7 @@
       }
       if (action === 'section') { route.value = sectionPath; scrollToSection(); }
       if (action === 'device') {
-        onCancelAnnotation(screen);
+        onResetAnnotation(screen);
         const mobile = editor.classList.toggle('is-mobile');
         button.setAttribute('aria-pressed', String(mobile));
         button.innerHTML = icon(mobile ? 'phone' : 'desktop');

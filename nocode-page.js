@@ -65,7 +65,12 @@
     item.updated = Date.now();
     save();
   }
-  return {open,close,saveSiteContent};
+  function openAnnotationDemo() {
+    const starter = initial[0];
+    // Keep walkthrough edits in this workspace, independent of the saved gallery.
+    onEdit({...starter, id:'annotation-demo-claura', thumbnail:thumbnailFor(starter)});
+  }
+  return {open,close,saveSiteContent,openAnnotationDemo};
  }
  root.CatPawNoCodePage={create,filterItems,initial};
 })(typeof globalThis!=='undefined'?globalThis:this);

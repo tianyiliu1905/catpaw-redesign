@@ -4,9 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>批注能力 · CatPaw Desktop</title>
+  <link rel="icon" href="../assets/logo.png">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="pages.css">
+  <link rel="stylesheet" href="client-library.css">
+  <link rel="stylesheet" href="annotations.css">
   <script src="detail.js" defer></script>
+  <script src="annotations.js" defer></script>
 </head>
 <body>
   <header class="detail-header">
@@ -15,5 +19,119 @@
       <h1 data-record-id="annotations">批注能力</h1>
     </div>
   </header>
+  <section class="review-background" aria-labelledby="intro-heading">
+    <h2 id="intro-heading">在作品上提修改意见</h2>
+    <div class="background-copy">
+      <p>打开 NoCode 网站或 HTML 产物后，可以直接点选要修改的元素，也可以框出一片区域，在截图上圈画。每条批注都保留位置和意见，方便一起发给助手。</p>
+      <p>以下用 Claura 网站演示节点编辑，用「门店履约异常看板」演示如何圈出异常时段、核对批注并发送。</p>
+    </div>
+  </section>
+  <div class="review-bar">
+    <div class="review-bar-inner">
+      <div class="review-links">
+        <strong id="design-heading">交互稿</strong>
+        <a class="prototype-link" href="../index.html?annotationDemo=nocode" target="_blank" rel="noopener">体验 NoCode 批注 <span aria-hidden="true">↗</span></a>
+        <a class="prototype-link" href="../index.html?annotationDemo=html" target="_blank" rel="noopener">体验 HTML 批注 <span aria-hidden="true">↗</span></a>
+      </div>
+      <nav class="chapter-nav" aria-label="交互章节">
+        <button type="button" data-chapter="node" aria-current="location">节点批注</button>
+        <button type="button" data-chapter="region">区域批注</button>
+        <button type="button" data-chapter="send">整理与发送</button>
+      </nav>
+    </div>
+  </div>
+  <main aria-labelledby="design-heading">
+    <section class="chapter" id="node" aria-labelledby="node-heading">
+      <div class="chapter-copy">
+        <h2 id="node-heading" tabindex="-1">节点批注</h2>
+        <p class="chapter-intro">点选具体元素，留下修改意见，也可以直接调整属性。</p>
+        <dl class="requirements">
+          <dt>进入作品</dt>
+          <dd>打开 NoCode 作品时，左侧显示缩窄的首页输入框并选中「编辑网站」，右侧展示作品。从任务对话中打开 HTML 文件，也可在预览工具栏进入「批注」。</dd>
+          <dt>选择节点</dt>
+          <dd>点击元素，绿色边框标出所选节点。意见输入框尽量贴近点击位置，左侧同时出现空白绿色角标。此时可以输入意见、打开属性面板或放弃这条批注。</dd>
+          <dt>应用修改</dt>
+          <dd>属性面板读取所选节点的尺寸、布局、内容与样式。点击「应用」后预览更新，批注记下属性的原值和新值。「取消」放弃本次属性调整。仅写意见时，点击输入框的发送箭头即可加入待发送列表并获得编号。</dd>
+        </dl>
+      </div>
+      <ol class="frame-grid" aria-label="节点批注设计稿">
+        <li><figure>
+          <button type="button" class="frame-thumb" aria-haspopup="dialog" aria-label="查看大图：打开作品并进入批注"><img src="annotation-frames/entry.webp" alt="打开作品并进入批注"></button>
+          <figcaption><div class="frame-title"><h3>打开作品并进入批注</h3></div><p>左侧「编辑网站」输入框和右侧作品并排显示。点击右侧工具栏的「批注」开始选取。</p></figcaption>
+        </figure></li>
+        <li><figure>
+          <button type="button" class="frame-thumb" aria-haspopup="dialog" aria-label="查看大图：在元素旁写下意见"><img src="annotation-frames/node.webp" alt="在元素旁写下意见"></button>
+          <figcaption><div class="frame-title"><h3>在元素旁写下意见</h3></div><p>点选 Case studies 标签，输入「将标签的水平内边距调到 12 px」。输入框旁的绿色角标尚无编号。</p></figcaption>
+        </figure></li>
+        <li><figure>
+          <button type="button" class="frame-thumb" aria-haspopup="dialog" aria-label="查看大图：修改节点属性"><img src="annotation-frames/properties.webp" alt="修改节点属性"></button>
+          <figcaption><div class="frame-title"><h3>修改节点属性</h3></div><p>打开标签的属性面板，将水平内边距从 6 px 调到 12 px，再点「应用」。</p></figcaption>
+        </figure></li>
+      </ol>
+    </section>
+    <section class="chapter" id="region" aria-labelledby="region-heading">
+      <div class="chapter-copy">
+        <h2 id="region-heading" tabindex="-1">区域批注</h2>
+        <p class="chapter-intro">框住跨越多个元素的内容，用图形或画笔指明要改的位置。</p>
+        <dl class="requirements">
+          <dt>框选区域</dt>
+          <dd>在预览内拖动，松开后保留绿色虚线边框和浅色填充。选区旁显示「输入修改意见」以及独立的绘图工具条。</dd>
+          <dt>绘制标记</dt>
+          <dd>新建选区时五个工具均未选中。点击圆形、矩形、直线、箭头或画笔后，工具条下方才显示六种颜色。选择颜色后在选区内绘制，可继续切换工具和颜色。</dd>
+          <dt>保存到草稿</dt>
+          <dd>点击意见输入框的发送箭头，将圈画后的截图和该条意见一起加入草稿。可以继续在作品上添加下一条。</dd>
+        </dl>
+      </div>
+      <ol class="frame-grid" aria-label="区域批注设计稿">
+        <li><figure>
+          <button type="button" class="frame-thumb" aria-haspopup="dialog" aria-label="查看大图：框出异常时段"><img src="annotation-frames/region.webp" alt="框出异常时段"></button>
+          <figcaption><div class="frame-title"><h3>框出异常时段</h3></div><p>框住「17时」和「18时」的柱形，输入「强调异常时段」。此时绘图工具条收起色板。</p></figcaption>
+        </figure></li>
+        <li><figure>
+          <button type="button" class="frame-thumb" aria-haspopup="dialog" aria-label="查看大图：选择颜色并圈画"><img src="annotation-frames/palette.webp" alt="选择颜色并圈画"></button>
+          <figcaption><div class="frame-title"><h3>选择颜色并圈画</h3></div><p>点击矩形工具打开色板，选用红色，把两个高峰时段圈在同一个矩形内。</p></figcaption>
+        </figure></li>
+      </ol>
+    </section>
+    <section class="chapter" id="send" aria-labelledby="send-heading">
+      <div class="chapter-copy">
+        <h2 id="send-heading" tabindex="-1">整理与发送</h2>
+        <p class="chapter-intro">逐条检查，再把截图和修改要求一起发到作品所属的对话。</p>
+        <dl class="requirements">
+          <dt>定位与核对</dt>
+          <dd>鼠标靠近已保存的编号角标时，角标放大并展示该条意见。分屏和放大视图的输入框都用一个蓝色「N条批注」标签汇总草稿；NoCode 分屏时标签紧跟「编辑网站」。</dd>
+          <dt>编辑与删除</dt>
+          <dd>悬停标签，详情面板在输入框上方 4 px 处展开。鼠标可以移入面板。节点名称和属性变化并排显示，区域批注标为「选择区域」，下方展示该条意见。点编辑回到原节点或选区，点删除同步移除角标并更新数量。</dd>
+          <dt>发送整组批注</dt>
+          <dd>可在主输入框另写一段要求。发送后，截图独立展示在用户气泡上方，气泡内显示蓝色批注标签和单独填写的要求。悬停标签可回看逐条意见。放大视图发送后停留在作品当前位置，对话中可查看助手的演示回复。</dd>
+        </dl>
+      </div>
+      <ol class="frame-grid" aria-label="整理与发送设计稿">
+        <li><figure>
+          <button type="button" class="frame-thumb" aria-haspopup="dialog" aria-label="查看大图：从编号找回意见"><img src="annotation-frames/markers.webp" alt="从编号找回意见"></button>
+          <figcaption><div class="frame-title"><h3>从编号找回意见</h3></div><p>靠近第 2 个绿色角标，右侧显示「强调异常时段」。底部输入框显示当前共有 2 条批注。</p></figcaption>
+        </figure></li>
+        <li><figure>
+          <button type="button" class="frame-thumb" aria-haspopup="dialog" aria-label="查看大图：发送前核对两条批注"><img src="annotation-frames/draft.webp" alt="发送前核对两条批注"></button>
+          <figcaption><div class="frame-title"><h3>发送前核对两条批注</h3></div><p>悬停「2条批注」，核对标题上下内边距的变化和区域意见。每条右侧都有编辑、删除按钮。</p></figcaption>
+        </figure></li>
+        <li><figure>
+          <button type="button" class="frame-thumb" aria-haspopup="dialog" aria-label="查看大图：在对话中回看"><img src="annotation-frames/conversation.webp" alt="在对话中回看"></button>
+          <figcaption><div class="frame-title"><h3>在对话中回看</h3></div><p>两张截图位于消息气泡上方。气泡内显示「2条批注」和「请按这两处批注调整看板。」，下方是助手的回复。</p></figcaption>
+        </figure></li>
+      </ol>
+    </section>
+  </main>
+  <dialog id="frame-dialog" aria-labelledby="frame-title" aria-describedby="frame-note">
+    <div class="lightbox-head">
+      <h2 id="frame-title"></h2>
+      <button type="button" id="previous-frame" aria-label="上一张">上一张</button>
+      <button type="button" id="next-frame" aria-label="下一张">下一张</button>
+      <button type="button" id="zoom-frame" aria-pressed="false">放大</button>
+      <button type="button" id="close-frame" autofocus>关闭</button>
+    </div>
+    <div class="lightbox-image"><img id="full-frame" alt=""></div>
+    <p id="frame-note"></p>
+  </dialog>
 </body>
 </html>

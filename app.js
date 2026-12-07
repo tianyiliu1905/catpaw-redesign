@@ -2098,6 +2098,7 @@ safeHouseToggle.addEventListener('click', toggleSafeHouse);
   const promptChipClear = document.getElementById('promptChipClear');
   const promptChipSourceIcon = document.getElementById('promptChipSourceIcon');
   const homeGoalTag = document.getElementById('homeGoalTag');
+  const homeGoalSummary = card.querySelector('.composer-goal-summary');
   const hero = document.querySelector('.hero');
   const greeting = document.getElementById('homeGreeting');
   const greetingMascot = greeting.querySelector('.greeting-mascot');
@@ -2248,9 +2249,19 @@ safeHouseToggle.addEventListener('click', toggleSafeHouse);
     prompt.style.height = Math.min(prompt.scrollHeight, 200) + 'px';
   }
 
+  function canSubmitSiteDraft() {
+    return Boolean(prompt.value.trim() || (homeGoalTag.hidden && (siteComposer?.references.length ||
+      selectedLibraryFiles.get(prompt).length || selectedSkills.get(prompt).length || prompt.knowledgeBases?.length)));
+  }
+
   function refreshSendState() {
     if (siteComposer?.item) {
-      sendBtn.disabled = !prompt.value.trim() && (!siteComposer.references.length || !homeGoalTag.hidden);
+      sendBtn.disabled = !canSubmitSiteDraft();
+      if (!fullscreenChat.hidden && !fullscreenSiteInput.hidden) {
+        if (fullscreenSiteInput.value !== prompt.value) fullscreenSiteInput.value = prompt.value;
+        fullscreenSiteInput.placeholder = homeGoalTag.hidden ? '针对当前网站提出修改要求' : prompt.placeholder;
+        refreshFullscreenInput();
+      }
       return;
     }
     sendBtn.disabled = prompt.value.trim().length === 0 && (homeGoalTag.hidden ? !promptGuide && !selectedLibraryFiles?.get(prompt)?.length && !selectedSkills?.get(prompt)?.length && !prompt.knowledgeBases?.length : true);
@@ -2290,8 +2301,9 @@ promptGuide = text;
 
   function submit() {
     const text = prompt.value.trim();
+    const site = siteComposer?.item;
     const siteReferences = siteComposer?.references || [];
-    if (siteComposer?.item && !text && !siteReferences.length) return;
+    if (site && !canSubmitSiteDraft()) return;
     if (!text && !siteReferences.length && (!promptGuide || !homeGoalTag.hidden) && !selectedLibraryFiles.get(prompt).length && !selectedSkills.get(prompt).length && !prompt.knowledgeBases?.length) return;
     if (!homeGoalTag.hidden) {
       if (!text) return;
@@ -2301,11 +2313,14 @@ promptGuide = text;
     const skillReferences = selectedSkills.get(prompt).map(name => `skill:${name}`).join(' ');
     const knowledgeReferences = (prompt.knowledgeBases || []).map(name => `知识库:${name}`).join(' ');
     const connectorReferences = [...selectedConnectors.get(prompt)].map(name => `MCP:${name}`).join(' ');
-    submitPrototypeRequest({
-      site: siteComposer?.item,
-      text: [promptGuide + text, knowledgeReferences, skillReferences, connectorReferences].filter(Boolean).join(' '),
-      files: selectedLibraryFiles.get(prompt).map(entry => entry.node.name),
-      references: siteReferences,
+    const siteExpert = site && expertSelections.get(null);
+    const requestText = [promptGuide + text, knowledgeReferences, skillReferences, connectorReferences, siteExpert ? `@专家:${siteExpert}` : ''].filter(Boolean).join(' ');
+    const attachments = selectedLibraryFiles.get(prompt).slice();
+    const fromExpandedSite = site && !fullscreenChat.hidden && !fullscreenSiteInput.hidden;
+    const siteMessage = site && (siteReferences.length || fromExpandedSite)
+      ? {text:requestText, rawText:text, attachments, references:siteReferences.slice()} : null;
+    if (!siteMessage) submitPrototypeRequest({
+      site, text:requestText, files:attachments.map(entry => entry.node.name), references:siteReferences,
     });
     prompt.value = '';
     if (siteReferences.length) siteComposer.clearReferences();
@@ -2314,6 +2329,14 @@ promptGuide = text;
     setPromptGuide('');
     autoResize();
     refreshSendState();
+    if (siteMessage) {
+      const task = siteConversationTask(site);
+      if (conversationPage.hidden || activeConversationTask !== task) {
+        setConversationOpen(true, task, {keepFilePreview:true});
+      }
+      deliverConversationMessage(siteMessage);
+      if (!fromExpandedSite) conversationPrompt.focus({preventScroll:true});
+    }
   }
 
   /* 点击主区空白处聚焦输入框 */
@@ -2968,7 +2991,17 @@ const fileDetailsContent = document.getElementById('fileDetailsContent');
   const fullscreenSiteInput = document.getElementById('fullscreenSiteInput');
   const fullscreenChatSend = document.getElementById('fullscreenChatSend');
   const fullscreenChatAttach = document.getElementById('fullscreenChatAttach');
+  const fullscreenSiteSelections = document.getElementById('fullscreenSiteSelections');
+  const siteSelectionSlots = new Map();
+  let activeAddTrigger = null;
   const fullscreenAnnotationCount = document.getElementById('fullscreenAnnotationCount');
+  const fullscreenAnnotationCountLabel = document.getElementById('fullscreenAnnotationCountLabel');
+  const annotationCountWrap = fullscreenAnnotationCount.parentElement;
+  const annotationSummary = annotationCountWrap.parentElement;
+  let annotationDraftOwner = null;
+  const annotationDetails = document.getElementById('fullscreenAnnotationDetails');
+  let composerAnnotations = [];
+  let annotationDetailsMarkup = '';
   let fullscreenComposerOwner = null;
   const artifactShareDialog = document.getElementById('artifactShareDialog');
   const toolFolderPicker = document.getElementById('toolFolderPicker');
@@ -2977,6 +3010,7 @@ const fileDetailsContent = document.getElementById('fileDetailsContent');
   const toolFolderMenu = document.getElementById('toolFolderMenu');
 
   const CONVERSATION_TAB_ID = 'conversation';
+  const siteConversationTasks = new Map();
   const websiteTabIcon = '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-2.5 2.5-3.8 5.5-3.8 9s1.3 6.5 3.8 9c2.5-2.5 3.8-5.5 3.8-9S14.5 5.5 12 3Z"/>';
   const WORKSPACE_META = {
     nocode: { title: '编辑网站', icon: websiteTabIcon },
@@ -3061,27 +3095,84 @@ let openingFileWorkspace = false;
     return siteWorkspaceForSidebar()?.sidebarCollapsed ?? projectSidebarCollapsed;
   }
 
+  function webAnnotationOwner(workspace) {
+    if (workspace?.kind === 'nocode') return workspace.pane.querySelector('.nocode-editor-screen:not(.is-empty)');
+    if (workspace?.node?.preview?.kind === 'html' && workspace.previewMode !== 'source' && workspace.previewMode !== 'history') return workspace.node;
+    return null;
+  }
+
   let annotationMarkerFrame = 0;
   function syncAnnotationMarkers() {
     if (annotationMarkerFrame) return;
     annotationMarkerFrame = requestAnimationFrame(() => {
       annotationMarkerFrame = 0;
-      const workspace = rightPanel === 'tools' && !fullscreenConversationActive &&
-        openWorkspaces.find(item => item.id === activeWorkspace);
-      let host, title, entries = [];
-      if (workspace?.kind === 'nocode' && workspace.site === siteComposer?.item) {
-        host = workspace.pane.querySelector('.nocode-editor-screen:not(.is-empty)');
-        entries = siteComposer.references.map((ref, index) => ({ref, number:index + 1}));
-      } else if (workspace?.kind === 'file' && workspace.node?.preview?.kind === 'html') {
-        host = toolFilePreviewBody.querySelector('.reference-html');
-        title = toolFilePreviewTitle;
-        const refs = artifactSelection?.entries(taskForArtifact(workspace.chain) || activeConversationTask) || [];
-        // Number across the composer's HTML annotations, but pin only this file's entries.
-        entries = refs.filter(ref => ref.kind === 'html-title' || ref.kind === 'html-region')
-          .map((ref, index) => ({ref, number:index + 1})).filter(entry => entry.ref.node === workspace.node);
-      }
-      annotationMarkers.update(entries.length ? host : null, entries, title);
+      updateAnnotationMarkers();
     });
+  }
+
+  function updateAnnotationMarkers() {
+    const workspace = rightPanel === 'tools' && !fullscreenConversationActive &&
+      openWorkspaces.find(item => item.id === activeWorkspace);
+    let host, title, refs = [];
+    if (workspace?.kind === 'nocode' && workspace.site === siteComposer?.item) {
+      host = workspace.pane.querySelector('.nocode-editor-screen:not(.is-empty)');
+      refs = siteComposer.references;
+    } else if (workspace?.kind === 'file' && workspace.node?.preview?.kind === 'html') {
+      host = toolFilePreviewBody.querySelector('.reference-html');
+      title = toolFilePreviewTitle;
+      const drafts = artifactSelection?.entries(taskForArtifact(workspace.chain) || activeConversationTask) || [];
+      refs = drafts.filter(ref => ref.kind === 'html-title' || ref.kind === 'html-region');
+    }
+    const editorId = artifactSelection?.updateEditorMarker(refs);
+    const entries = refs.map((ref, index) => ({ref, number:index + 1}))
+      .filter(({ref}) => ref.id !== editorId && (workspace.kind !== 'file' || ref.node === workspace.node));
+    annotationMarkers.update(host, entries, title);
+  }
+
+  function annotationTagContext() {
+    if (!artifactSelection || content.hidden) return null;
+    const fullscreen = !fullscreenChat.hidden;
+    const site = siteComposer?.item;
+    if (rightPanel === 'tools' && site && (fullscreen ? !fullscreenSiteInput.hidden : conversationPage.hidden && !content.classList.contains('wb-expanded'))) {
+      const cards = document.getElementById(fullscreen ? 'fullscreenSiteReferences' : 'homeSiteReferences');
+      return { composer: fullscreen ? fullscreenChat : card, references: siteComposer.references.filter(ref => ref.kind === 'site-region'), cards };
+    }
+    if (!fullscreen && (conversationPage.hidden || (content.classList.contains('wb-expanded') && !fullscreenConversationActive))) return null;
+    const task = fullscreen ? taskForArtifact(currentFileWorkspace()?.chain) || activeConversationTask : activeConversationTask;
+    const references = artifactSelection.entries(task).filter(ref => ref.kind === 'html-title' || ref.kind === 'html-region');
+    const cards = document.getElementById(fullscreen ? 'fullscreenReferences' : 'conversationReferences');
+    return { composer: fullscreen ? fullscreenChat : cards.parentElement, references, cards };
+  }
+
+  function syncAnnotationTagMount(context) {
+    const composer = context?.composer || fullscreenChat;
+    const siteLabel = composer === card ? card.querySelector('.nocode-composer-label') : null;
+    const parent = siteLabel?.parentElement || composer;
+    const owner = context && (composer === fullscreenChat ? fullscreenComposerOwner : composer === card ? siteComposer.item.id : activeConversationTask);
+    if (owner !== annotationDraftOwner || annotationSummary.parentElement !== parent) hideAnnotationDetails();
+    annotationDraftOwner = owner;
+    if (annotationSummary.parentElement === parent) return;
+    if (siteLabel) siteLabel.after(annotationSummary);
+    else if (composer === fullscreenChat) composer.prepend(annotationSummary);
+    else composer.insertBefore(annotationSummary, context.cards);
+  }
+
+  function mountFullscreenSiteSelections(visible) {
+    if (visible === Boolean(siteSelectionSlots.size)) return;
+    if (visible) {
+      // Move the real controls so their remove and switch actions always edit the same draft.
+      for (const control of card.querySelectorAll('#homeGoalTag, #homeKnowledgeTags, #homeSkillTags, #homeFileCards, .expert-chip, #connectorTray, .composer-goal-summary')) {
+        const slot = document.createComment('composer selection');
+        control.before(slot);
+        siteSelectionSlots.set(control, slot);
+        if (control.matches('.expert-chip')) fullscreenChatAttach.after(control);
+        else fullscreenSiteSelections.append(control);
+      }
+    } else {
+      for (const [control, slot] of siteSelectionSlots) slot.replaceWith(control);
+      siteSelectionSlots.clear();
+      syncComposerTags(prompt);
+    }
   }
 
   function syncFullscreenChat() {
@@ -3089,23 +3180,41 @@ let openingFileWorkspace = false;
     const item = openWorkspaces.find((workspace) => workspace.id === activeWorkspace);
     const expanded = rightPanel === 'tools' && content.classList.contains('wb-expanded') && !fullscreenConversationActive;
     const site = expanded && item?.kind === 'nocode' ? item.site : null;
+    // A note staged in fullscreen belongs to this same site's composer after a resize.
+    if (rightPanel === 'tools' && !content.classList.contains('wb-expanded') && item?.kind === 'nocode' &&
+        !conversationPage.hidden && siteComposer?.item?.id === item.site.id && siteComposer.references.length) {
+      setConversationOpen(false);
+    }
     fullscreenChat.hidden = !(site || (expanded && item?.kind === 'file' && item.node));
     fullscreenChatInput.hidden = Boolean(site);
     fullscreenSiteInput.hidden = !site;
+    mountFullscreenSiteSelections(Boolean(site));
     if (site) {
       fullscreenSiteInput.setAttribute('aria-label', '编辑网站：' + site.name);
+      fullscreenSiteInput.placeholder = homeGoalTag.hidden ? '针对当前网站提出修改要求' : prompt.placeholder;
       if (fullscreenSiteInput.value !== prompt.value) fullscreenSiteInput.value = prompt.value;
     }
-    const label = site ? '引用当前网站' : '引用当前文件';
+    const label = site ? '添加信息' : '引用当前文件';
     fullscreenChatAttach.title = label;
     fullscreenChatAttach.setAttribute('aria-label', label);
     const owner = fullscreenChat.hidden ? null : site || item.node;
     if (owner !== fullscreenComposerOwner) {
+      if (activeAddTrigger === fullscreenChatAttach) closeAddMenu();
       fullscreenComposerOwner = owner;
-      fullscreenAnnotationCount.setAttribute('aria-expanded', 'false');
+      hideAnnotationDetails();
       if (owner && !site) artifactSelection?.renderDrafts();
     }
-    if (!fullscreenChat.hidden) refreshFullscreenInput();
+    if (site) {
+      fullscreenChatAttach.setAttribute('aria-haspopup', 'menu');
+      fullscreenChatAttach.setAttribute('aria-controls', 'composerAddMenu');
+      if (!fullscreenChatAttach.hasAttribute('aria-expanded')) fullscreenChatAttach.setAttribute('aria-expanded', 'false');
+    } else {
+      fullscreenChatAttach.removeAttribute('aria-haspopup');
+      fullscreenChatAttach.removeAttribute('aria-controls');
+      fullscreenChatAttach.removeAttribute('aria-expanded');
+    }
+    if (fullscreenChat.hidden) refreshAnnotationTag();
+    else refreshFullscreenInput();
   }
 
   let summaryRestoreFrame = 0;
@@ -3420,6 +3529,7 @@ let openingFileWorkspace = false;
       content.classList.remove('wb-panel-switch');
     }
     if (next === 'tools' && openWorkspaces.length === 0 && !workbenchExpanded) ensureDefaultFileWorkspace();
+    if (rightPanel === 'tools' && next !== 'tools') artifactSelection?.cancel();
     rightPanel = next;
     syncSiteComposer();
     document.querySelectorAll('.artifact-version-tag').forEach(tag => tag.setAttribute('aria-expanded', String(next === 'tools' && currentFileWorkspace()?.previewMode === 'history')));
@@ -3461,6 +3571,7 @@ let openingFileWorkspace = false;
 
   function setWorkbench(open) {
     if (!open) {
+      if (rightPanel === 'tools') artifactSelection?.cancel();
       scheduledPanelToggle.setAttribute('aria-expanded', 'false');
       scheduledPanelToggle.classList.remove('active');
       clearTimeout(panelSwitchTimer);
@@ -3516,9 +3627,9 @@ let openingFileWorkspace = false;
   }
 
   function activateWorkspace(id, saveCurrent = true) {
-    artifactSelection?.cancel();
     if (id === CONVERSATION_TAB_ID) {
       if (rightPanel !== 'tools' || !content.classList.contains('wb-expanded') || conversationPage.hidden) return;
+      artifactSelection?.cancel();
       saveActiveWorkspaceState();
       fullscreenConversationActive = true;
       content.classList.add('wb-conversation-active');
@@ -3529,6 +3640,7 @@ let openingFileWorkspace = false;
     }
     const item = openWorkspaces.find((workspace) => workspace.id === id);
     if (!item) return;
+    if (item.kind !== 'file') artifactSelection?.resetForPreview(webAnnotationOwner(item));
     if (saveCurrent) saveActiveWorkspaceState();
     setFileActionsMenu(false);
     if (content.classList.contains('wb-scheduled-overlay')) {
@@ -3538,6 +3650,7 @@ let openingFileWorkspace = false;
     fullscreenConversationActive = false;
     content.classList.remove('wb-conversation-active');
     activeWorkspace = id;
+    if (item.kind === 'nocode' && !conversationPage.hidden && activeConversationTask?.dataset.nocodeSiteId !== item.site.id) setConversationOpen(false);
     syncSiteComposer();
     document.querySelectorAll('.artifact-version-tag').forEach(tag => tag.setAttribute('aria-expanded', String(isArtifactHistoryOpen())));
     if (item.kind === 'terminal') fileTreeVisible = false;
@@ -3558,6 +3671,7 @@ let openingFileWorkspace = false;
     if (item.kind === 'terminal') renderProcessTerminal(item);
     syncFileTreeToggle();
     syncFullscreenChat();
+    if (item.kind === 'nocode') reopenSiteConversation(item.site);
   }
 
   function makeFileWorkspace(overrides = {}) {
@@ -3708,45 +3822,219 @@ let openingFileWorkspace = false;
   function activeFullscreenInput() {
     return fullscreenSiteInput.hidden ? fullscreenChatInput : fullscreenSiteInput;
   }
+  const annotationActions = [
+    ['edit', '编辑批注', '<image href="assets/figma-queue-edit.svg" width="24" height="24" filter="url(#artifact-action-icon-color)"/>'],
+    ['remove', '删除批注', '<image href="assets/figma-queue-delete.svg" width="24" height="24" filter="url(#artifact-action-icon-color)"/>'],
+  ].map(([action, label, glyph]) =>
+    `<button type="button" class="annotation-detail-action annotation-detail-${action}" data-detail-action="${action}" aria-label="${label}" title="${label}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${glyph}</svg></button>`
+  ).join('');
+  function annotationTargetLabel(ref) {
+    const nodeSelection = ref.kind === 'html-title' || ref.targetKind || ref.nodeName;
+    const tag = nodeSelection && (ref.nodeName || ref.markerAnchor?.tag);
+    return tag ? `<${tag}>` : nodeSelection ? ref.label || '所选节点' : '选择区域';
+  }
+  function renderAnnotationChanges(ref) {
+    const edits = ref.propertyEdits ?? Object.entries(ref.propertyChanges || {}).map(([property, change]) => ({property, ...change}));
+    return edits.map(({property, from, to}) =>
+      `<li>${esc(property)}: ${esc(String(from ?? '') || '（空）')} → ${esc(String(to ?? '') || '（空）')}</li>`
+    ).join('');
+  }
+  function renderAnnotationDetailContent(ref, targetMarkup) {
+    const changes = renderAnnotationChanges(ref);
+    return '<div class="annotation-detail-content">' + targetMarkup +
+      (changes ? `<ul class="annotation-detail-edits">${changes}</ul>` : '') +
+      (ref.comment ? `<p class="annotation-detail-note">${esc(ref.comment)}</p>` : '') +
+      '</div>';
+  }
+  function renderAnnotationDetails() {
+    const rows = composerAnnotations.map(ref => {
+      const target = `<button type="button" class="annotation-detail-target" data-detail-action="locate" title="回到批注位置">${esc(annotationTargetLabel(ref))}</button>`;
+      return `<li data-annotation-id="${esc(ref.id)}">${renderAnnotationDetailContent(ref, target)}<div class="annotation-detail-actions">${annotationActions}</div></li>`;
+    });
+    const markup = `<ol>${rows.join('')}</ol>`;
+    if (annotationDetailsMarkup !== markup) {
+      annotationDetails.innerHTML = markup;
+      annotationDetailsMarkup = markup;
+    }
+  }
+  function showAnnotationDetails() {
+    if (fullscreenAnnotationCount.hidden || !composerAnnotations.length) return;
+    renderAnnotationDetails();
+    annotationDetails.hidden = false;
+    fitAnnotationDetails();
+    fullscreenAnnotationCount.setAttribute('aria-expanded', 'true');
+    fullscreenAnnotationCount.setAttribute('aria-describedby', annotationDetails.id);
+  }
+  function fitAnnotationDetails() {
+    if (annotationDetails.hidden) return;
+    const composer = annotationTagContext()?.composer;
+    const anchor = annotationDetails.offsetParent;
+    if (!composer || !anchor) return;
+    const composerTop = composer.getBoundingClientRect().top;
+    const origin = anchor.getBoundingClientRect();
+    const tag = fullscreenAnnotationCount.getBoundingClientRect();
+    const inset = origin.top - composerTop;
+    if (composer === card) {
+      const tagLeft = tag.left - origin.left;
+      annotationCountWrap.style.setProperty('--annotation-count-inset', `${tagLeft}px`);
+    } else annotationCountWrap.style.removeProperty('--annotation-count-inset');
+    const room = composerTop - content.getBoundingClientRect().top;
+    annotationCountWrap.style.setProperty('--annotation-composer-inset', `${inset}px`);
+    annotationDetails.style.setProperty('--annotation-details-room', `${room}px`);
+  }
+  function hideAnnotationDetails() {
+    annotationDetails.hidden = true;
+    annotationCountWrap.classList.remove('is-pinned');
+    fullscreenAnnotationCount.setAttribute('aria-expanded', 'false');
+    fullscreenAnnotationCount.removeAttribute('aria-describedby');
+  }
+  function refreshAnnotationTag() {
+    const context = annotationTagContext();
+    syncAnnotationTagMount(context);
+    composerAnnotations = context?.references || [];
+    const count = composerAnnotations.length;
+    const label = count ? `${count}条批注` : '';
+    if (fullscreenAnnotationCountLabel.textContent !== label) fullscreenAnnotationCountLabel.textContent = label;
+    fullscreenAnnotationCount.hidden = !count;
+    if (!count) hideAnnotationDetails();
+    else if (!annotationDetails.hidden) renderAnnotationDetails();
+  }
+  function sizeFullscreenInput() {
+    if (fullscreenChat.hidden) return;
+    const input = activeFullscreenInput();
+    // A selected expert uses the footer even when the draft fits on one line.
+    fullscreenChat.classList.toggle('is-stacked', Boolean(fullscreenChat.querySelector(':scope > .expert-chip:not([hidden])')));
+    input.style.height = 'auto';
+    if (input.value && input.scrollHeight > input.clientHeight) {
+      fullscreenChat.classList.add('is-stacked');
+      input.style.height = input.scrollHeight + 'px';
+    }
+  }
   function refreshFullscreenInput() {
     const input = activeFullscreenInput();
     const website = input === fullscreenSiteInput;
     const file = website ? null : currentFileWorkspace();
-    const refs = website
-      ? siteComposer?.references || []
-      : artifactSelection?.entries(taskForArtifact(file?.chain) || activeConversationTask) || [];
-    let count = 0;
-    if (website) count = refs.length;
-    else if (file?.node?.preview?.kind === 'html') {
-      count = refs.filter(ref => ref.kind === 'html-title' || ref.kind === 'html-region').length;
-    }
-    const label = count ? `${count}条批注` : '';
-    if (fullscreenAnnotationCount.textContent !== label) fullscreenAnnotationCount.textContent = label;
-    fullscreenAnnotationCount.hidden = !count;
-    fullscreenAnnotationCount.setAttribute('aria-controls', website ? 'fullscreenSiteReferences' : 'fullscreenReferences');
-    if (!count) fullscreenAnnotationCount.setAttribute('aria-expanded', 'false');
-    input.style.height = 'auto';
-    input.style.height = `${Math.min(input.scrollHeight, 112)}px`;
-    const hasReferences = refs.length && (!website || homeGoalTag.hidden);
-    fullscreenChatSend.disabled = !input.value.trim() && !hasReferences;
+    refreshAnnotationTag();
+    sizeFullscreenInput();
+    fullscreenChatSend.disabled = website ? !canSubmitSiteDraft()
+      : !input.value.trim() && !artifactSelection?.entries(taskForArtifact(file?.chain) || activeConversationTask).length;
   }
   fullscreenAnnotationCount.addEventListener('click', () => {
-    const open = fullscreenAnnotationCount.getAttribute('aria-expanded') === 'true';
-    fullscreenAnnotationCount.setAttribute('aria-expanded', String(!open));
+    if (annotationCountWrap.classList.toggle('is-pinned')) showAnnotationDetails();
+    else hideAnnotationDetails();
   });
+  function updateDraftAnnotation(ref, updated) {
+    const isSite = ref.kind === 'site-region';
+    const references = isSite ? siteComposer.references : artifactSelection.entries(ref.task);
+    const index = references.indexOf(ref);
+    if (index === -1) return false;
+    if (updated) Object.assign(ref, updated);
+    else references.splice(index, 1);
+    if (isSite) siteComposer.renderReferences();
+    else artifactSelection.renderDrafts();
+    return true;
+  }
+
+  function editDraftAnnotation(ref) {
+    let siteContext;
+    if (ref.kind === 'site-region') {
+      const site = siteComposer.item;
+      const pane = showSiteAnnotationPage(site);
+      siteContext = siteAnnotationContext(site, pane.querySelector('[data-tool="annotate"]'), pane.querySelector('.nocode-editor-screen'));
+    } else {
+      if (currentFileWorkspace()?.node !== ref.node || rightPanel !== 'tools' || fullscreenConversationActive) {
+        openArtifactPreview(ref.node, ref.chain);
+      }
+      const file = currentFileWorkspace();
+      if (file.previewMode !== 'rendered') {
+        file.previewMode = 'rendered';
+        renderToolFileWorkspace(file);
+      }
+    }
+    return artifactSelection.reopenAnnotation(ref, {
+      siteContext,
+      onSave:updateDraftAnnotation,
+      onDelete:original => updateDraftAnnotation(original, null),
+    });
+  }
+  annotationDetails.addEventListener('click', event => {
+    const action = event.target.closest('[data-detail-action]');
+    if (!action) return;
+    const row = action.closest('[data-annotation-id]');
+    const context = annotationTagContext();
+    const ref = context?.references.find(entry => entry.id === row.dataset.annotationId);
+    if (!ref) return;
+    const kind = action.dataset.detailAction;
+    if (kind === 'edit') {
+      hideAnnotationDetails();
+      editDraftAnnotation(ref);
+      return;
+    }
+    const attr = kind === 'remove' ? 'data-artifact-reference-remove' : 'data-artifact-reference';
+    const original = context?.cards?.querySelector(`[${attr}="${CSS.escape(ref.id)}"]`);
+    if (!original) return;
+    fullscreenAnnotationCount.focus({preventScroll:true});
+    original.click();
+    if (kind === 'locate') hideAnnotationDetails();
+    else if (fullscreenAnnotationCount.hidden) context.composer.querySelector('textarea:not([hidden])')?.focus({preventScroll:true});
+  });
+  annotationCountWrap.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'touch') showAnnotationDetails();
+  });
+  function trackDraftAnnotationPointer(event) {
+    if (annotationDetails.hidden || event.pointerType === 'touch' || annotationCountWrap.classList.contains('is-pinned') ||
+        fullscreenAnnotationCount.matches(':focus-visible') || annotationDetails.contains(document.activeElement)) return;
+    const next = event.type === 'pointerleave' ? event.relatedTarget : event.target;
+    if (next && annotationCountWrap.contains(next)) return;
+    const tag = fullscreenAnnotationCount.getBoundingClientRect();
+    const panel = annotationDetails.getBoundingClientRect();
+    // The pointer can travel sideways over the actual input before it turns up to an action.
+    if (next && event.clientY >= panel.bottom - 1 && event.clientY <= tag.bottom + 1 &&
+        event.clientX >= Math.min(tag.left, panel.left) && event.clientX <= Math.max(tag.right, panel.right)) return;
+    hideAnnotationDetails();
+  }
+  annotationCountWrap.addEventListener('pointerleave', trackDraftAnnotationPointer);
+  document.addEventListener('pointermove', trackDraftAnnotationPointer, {capture:true, passive:true});
+  document.documentElement.addEventListener('pointerleave', trackDraftAnnotationPointer);
+  annotationCountWrap.addEventListener('focusin', showAnnotationDetails);
+  annotationCountWrap.addEventListener('focusout', event => {
+    if (!annotationCountWrap.contains(event.relatedTarget)) hideAnnotationDetails();
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!annotationDetails.hidden && !annotationCountWrap.contains(event.target)) hideAnnotationDetails();
+  }, true);
+  const annotationDetailsResize = new ResizeObserver(fitAnnotationDetails);
+  annotationDetailsResize.observe(fullscreenChat);
+  annotationDetailsResize.observe(document.getElementById('composerCard'));
+  annotationDetailsResize.observe(document.getElementById('conversationComposer'));
+  annotationDetailsResize.observe(content);
+  for (const scroller of [annotationDetails, fullscreenSiteInput, fullscreenChatInput]) {
+    let scrollTimer;
+    scroller.addEventListener('scroll', () => {
+      scroller.classList.add('is-scrolling');
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => scroller.classList.remove('is-scrolling'), 180);
+    }, {passive:true});
+  }
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || annotationDetails.hidden || event.isComposing) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (annotationDetails.contains(document.activeElement)) fullscreenAnnotationCount.focus({preventScroll:true});
+    hideAnnotationDetails();
+  }, true);
   fullscreenChatInput.addEventListener('input', refreshFullscreenInput);
   fullscreenSiteInput.addEventListener('input', () => {
     prompt.value = fullscreenSiteInput.value;
     prompt.dispatchEvent(new Event('input', { bubbles: true }));
-    refreshFullscreenInput();
   });
   function sendFullscreenRequest() {
     if (fullscreenSiteInput.hidden) return sendFullscreenFileRequest();
-    if (!fullscreenSiteInput.value.trim() && !siteComposer?.references.length) return;
+    if (!canSubmitSiteDraft()) return;
     submit();
     fullscreenSiteInput.value = prompt.value;
     refreshFullscreenInput();
-    fullscreenSiteInput.focus();
+    if (!fullscreenChat.hidden && !fullscreenSiteInput.hidden) fullscreenSiteInput.focus({preventScroll:true});
   }
   fullscreenChat.addEventListener('keydown', (e) => {
     if (e.target !== activeFullscreenInput()) return;
@@ -3755,15 +4043,13 @@ let openingFileWorkspace = false;
     sendFullscreenRequest();
   });
   fullscreenChatSend.addEventListener('click', sendFullscreenRequest);
-  fullscreenChatAttach.addEventListener('click', () => {
-    const input = activeFullscreenInput();
-    const target = input === fullscreenSiteInput ? siteComposer.item : currentFileWorkspace()?.node;
-    if (target) {
-      input.value = `${input.value.trimEnd()}${input.value ? ' ' : ''}@${target.name} `;
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-      input.focus();
-    }
-  });
+  function referenceFullscreenFile() {
+    const file = currentFileWorkspace()?.node;
+    if (!file) return;
+    fullscreenChatInput.value = `${fullscreenChatInput.value.trimEnd()}${fullscreenChatInput.value ? ' ' : ''}@${file.name} `;
+    fullscreenChatInput.dispatchEvent(new Event('input', { bubbles: true }));
+    fullscreenChatInput.focus();
+  }
 summaryPopover.addEventListener('click', event => {
   const toggle = event.target.closest('.summary-section-toggle');
   if (!toggle) return;
@@ -4216,7 +4502,7 @@ const preview = node.preview;
 
   function renderToolFileWorkspace(item) {
     if (!item || item.kind !== 'file') return;
-    artifactSelection?.cancel();
+    artifactSelection?.resetForPreview(webAnnotationOwner(item));
     const historyMode = item.previewMode === 'history';
     const treeVisible = fileTreeVisible;
     const canToggleMode = supportsRenderedPreview(item.node);
@@ -4379,6 +4665,10 @@ const preview = node.preview;
   function ensureArtifactConversation(task) {
     if (!task || (!conversationPage.hidden && activeConversationTask === task)) return;
     const item = currentFileWorkspace();
+    if (rightPanel === 'tools' && webAnnotationOwner(item)) {
+      setConversationOpen(true, task, { keepFilePreview: true });
+      return;
+    }
     const expanded = workbenchExpanded;
     const scrollTop = toolFilePreviewBody.scrollTop;
     setConversationOpen(true, task);
@@ -4387,17 +4677,14 @@ const preview = node.preview;
     toolFilePreviewBody.scrollTop = scrollTop;
   }
 
-  function sendFileAnnotation(ref) {
+  function stageFileAnnotation(ref, focus = true) {
     if (!ref.task) {
       window.alert('此文件尚未关联到任务对话，批注已保留。');
       return false;
     }
     ensureArtifactConversation(ref.task);
-    deliverConversationMessage({
-      text: ref.comment,
-      attachments: [],
-      references: [{...ref, comment: ''}]
-    });
+    artifactSelection.restoreDraft([ref], ref.task);
+    if (focus) (fullscreenChat.hidden ? conversationPrompt : fullscreenChatInput).focus({preventScroll:true});
     return true;
   }
 
@@ -4411,12 +4698,8 @@ const preview = node.preview;
       window.alert('此文件尚未关联到示例任务，无法发送到任务对话。输入内容已保留。');
       return;
     }
-    const scrollPosition = toolFilePreviewBody.scrollTop;
     if (activeConversationTask !== task || conversationPage.hidden) {
-      setConversationOpen(true, task);
-      openArtifactPreview(item.node, item.chain);
-      setWorkbenchExpanded(true);
-      toolFilePreviewBody.scrollTop = scrollPosition;
+      setConversationOpen(true, task, {keepFilePreview:true});
     }
     const reference = `@${item.node.name}`;
     const message = { text: text.startsWith(reference) ? text.slice(reference.length).trim() : text,
@@ -4425,7 +4708,7 @@ const preview = node.preview;
     artifactSelection?.clear(task);
     fullscreenChatInput.value = '';
     fullscreenChatInput.dispatchEvent(new Event('input', { bubbles: true }));
-    fullscreenChatInput.focus();
+    fullscreenChatInput.focus({preventScroll:true});
   }
 
   function modifyArtifact(node, chain) {
@@ -4571,7 +4854,7 @@ const preview = node.preview;
   toolFileModeToggle.addEventListener('click', () => {
     const item = currentFileWorkspace();
     if (!item || !supportsRenderedPreview(item.node)) return;
-    item.sourceDraft = sourceForNode(item.node);
+    item.sourceDraft ??= sourceForNode(item.node);
     item.previewMode = 'source';
     renderToolFileWorkspace(item);
     toolFilePreviewBody.querySelector('.source-editor')?.focus();
@@ -5493,7 +5776,7 @@ const mainView = document.querySelector('.main');
       '门店履约分析.docx', '履约异常趋势.png', '门店履约异常明细.xlsx',
       ...scheduledRuns.map(run => run.artifactNode.name),
     ],
-    showArtifactActions: true,
+    showArtifactOpenButton: true,
   });
   const checklistFiles = [
     ["开店交接", "接过钥匙后核对交接本，把昨晚未处理的事项圈出来。"],
@@ -7587,7 +7870,9 @@ const mainView = document.querySelector('.main');
       const folder = FOLDERS.find(entry => entry.id === (example?.folderId || 'default'));
       const node = example?.fileNodes?.find(file => file.name === name) || folder?.files.find(file => file.name === name);
       const size = formatArtifactSize(node?.sizeBytes ?? conversationArtifactBlob(node)?.size);
-      const metadata = size ? `<small class="conversation-artifact-meta"><span>${size}</span><span aria-hidden="true">打开</span></small>` : '';
+      const metadata = size && (example?.showArtifactOpenButton
+        ? `<small>${size}</small>`
+        : `<small class="conversation-artifact-meta"><span>${size}</span><span aria-hidden="true">打开</span></small>`);
       if (revision && Number.isInteger(revision.version)) {
         renderConversationArtifact.versionSequence = (renderConversationArtifact.versionSequence || 0) + 1;
         const tipId = `artifact-version-summary-${renderConversationArtifact.versionSequence}`;
@@ -7598,9 +7883,9 @@ const mainView = document.querySelector('.main');
       }
       const more = `<button class="conversation-artifact-more" type="button" aria-label="${esc(name)}的更多操作" aria-haspopup="menu" aria-expanded="false" aria-controls="conversationArtifactMenu">` +
         `<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></g></svg></button>`;
-      const actions = example?.showArtifactActions
-        ? `<div class="conversation-artifact-actions">${Object.entries(artifactQuickActions).map(([action, { label, icon }]) =>
-          `<button class="conversation-artifact-quick-action" type="button" data-artifact-quick-action="${action}" title="${label}" aria-label="${label}：${esc(name)}">${icon}</button>`).join('')}</div>`
+      const actions = example?.showArtifactOpenButton
+        ? `<button class="ds-button ghost compact icon-only" type="button" data-artifact-download aria-label="下载：${esc(name)}" title="下载">${artifactQuickActions.download.icon}</button>` +
+          `<button class="ds-button compact conversation-artifact-open-action" type="button" data-artifact-open aria-label="打开：${esc(name)}">打开</button>`
         : more;
       return `<div class="conversation-artifact" data-artifact-index="${index}">` +
         `<button class="conversation-artifact-open" type="button" data-artifact-open aria-label="打开产物：${esc(name)}">` +
@@ -7705,6 +7990,7 @@ const mainView = document.querySelector('.main');
 
   const messageAttachments = new Map();
   let nextMessageAttachmentId = 0;
+  let nextSentAnnotationId = 0;
   const localAttachmentUrls = new Set();
   window.addEventListener('pagehide', () => localAttachmentUrls.forEach(url => URL.revokeObjectURL(url)));
 
@@ -7730,10 +8016,36 @@ const mainView = document.querySelector('.main');
     return `<button class="conversation-sent-file" type="button" data-message-attachment="${id}" aria-label="预览文件：${nameAttr}" title="预览文件：${nameAttr}"><img src="assets/artifact-${icon}.svg" alt="" aria-hidden="true"><span class="conversation-sent-file-copy"><strong>${name}</strong><small>${entry.localFile ? '本地文件' : '资料库文件'} · 点击预览</small></span><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`;
   }
 
+  function renderSentAnnotations(text, annotations, isGoal) {
+    const prose = text?.trim() || '';
+    const panelId = `sent-annotation-panel-${++nextSentAnnotationId}`;
+    const images = annotations.map((ref, index) => {
+      if (!ref.image) return '';
+      return `<img src="${esc(ref.image).replace(/"/g, '&quot;')}" alt="第${index + 1}条批注截图">`;
+    }).join('');
+    const rows = annotations.map(ref => {
+      const context = esc(annotationTargetLabel(ref));
+      const target = ref.id && ref.kind !== 'site-region'
+        ? `<button type="button" class="annotation-detail-target" data-artifact-reference="${esc(ref.id).replace(/"/g, '&quot;')}" title="回到批注位置">${context}</button>`
+        : `<span class="annotation-detail-target">${context}</span>`;
+      return `<li>${renderAnnotationDetailContent(ref, target)}</li>`;
+    }).join('');
+    const icon = fullscreenAnnotationCount.querySelector('svg').outerHTML;
+    return (images ? `<div class="sent-annotation-images">${images}</div>` : '') +
+      '<div class="message-bubble sent-annotation-bubble">' +
+      `<div class="sent-annotation-details"><button type="button" class="sent-annotation-count" popovertarget="${panelId}" aria-controls="${panelId}">${icon}${annotations.length}条批注</button>` +
+      `<div id="${panelId}" class="sent-annotation-panel" popover="auto" role="region" aria-label="批注详情"><ol>${rows}</ol></div></div>` +
+      (prose || isGoal ? `<p class="sent-annotation-prose">${isGoal ? conversationGoalLabel : ''}${esc(prose)}</p>` : '') +
+      '</div>';
+  }
+
   function renderUserMessage(text, attachments = [], isGoal = false, references = []) {
-    const bubble = text ? `<div class="message-bubble">${isGoal ? conversationGoalLabel : ''}${esc(text)}</div>` : '';
+    const annotations = references.filter(isChatAnnotation);
+    const otherReferences = annotations.length ? references.filter(ref => !isChatAnnotation(ref)) : references;
+    const messageContent = annotations.length ? renderSentAnnotations(text, annotations, isGoal)
+      : text ? `<div class="message-bubble">${isGoal ? conversationGoalLabel : ''}${esc(text)}</div>` : '';
     const cards = attachments.length ? `<div class="conversation-sent-attachments">${attachments.map(renderSentAttachment).join('')}</div>` : '';
-    return `<div class="conversation-message user-message"><div class="conversation-message-body">${artifactSelection?.renderSent(references) || ''}${bubble}${cards}${renderMessageMeta('user')}</div></div>`;
+    return `<div class="conversation-message user-message"><div class="conversation-message-body">${artifactSelection?.renderSent(otherReferences) || ''}${messageContent}${cards}${renderMessageMeta('user')}</div></div>`;
   }
 
   function formatConversationTurnTime(date, now = new Date()) {
@@ -7755,6 +8067,129 @@ const mainView = document.querySelector('.main');
       time.textContent = formatConversationTurnTime(new Date(time.dateTime));
     });
   }
+
+  let sentAnnotationPanel = null;
+  let sentAnnotationPinned = false;
+  let sentAnnotationFrame = 0;
+  let sentAnnotationScrollTimer;
+  const sentAnnotationResize = new ResizeObserver(scheduleSentAnnotationPosition);
+
+  function closeSentAnnotation() {
+    const panel = sentAnnotationPanel;
+    sentAnnotationPanel = null;
+    sentAnnotationPinned = false;
+    sentAnnotationResize.disconnect();
+    clearTimeout(sentAnnotationScrollTimer);
+    cancelAnimationFrame(sentAnnotationFrame);
+    sentAnnotationFrame = 0;
+    panel?.classList.remove('is-scrolling');
+    if (panel?.matches(':popover-open')) panel.hidePopover();
+  }
+  function scheduleSentAnnotationPosition() {
+    if (!sentAnnotationPanel || sentAnnotationFrame) return;
+    sentAnnotationFrame = requestAnimationFrame(() => {
+      sentAnnotationFrame = 0;
+      positionSentAnnotation();
+    });
+  }
+  function positionSentAnnotation() {
+    const panel = sentAnnotationPanel;
+    if (!panel?.isConnected || !panel.matches(':popover-open')) return closeSentAnnotation();
+    const trigger = panel.previousElementSibling;
+    const anchor = trigger.getBoundingClientRect();
+    const bubble = trigger.closest('.message-bubble').getBoundingClientRect();
+    const scroll = conversationScroll.getBoundingClientRect();
+    const left = Math.max(0,scroll.left) + 4, right = Math.min(innerWidth,scroll.right) - 4;
+    const top = Math.max(0,scroll.top) + 4, bottom = Math.min(innerHeight,scroll.bottom) - 4;
+    if (!anchor.width || anchor.bottom <= top || anchor.top >= bottom || right <= left) return closeSentAnnotation();
+    let above = bubble.top - 4, below = bubble.bottom + 4;
+    // A tall message can fill the entire chat. Its visible tag can still anchor the panel.
+    if (Math.max(above - top, bottom - below) < 32) { above = anchor.top - 4; below = anchor.bottom + 4; }
+    const roomAbove = above - top, roomBelow = bottom - below;
+    panel.style.maxWidth = (right - left) + 'px';
+    panel.style.setProperty('--sent-annotation-room', Math.max(1,roomAbove,roomBelow) + 'px');
+    const size = panel.getBoundingClientRect();
+    const useAbove = roomAbove >= size.height || roomAbove >= roomBelow;
+    panel.style.left = Math.max(left,Math.min(anchor.left,right - size.width)) + 'px';
+    panel.style.top = (useAbove ? above - size.height : below) + 'px';
+  }
+  function openSentAnnotation(trigger, pin = false) {
+    const panel = trigger.nextElementSibling;
+    if (!panel?.matches('.sent-annotation-panel')) return;
+    if (sentAnnotationPanel !== panel || !panel.matches(':popover-open')) {
+      closeSentAnnotation();
+      sentAnnotationPanel = panel;
+      panel.showPopover({source:trigger});
+      sentAnnotationResize.observe(conversationScroll);
+      sentAnnotationResize.observe(conversationThread);
+      sentAnnotationResize.observe(trigger.closest('.message-bubble'));
+      sentAnnotationResize.observe(panel);
+    }
+    if (pin) sentAnnotationPinned = true;
+    positionSentAnnotation();
+  }
+
+  conversationThread.addEventListener('pointerover', event => {
+    if (event.pointerType === 'touch' || event.buttons || sentAnnotationPinned) return;
+    const trigger = event.target.closest('.sent-annotation-count');
+    if (trigger && !trigger.contains(event.relatedTarget)) openSentAnnotation(trigger);
+  });
+  conversationThread.addEventListener('focusin', event => {
+    const trigger = event.target.closest('.sent-annotation-count');
+    if (trigger?.matches(':focus-visible')) openSentAnnotation(trigger);
+  });
+  conversationThread.addEventListener('focusout', event => {
+    const wrap = sentAnnotationPanel?.parentElement;
+    if (wrap?.contains(event.target) && !wrap.contains(event.relatedTarget) &&
+        (event.relatedTarget || !sentAnnotationPanel.matches(':hover'))) closeSentAnnotation();
+  });
+  conversationThread.addEventListener('click', event => {
+    if (event.target.closest('.sent-annotation-panel [data-artifact-reference]')) closeSentAnnotation();
+    const trigger = event.target.closest('.sent-annotation-count');
+    if (!trigger) return;
+    event.preventDefault(); // Handle pinning even when hover already opened the native popover.
+    if (sentAnnotationPanel === trigger.nextElementSibling && sentAnnotationPinned) closeSentAnnotation();
+    else openSentAnnotation(trigger,true);
+  });
+  conversationThread.addEventListener('toggle', event => {
+    if (event.target === sentAnnotationPanel && !event.target.matches(':popover-open')) closeSentAnnotation();
+  }, true);
+  document.addEventListener('pointermove', event => {
+    const panel = sentAnnotationPanel;
+    if (!panel || sentAnnotationPinned || event.pointerType === 'touch') return;
+    const trigger = panel.previousElementSibling;
+    if (panel.contains(event.target) || trigger.contains(event.target) ||
+        panel.contains(document.activeElement) || trigger.matches(':focus-visible')) return;
+    const tag = trigger.getBoundingClientRect(), box = panel.getBoundingClientRect();
+    const inGap = (event.clientY >= box.bottom - 1 && event.clientY <= tag.top + 1) ||
+      (event.clientY >= tag.bottom - 1 && event.clientY <= box.top + 1);
+    if (inGap && event.clientX >= Math.min(tag.left,box.left) && event.clientX <= Math.max(tag.right,box.right)) return;
+    closeSentAnnotation();
+  }, {passive:true});
+  document.addEventListener('keydown', event => {
+    if (event.isComposing) return;
+    if (event.key === 'ArrowDown' && event.target.matches?.('.sent-annotation-count')) {
+      event.preventDefault();
+      openSentAnnotation(event.target);
+      if (!sentAnnotationPanel) return;
+      sentAnnotationPanel.tabIndex = -1;
+      (sentAnnotationPanel.querySelector('button') || sentAnnotationPanel).focus({preventScroll:true});
+    } else if (event.key === 'Escape' && sentAnnotationPanel) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (sentAnnotationPanel.contains(document.activeElement)) sentAnnotationPanel.previousElementSibling.focus({preventScroll:true});
+      closeSentAnnotation();
+    }
+  }, true);
+  document.addEventListener('scroll', event => {
+    if (!sentAnnotationPanel) return;
+    if (event.target !== sentAnnotationPanel) {scheduleSentAnnotationPosition();return;}
+    const panel = sentAnnotationPanel;
+    panel.classList.add('is-scrolling');
+    clearTimeout(sentAnnotationScrollTimer);
+    sentAnnotationScrollTimer = setTimeout(() => panel.classList.remove('is-scrolling'),180);
+  }, {capture:true,passive:true});
+  window.addEventListener('resize', scheduleSentAnnotationPosition);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) refreshConversationTurnTimes();
   });
@@ -7789,7 +8224,7 @@ const mainView = document.querySelector('.main');
     const turns = conversationTurns();
     conversationTurnNav.hidden = turns.length < 2;
     conversationTurnNav.innerHTML = turns.length < 2 ? '' : turns.map((turn, index) => {
-      const question = turn.querySelector('.message-bubble')?.textContent.trim() || turn.querySelector('.artifact-reference-comment')?.textContent.trim() || turn.querySelector('.artifact-reference-copy strong')?.textContent.trim() || turn.querySelector('[data-message-attachment]')?.getAttribute('aria-label') || '对话';
+      const question = (turn.querySelector('.sent-annotation-prose') || turn.querySelector('.sent-annotation-count') || turn.querySelector('.message-bubble'))?.textContent.trim() || turn.querySelector('.artifact-reference-comment')?.textContent.trim() || turn.querySelector('.artifact-reference-copy strong')?.textContent.trim() || turn.querySelector('[data-message-attachment]')?.getAttribute('aria-label') || '对话';
       const response = turn.nextElementSibling?.querySelector('.assistant-content');
       const answer = (response?.querySelector('.stage-summary') || response?.querySelector('.conversation-reply') || response)?.textContent.trim() || '';
       const artifactPreviews = [...(response?.querySelectorAll('.conversation-artifact') || [])].map(card => {
@@ -7801,7 +8236,7 @@ const mainView = document.querySelector('.main');
         return `<span class="conversation-turn-artifact"><img src="assets/artifact-${icon}.svg" alt="" width="28" height="28"><span class="conversation-turn-artifact-name">${esc(name)}</span><span class="conversation-turn-artifact-version">第 ${esc(version)} 版</span></span>`;
       }).filter(Boolean);
       const artifacts = artifactPreviews[0] || '';
-      return `<button class="conversation-turn" type="button" data-turn-index="${index}" aria-label="跳转到第 ${index + 1} 轮：${esc(question)}">` +
+      return `<button class="conversation-turn" type="button" data-turn-index="${index}" aria-label="跳转到第 ${index + 1} 轮：${esc(question).replace(/"/g, '&quot;')}">` +
         `<span class="conversation-turn-preview${artifacts ? ' has-artifacts' : ''}" aria-hidden="true"><strong>${esc(question)}</strong>${answer ? `<span class="conversation-turn-answer">${esc(answer.slice(0, 90))}${answer.length > 90 ? '…' : ''}</span>` : ''}${artifacts ? `<span class="conversation-turn-artifacts">${artifacts}${artifactPreviews.length > 1 ? `<span class="conversation-turn-artifact-count">+${artifactPreviews.length - 1}</span>` : ''}</span>` : ''}</span></button>`;
     }).join('');
     updateConversationTurnNav();
@@ -7863,8 +8298,11 @@ const mainView = document.querySelector('.main');
     const message = button.closest('.conversation-message');
     if (button.dataset.messageAction === 'copy') {
       const content = message.matches('.user-message') ? message.querySelector('.message-bubble') : message.querySelector('.assistant-content');
+      const bubbleText = content?.matches('.sent-annotation-bubble') ? content.querySelector('.sent-annotation-prose') || content.querySelector('.sent-annotation-count') : content;
       const text = message.matches('.user-message')
-        ? [content ? Array.from(content.childNodes).filter(node => !node.classList?.contains('conversation-message-goal-label')).map(node => node.textContent).join('').trim() : '',
+        ? [bubbleText ? Array.from(bubbleText.childNodes).filter(node => !node.classList?.contains('conversation-message-goal-label')).map(node => node.textContent).join('').trim() : '',
+          ...Array.from(message.querySelectorAll('.sent-annotation-panel .annotation-detail-note'), note => note.textContent)
+            .filter(note => !bubbleText?.matches('.sent-annotation-prose') || note !== bubbleText.textContent),
           ...Array.from(message.querySelectorAll('[data-message-attachment]'), card => messageAttachments.get(card.dataset.messageAttachment)?.node.name).filter(Boolean),
           ...Array.from(message.querySelectorAll('.artifact-sent-references .artifact-reference-copy'), card => card.innerText.trim())].filter(Boolean).join('\n')
         : Array.from(content.children).filter(node => !node.matches('.conversation-message-meta, .conversation-artifacts, .conversation-subagents, .conversation-progress, .conversation-activity')).map(node => node.innerText.trim()).filter(Boolean).join('\n\n');
@@ -8372,7 +8810,7 @@ const mainView = document.querySelector('.main');
   function awaitingDemoPrompt(task) {
     return task === conversationTask && !startedConversationDemos.has(task);
   }
-  function setConversationOpen(open, task = activeConversationTask || conversationTask) {
+  function setConversationOpen(open, task = activeConversationTask || conversationTask, { keepFilePreview = false } = {}) {
     closeSubagentConversation();
     if (open && scheduledRunTasks.has(task)) showScheduledTaskDetails(task);
     closeAccessMenus();
@@ -8436,13 +8874,14 @@ const mainView = document.querySelector('.main');
       const folder = FOLDERS.find((entry) => entry.id === example.folderId);
       if (folder) selectFolder(folder.id);
     }
-    artifactSelection?.taskChanged();
+    const workspace = rightPanel === 'tools' && !fullscreenConversationActive && openWorkspaces.find(item => item.id === activeWorkspace);
+    artifactSelection?.taskChanged(webAnnotationOwner(workspace));
     mainView.classList.toggle('conversation-open', open);
     conversationPage.hidden = !open;
     syncSiteComposer();
     syncBackgroundAgentDemo(open, task);
     window.CatPawWidgetCases?.syncControls();
-    syncExpertForContext();
+    updateExpertTriggers();
     browserQueues.forEach((queue,key)=>queue.activate(open && key===task));
     queueDemo.activate(open && task === interventionTask);
     if (open && task === interventionTask && !new URLSearchParams(location.search).has('strategyScene') && !task.dataset.queueSeeded) {
@@ -8484,7 +8923,7 @@ const mainView = document.querySelector('.main');
     }
     if (open) {
       updateConversationTaskTitle(task);
-      conversationTaskMore.style.display = task.dataset.libraryConversation === 'true' ? 'none' : '';
+      conversationTaskMore.style.display = task.dataset.libraryConversation === 'true' || task.dataset.nocodeSiteId ? 'none' : '';
     }
     if (content.classList.contains('wb-expanded')) renderWorkspaceTabs();
     if (!summaryPopover.hidden || isScheduledPanelOpen()) renderSummaryContents();
@@ -8494,7 +8933,8 @@ const mainView = document.querySelector('.main');
       const keepScheduledPanel = scheduledRunTasks.has(task) &&
         (rightPanel === 'scheduled' && !content.classList.contains('wb-expanded') ||
           rightPanel === 'tools' && content.classList.contains('wb-scheduled-overlay'));
-      if (!keepScheduledPanel) setWorkbench(false);
+      if (keepFilePreview) syncAdaptiveLayout();
+      else if (!keepScheduledPanel) setWorkbench(false);
       // Measure the composer after the conversation and its final layout are visible.
       syncComposerTags(conversationPrompt);
       resizeConversationPrompt();
@@ -8504,6 +8944,7 @@ const mainView = document.querySelector('.main');
         updateConversationTurnNav();
       });
     }
+    refreshAnnotationTag();
   }
 
   const scheduledPage = document.getElementById('scheduledPage');
@@ -8704,7 +9145,8 @@ function beginConversationTurn(message) {
   const text = typeof message === 'string' ? message : message.text;
   const attachments = typeof message === 'string' ? [] : message.attachments || [];
   const references = typeof message === 'string' ? [] : message.references || [];
-  if (activeConversationTask === supplierComparisonTask) {
+  const annotationCount = references.filter(isChatAnnotation).length;
+  if (!annotationCount && activeConversationTask === supplierComparisonTask) {
     conversationThread.insertAdjacentHTML('beforeend', renderConversationTurnTime(new Date()) + renderUserMessage(text, attachments, false, references) +
       `<div class="conversation-message assistant-message"><div class="assistant-content">${supplierDemo.replyToText(text)}${renderMessageMeta('assistant')}</div></div>`);
     conversationThreads.set(supplierComparisonTask, conversationThread.innerHTML);
@@ -8713,12 +9155,14 @@ function beginConversationTurn(message) {
     requestAnimationFrame(() => { conversationScroll.scrollTop = conversationScroll.scrollHeight; });
     return;
   }
-  const receipt = references.length
+  const receipt = annotationCount
+    ? (annotationCount === 1 ? '收到，我会按截图里标出的位置调整。' : `收到这 ${annotationCount} 条批注了，我会对照截图逐处调整。`)
+    : references.length
     ? `已收到针对「${references.map(ref => `${ref.fileName} · ${ref.label}`).join('」、「')}」的修改意见。当前为交互演示，尚未连接生成服务，产物内容没有改变。`
     : '已记录消息。当前原型未连接生成服务，文件内容没有更新；可继续查看原产物或补充要求。';
   conversationThread.insertAdjacentHTML('beforeend',
-    renderConversationTurnTime(new Date()) + renderUserMessage(text, attachments, false, references) +
-    `<div class="conversation-message assistant-message"><div class="assistant-content"><p class="conversation-prototype-receipt">${esc(receipt)}</p>${renderMessageMeta('assistant')}</div></div>`);
+    renderConversationTurnTime(new Date()) + renderUserMessage(annotationCount ? message.rawText ?? text : text, attachments, false, references) +
+    `<div class="conversation-message assistant-message"><div class="assistant-content"><p class="${annotationCount ? 'conversation-reply' : 'conversation-prototype-receipt'}">${esc(receipt)}</p>${renderMessageMeta('assistant')}</div></div>`);
   moveConversationProgressToLatestTurn();
   renderConversationTurnNav();
   requestAnimationFrame(() => { conversationScroll.scrollTop = conversationScroll.scrollHeight; });
@@ -8766,7 +9210,8 @@ function beginConversationTurn(message) {
   function sendConversationMessage() {
   const text = conversationPrompt.value.trim();
   const files = selectedLibraryFiles.get(conversationPrompt);
-    if (!text && !files.length && !selectedSkills.get(conversationPrompt).length && !conversationPrompt.knowledgeBases?.length && !artifactSelection?.entries().length) return;
+    const references = [...(artifactSelection?.entries() || [])];
+    if (!text && !files.length && !selectedSkills.get(conversationPrompt).length && !conversationPrompt.knowledgeBases?.length && !references.length) return;
   if (!conversationGoalTag.hidden) {
     if (!text) return;
     updateGoal(conversationPrompt, text);
@@ -8786,7 +9231,7 @@ function beginConversationTurn(message) {
       text: [text, ...(conversationPrompt.knowledgeBases || []).map(name => `知识库:${name}`), ...selectedSkills.get(conversationPrompt).map(name => `skill:${name}`), ...[...selectedConnectors.get(conversationPrompt)].map(name => `MCP:${name}`)].filter(Boolean).join(' '),
       rawText:text,knowledge:[...(conversationPrompt.knowledgeBases || [])],knowledgeMode:conversationPrompt.knowledgeMode,skills:[...selectedSkills.get(conversationPrompt)],connectors:[...selectedConnectors.get(conversationPrompt)],
       attachments: [...files],
-      references: artifactSelection?.entries().slice() || [],
+      references,
     };
     deliverConversationMessage(message);
     conversationPrompt.value = '';
@@ -8796,8 +9241,14 @@ function beginConversationTurn(message) {
     resizeConversationPrompt();
   }
 
+  function isChatAnnotation(ref) {
+    return ref.kind === 'site-region' || ref.kind === 'html-region' || ref.kind === 'html-title';
+  }
+
   function deliverConversationMessage(message) {
-    if (activeConversationTask === conversationTask && resumeConversationStageWithMessage(message)) {
+    if (message.references?.some(isChatAnnotation)) {
+      beginConversationTurn(message);
+    } else if (activeConversationTask === conversationTask && resumeConversationStageWithMessage(message)) {
       showConversationFeedback('已按补充要求继续');
     } else if (activeConversationTask === interventionTask && queueDemo.resume(message)) {
       showConversationFeedback('已按补充要求继续');
@@ -9037,19 +9488,6 @@ function beginConversationTurn(message) {
   }
 
   conversationThread.addEventListener('click', (event) => {
-    const quickAction = event.target.closest('[data-artifact-quick-action]');
-    if (quickAction) {
-      const card = quickAction.closest('.conversation-artifact');
-      const target = conversationArtifactTarget(card);
-      const name = conversationExamples.get(activeConversationTask)?.files[Number(card.dataset.artifactIndex)];
-      // Some cards list an output name without a source file in the demo.
-      const node = target?.node || (name && { name, type: name.split('.').at(-1) });
-      if (node) {
-        closeConversationArtifactMenu();
-        artifactQuickActions[quickAction.dataset.artifactQuickAction].run(node);
-      }
-      return;
-    }
     const more = event.target.closest('.conversation-artifact-more');
     if (more && conversationThread.contains(more)) {
       event.stopPropagation();
@@ -9068,6 +9506,12 @@ function beginConversationTurn(message) {
       positionConversationArtifactMenu();
       requestAnimationFrame(() => conversationArtifactMenu.classList.add('open'));
       conversationArtifactMenu.querySelector('[role="menuitem"]')?.focus({ preventScroll: true });
+      return;
+    }
+    const download = event.target.closest('[data-artifact-download]');
+    if (download) {
+      const target = conversationArtifactTarget(download.closest('.conversation-artifact'));
+      if (target) downloadConversationArtifact(target.node);
       return;
     }
     const button = event.target.closest('[data-artifact-open]');
@@ -9219,7 +9663,6 @@ function beginConversationTurn(message) {
   quickAddOverflowMenu.hidden = true;
   document.body.appendChild(quickAddOverflowMenu);
   let activeQuickAddOverflowTrigger = null;
-  let activeAddTrigger = null;
   let directAddTrigger = null;
   let addMenuPage = 'root';
   let addSubmenuTimer;
@@ -9319,7 +9762,7 @@ function beginConversationTurn(message) {
     if (addMenuPage === 'knowledge') closeAddMenu();
     removeSpecifiedKnowledge(input, Number(button.dataset.knowledgeRemove));
     input.dispatchEvent(new Event('input', { bubbles:true }));
-    input.focus();
+    focusAddInput(input);
   }));
   const skillTagIcon = '<svg viewBox="0 0 24 24" class="ic composer-skill-icon" aria-hidden="true"><rect x="3" y="3.5" width="18" height="17" rx="5.5"/><path d="M7.6 8v8M11.6 8v8M15.6 8l1.6 8"/></svg>';
   const skillTagClearIcon = '<svg viewBox="0 0 24 24" class="ic composer-skill-clear-icon" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5m0-11-11 11"/></svg>';
@@ -9330,6 +9773,11 @@ function beginConversationTurn(message) {
     input.parentElement.classList.toggle('has-wrapped-tags', wrapped);
     input.parentElement.style.setProperty('--composer-tags-indent', width && !wrapped ? `${width + 4}px` : '0px');
   }
+  const siteTagsResize = new ResizeObserver(() => {
+    if (card.classList.contains('nocode-composer-active')) syncComposerTags(prompt);
+  });
+  siteTagsResize.observe(prompt);
+  siteTagsResize.observe(prompt.parentElement.querySelector('.composer-inline-tags'));
   function renderSkillTags(input) {
     const container = skillTagContainers.get(input);
     const skills = selectedSkills.get(input);
@@ -9366,7 +9814,7 @@ function beginConversationTurn(message) {
     selectedSkills.get(input).splice(Number(button.dataset.skillRemove), 1);
     renderSkillTags(input);
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    input.focus();
+    focusAddInput(input);
   }));
   const connectorTrays = new Map([
     [prompt, document.getElementById('connectorTray')],
@@ -9427,8 +9875,10 @@ function beginConversationTurn(message) {
   }
   const expertTriggers = [...document.querySelectorAll('.chip-agent')];
   const expertSelections = new Map();
-  let selectedExpert = null;
   let activeExpertTrigger = null;
+  function expertContext(trigger) {
+    return trigger?.closest('.conversation-page') ? activeConversationTask : null;
+  }
   function syncQuickAddButtons() {
     quickAddButtons.forEach(button => {
       const input = button.closest('.conversation-page') ? conversationPrompt : prompt;
@@ -9451,6 +9901,7 @@ function beginConversationTurn(message) {
   expertMenu.hidden = true;
   document.body.appendChild(expertMenu);
   function expertSwitchOptions(query = '') {
+    const selectedExpert = expertSelections.get(expertContext(activeExpertTrigger));
     const search = query.trim().toLocaleLowerCase();
     const items = installedAddItems.expert.map((name,index) => ({name,index})).filter(({name}) => `${name} ${expertDescriptions[name] || ''}`.toLocaleLowerCase().includes(search));
     return items.length ? items.map(({name,index}) => `<button class="expert-switch-item" type="button" role="menuitemradio" aria-checked="${name === selectedExpert}" data-expert-index="${index}">${expertAvatar(name, true)}${expertOptionCopy(name)}${name === selectedExpert ? '<span class="expert-selected-label">已选</span>' : ''}</button>`).join('') : '<p class="composer-add-empty" role="status">没有匹配的专家</p>';
@@ -9460,6 +9911,7 @@ function beginConversationTurn(message) {
   }
   function updateExpertTriggers() {
     expertTriggers.forEach(trigger => {
+      const selectedExpert = expertSelections.get(expertContext(trigger));
       const chip = trigger.closest('.expert-chip');
       trigger.querySelector('.avatar').innerHTML = selectedExpert ? expertAvatar(selectedExpert, true) : '';
       trigger.querySelector('.expert-name').textContent = selectedExpert || '选择专家';
@@ -9469,14 +9921,10 @@ function beginConversationTurn(message) {
       chip.querySelector('.expert-clear').disabled = !selectedExpert;
     });
     syncQuickAddButtons();
+    if (!fullscreenSiteInput.hidden) sizeFullscreenInput();
   }
-  function syncExpertForContext() {
-    selectedExpert = expertSelections.get(conversationPage.hidden ? null : activeConversationTask) || null;
-    updateExpertTriggers();
-  }
-  function selectExpert(name) {
-    selectedExpert = name;
-    const context = conversationPage.hidden ? null : activeConversationTask;
+  function selectExpert(name, trigger) {
+    const context = expertContext(trigger);
     if (name) expertSelections.set(context, name);
     else expertSelections.delete(context);
     updateExpertTriggers();
@@ -9498,8 +9946,8 @@ function beginConversationTurn(message) {
   updateExpertTriggers();
   document.querySelectorAll('.expert-clear').forEach(button => button.addEventListener('click', event => {
     event.stopPropagation();
-    const addTrigger = button.closest('.conversation-composer-actions, .composer-row')?.querySelector('.composer-add-trigger');
-    selectExpert(null);
+    const addTrigger = button.closest('.conversation-composer-actions, .composer-row, .fullscreen-chat')?.querySelector('.composer-add-trigger');
+    selectExpert(null, button);
     closeExpertMenu();
     addTrigger?.focus();
   }));
@@ -9528,7 +9976,7 @@ function beginConversationTurn(message) {
     if (event.target.closest('[data-expert-market]')) { closeExpertMenu(); openAddDialog('expert'); return; }
     const option = event.target.closest('[data-expert-index]');
     if (!option) return;
-    selectExpert(installedAddItems.expert[Number(option.dataset.expertIndex)]);
+    selectExpert(installedAddItems.expert[Number(option.dataset.expertIndex)], activeExpertTrigger);
     closeExpertMenu(true);
   });
   document.addEventListener('click', event => {
@@ -9635,7 +10083,7 @@ function beginConversationTurn(message) {
     selectedConnectors.get(input).delete(token.dataset.connectorName);
     renderConnectorTray(input);
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    input.focus();
+    focusAddInput(input);
     if (activeAddTrigger && addTarget() === input && addMenuPage === 'mcp' && !addSubmenu.hidden) {
       renderAddList(addSubmenu.querySelector('.composer-add-input')?.value.trim() || '');
     }
@@ -9647,6 +10095,10 @@ function beginConversationTurn(message) {
   function addTarget() {
     return activeAddTrigger?.closest('.conversation-page') ? conversationPrompt : prompt;
   }
+  function focusAddInput(input) {
+    const visible = input === prompt && !fullscreenChat.hidden && !fullscreenSiteInput.hidden ? fullscreenSiteInput : input;
+    visible.focus({preventScroll:true});
+  }
   function appendAddReference(label) {
     const input = addTarget();
     if (!input) return;
@@ -9654,7 +10106,7 @@ function beginConversationTurn(message) {
     else input.value += `${input.value && !/\s$/.test(input.value) ? ' ' : ''}@${label} `;
     input.dispatchEvent(new Event('input', { bubbles: true }));
     closeAddMenu();
-    input.focus();
+    focusAddInput(input);
   }
   function renderLibraryFileCards(input) {
     const container = libraryFileCards.get(input);
@@ -9677,7 +10129,7 @@ function beginConversationTurn(message) {
     selectedLibraryFiles.get(input).splice(Number(remove.dataset.libraryFileRemove), 1);
     renderLibraryFileCards(input);
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    input.focus();
+    focusAddInput(input);
   }));
   function attachLibraryFile(entry, input = addTarget()) {
     if (!input || !entry) return;
@@ -9686,7 +10138,7 @@ function beginConversationTurn(message) {
     renderLibraryFileCards(input);
     input.dispatchEvent(new Event('input', { bubbles: true }));
     closeAddMenu();
-    input.focus();
+    focusAddInput(input);
   }
   function clearLibraryFileCards(input) {
     selectedLibraryFiles.get(input).length = 0;
@@ -9724,6 +10176,7 @@ function beginConversationTurn(message) {
     const choices = directAddTrigger
       ? [...new Set([...installedAddItems[kind], ...galleryExamples[kind]])]
       : installedAddItems[kind];
+    const selectedExpert = expertSelections.get(expertContext(activeAddTrigger));
     const items = choices.filter(name => name.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
     list.innerHTML = items.length
       ? items.map((name, index) => `<button class="composer-add-item${kind === 'mcp' ? ' composer-connector-item' : ''}${kind === 'mcp' && activeConnectors().has(name) ? ' is-selected' : ''}" type="button" data-add-installed="${index}"${kind === 'mcp' ? ` role="switch" aria-checked="${activeConnectors().has(name)}"` : kind === 'expert' ? ` aria-pressed="${name === selectedExpert}"` : ''}>${kind === 'expert' ? expertAvatar(name, true) : kind === 'mcp' ? connectorAvatar(name) : addIcon(kind)}${kind === 'expert' ? expertOptionCopy(name) : `<span>${esc(name)}</span>`}${kind === 'expert' && name === selectedExpert ? '<span class="expert-selected-label">已选</span>' : ''}${kind === 'mcp' ? '<span class="composer-connector-switch" aria-hidden="true"><span class="composer-connector-switch-thumb"></span></span>' : ''}</button>`).join('')
@@ -9874,17 +10327,18 @@ function beginConversationTurn(message) {
   function placeComposerAddPanel(panel) {
     const bounds = win.getBoundingClientRect();
     const wrap = activeAddTrigger.closest('.conversation-composer-wrap');
-    const composer = activeAddTrigger.closest('.conversation-composer') || activeAddTrigger.closest('.composer-card');
+    const composer = activeAddTrigger.closest('.conversation-composer, .composer-card, .fullscreen-chat');
+    const opensAbove = Boolean(wrap) || composer === fullscreenChat;
     const anchor = (composer || activeAddTrigger).getBoundingClientRect();
     // Anchor to the input itself, allowing the menu to overlay queued messages.
     const panelGap = addMenuPage === 'knowledge' ? 4 : 8;
     const bottom = anchor.top - panelGap;
-    const availableHeight = wrap ? bottom - bounds.top - 8 : bounds.bottom - anchor.bottom - panelGap - 8;
+    const availableHeight = opensAbove ? bottom - bounds.top - 8 : bounds.bottom - anchor.bottom - panelGap - 8;
     panel.style.width = `${anchor.width}px`;
     panel.style.maxHeight = `${Math.max(40, Math.min(390, availableHeight))}px`;
     const height = panel.getBoundingClientRect().height;
     panel.style.left = `${anchor.left}px`;
-    panel.style.top = `${wrap ? Math.max(bounds.top + 8, bottom - height) : anchor.bottom + panelGap}px`;
+    panel.style.top = `${opensAbove ? Math.max(bounds.top + 8, bottom - height) : anchor.bottom + panelGap}px`;
     document.body.classList.toggle('composer-add-panel-open', Boolean(wrap));
   }
   function placeAddMenu() {
@@ -9893,6 +10347,7 @@ function beginConversationTurn(message) {
     if (!addMenu.hidden) placeComposerAddPanel(addMenu);
   }
   function knowledgeToolbarAnchor(tagTrigger) {
+    if (fullscreenChat.contains(tagTrigger)) return fullscreenChatAttach;
     const composer = tagTrigger.closest('.conversation-composer, .composer');
     const buttons = composer.querySelectorAll('.composer-quick-add-trigger[data-quick-add="knowledge"], .composer-quick-add-overflow-trigger');
     return [...buttons].find(button => button.getClientRects().length) || activeAddTrigger;
@@ -9927,9 +10382,13 @@ function beginConversationTurn(message) {
     addSubmenu.style.top = `${Math.max(bounds.top + 8, Math.min(parent.top, bounds.bottom - height - 8))}px`;
   }
   addTriggers.forEach(trigger => {
-    trigger.setAttribute('aria-controls', addMenu.id);
+    if (trigger !== fullscreenChatAttach) trigger.setAttribute('aria-controls', addMenu.id);
     trigger.addEventListener('click', event => {
       event.stopPropagation();
+      if (trigger === fullscreenChatAttach && fullscreenSiteInput.hidden) {
+        referenceFullscreenFile();
+        return;
+      }
       if (activeAddTrigger === trigger && (!addMenu.hidden || !addSubmenu.hidden)) { closeAddMenu(); return; }
       closeAddMenu();
       activeAddTrigger = trigger;
@@ -9960,7 +10419,7 @@ function beginConversationTurn(message) {
   function openDirectQuickAdd(button, anchor = button) {
     if (directAddTrigger === anchor && addMenuPage === button.dataset.quickAdd && !addSubmenu.hidden) { closeAddMenu(); return; }
     closeAddMenu();
-    activeAddTrigger = anchor.closest('.conversation-composer, .composer')?.querySelector('.composer-add-trigger');
+    activeAddTrigger = anchor.closest('.conversation-composer, .composer, .fullscreen-chat')?.querySelector('.composer-add-trigger');
     directAddTrigger = anchor;
     anchor.setAttribute('aria-expanded', 'true');
     addMenuPage = button.dataset.quickAdd;
@@ -10060,7 +10519,7 @@ function beginConversationTurn(message) {
       specifyKnowledge(input, knowledgeOption.dataset.knowledgeName);
       closeAddMenu();
       input.dispatchEvent(new Event('input', { bubbles: true }));
-      input.focus({preventScroll:true});
+      focusAddInput(input);
       return;
     }
     const libraryButton = event.target.closest('[data-add-library]');
@@ -10075,8 +10534,10 @@ function beginConversationTurn(message) {
       if (name && !installedAddItems[addMenuPage].includes(name)) installedAddItems[addMenuPage].push(name);
       if (name && addMenuPage === 'mcp') toggleConnector(installedButton, addSubmenu);
       else if (name && addMenuPage === 'expert') {
-        selectExpert(name);
+        const fullscreenSite = activeAddTrigger === fullscreenChatAttach;
+        selectExpert(name, activeAddTrigger);
         closeAddMenu();
+        if (fullscreenSite) focusAddInput(prompt);
       } else if (name) appendAddReference(`skill:${name}`);
       return;
     }
@@ -10112,7 +10573,7 @@ function beginConversationTurn(message) {
       }
       input.dispatchEvent(new Event('input', { bubbles: true }));
       closeAddMenu();
-      input.focus();
+      focusAddInput(input);
     }
     addFileInput.value = '';
   });
@@ -10152,12 +10613,21 @@ function beginConversationTurn(message) {
     }
   }));
   document.addEventListener('click', event => {
+    if (event.target === addFileInput) return;
     if ((!addMenu.hidden || !addSubmenu.hidden) && !addMenu.contains(event.target) && !addSubmenu.contains(event.target) && !quickAddOverflowMenu.contains(event.target) && !event.target.closest('.composer-add-trigger, .composer-quick-add-trigger, .composer-quick-add-overflow-trigger')) closeAddMenu();
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && (!addMenu.hidden || !addSubmenu.hidden)) closeAddMenu(true);
   });
   window.addEventListener('resize', placeAddMenu);
+  let fullscreenComposerWidth = 0;
+  new ResizeObserver(([entry]) => {
+    if (entry.contentRect.width !== fullscreenComposerWidth) {
+      fullscreenComposerWidth = entry.contentRect.width;
+      sizeFullscreenInput();
+    }
+    if (activeAddTrigger === fullscreenChatAttach) placeAddMenu();
+  }).observe(fullscreenChat);
   window.addEventListener('scroll', placeAddMenu, true);
 
   /* 首页与对话输入框共用的 / 快捷菜单；原型未接入的功能不伪装成已执行。 */
@@ -10350,7 +10820,7 @@ function beginConversationTurn(message) {
   window.addEventListener('scroll', event => { if (!slashMenu.contains(event.target)) placeSlashMenu(); }, true);
 
   // 目标使用输入框内的单次输入模式；发送时记录为当前任务目标，而非普通提问。
-  function setGoalMode(input, enabled) {
+  function setGoalMode(input, enabled, focus = true) {
     const tag = input === conversationPrompt ? conversationGoalTag : homeGoalTag;
     tag.hidden = !enabled;
     const regularPlaceholder = input === conversationPrompt ? '继续对话' : siteComposer?.item ? '输入更改的内容' : '描述你的需求，输出专业结果';
@@ -10364,7 +10834,7 @@ function beginConversationTurn(message) {
       syncComposerTags(input);
       resizeConversationPrompt();
     }
-    if (enabled) input.focus();
+    if (enabled && focus) focusAddInput(input);
   }
   function openGoalInput(trigger) {
     if (!trigger) return;
@@ -10376,7 +10846,7 @@ function beginConversationTurn(message) {
   document.querySelectorAll('.composer-goal-tag-clear').forEach(button => button.addEventListener('click', () => {
     const input = button.closest('.conversation-page') ? conversationPrompt : prompt;
     setGoalMode(input, false);
-    input.focus();
+    focusAddInput(input);
   }));
   function handleComposerTagDelete(event) {
     if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.altKey || event.metaKey) return;
@@ -10402,7 +10872,7 @@ function beginConversationTurn(message) {
       if (!summaryPopover.hidden) renderSummaryContents();
       return;
     }
-    const summary = document.querySelector('.composer-row .composer-goal-summary');
+    const summary = homeGoalSummary;
     summary.textContent = `目标 · ${value}`;
     summary.title = `设置新目标：${value}`;
     summary.setAttribute('aria-label', `设置新目标：${value}`);
@@ -10686,15 +11156,17 @@ function beginConversationTurn(message) {
     getTask:()=>activeConversationTask,
     taskForArtifact,
     ensureTask:ensureArtifactConversation,
-    onSend:sendFileAnnotation,
+    onSend:stageFileAnnotation,
+    onStage:ref => stageFileAnnotation(ref, false),
     captureAnnotationAnchor:annotationMarkers.capture,
-    shouldStageWebAnnotation:ref => !fullscreenChat.hidden && !fullscreenChatInput.hidden && currentFileWorkspace()?.node === ref.node,
+    onAnnotationEditorChange:updateAnnotationMarkers,
     onTextEdit(hit, ref) {
       if (ref.node?.preview?.kind === 'html') savePreviewHtml(hit, ref.node.preview);
     },
     renderWorkspace:renderToolFileWorkspace,
     referencesChanged() {
       refreshFullscreenInput();
+      syncInterventionComposer();
       syncAnnotationMarkers();
     },
     focusComposer:()=>{
@@ -10705,7 +11177,8 @@ function beginConversationTurn(message) {
       input.focus();
     },
     openReference:ref=>{
-      if(ref.task && (conversationPage.hidden || activeConversationTask!==ref.task)) setConversationOpen(true,ref.task);
+      if (ref.node === currentFileWorkspace()?.node) ensureArtifactConversation(ref.task);
+      else if(ref.task && (conversationPage.hidden || activeConversationTask!==ref.task)) setConversationOpen(true,ref.task);
       openArtifactPreview(ref.node,ref.chain);
     },
     feedback:showConversationFeedback,
@@ -11517,6 +11990,7 @@ function beginConversationTurn(message) {
     if (activeSidebarPage && activeSidebarPage !== page) activeSidebarPage.close();
     activeSidebarPage = page;
     content.hidden = Boolean(page);
+    refreshAnnotationTag();
   }
   function enterSidebarPage(page) {
     setScheduledPageMode(false);
@@ -11554,22 +12028,105 @@ function beginConversationTurn(message) {
   siteComposer = window.CatPawNoCodeComposer?.create({
     prompt,
     fullscreenInput: fullscreenSiteInput,
+    captureSelections() {
+      const files = selectedLibraryFiles.get(prompt);
+      const skills = selectedSkills.get(prompt);
+      const connectors = selectedConnectors.get(prompt);
+      const expert = expertSelections.get(null);
+      const goal = conversationGoals.get(prompt);
+      const goalMode = !homeGoalTag.hidden;
+      if (!files.length && !skills.length && !connectors.size && !expert && !goal && !goalMode &&
+          prompt.knowledgeMode === 'off' && !promptGuide) return null;
+      return {
+        files, skills, connectors, expert, goal, goalMode,
+        knowledgeMode: prompt.knowledgeMode, knowledgeBases: prompt.knowledgeBases,
+        guide: promptGuide, guideLabel: promptChipText.textContent, guideIcon: promptChipSourceIcon.innerHTML,
+      };
+    },
+    restoreSelections(draft) {
+      selectedLibraryFiles.set(prompt, draft?.files || []);
+      selectedSkills.set(prompt, draft?.skills || []);
+      selectedConnectors.set(prompt, draft?.connectors || new Set());
+      if (draft?.expert) expertSelections.set(null, draft.expert);
+      else expertSelections.delete(null);
+      updateExpertTriggers();
+      setKnowledgeSelection(prompt, draft?.knowledgeMode || 'off', draft?.knowledgeBases);
+      renderSkillTags(prompt);
+      renderLibraryFileCards(prompt);
+      renderConnectorTray(prompt);
+      updateGoal(prompt, draft?.goal || '');
+      setPromptGuide(draft?.guide || '', draft?.guideLabel || '', draft?.guideIcon || '');
+      if (draft?.goalMode || !homeGoalTag.hidden) setGoalMode(prompt, Boolean(draft?.goalMode), false);
+    },
     referencesChanged:syncAnnotationMarkers,
     renderReference: ref => artifactSelection.renderDraftCard(ref),
-    locateReference(ref) {
-      const workspace = openWorkspaces.find(item => item.id === activeWorkspace);
-      if (workspace?.kind !== 'nocode') return;
-      const page = workspace.pane.querySelector('[data-tool="page"]');
-      if (page.getAttribute('aria-pressed') !== 'true') page.click();
-      artifactSelection.locateSite(workspace.pane.querySelector('.nocode-editor-screen'), ref);
+    locateReference(site, ref) {
+      if (!site) return;
+      const pane = showSiteAnnotationPage(site);
+      artifactSelection.locateSite(pane.querySelector('.nocode-editor-screen'), ref);
     },
     syncTags: () => syncComposerTags(prompt),
     refresh() {
       autoResize();
       refreshSendState();
-      if (!fullscreenChat.hidden) refreshFullscreenInput();
+      if (fullscreenChat.hidden) refreshAnnotationTag();
+      else refreshFullscreenInput();
     },
   });
+  function siteConversationTask(site) {
+    let task = siteConversationTasks.get(site.id);
+    if (!task) {
+      task = document.createElement('a');
+      task.dataset.nocodeSiteId = site.id;
+      const name = document.createElement('span');
+      name.className = 'task-name';
+      task.append(name);
+      conversationExamples.set(task, {files:[], turns:[]});
+      siteConversationTasks.set(site.id, task);
+    }
+    task.querySelector('.task-name').textContent = site.name;
+    return task;
+  }
+  function stageSiteAnnotation(site, ref) {
+    if (siteComposer.item?.id !== site.id) return false;
+    if (fullscreenChat.hidden && !conversationPage.hidden) setConversationOpen(false);
+    siteComposer.addReference(ref);
+    return true;
+  }
+  function showSiteAnnotationPage(site) {
+    let workspace = siteWorkspaceForSidebar();
+    if (workspace?.site.id !== site.id) {
+      openSiteEditor(site);
+      workspace = siteWorkspaceForSidebar();
+    }
+    const page = workspace.pane.querySelector('[data-tool="page"]');
+    if (page.getAttribute('aria-pressed') !== 'true') page.click();
+    return workspace.pane;
+  }
+  function siteAnnotationContext(site, button, host) {
+    return {
+      button, host, fileName:site.name,
+      onTextEdit(hit) {
+        if (typeof site.html === 'string') savePreviewHtml(hit, site);
+        else window.CatPawNoCodeEditor.saveStarterText(site, host, hit.textNode);
+        appsPage.saveSiteContent(site);
+      },
+      onStage:ref => stageSiteAnnotation(site, ref),
+      refreshDraftPreview(ref) {
+        if (siteComposer.references.includes(ref)) siteComposer.renderReferences();
+      },
+      onSend(ref) {
+        if (!stageSiteAnnotation(site, ref)) return false;
+        (fullscreenChat.hidden ? prompt : fullscreenSiteInput).focus({preventScroll:true});
+        return true;
+      },
+    };
+  }
+  function reopenSiteConversation(site) {
+    if (siteComposer?.item?.id !== site.id || !siteConversationTasks.has(site.id) || canSubmitSiteDraft()) return;
+    const task = siteConversationTask(site);
+    if (conversationPage.hidden || activeConversationTask !== task) setConversationOpen(true, task, {keepFilePreview:true});
+  }
   function openSiteEditor(site) {
     showSidebarPage(null);
     let workspace = openWorkspaces.find(item => item.kind === 'nocode' && item.site.id === site.id);
@@ -11590,48 +12147,20 @@ function beginConversationTurn(message) {
       workspace.pane.setAttribute('aria-label', `网站编辑器：${site.name}`);
       workspace.dispose = window.CatPawNoCodeEditor.mount(workspace.pane, site, {
         onAnnotate(button, host) {
-          artifactSelection.toggleSite({
-            button, host, fileName: site.name,
-            onTextEdit(hit) {
-              if (typeof site.html === 'string') savePreviewHtml(hit, site);
-              else window.CatPawNoCodeEditor.saveStarterText(site, host, hit.textNode);
-              appsPage.saveSiteContent(site);
-            },
-            onStage: ref => siteComposer.addReference(ref),
-            refreshDraftPreview(ref) {
-              if (siteComposer.references.includes(ref)) siteComposer.renderReferences();
-            },
-            onSend(ref) {
-              if (siteComposer.item !== site) return false;
-              if (!fullscreenChat.hidden && !fullscreenSiteInput.hidden) {
-                siteComposer.addReference(ref);
-                fullscreenSiteInput.focus({preventScroll:true});
-                return true;
-              }
-              submitPrototypeRequest({ site, text: ref.comment, references: [ref] });
-              const toolbar = button.closest('.nocode-editor-toolbar');
-              toolbar.querySelector('.nocode-feedback')?.remove();
-              const status = document.createElement('span');
-              status.className = 'nocode-feedback';
-              status.setAttribute('role', 'status');
-              toolbar.append(status);
-              status.textContent = '批注已发送';
-              setTimeout(() => status.remove(), 2500);
-              button.focus({preventScroll:true});
-              return true;
-            },
-          });
+          artifactSelection.toggleSite(siteAnnotationContext(site, button, host));
         },
         onCancelAnnotation(host) { artifactSelection.cancelSite(host); },
+        onResetAnnotation(host) { artifactSelection.resetForPreview(host); },
         onViewChange:syncAnnotationMarkers,
       });
     }
     document.getElementById('homeNav').setAttribute('aria-current', 'page');
     fileTreeVisible = false;
     workspace.sidebarCollapsed = true;
+    workbenchExpanded = false;
     activateWorkspace(workspace.id);
-    workbenchExpanded = true;
     setRightPanel('tools');
+    reopenSiteConversation(site);
     workspaceTabs.querySelector(`[data-workspace-tab="${workspace.id}"]`)?.focus({ preventScroll: true });
   }
   const appsPage = window.CatPawNoCodePage?.create({
@@ -11717,4 +12246,13 @@ function beginConversationTurn(message) {
   if (new URLSearchParams(location.search).has('backgroundAgent')) setConversationOpen(true, backgroundAgentTask);
   const linkedWidgetCase = document.getElementById('widgetCase-' + new URLSearchParams(location.search).get('widgetCase'));
   if (linkedWidgetCase && widgetCases.has(linkedWidgetCase)) setConversationOpen(true, linkedWidgetCase);
+  const annotationDemo = startupParams.get('annotationDemo');
+  if (annotationDemo === 'nocode') appsPage.openAnnotationDemo();
+  if (annotationDemo === 'html') {
+    const example = conversationExamples.get(conversationTask);
+    const folder = FOLDERS.find(entry => entry.id === example.folderId);
+    const node = folder.files.find(file => file.name === '门店履约异常看板.html');
+    setConversationOpen(true, conversationTask);
+    openArtifactPreview(node, [folder, node], {fromConversation:true});
+  }
 })();

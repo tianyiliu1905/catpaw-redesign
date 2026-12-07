@@ -24,6 +24,28 @@
 
 .nocode-composer-active .prompt-entry {
   margin-inline-start: calc(var(--nocode-composer-cover-width) + var(--space-2));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.nocode-composer-active .prompt-entry > :is(.composer-inline-tags, .prompt) {
+  grid-area: 1 / 1;
+}
+/* The prompt entry anchors the popover outside the horizontally scrollable tags. */
+.nocode-composer-active .composer-inline-tags {
+  position: static;
+  place-self: start;
+  margin-top: 3px;
+}
+.nocode-composer-active .composer-inline-tags > .fullscreen-annotation-summary {
+  position: static;
+  flex: none;
+  padding: 0;
+}
+.nocode-composer-active .prompt-entry.has-wrapped-tags {
+  padding-top: 0;
+}
+.nocode-composer-active .prompt-entry.has-wrapped-tags > .prompt {
+  grid-row: 2;
 }
 
 .nocode-composer-label {
@@ -51,10 +73,34 @@
   color: var(--text-4);
 }
 
-.fullscreen-chat:has(#fullscreenSiteInput:not([hidden])):not(:has(.fullscreen-annotation-count:not([hidden]))) {
+.fullscreen-chat:not(.is-stacked):has(#fullscreenSiteInput:not([hidden])):not(:has(.fullscreen-annotation-count:not([hidden]), .fullscreen-site-selections > :not([hidden]))) {
   border-radius: var(--radius-pill);
 }
 
-.fullscreen-chat:has(#fullscreenSiteInput:not([hidden])) #fullscreenReferences {
+.fullscreen-site-selections {
+  display: none;
+}
+.fullscreen-site-selections:has(> :not([hidden])) {
+  display: flex;
+  flex: 0 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-1) var(--space-1) 0;
+  max-height: min(30vh, 180px);
+  overflow-y: auto;
+}
+.fullscreen-site-selections .composer-skill-tags {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.fullscreen-site-selections .composer-file-cards {
+  flex: 0 0 100%;
+  grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  margin: 0;
+}
+
+.fullscreen-chat:has(#fullscreenSiteInput:not([hidden])) #fullscreenReferences,
+.fullscreen-chat:has(#fullscreenSiteInput[hidden]) #fullscreenSiteReferences {
   display: none;
 }

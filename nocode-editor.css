@@ -31,13 +31,20 @@
   position: relative;
   display: grid;
   flex: none;
-  /* Equal side tracks keep the preview controls on the canvas centerline. */
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  /* Center the preview controls whenever both side groups have room. */
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
   min-height: var(--workbench-header-height);
   align-items: center;
   gap: 6px;
-  padding: 7px 12px;
+  padding: var(--space-2) var(--space-3);
+}
+/* Paint the divider inside the 48px row of controls and padding. */
+.nocode-editor-toolbar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
   border-bottom: .5px solid var(--sidebar-border);
+  pointer-events: none;
 }
 .nocode-preview-controls {
   display: flex;
@@ -59,27 +66,30 @@
 }
 .nocode-preview-controls > button { flex: none; width: var(--button-height); }
 .nocode-preview-controls > button:hover { background: var(--ds-fill-4); }
-.nocode-editor-modes {
+.nocode-editor-modes, .nocode-editor-interaction-modes {
   display: inline-flex;
   align-items: stretch;
   flex: none;
   height: var(--button-height);
   padding: 2px;
   justify-self: start;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--ds-fill-3);
 }
-.nocode-editor-modes button { height: 100%; aspect-ratio: 1; color: var(--ds-text-4); }
+:is(.nocode-editor-modes, .nocode-editor-interaction-modes) button { height: 100%; aspect-ratio: 1; color: var(--ds-text-4); }
+.nocode-editor-interaction-modes button:disabled { cursor: default; }
 .nocode-editor-modes button:hover { color: var(--ds-text-2); }
-.nocode-editor-modes button[aria-pressed="true"], .nocode-preview-controls > [aria-pressed="true"] {
+:is(.nocode-editor-modes, .nocode-editor-interaction-modes) button[aria-pressed="true"] {
   background: var(--surface-bg);
+}
+:is(.nocode-editor-modes, .nocode-editor-interaction-modes) button[aria-pressed="true"], .nocode-preview-controls > [aria-pressed="true"] {
   color: var(--ds-text-1);
   box-shadow: 0 0 0 1px var(--ds-border-3), 0 1px 2px #0001;
 }
 .nocode-editor-route {
   position: relative;
-  /* Let the route field narrow first to leave room for the action buttons. */
-  width: clamp(40px, 100cqi - 488px, 136px);
+  flex: none;
+  width: 136px;
 }
 .nocode-editor-route select {
   appearance: none;
@@ -98,10 +108,20 @@
   .nocode-editor-route select,
   .nocode-editor-route select::picker(select) { appearance: base-select; }
   .nocode-editor-route select { display: flex; align-items: center; }
+  .nocode-editor-route select > button { display: contents; }
+  .nocode-editor-route selectedcontent {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
   .nocode-editor-route select::picker-icon { display: none; }
   .nocode-editor-route select::picker(select) {
     margin-block: 4px;
-    min-inline-size: min(156px, 100vi);
+    box-sizing: border-box;
+    inline-size: anchor-size(inline);
+    min-inline-size: 88px;
     padding: var(--menu-small-padding);
     border: 0;
     border-radius: var(--menu-radius);
@@ -144,8 +164,6 @@
 :root[data-theme="dark"] .nocode-editor-deploy .artifact-share-icon { filter: none; }
 .nocode-editor-actions .file-actions-trigger { width: var(--button-height); height: var(--button-height); }
 .nocode-editor-menu { position: absolute; z-index: 3; top: calc(100% + 4px); right: 0; }
-.nocode-editor-menu [role="menuitemcheckbox"] .ic:last-child { margin-inline-start: auto; }
-.nocode-editor-menu [aria-checked="false"] .ic:last-child { visibility: hidden; }
 .nocode-editor-body { flex: 1; min-height: 0; display: flex; }
 .nocode-editor-screen {
   flex: 1;
@@ -250,24 +268,31 @@
   .nocode-claura-hero { grid-template-columns: 1fr; padding-block: 8% 0; }
   .nocode-claura-flower { width: 64%; margin: -4% 0 -2% auto; }
   .nocode-claura-cases { grid-template-columns: 1fr; }
-  .nocode-editor-toolbar { gap: 4px; padding-inline: 8px; }
 }
-@container (max-width: 440px) {
-  .nocode-editor-toolbar { gap: 4px; }
+@container (max-width: 600px) {
+  .nocode-editor-toolbar {
+    grid-template-columns: max-content minmax(0, 1fr) max-content;
+    column-gap: 4px;
+    padding-inline: 8px;
+  }
+  .nocode-preview-controls { min-width: 0; max-width: 100%; }
+  .nocode-editor-route { flex: 0 1 136px; min-width: 0; }
 }
-@container (max-width: 410px) {
-  .nocode-editor-toolbar .preview-annotation { width: var(--button-height); --button-padding-x: 10px; padding-inline-end: 4px; }
-  .nocode-editor-toolbar .preview-annotation span { display: none; }
+@container (max-width: 478px) {
+  .nocode-editor-toolbar .preview-annotation,
+  .nocode-editor-deploy-group > .nocode-editor-deploy {
+    width: var(--button-height);
+    padding-inline: 0;
+  }
+  .nocode-editor-toolbar .preview-annotation span,
+  .nocode-editor-deploy span { display: none; }
 }
-@container (max-width: 520px) {
-  .nocode-editor-toolbar { grid-template-columns: 1fr auto; }
-  .nocode-editor-end-actions { grid-area: 1 / 2; }
-  .nocode-preview-controls { grid-area: 2 / 1 / 3 / -1; }
-  .nocode-editor-route { width: 136px; }
+@container (max-width: 405px) {
+  .nocode-editor-toolbar { column-gap: 2px; padding-inline: 4px; }
+  .nocode-editor-route select { padding-inline: 6px 18px; }
 }
-@container (max-width: 248px) {
-  .nocode-editor-toolbar { grid-template-columns: minmax(0, 1fr); }
-  .nocode-preview-controls { max-width: 100%; }
-  .nocode-editor-route { min-width: 0; }
-  .nocode-editor-end-actions { grid-area: 3 / 1; }
+@container (max-width: 367px) {
+  .nocode-editor-toolbar { grid-template-columns: max-content minmax(0, 1fr); }
+  .nocode-preview-controls { justify-self: end; }
+  .nocode-editor-end-actions { grid-column: 1 / -1; }
 }

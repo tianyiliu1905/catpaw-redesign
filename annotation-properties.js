@@ -13,6 +13,7 @@
     horizontal: '<path d="M1.5 4v8m13-8v8M5 3h6v10H5z"/>',
     vertical: '<path d="M4 1.5h8m-8 13h8M3 5h10v6H3z"/>',
     tag: '<path d="m6 2-2 12m8-12-2 12M2 6h12M1.5 10H14"/>',
+    chevron: '<path d="m3 5.5 5 5 5-5"/>',
     close: '<path d="m4 4 8 8m0-8-8 8"/>',
     check: '<path d="m2.5 8 3.5 3.5 7.5-8"/>'
   };
@@ -87,7 +88,7 @@
     return `<div class="property-inspector-body">
       <span class="property-inspector-tag">${icon('tag')}<span data-element-tag></span></span>
       ${section('尺寸', size)}${section('布局', layout)}${section('内容与样式', contents)}
-      <details class="property-inspector-advanced"><summary>高级</summary>${row('TailwindCSS', '<code data-utilities></code>')}</details>
+      <details class="property-inspector-advanced"><summary>高级${icon('chevron')}</summary>${row('TailwindCSS', '<code data-utilities></code>')}</details>
     </div><footer class="property-inspector-footer"><button type="button" data-action="cancel">${icon('close')}取消</button><button type="button" data-action="apply" disabled>${icon('check')}应用</button></footer>`;
   }
 
@@ -171,9 +172,11 @@
     };
   }
 
-  function writeChanges(element, textTarget, original, draft) {
-    const style = element.style;
-    const changed = key => original[key] !== draft[key];
+  function writeChanges(element, textTarget, original, draft, displayed) {
+    // Plan the CSS declarations first. Applying one can change the computed
+    // starting value of another, particularly for flex layout and dimensions.
+    const style = {};
+    const changed = key => original[key] !== draft[key] || displayed[key] !== draft[key];
     const computed = element.ownerDocument.defaultView.getComputedStyle(element);
     for (const name of ['width', 'height']) {
       const mode = draft[`${name}Mode`];
@@ -207,10 +210,6 @@
         style.alignItems = positions[draft.layout === 'column' ? column : row];
       }
     }
-    if (changed('text') && textTarget && element.contains(textTarget)) {
-      if (textTarget.nodeType === 3) textTarget.nodeValue = draft.text;
-      else if (!element.children.length) element.textContent = draft.text;
-    }
     for (const key of ['color', 'fontFamily', 'fontWeight', 'textAlign', 'fontStyle', 'backgroundColor', 'borderColor']) {
       if (changed(key)) style[key] = draft[key];
     }
@@ -224,6 +223,27 @@
     }
     if (changed('radius')) style.borderRadius = `${draft.radius}px`;
     if (changed('opacity')) style.opacity = String(Number(draft.opacity) / 100);
+
+    const edits = [];
+    for (const [name, value] of Object.entries(style)) {
+      const property = name.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase());
+      let from = element.style[name];
+      if (!from && (name === 'width' || name === 'height')) {
+        // The resolved pixel length can be identical for fixed, auto and 100%.
+        from = element.computedStyleMap?.().get(name)?.toString();
+      }
+      from ||= computed[name] || '';
+      const isColor = name === 'color' || name.endsWith('Color');
+      if (isColor) from = readableColor(from);
+      if (from !== value || displayed !== original) edits.push({property, from, to:value});
+    }
+    if (changed('text') && textTarget && element.contains(textTarget) && (textTarget.nodeType === 3 || !element.children.length)) {
+      const from = textTarget.textContent;
+      if (from !== draft.text || displayed !== original) edits.push({property:'textContent', from, to:draft.text});
+      textTarget.textContent = draft.text;
+    }
+    Object.assign(element.style, style);
+    return edits;
   }
 
   function utilityText(values) {
@@ -266,6 +286,7 @@
   function create(panel, callbacks = {}) {
     panel.innerHTML = panelMarkup();
     panel.hidden = true;
+    const body = panel.querySelector('.property-inspector-body');
     const controls = Array.from(panel.querySelectorAll('input[data-prop], select[data-prop]'));
     const buttons = Array.from(panel.querySelectorAll('button[data-prop]'));
     const swatches = Array.from(panel.querySelectorAll('[data-swatch]'));
@@ -275,7 +296,22 @@
     let element = null;
     let textTarget = null;
     let original = null;
+    let rendered = null;
     let draft = null;
+    let lastScrollTop = 0;
+    let scrollbarTimer;
+
+    function hideScrollbar() {
+      body.classList.remove('is-scrolling');
+    }
+
+    body.addEventListener('scroll', () => {
+      if (panel.hidden || body.scrollTop === lastScrollTop) return;
+      lastScrollTop = body.scrollTop;
+      body.classList.add('is-scrolling');
+      clearTimeout(scrollbarTimer);
+      scrollbarTimer = setTimeout(hideScrollbar, 180);
+    }, {passive:true});
 
     function isPressed(name, value) {
       if (name !== 'decoration') return draft[name] === value;
@@ -348,11 +384,15 @@
       utilities.textContent = utilityText(draft);
     }
 
-    function open(target, selectedText = null) {
+    function open(target, selectedText = null, savedChanges = {}) {
       if (!target?.style) return;
       element = target;
       textTarget = editableText(element, selectedText);
-      original = readProperties(element, textTarget);
+      rendered = readProperties(element, textTarget);
+      original = Object.keys(savedChanges).length ? {...rendered} : rendered;
+      for (const [key, change] of Object.entries(savedChanges)) {
+        if (Object.hasOwn(original, key)) original[key] = change.to;
+      }
       draft = {...original};
       panel.querySelector('[data-element-tag]').textContent = element.localName;
       controls.forEach(control => {
@@ -372,7 +412,9 @@
       });
       panel.querySelector('.property-inspector-advanced').open = false;
       panel.hidden = false;
-      panel.querySelector('.property-inspector-body').scrollTop = 0;
+      body.scrollTop = 0;
+      lastScrollTop = body.scrollTop;
+      hideScrollbar();
       sync();
     }
 
@@ -382,6 +424,7 @@
       textTarget = null;
       draft = null;
       original = null;
+      rendered = null;
     }
 
     function finish(apply) {
@@ -396,9 +439,9 @@
       for (const key of Object.keys(original).filter(hasChange)) {
         changes[key] = {from: original[key], to: draft[key]};
       }
-      writeChanges(target, textTarget, original, draft);
+      const propertyEdits = writeChanges(target, textTarget, rendered, draft, original);
       close();
-      callbacks.onApply?.(target, changes);
+      callbacks.onApply?.(target, changes, propertyEdits);
     }
 
     function handleInput(event) {

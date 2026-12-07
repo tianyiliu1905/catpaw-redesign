@@ -19,16 +19,16 @@
   }
 </script>
 <title>CatPaw</title>
-<link rel="stylesheet" href="./styles.css?v=20261207-sidebar-hover" />
+<link rel="stylesheet" href="./styles.css?v=20261207-annotation-download" />
 <link rel="stylesheet" href="./credits-demo.css?v=20261111-ds-audit">
 <link rel="stylesheet" href="./capability-market.css?v=20261110-palette-sync">
 <link rel="stylesheet" href="./nocode-page.css?v=20261201-site-editor">
-<link rel="stylesheet" href="./nocode-editor.css?v=20261204-centered-preview">
-<link rel="stylesheet" href="./nocode-composer.css?v=20261204-preview-annotation-count">
+<link rel="stylesheet" href="./nocode-editor.css?v=20261207-mode-radius">
+<link rel="stylesheet" href="./nocode-composer.css?v=20261207-expert-footer">
 <link rel="stylesheet" href="./library-page.css">
 <link rel="stylesheet" href="./catpaw-checkbox.css">
-<link rel="stylesheet" href="./artifact-editing-demo.css?v=20261204-annotation-markers">
-<link rel="stylesheet" href="./annotation-properties.css">
+<link rel="stylesheet" href="./artifact-editing-demo.css?v=20261207-properties-button-fill">
+<link rel="stylesheet" href="./annotation-properties.css?v=20261207-advanced-chevron">
 <link rel="stylesheet" href="./ppt-workbar.css?v=20261110-palette-sync">
 <link rel="stylesheet" href="./assets/widget-design-system.css?v=20261110-palette-sync">
 <link rel="stylesheet" href="./supplier-conversation-demo.css?v=ds014">
@@ -59,6 +59,10 @@
     </filter>
     <filter id="annotation-selected-icon-color" color-interpolation-filters="sRGB">
       <feFlood flood-color="var(--brand-green-strong)"/>
+      <feComposite in2="SourceAlpha" operator="in"/>
+    </filter>
+    <filter id="annotation-tag-icon-color" color-interpolation-filters="sRGB">
+      <feFlood flood-color="var(--accent-blue)"/>
       <feComposite in2="SourceAlpha" operator="in"/>
     </filter>
   </defs>
@@ -1056,10 +1060,17 @@
     <!-- 面板全屏时浮在预览上方的快捷对话框，不占用文件内容布局。 -->
     <div class="fullscreen-chat" id="fullscreenChat" hidden>
       <div class="fullscreen-annotation-summary">
-        <button class="fullscreen-annotation-count" id="fullscreenAnnotationCount" type="button" aria-controls="fullscreenReferences" aria-expanded="false" hidden></button>
+        <div class="fullscreen-annotation-count-wrap">
+          <button class="fullscreen-annotation-count" id="fullscreenAnnotationCount" type="button" aria-controls="fullscreenAnnotationDetails" aria-expanded="false" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false" filter="url(#annotation-tag-icon-color)"><image href="assets/figma-window-pointer.svg" width="24" height="24"/></svg>
+            <span id="fullscreenAnnotationCountLabel"></span>
+          </button>
+          <div class="fullscreen-annotation-details" id="fullscreenAnnotationDetails" role="region" aria-label="批注详情" tabindex="0" hidden></div>
+        </div>
       </div>
+      <div class="fullscreen-site-selections" id="fullscreenSiteSelections"></div>
       <div class="artifact-reference-drafts" id="fullscreenReferences" aria-label="引用的产物内容" hidden></div>
-      <button class="fullscreen-chat-attach" id="fullscreenChatAttach" type="button" title="引用当前文件" aria-label="引用当前文件">
+      <button class="fullscreen-chat-attach composer-add-trigger" id="fullscreenChatAttach" type="button" title="引用当前文件" aria-label="引用当前文件">
         <svg viewBox="0 0 24 24" class="ic"><path d="M12 5v14M5 12h14"/></svg>
       </button>
       <textarea id="fullscreenChatInput" rows="1" aria-label="针对当前文件提出修改要求" placeholder="针对当前文件提出修改要求"></textarea>
@@ -1328,6 +1339,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
 <script src="./assets/case-covers/posters.js"></script>
 <script src="./catpaw-cloud-config.js"></script>
-<script src="./catpaw-cloud.js?v=20261204-centered-preview"></script>
+<script src="./catpaw-cloud.js?v=20261207-annotation-download"></script>
 </body>
 </html>

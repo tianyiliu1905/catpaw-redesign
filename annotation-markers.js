@@ -119,12 +119,118 @@
     occupied.push({...spot, right:spot.left + width, bottom:spot.top + height});
     pin.style.left = (spot.left - layerRect.left) / scaleX + 'px';
     pin.style.top = (spot.top - layerRect.top) / scaleY + 'px';
+    return {left:spot.left, top:spot.top, right:spot.left + width, bottom:spot.top + height};
   }
 
   function create() {
     let host, title, entries = [], layer, tick;
-    let resize, mutations, frameDoc;
+    let resize, mutations, frameDoc, note, activePin, dismissedPin, pointer, layout;
     const pins = new Map();
+    const positions = new Map();
+
+    function placeNote(pin) {
+      const {rect, bounds} = positions.get(pin);
+      const {layerRect, scaleX, scaleY} = layout;
+      const gap = 10 * scaleX, inset = 4 * scaleX;
+      const rightRoom = bounds.right - inset - rect.right - gap;
+      const leftRoom = rect.left - gap - bounds.left - inset;
+      const contentWidth = Math.max(1, bounds.right - bounds.left - 2 * inset);
+      note.style.setProperty('--marker-note-width', Math.min(260, contentWidth / scaleX) + 'px');
+      note.style.setProperty('--marker-note-height', Math.max(1, Math.min(260, (bounds.bottom - bounds.top) / scaleY - 8)) + 'px');
+      const naturalWidth = note.getBoundingClientRect().width;
+      const right = rightRoom >= Math.min(naturalWidth, 128 * scaleX) || rightRoom >= leftRoom;
+      const room = right ? rightRoom : leftRoom;
+      if (room >= 54 * scaleX && room < naturalWidth) note.style.setProperty('--marker-note-width', room / scaleX + 'px');
+      const size = note.getBoundingClientRect();
+      const left = clamp(right ? rect.right + gap : rect.left - gap - size.width, bounds.left + inset, bounds.right - inset - size.width);
+      const top = clamp((rect.top + rect.bottom - size.height) / 2, bounds.top + 4 * scaleY, bounds.bottom - 4 * scaleY - size.height);
+      note.style.left = (left - layerRect.left) / scaleX + 'px';
+      note.style.top = (top - layerRect.top) / scaleY + 'px';
+    }
+
+    function nearbyPin() {
+      if (!pointer) return positions.has(document.activeElement) ? document.activeElement : null;
+      let closest = null, distance = Infinity;
+      for (const [pin, {rect}] of positions) {
+        const dx = Math.max(rect.left - pointer.x, pointer.x - rect.right, 0);
+        const dy = Math.max(rect.top - pointer.y, pointer.y - rect.bottom, 0);
+        const d = dx * dx + dy * dy;
+        if (d <= 64 && d < distance) { closest = pin; distance = d; }
+      }
+      if (closest || !activePin || note.hidden || !positions.has(activePin)) return closest;
+      // Keep the note open as the pointer crosses the gap or reads a long comment.
+      const box = note.getBoundingClientRect();
+      return pointer.x >= box.left - 6 && pointer.x <= box.right + 6 &&
+        pointer.y >= box.top - 2 && pointer.y <= box.bottom + 2 ? activePin : null;
+    }
+
+    function showPin(pin, reposition = false) {
+      if (pin !== dismissedPin) dismissedPin = null;
+      if (dismissedPin) pin = null;
+      const changed = activePin !== pin;
+      if (!changed && !reposition) return;
+      if (changed) {
+        activePin?.classList.remove('is-previewing');
+        activePin?.removeAttribute('aria-describedby');
+        activePin = pin;
+        activePin?.classList.add('is-previewing');
+      }
+      const comment = pin?.dataset.comment || '';
+      note.hidden = !comment.trim();
+      if (note.hidden) {
+        pin?.removeAttribute('aria-describedby');
+        return;
+      }
+      if (changed) note.scrollTop = 0;
+      if (note.textContent !== comment) note.textContent = comment;
+      pin.setAttribute('aria-describedby', note.id);
+      placeNote(pin);
+    }
+
+    function movePointer(event) {
+      const inFrame = event.currentTarget === frameDoc;
+      const inNote = note.contains(event.target);
+      if (inNote && event.buttons) return;
+      const inPreview = inFrame || host.contains(event.target) || title?.contains(event.target) || inNote;
+      if (event.pointerType === 'touch' || event.buttons || !inPreview) {
+        clearPointer();
+        return;
+      }
+      pointer = inFrame ? previewSpace(host).toClient(event.clientX, event.clientY) : {x:event.clientX, y:event.clientY};
+      showPin(nearbyPin());
+    }
+
+    function clearPointer() {
+      pointer = null;
+      showPin(nearbyPin());
+    }
+
+    function leaveDocument(event) {
+      if (!event.relatedTarget) clearPointer();
+    }
+
+    function startPointer(event) {
+      if (!note.contains(event.target)) {
+        pointer = null;
+        showPin(null);
+      }
+    }
+
+    function dismissNote(event) {
+      if (event.key !== 'Escape' || !activePin) return;
+      dismissedPin = activePin;
+      showPin(dismissedPin);
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+
+    function trackPointer(doc, listen) {
+      const method = listen ? 'addEventListener' : 'removeEventListener';
+      doc?.[method]('pointermove', movePointer, true);
+      doc?.[method]('pointerdown', startPointer, true);
+      doc?.[method]('pointerout', leaveDocument, true);
+      doc?.[method]('keydown', dismissNote, true);
+    }
 
     function schedule() {
       if (!tick) tick = requestAnimationFrame(draw);
@@ -134,10 +240,12 @@
       if (doc === frameDoc) return;
       frameDoc?.removeEventListener('scroll', schedule, true);
       frameDoc?.removeEventListener('load', schedule, true);
+      trackPointer(frameDoc, false);
       mutations.disconnect();
       mutations.observe(host, {childList:true, subtree:true, characterData:true, attributes:true});
       frameDoc = doc;
       if (doc?.documentElement) {
+        trackPointer(doc, true);
         doc.addEventListener('scroll', schedule, true);
         doc.addEventListener('load', schedule, true);
         mutations.observe(doc.documentElement, {childList:true, subtree:true, characterData:true, attributes:true});
@@ -156,6 +264,8 @@
       const layerRect = layer.getBoundingClientRect();
       const scaleX = layerRect.width / layer.offsetWidth || 1;
       const scaleY = layerRect.height / layer.offsetHeight || 1;
+      layout = {layerRect, scaleX, scaleY};
+      positions.clear();
       const occupied = [];
       for (const {ref} of entries) {
         const pin = pins.get(ref.id);
@@ -166,8 +276,10 @@
           continue;
         }
         const bounds = intersect(screen, isTitle ? title.parentElement.getBoundingClientRect() : pageBounds);
-        positionPin(pin, anchorPoint(ref, view), bounds, occupied, layerRect, scaleX, scaleY);
+        const rect = positionPin(pin, anchorPoint(ref, view), bounds, occupied, layerRect, scaleX, scaleY);
+        if (rect) positions.set(pin, {rect, bounds:isTitle ? {...bounds, bottom:Math.max(bounds.bottom, Math.min(screen.bottom, pageBounds.bottom))} : bounds});
       }
+      showPin(nearbyPin(), true);
     }
 
     function disconnect() {
@@ -178,11 +290,15 @@
       host?.removeEventListener('load', schedule, true);
       frameDoc?.removeEventListener('scroll', schedule, true);
       frameDoc?.removeEventListener('load', schedule, true);
+      trackPointer(frameDoc, false);
+      trackPointer(document, false);
       frameDoc = undefined;
       resize?.disconnect();
       mutations?.disconnect();
       layer?.remove();
       pins.clear();
+      positions.clear();
+      pointer = activePin = dismissedPin = note = null;
       layer = null;
     }
 
@@ -197,6 +313,15 @@
           layer.className = 'artifact-annotation-marker-layer';
           layer.setAttribute('role','group');
           layer.setAttribute('aria-label','页面批注');
+          note = document.createElement('div');
+          note.id = 'artifactAnnotationMarkerNote';
+          note.className = 'artifact-annotation-marker-note';
+          note.setAttribute('role', 'tooltip');
+          note.hidden = true;
+          layer.append(note);
+          layer.addEventListener('focusin', clearPointer);
+          layer.addEventListener('focusout', schedule);
+          trackPointer(document, true);
           (host.closest('.workbench') || document.body).append(layer);
           resize = new ResizeObserver(schedule);
           resize.observe(host);
@@ -218,10 +343,15 @@
           pin.className = 'artifact-annotation-marker';
           pin.dataset.annotationId = ref.id;
           pin.setAttribute('role','img');
+          pin.tabIndex = 0;
+          const numberLabel = document.createElement('span');
+          numberLabel.className = 'artifact-annotation-marker-number';
+          pin.append(numberLabel);
           pins.set(ref.id,pin);
           layer.append(pin);
         }
-        pin.textContent = String(number);
+        pin.firstElementChild.textContent = String(number);
+        pin.dataset.comment = ref.comment || '';
         pin.setAttribute('aria-label', '第' + number + '条批注');
       }
       for (const [id,pin] of pins) {
