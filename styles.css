@@ -2145,6 +2145,7 @@ pointer-events:none;
 .artifact-history-sheet th{background:var(--gray-1);color:var(--text-2)}
 .artifact-history-thumbnail figcaption{font-size:6px;line-height:1.5;color:var(--text-3);padding:0 4px 4px}
 .conversation-artifact:has(> .conversation-artifact-open-action){grid-template-columns:minmax(0,1fr) auto auto}
+.conversation-artifact > [data-artifact-download]{color:var(--text-3);margin-inline-end:var(--space-2)}
 .conversation-artifact-more{
   display:grid;
   place-items:center;
