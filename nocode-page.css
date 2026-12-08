@@ -40,7 +40,7 @@
 .nocode-card-info p{font:11px/16px var(--font);color:var(--ds-text-4)}
 .nocode-more{display:grid;place-items:center;flex:none;width:28px;height:28px;padding:4px;border:1px solid var(--gray-5);border-radius:6px;background:none;opacity:0;cursor:pointer}
 .nocode-card:hover .nocode-more,.nocode-card:focus-within .nocode-more,.nocode-more[aria-expanded=true]{opacity:1}
-.nocode-card-menu{position:absolute;z-index:1;display:flex;flex-direction:column;min-width:140px;padding:5px;border:1px solid var(--gray-5);border-radius:10px;background:var(--surface-bg);box-shadow:var(--menu-shadow)}
+.nocode-card-menu{position:absolute;z-index:1;display:flex;flex-direction:column;min-width:140px;padding:var(--menu-small-padding);border:1px solid var(--gray-5);border-radius:10px;background:var(--surface-bg);box-shadow:var(--menu-shadow)}
 .nocode-card-menu[hidden]{display:none}
 .nocode-card-menu button{border:0;border-radius:6px;padding:7px 12px;background:none;color:var(--text-2);font:13px var(--font);text-align:left;cursor:pointer}
 .nocode-card-menu button:hover{background:var(--hover)}

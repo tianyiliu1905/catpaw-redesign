@@ -813,7 +813,7 @@ stroke-width:1.8;
 :root[data-theme="dark"] .scheduled-page-chip.is-running{ background:#173451; color:#9ec9ff; }
 :root[data-theme="dark"] .scheduled-page-chip.is-warning{ background:#442724; color:#ffaaa3; }
 :root[data-theme="dark"] .scheduled-page-chip.is-paused{ background:#343434; color:#aaa; }
-.scheduled-page-action-menu{ position:fixed; z-index:200; display:flex; flex-direction:column; gap:2px; width:138px; padding:2px; border:0; border-radius:12px; background:var(--menu-bg); box-shadow:0 8px 12px rgba(0,0,0,.08); }
+.scheduled-page-action-menu{ position:fixed; z-index:200; display:flex; flex-direction:column; gap:2px; width:138px; padding:var(--menu-small-padding); border:0; border-radius:12px; background:var(--menu-bg); box-shadow:0 8px 12px rgba(0,0,0,.08); }
 .scheduled-page-action-menu[hidden]{ display:none; }
 .scheduled-page-action-menu button{ display:flex; align-items:center; gap:6px; width:100%; height:32px; padding:4px 8px; border:0; border-radius:10px; background:transparent; color:var(--text-1); font:inherit; font-size:var(--type-md); line-height:21px; text-align:left; white-space:nowrap; cursor:pointer; }
 .scheduled-page-action-menu button img{ display:block; flex:none; }

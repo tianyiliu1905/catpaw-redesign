@@ -6,7 +6,7 @@
   --text-3: var(--menu-text);
   --text-4: var(--menu-text);
   min-width: var(--menu-min-width);
-  padding: var(--menu-small-padding) var(--menu-small-padding) 0;
+  padding: var(--menu-small-padding);
   border: 0;
   border-radius: var(--menu-radius);
   overflow: clip;

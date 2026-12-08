@@ -350,16 +350,48 @@
 :root{color-scheme:light;--paper:#fff;--canvas:#f7f8f7;--ink:var(--ds-text-2);--muted:var(--ds-text-4);--line:var(--ds-border-3);--accent:var(--ds-primary-6)}
 :root[data-theme=dark]{color-scheme:dark;--paper:var(--ds-background-2);--canvas:#141714;--ink:var(--ds-text-2);--muted:var(--ds-text-3);--line:var(--ds-border-3);--accent:var(--ds-primary-6)}
 *{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:14px/1.55 var(--font,system-ui,sans-serif)}
-a{color:var(--accent)}button,input,select,textarea{font:inherit}button{font-weight:var(--weight-button)}h1,h2,h3,p{margin:0}h1{font-size:clamp(40px,7vw,76px);line-height:1.04;letter-spacing:-.055em}h2{font-size:27px;letter-spacing:-.03em}h3{font-size:16px}small,code{font-size:12px}code{overflow-wrap:anywhere}
-header{position:sticky;top:0;z-index:2;border-bottom:1px solid var(--line);background:var(--paper)}
-.bar{max-width:1240px;margin:auto;padding:12px 24px;display:flex;gap:18px;align-items:center;justify-content:space-between}
-.wordmark{font-weight:700;white-space:nowrap}.wordmark b{color:var(--accent)}nav{display:flex;gap:14px;flex-wrap:wrap}nav a{text-decoration:none;font-size:13px}
+a{color:var(--accent)}button,input,select,textarea{font:inherit}button{font-weight:var(--weight-button)}h1,h2,h3,p{margin:0}.hero h1{font-size:clamp(22px,4.5vw,44px);line-height:1.12;letter-spacing:-.035em}h2{font-size:27px;letter-spacing:-.03em}h3{font-size:16px}small,code{font-size:12px}code{overflow-wrap:anywhere}
+:root { --header-height: 56px; --sidebar-width: 216px; }
+.catalog-header { position: sticky; top: 0; z-index: 3; background: var(--paper); border-bottom: 1px solid var(--line); }
+.bar { height: calc(var(--header-height) - 1px); padding-inline: 24px; display: flex; align-items: center; gap: 10px; }
+.wordmark { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.wordmark b { color: var(--accent); font-size: 12px; }
+.bar .theme { margin-inline-start: auto; }
+.skip-link { position: fixed; inset: 8px auto auto 12px; z-index: 4; padding: 8px 12px; background: var(--paper); border-radius: 6px; transform: translateY(-150%); }
+.skip-link:focus { transform: none; }
+.catalog-toggle { display: none; }
+.catalog-layout { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); align-items: start; }
+.catalog {
+  position: sticky; top: var(--header-height); height: calc(100dvh - var(--header-height));
+  padding: 24px 12px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  border-inline-end: 1px solid var(--line); background: var(--paper);
+}
+.catalog-title { margin: 0 12px 12px; font-size: 12px; color: var(--muted); }
+.catalog ul { margin: 0; padding: 0; list-style: none; }
+.catalog-groups { display: grid; gap: 4px; }
+.catalog a { display: flex; align-items: center; padding: 8px 12px; border-radius: 8px; color: var(--ink); text-decoration: none; }
+.catalog a:hover, .catalog-toggle:hover { background: var(--ds-fill-3); }
+.catalog-groups > li > a { justify-content: space-between; font-weight: 500; }
+.catalog-groups > li[data-active] > a { background: var(--ds-fill-2); font-weight: 600; }
+.catalog-groups a[aria-expanded]::after {
+  content: ""; width: 6px; height: 6px; margin-inline-end: 3px; border: solid var(--muted);
+  border-width: 1.5px 1.5px 0 0; transform: rotate(45deg);
+}
+.catalog-groups a[aria-expanded="true"]::after { transform: rotate(135deg); }
+.catalog ul.catalog-children { margin: 4px 0 6px 17px; padding-inline-start: 8px; border-inline-start: 1px solid var(--line); }
+.catalog-children a { position: relative; padding: 5px 10px; font-size: 13px; line-height: 20px; color: var(--ds-text-3); }
+.catalog-children a[aria-current="page"] { color: var(--ink); font-weight: 600; background: var(--ds-fill-2); }
+.catalog-children a[aria-current="page"]::before {
+  content: ""; position: absolute; inset-inline-start: -10px; top: 8px; bottom: 8px;
+  width: 3px; border-radius: 2px; background: var(--accent);
+}
+:is(.catalog a, .catalog-header a, .catalog-header button):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .theme{border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--ink);background:var(--canvas);cursor:pointer;white-space:nowrap}
-main{max-width:1160px;margin:auto;padding:36px 24px 80px}.hero{padding:40px clamp(20px,6vw,68px);background:var(--paper);border:1px solid var(--line);border-radius:24px;position:relative;overflow:hidden}
+main{width:100%;min-width:0;max-width:1160px;margin-inline:auto;padding:32px clamp(20px,3vw,48px) 80px;outline:none}.hero{padding:40px clamp(20px,5vw,68px);background:var(--paper);border:1px solid var(--line);border-radius:24px;position:relative;overflow:hidden}
 .hero:after{content:"";position:absolute;inset:0 0 0 65%;background:radial-gradient(circle,var(--line) 1px,transparent 1px) 0 0/12px 12px;pointer-events:none}
 .hero>*{position:relative;z-index:1}.kicker{color:var(--accent);font:600 12px/20px ui-monospace,monospace;letter-spacing:.12em;margin-bottom:14px}.hero p{margin-top:14px;color:var(--muted)}
 section[id]{scroll-margin-top:82px;margin-top:40px}.lead{color:var(--muted);margin:5px 0 16px}.panel,.example{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}.panel+.panel{margin-top:12px}.panel h3,.example h3{margin-bottom:10px}
-.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}.swatch{min-width:0;border:1px solid var(--line);border-radius:8px;padding:7px;display:grid;gap:3px}.paint{height:32px;border:1px solid var(--line);border-radius:4px}.swatch code,.swatch small{color:var(--muted);font-size:10px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}.swatch{min-width:0;padding:8px;display:grid;gap:3px}.paint{height:32px;border:1px solid var(--line);border-radius:4px}.swatch code,.swatch small{color:var(--muted);font-size:10px}
 .ramp{display:grid;grid-template-columns:65px 1fr;gap:8px;align-items:center;margin-top:10px}.ramp>div,.scale{display:flex;gap:8px;flex-wrap:wrap}.ramp i{display:block;height:22px;border-radius:3px;border:1px solid var(--line)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}.sample{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0}.sample label{display:grid;gap:3px}.sample input:not([type=range]),.sample select,.sample textarea{max-width:100%}.sample textarea{width:100%}.stack{display:grid;gap:8px}.sample .ic{width:16px;height:16px}
 table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left}tr:last-child td,tr:last-child th{border-bottom:0}
@@ -368,7 +400,32 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid var(--li
 .demo-shell{background:var(--ds-background-1);color:var(--text-1);padding:10px;border-radius:8px;border:1px solid var(--ds-border-3)}
 .compose{border:1px solid var(--ds-border-3);border-radius:16px;padding:10px;display:grid;gap:8px}.compose textarea{border:0;background:transparent;color:var(--text-1);min-height:48px;resize:vertical}.compose div{display:flex;justify-content:space-between;align-items:center}.compose .send-btn .ic{width:16px;height:16px}
 section#sources ul{padding-inline-start:20px}.source-link{display:inline-block;margin-top:8px}footer{margin-top:30px;color:var(--muted)}[role=status]:empty{display:none}
-@media(max-width:680px){.bar{flex-wrap:wrap;gap:6px;padding-inline:14px}.bar nav{order:3;width:100%;gap:10px}main{padding:16px 12px 42px}.hero{padding:26px 16px}section[id]{scroll-margin-top:122px}}
+[hidden] { display: none !important; }
+.hero[hidden] ~ section { margin-top: 0; }
+main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
+#foundations > .grid { grid-template-columns: minmax(0, 1fr); }
+.catalog-layout .grid > .panel { margin-top: 0; }
+.grid:has(> [data-topic]):not(:has(> [data-topic]:not([hidden]))),
+.menu-guide:not(:has([data-topic]:not([hidden]))) { display: none; }
+.topic-view .grid, .topic-view .menu-guide, .topic-view [data-topic] { margin-top: 0 !important; }
+.topic-view .grid > .example, .topic-view .grid > .panel { width: 100%; max-width: 760px; }
+@media (max-width: 700px) {
+  :root { --header-height: 52px; }
+  .bar { padding-inline: 12px; gap: 6px; }
+  .catalog-ready .catalog-toggle { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; color: var(--ink); background: transparent; cursor: pointer; }
+  .catalog-toggle[aria-expanded="true"] { background: var(--ds-fill-2); }
+  .catalog-layout { display: block; }
+  .catalog { position: static; height: auto; max-height: 62dvh; padding: 12px; }
+  .catalog-ready .catalog { display: none; }
+  .catalog-ready .catalog.is-open {
+    display: block; position: fixed; z-index: 2; inset: var(--header-height) auto auto 0;
+    width: min(268px, 90vw); max-height: calc(100dvh - var(--header-height)); border: 1px solid var(--line);
+    border-width: 0 1px 1px 0; border-end-end-radius: 12px; box-shadow: 4px 8px 24px rgb(0 0 0 / .08);
+  }
+  .catalog-title { display: none; }
+  main { padding: 20px 14px 42px; }
+  .hero { padding: 26px 16px; }
+}
 
 .button-variants{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:16px}
 .button-variants>div{display:grid;justify-items:start;gap:8px}
@@ -377,6 +434,14 @@ section#sources ul{padding-inline-start:20px}.source-link{display:inline-block;m
 .ds-name-field{width:100%;padding:8px 10px;border:1px solid var(--ds-border-3);border-radius:var(--radius-sm);background:var(--ds-background-1);color:var(--text-1)}
 .ds-name-field:focus-visible{outline:0;border-color:var(--ds-text-4)}
 .tooltip-sample{justify-content:center;padding-block:16px 48px}
+.notification-sample { position: relative; display: block; min-height: 92px; padding: 14px; }
+:root[data-theme="light"] .notification-sample { --main-bg: #fefefe; }
+.notification-sample .icon-btn { width: 28px; height: 28px; padding: 0; }
+.notification-sample .icon-btn img { width: 18px; height: 18px; }
+.notification-sample:not(.is-previewing) .library-feedback { display: none; }
+body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedback {
+  display: flex; pointer-events: auto; z-index: auto;
+}
 .checkbox-sample{display:grid;gap:12px}
 .checkbox-sample label{display:flex;align-items:center;gap:8px;cursor:pointer}
 .menu-specimens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
@@ -397,52 +462,82 @@ section#sources ul{padding-inline-start:20px}.source-link{display:inline-block;m
 <link rel="stylesheet" href="./catpaw-primary-button.css">
 <link rel="stylesheet" href="./catpaw-action-menu.css">
 <link rel="stylesheet" href="./catpaw-checkbox.css">
+<link rel="stylesheet" href="./library-page.css">
+<link rel="stylesheet" href="./catpaw-design-inspector.css">
+<script defer src="./catpaw-design-measurements.js"></script>
+<script defer src="./catpaw-design-inspector.js"></script>
 </head>
 <body>
-<header><div class="bar"><div class="wordmark"><b>●</b> CatPaw Design System</div><nav aria-label="目录"><a href="#colors">色板</a><a href="#foundations">字体与尺寸</a><a href="#buttons">按钮规范</a><a href="#compact-action-menu">操作面板</a><a href="#controls">控件</a><a href="#patterns">组合示例</a><a href="#sources">来源</a></nav><button type="button" class="theme" aria-pressed="false">切换深色</button></div></header>
-<main>
-<div class="hero"><div class="kicker">CATPAW / UI REFERENCE</div><h1>CatPaw<br>Design System</h1><p>桌面交互 Demo · 视觉规范与控件</p><p>2026-11-10 色板与按钮规范</p></div>
+<header class="catalog-header">
+  <div class="bar">
+    <a class="skip-link" href="#catalog-content">跳转到内容</a>
+    <button type="button" class="catalog-toggle" aria-controls="catalog" aria-expanded="false" aria-label="目录">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+    </button>
+    <a class="wordmark" href="#overview"><b aria-hidden="true">●</b> CatPaw Design System</a>
+    <button type="button" class="dev-toggle" aria-pressed="false" title="查看控件的尺寸、间距和字体" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 15 12-12 6 6L9 21zM12 6l2.5 2.5M9 9l1.5 1.5M6 12l2.5 2.5"/></svg>
+      <span>研发模式</span>
+    </button>
+    <button type="button" class="theme" aria-pressed="false">切换深色</button>
+  </div>
+</header>
+<div class="catalog-layout">
+  <nav id="catalog" class="catalog" aria-label="目录">
+    <div class="catalog-title" aria-hidden="true">目录</div>
+    <ul class="catalog-groups">
+      <li><a href="#colors">色板</a></li>
+      <li><a href="#foundations">字体与尺寸</a></li>
+      <li><a href="#buttons">按钮规范</a></li>
+      <li><a href="#compact-action-menu">操作面板</a></li>
+      <li><a href="#controls">控件</a></li>
+      <li><a href="#patterns">组合示例</a></li>
+      <li><a href="#sources">来源</a></li>
+    </ul>
+  </nav>
+<main id="catalog-content" tabindex="-1">
+<div class="hero" id="overview"><div class="kicker">CATPAW / UI REFERENCE</div><h1>CatPaw Design System</h1><p>桌面交互 Demo · 视觉规范与控件</p><p>2026-11-10 色板与按钮规范</p></div>
 <section id="colors"><h2>色板</h2><p class="lead">浅色规范按设计稿色值定义，品牌色与功能色独立使用。页面底色保持不变；深色模式为现有 Demo 映射。</p>
-<div class="panel"><h3>品牌色</h3><div class="swatches"><div class="swatch"><div class="paint" style="background:var(--ds-primary-6)"></div><strong>Primary–6</strong><small data-value="--ds-primary-6"></small><small>品牌文字</small><code>--ds-primary-6</code></div><div class="swatch"><div class="paint" style="background:var(--ds-primary-5)"></div><strong>Primary–5</strong><small data-value="--ds-primary-5"></small><small>按压</small><code>--ds-primary-5</code></div><div class="swatch"><div class="paint" style="background:var(--ds-primary-4)"></div><strong>Primary–4</strong><small data-value="--ds-primary-4"></small><small>悬停</small><code>--ds-primary-4</code></div><div class="swatch"><div class="paint" style="background:var(--ds-primary-3)"></div><strong>Primary–3</strong><small data-value="--ds-primary-3"></small><small>常规</small><code>--ds-primary-3</code></div><div class="swatch"><div class="paint" style="background:var(--ds-primary-2)"></div><strong>Primary–2</strong><small data-value="--ds-primary-2"></small><small>选中底 / 徽章底</small><code>--ds-primary-2</code></div><div class="swatch"><div class="paint" style="background:var(--ds-primary-1)"></div><strong>Primary–1</strong><small data-value="--ds-primary-1"></small><small>背景色</small><code>--ds-primary-1</code></div></div></div>
-<div class="panel"><h3>中性色 · 线条</h3><div class="swatches"><div class="swatch"><div class="paint" style="background:var(--ds-border-4)"></div><strong>Border–4</strong><small data-value="--ds-border-4"></small><small>强边框</small><code>--ds-border-4</code></div><div class="swatch"><div class="paint" style="background:var(--ds-border-3)"></div><strong>Border–3</strong><small data-value="--ds-border-3"></small><small>分割线 / 主边框</small><code>--ds-border-3</code></div><div class="swatch"><div class="paint" style="background:var(--ds-border-2)"></div><strong>Border–2</strong><small data-value="--ds-border-2"></small><small>弱分割线</small><code>--ds-border-2</code></div><div class="swatch"><div class="paint" style="background:var(--ds-border-1)"></div><strong>Border–1</strong><small data-value="--ds-border-1"></small><small>纯白分割线</small><code>--ds-border-1</code></div></div></div>
-<div class="panel"><h3>中性色 · 填充色</h3><div class="swatches"><div class="swatch"><div class="paint" style="background:var(--ds-fill-10)"></div><strong>Fill–10</strong><small data-value="--ds-fill-10"></small><small>主按钮</small><code>--ds-fill-10</code></div><div class="swatch"><div class="paint" style="background:var(--ds-fill-9)"></div><strong>Fill–9</strong><small data-value="--ds-fill-9"></small><small>纯黑</small><code>--ds-fill-9</code></div><div class="swatch"><div class="paint" style="background:var(--ds-fill-8)"></div><strong>Fill–8</strong><small data-value="--ds-fill-8"></small><small>主按钮悬停</small><code>--ds-fill-8</code></div><div class="swatch"><div class="paint" style="background:var(--ds-fill-7)"></div><strong>Fill–7</strong><small data-value="--ds-fill-7"></small><small>目录图标</small><code>--ds-fill-7</code></div><div class="swatch"><div class="paint" style="background:var(--ds-fill-6)"></div><strong>Fill–6</strong><small data-value="--ds-fill-6"></small><small>操作图标</small><code>--ds-fill-6</code></div><div class="swatch"><div class="paint" style="background:var(--ds-fill-5)"></div><strong>Fill–5</strong><small data-value="--ds-fill-5"></small><small>选中</small><code>--ds-fill-5</code></div><div class="swatch"><div class="paint" style="background:var(--ds-fill-4)"></div><strong>Fill–4</strong><small data-value="--ds-fill-4"></small><small>按压</small><code>--ds-fill-4</code></div><div class="swatch"><div class="paint" style="background:var(--ds-fill-3)"></div><strong>Fill–3</strong><small data-value="--ds-fill-3"></small><small>悬停</small><code>--ds-fill-3</code></div><div class="swatch"><div class="paint" style="background:var(--ds-fill-2)"></div><strong>Fill–2</strong><small data-value="--ds-fill-2"></small><small>常规</small><code>--ds-fill-2</code></div><div class="swatch"><div class="paint" style="background:var(--ds-fill-1)"></div><strong>Fill–1</strong><small data-value="--ds-fill-1"></small><small>纯白</small><code>--ds-fill-1</code></div></div></div>
-<div class="panel"><h3>中性色 · 文案</h3><div class="swatches"><div class="swatch"><div class="paint" style="background:var(--ds-text-1)"></div><strong>Text–1</strong><small data-value="--ds-text-1"></small><small>纯黑文字</small><code>--ds-text-1</code></div><div class="swatch"><div class="paint" style="background:var(--ds-text-2)"></div><strong>Text–2</strong><small data-value="--ds-text-2"></small><small>主文字</small><code>--ds-text-2</code></div><div class="swatch"><div class="paint" style="background:var(--ds-text-3)"></div><strong>Text–3</strong><small data-value="--ds-text-3"></small><small>次要文字</small><code>--ds-text-3</code></div><div class="swatch"><div class="paint" style="background:var(--ds-text-4)"></div><strong>Text–4</strong><small data-value="--ds-text-4"></small><small>弱化文字</small><code>--ds-text-4</code></div><div class="swatch"><div class="paint" style="background:var(--ds-text-5)"></div><strong>Text–5</strong><small data-value="--ds-text-5"></small><small>三级文字</small><code>--ds-text-5</code></div><div class="swatch"><div class="paint" style="background:var(--ds-text-6)"></div><strong>Text–6</strong><small data-value="--ds-text-6"></small><small>占位符</small><code>--ds-text-6</code></div><div class="swatch"><div class="paint" style="background:var(--ds-text-7)"></div><strong>Text–7</strong><small data-value="--ds-text-7"></small><small>主按钮文字</small><code>--ds-text-7</code></div><div class="swatch"><div class="paint" style="background:var(--ds-text-8)"></div><strong>Text–8</strong><small data-value="--ds-text-8"></small><small>纯白文字</small><code>--ds-text-8</code></div></div></div>
-<div class="panel"><h3>中性色 · 背景</h3><div class="swatches"><div class="swatch"><div class="paint" style="background:var(--ds-background-7)"></div><strong>Background–7</strong><small data-value="--ds-background-7"></small><small>遮罩</small><code>--ds-background-7</code></div><div class="swatch"><div class="paint" style="background:var(--ds-background-6)"></div><strong>Background–6</strong><small data-value="--ds-background-6"></small><small>嵌入区域</small><code>--ds-background-6</code></div><div class="swatch"><div class="paint" style="background:var(--ds-background-5)"></div><strong>Background–5</strong><small data-value="--ds-background-5"></small><small>弹窗</small><code>--ds-background-5</code></div><div class="swatch"><div class="paint" style="background:var(--ds-background-4)"></div><strong>Background–4</strong><small data-value="--ds-background-4"></small><small>卡片悬停</small><code>--ds-background-4</code></div><div class="swatch"><div class="paint" style="background:var(--ds-background-3)"></div><strong>Background–3</strong><small data-value="--ds-background-3"></small><small>SDK 容器 / 底衬</small><code>--ds-background-3</code></div><div class="swatch"><div class="paint" style="background:var(--ds-background-2)"></div><strong>Background–2</strong><small data-value="--ds-background-2"></small><small>卡片 / 浮层 / 编辑器</small><code>--ds-background-2</code></div><div class="swatch"><div class="paint" style="background:var(--ds-background-1)"></div><strong>Background–1</strong><small data-value="--ds-background-1"></small><small>画布</small><code>--ds-background-1</code></div></div></div>
-<div class="panel"><h3>功能色 · 成功</h3><div class="swatches"><div class="swatch"><div class="paint" style="background:var(--ds-success-6)"></div><strong>Success–6</strong><small data-value="--ds-success-6"></small><small>按压 / 文字</small><code>--ds-success-6</code></div><div class="swatch"><div class="paint" style="background:var(--ds-success-5)"></div><strong>Success–5</strong><small data-value="--ds-success-5"></small><small>悬停</small><code>--ds-success-5</code></div><div class="swatch"><div class="paint" style="background:var(--ds-success-4)"></div><strong>Success–4</strong><small data-value="--ds-success-4"></small><small>常规</small><code>--ds-success-4</code></div><div class="swatch"><div class="paint" style="background:var(--ds-success-3)"></div><strong>Success–3</strong><small data-value="--ds-success-3"></small><small>描边</small><code>--ds-success-3</code></div><div class="swatch"><div class="paint" style="background:var(--ds-success-2)"></div><strong>Success–2</strong><small data-value="--ds-success-2"></small><small>浅底</small><code>--ds-success-2</code></div><div class="swatch"><div class="paint" style="background:var(--ds-success-1)"></div><strong>Success–1</strong><small data-value="--ds-success-1"></small><small>淡底</small><code>--ds-success-1</code></div></div></div>
-<div class="panel"><h3>功能色 · 警告 / 提醒</h3><div class="swatches"><div class="swatch"><div class="paint" style="background:var(--ds-warning-6)"></div><strong>Warning–6</strong><small data-value="--ds-warning-6"></small><small>按压 / 文字</small><code>--ds-warning-6</code></div><div class="swatch"><div class="paint" style="background:var(--ds-warning-5)"></div><strong>Warning–5</strong><small data-value="--ds-warning-5"></small><small>悬停</small><code>--ds-warning-5</code></div><div class="swatch"><div class="paint" style="background:var(--ds-warning-4)"></div><strong>Warning–4</strong><small data-value="--ds-warning-4"></small><small>常规</small><code>--ds-warning-4</code></div><div class="swatch"><div class="paint" style="background:var(--ds-warning-3)"></div><strong>Warning–3</strong><small data-value="--ds-warning-3"></small><small>描边</small><code>--ds-warning-3</code></div><div class="swatch"><div class="paint" style="background:var(--ds-warning-2)"></div><strong>Warning–2</strong><small data-value="--ds-warning-2"></small><small>浅底</small><code>--ds-warning-2</code></div><div class="swatch"><div class="paint" style="background:var(--ds-warning-1)"></div><strong>Warning–1</strong><small data-value="--ds-warning-1"></small><small>淡底</small><code>--ds-warning-1</code></div></div></div>
-<div class="panel"><h3>功能色 · 错误</h3><div class="swatches"><div class="swatch"><div class="paint" style="background:var(--ds-danger-6)"></div><strong>Danger–6</strong><small data-value="--ds-danger-6"></small><small>按压 / 文字</small><code>--ds-danger-6</code></div><div class="swatch"><div class="paint" style="background:var(--ds-danger-5)"></div><strong>Danger–5</strong><small data-value="--ds-danger-5"></small><small>悬停</small><code>--ds-danger-5</code></div><div class="swatch"><div class="paint" style="background:var(--ds-danger-4)"></div><strong>Danger–4</strong><small data-value="--ds-danger-4"></small><small>常规</small><code>--ds-danger-4</code></div><div class="swatch"><div class="paint" style="background:var(--ds-danger-3)"></div><strong>Danger–3</strong><small data-value="--ds-danger-3"></small><small>描边</small><code>--ds-danger-3</code></div><div class="swatch"><div class="paint" style="background:var(--ds-danger-2)"></div><strong>Danger–2</strong><small data-value="--ds-danger-2"></small><small>浅底</small><code>--ds-danger-2</code></div><div class="swatch"><div class="paint" style="background:var(--ds-danger-1)"></div><strong>Danger–1</strong><small data-value="--ds-danger-1"></small><small>淡底</small><code>--ds-danger-1</code></div></div></div>
-<div class="panel"><h3>功能色 · 链接</h3><div class="swatches"><div class="swatch"><div class="paint" style="background:var(--ds-link-6)"></div><strong>Link–6</strong><small data-value="--ds-link-6"></small><small>按压 / 文字</small><code>--ds-link-6</code></div><div class="swatch"><div class="paint" style="background:var(--ds-link-5)"></div><strong>Link–5</strong><small data-value="--ds-link-5"></small><small>悬停</small><code>--ds-link-5</code></div><div class="swatch"><div class="paint" style="background:var(--ds-link-4)"></div><strong>Link–4</strong><small data-value="--ds-link-4"></small><small>常规</small><code>--ds-link-4</code></div><div class="swatch"><div class="paint" style="background:var(--ds-link-3)"></div><strong>Link–3</strong><small data-value="--ds-link-3"></small><small>描边</small><code>--ds-link-3</code></div><div class="swatch"><div class="paint" style="background:var(--ds-link-2)"></div><strong>Link–2</strong><small data-value="--ds-link-2"></small><small>浅底</small><code>--ds-link-2</code></div><div class="swatch"><div class="paint" style="background:var(--ds-link-1)"></div><strong>Link–1</strong><small data-value="--ds-link-1"></small><small>淡底</small><code>--ds-link-1</code></div></div></div>
+<div class="panel" id="brand-colors" data-topic=""><h3>品牌色</h3><div class="swatches"><div class="swatch"><div class="paint" style="background:var(--ds-primary-6)"></div><strong>Primary–6</strong><small data-value="--ds-primary-6"></small><small>品牌文字</small><code>--ds-primary-6</code></div><div class="swatch"><div class="paint" style="background:var(--ds-primary-5)"></div><strong>Primary–5</strong><small data-value="--ds-primary-5"></small><small>按压</small><code>--ds-primary-5</code></div><div class="swatch"><div class="paint" style="background:var(--ds-primary-4)"></div><strong>Primary–4</strong><small data-value="--ds-primary-4"></small><small>悬停</small><code>--ds-primary-4</code></div><div class="swatch"><div class="paint" style="background:var(--ds-primary-3)"></div><strong>Primary–3</strong><small data-value="--ds-primary-3"></small><small>常规</small><code>--ds-primary-3</code></div><div class="swatch"><div class="paint" style="background:var(--ds-primary-2)"></div><strong>Primary–2</strong><small data-value="--ds-primary-2"></small><small>选中底 / 徽章底</small><code>--ds-primary-2</code></div><div class="swatch"><div class="paint" style="background:var(--ds-primary-1)"></div><strong>Primary–1</strong><small data-value="--ds-primary-1"></small><small>背景色</small><code>--ds-primary-1</code></div></div></div>
+<div class="panel" id="border-colors" data-topic=""><h3>中性色 · 线条</h3><div class="swatches"><div class="swatch"><div class="paint" style="background:var(--ds-border-4)"></div><strong>Border–4</strong><small data-value="--ds-border-4"></small><small>强边框</small><code>--ds-border-4</code></div><div class="swatch"><div class="paint" style="background:var(--ds-border-3)"></div><strong>Border–3</strong><small data-value="--ds-border-3"></small><small>分割线 / 主边框</small><code>--ds-border-3</code></div><div class="swatch"><div class="paint" style="background:var(--ds-border-2)"></div><strong>Border–2</strong><small data-value="--ds-border-2"></small><small>弱分割线</small><code>--ds-border-2</code></div><div class="swatch"><div class="paint" style="background:var(--ds-border-1)"></div><strong>Border–1</strong><small data-value="--ds-border-1"></small><small>纯白分割线</small><code>--ds-border-1</code></div></div></div>
+<div class="panel" id="fill-colors" data-topic=""><h3>中性色 · 填充色</h3><div class="swatches"><div class="swatch"><div class="paint" style="background:var(--ds-fill-10)"></div><strong>Fill–10</strong><small data-value="--ds-fill-10"></small><small>主按钮</small><code>--ds-fill-10</code></div><div class="swatch"><div class="paint" style="background:var(--ds-fill-9)"></div><strong>Fill–9</strong><small data-value="--ds-fill-9"></small><small>纯黑</small><code>--ds-fill-9</code></div><div class="swatch"><div class="paint" style="background:var(--ds-fill-8)"></div><strong>Fill–8</strong><small data-value="--ds-fill-8"></small><small>主按钮悬停</small><code>--ds-fill-8</code></div><div class="swatch"><div class="paint" style="background:var(--ds-fill-7)"></div><strong>Fill–7</strong><small data-value="--ds-fill-7"></small><small>目录图标</small><code>--ds-fill-7</code></div><div class="swatch"><div class="paint" style="background:var(--ds-fill-6)"></div><strong>Fill–6</strong><small data-value="--ds-fill-6"></small><small>操作图标</small><code>--ds-fill-6</code></div><div class="swatch"><div class="paint" style="background:var(--ds-fill-5)"></div><strong>Fill–5</strong><small data-value="--ds-fill-5"></small><small>选中</small><code>--ds-fill-5</code></div><div class="swatch"><div class="paint" style="background:var(--ds-fill-4)"></div><strong>Fill–4</strong><small data-value="--ds-fill-4"></small><small>按压</small><code>--ds-fill-4</code></div><div class="swatch"><div class="paint" style="background:var(--ds-fill-3)"></div><strong>Fill–3</strong><small data-value="--ds-fill-3"></small><small>悬停</small><code>--ds-fill-3</code></div><div class="swatch"><div class="paint" style="background:var(--ds-fill-2)"></div><strong>Fill–2</strong><small data-value="--ds-fill-2"></small><small>常规</small><code>--ds-fill-2</code></div><div class="swatch"><div class="paint" style="background:var(--ds-fill-1)"></div><strong>Fill–1</strong><small data-value="--ds-fill-1"></small><small>纯白</small><code>--ds-fill-1</code></div></div></div>
+<div class="panel" id="text-colors" data-topic=""><h3>中性色 · 文案</h3><div class="swatches"><div class="swatch"><div class="paint" style="background:var(--ds-text-1)"></div><strong>Text–1</strong><small data-value="--ds-text-1"></small><small>纯黑文字</small><code>--ds-text-1</code></div><div class="swatch"><div class="paint" style="background:var(--ds-text-2)"></div><strong>Text–2</strong><small data-value="--ds-text-2"></small><small>主文字</small><code>--ds-text-2</code></div><div class="swatch"><div class="paint" style="background:var(--ds-text-3)"></div><strong>Text–3</strong><small data-value="--ds-text-3"></small><small>次要文字</small><code>--ds-text-3</code></div><div class="swatch"><div class="paint" style="background:var(--ds-text-4)"></div><strong>Text–4</strong><small data-value="--ds-text-4"></small><small>弱化文字</small><code>--ds-text-4</code></div><div class="swatch"><div class="paint" style="background:var(--ds-text-5)"></div><strong>Text–5</strong><small data-value="--ds-text-5"></small><small>三级文字</small><code>--ds-text-5</code></div><div class="swatch"><div class="paint" style="background:var(--ds-text-6)"></div><strong>Text–6</strong><small data-value="--ds-text-6"></small><small>占位符</small><code>--ds-text-6</code></div><div class="swatch"><div class="paint" style="background:var(--ds-text-7)"></div><strong>Text–7</strong><small data-value="--ds-text-7"></small><small>主按钮文字</small><code>--ds-text-7</code></div><div class="swatch"><div class="paint" style="background:var(--ds-text-8)"></div><strong>Text–8</strong><small data-value="--ds-text-8"></small><small>纯白文字</small><code>--ds-text-8</code></div></div></div>
+<div class="panel" id="background-colors" data-topic=""><h3>中性色 · 背景</h3><div class="swatches"><div class="swatch"><div class="paint" style="background:var(--ds-background-7)"></div><strong>Background–7</strong><small data-value="--ds-background-7"></small><small>遮罩</small><code>--ds-background-7</code></div><div class="swatch"><div class="paint" style="background:var(--ds-background-6)"></div><strong>Background–6</strong><small data-value="--ds-background-6"></small><small>嵌入区域</small><code>--ds-background-6</code></div><div class="swatch"><div class="paint" style="background:var(--ds-background-5)"></div><strong>Background–5</strong><small data-value="--ds-background-5"></small><small>弹窗</small><code>--ds-background-5</code></div><div class="swatch"><div class="paint" style="background:var(--ds-background-4)"></div><strong>Background–4</strong><small data-value="--ds-background-4"></small><small>卡片悬停</small><code>--ds-background-4</code></div><div class="swatch"><div class="paint" style="background:var(--ds-background-3)"></div><strong>Background–3</strong><small data-value="--ds-background-3"></small><small>SDK 容器 / 底衬</small><code>--ds-background-3</code></div><div class="swatch"><div class="paint" style="background:var(--ds-background-2)"></div><strong>Background–2</strong><small data-value="--ds-background-2"></small><small>卡片 / 浮层 / 编辑器</small><code>--ds-background-2</code></div><div class="swatch"><div class="paint" style="background:var(--ds-background-1)"></div><strong>Background–1</strong><small data-value="--ds-background-1"></small><small>画布</small><code>--ds-background-1</code></div></div></div>
+<div class="panel" id="success-colors" data-topic=""><h3>功能色 · 成功</h3><div class="swatches"><div class="swatch"><div class="paint" style="background:var(--ds-success-6)"></div><strong>Success–6</strong><small data-value="--ds-success-6"></small><small>按压 / 文字</small><code>--ds-success-6</code></div><div class="swatch"><div class="paint" style="background:var(--ds-success-5)"></div><strong>Success–5</strong><small data-value="--ds-success-5"></small><small>悬停</small><code>--ds-success-5</code></div><div class="swatch"><div class="paint" style="background:var(--ds-success-4)"></div><strong>Success–4</strong><small data-value="--ds-success-4"></small><small>常规</small><code>--ds-success-4</code></div><div class="swatch"><div class="paint" style="background:var(--ds-success-3)"></div><strong>Success–3</strong><small data-value="--ds-success-3"></small><small>描边</small><code>--ds-success-3</code></div><div class="swatch"><div class="paint" style="background:var(--ds-success-2)"></div><strong>Success–2</strong><small data-value="--ds-success-2"></small><small>浅底</small><code>--ds-success-2</code></div><div class="swatch"><div class="paint" style="background:var(--ds-success-1)"></div><strong>Success–1</strong><small data-value="--ds-success-1"></small><small>淡底</small><code>--ds-success-1</code></div></div></div>
+<div class="panel" id="warning-colors" data-topic="功能色 · 警告"><h3>功能色 · 警告 / 提醒</h3><div class="swatches"><div class="swatch"><div class="paint" style="background:var(--ds-warning-6)"></div><strong>Warning–6</strong><small data-value="--ds-warning-6"></small><small>按压 / 文字</small><code>--ds-warning-6</code></div><div class="swatch"><div class="paint" style="background:var(--ds-warning-5)"></div><strong>Warning–5</strong><small data-value="--ds-warning-5"></small><small>悬停</small><code>--ds-warning-5</code></div><div class="swatch"><div class="paint" style="background:var(--ds-warning-4)"></div><strong>Warning–4</strong><small data-value="--ds-warning-4"></small><small>常规</small><code>--ds-warning-4</code></div><div class="swatch"><div class="paint" style="background:var(--ds-warning-3)"></div><strong>Warning–3</strong><small data-value="--ds-warning-3"></small><small>描边</small><code>--ds-warning-3</code></div><div class="swatch"><div class="paint" style="background:var(--ds-warning-2)"></div><strong>Warning–2</strong><small data-value="--ds-warning-2"></small><small>浅底</small><code>--ds-warning-2</code></div><div class="swatch"><div class="paint" style="background:var(--ds-warning-1)"></div><strong>Warning–1</strong><small data-value="--ds-warning-1"></small><small>淡底</small><code>--ds-warning-1</code></div></div></div>
+<div class="panel" id="danger-colors" data-topic=""><h3>功能色 · 错误</h3><div class="swatches"><div class="swatch"><div class="paint" style="background:var(--ds-danger-6)"></div><strong>Danger–6</strong><small data-value="--ds-danger-6"></small><small>按压 / 文字</small><code>--ds-danger-6</code></div><div class="swatch"><div class="paint" style="background:var(--ds-danger-5)"></div><strong>Danger–5</strong><small data-value="--ds-danger-5"></small><small>悬停</small><code>--ds-danger-5</code></div><div class="swatch"><div class="paint" style="background:var(--ds-danger-4)"></div><strong>Danger–4</strong><small data-value="--ds-danger-4"></small><small>常规</small><code>--ds-danger-4</code></div><div class="swatch"><div class="paint" style="background:var(--ds-danger-3)"></div><strong>Danger–3</strong><small data-value="--ds-danger-3"></small><small>描边</small><code>--ds-danger-3</code></div><div class="swatch"><div class="paint" style="background:var(--ds-danger-2)"></div><strong>Danger–2</strong><small data-value="--ds-danger-2"></small><small>浅底</small><code>--ds-danger-2</code></div><div class="swatch"><div class="paint" style="background:var(--ds-danger-1)"></div><strong>Danger–1</strong><small data-value="--ds-danger-1"></small><small>淡底</small><code>--ds-danger-1</code></div></div></div>
+<div class="panel" id="link-colors" data-topic=""><h3>功能色 · 链接</h3><div class="swatches"><div class="swatch"><div class="paint" style="background:var(--ds-link-6)"></div><strong>Link–6</strong><small data-value="--ds-link-6"></small><small>按压 / 文字</small><code>--ds-link-6</code></div><div class="swatch"><div class="paint" style="background:var(--ds-link-5)"></div><strong>Link–5</strong><small data-value="--ds-link-5"></small><small>悬停</small><code>--ds-link-5</code></div><div class="swatch"><div class="paint" style="background:var(--ds-link-4)"></div><strong>Link–4</strong><small data-value="--ds-link-4"></small><small>常规</small><code>--ds-link-4</code></div><div class="swatch"><div class="paint" style="background:var(--ds-link-3)"></div><strong>Link–3</strong><small data-value="--ds-link-3"></small><small>描边</small><code>--ds-link-3</code></div><div class="swatch"><div class="paint" style="background:var(--ds-link-2)"></div><strong>Link–2</strong><small data-value="--ds-link-2"></small><small>浅底</small><code>--ds-link-2</code></div><div class="swatch"><div class="paint" style="background:var(--ds-link-1)"></div><strong>Link–1</strong><small data-value="--ds-link-1"></small><small>淡底</small><code>--ds-link-1</code></div></div></div>
 </section>
 <section id="foundations"><h2>字体与尺寸</h2><p class="lead">Demo 的标题、正文和控件按用途区分字级。</p><div class="grid">
-<div class="panel"><h3>字级</h3><table><thead><tr><th>用途</th><th>示例</th><th>字号 / 行高</th><th>字重</th></tr></thead><tbody><tr><th scope="row">页面大标题（Demo）</th><td><span style="font:600 22px/32px var(--font)">查看任务进展</span></td><td>22 / 32px</td><td>600</td></tr><tr><th scope="row">对话标题</th><td><span style="font:600 18px/28px var(--font)">查看任务进展</span></td><td>18 / 28px</td><td>600</td></tr><tr><th scope="row">对话正文、控件文字</th><td><span style="font:var(--weight-body) var(--type-md)/var(--line-md) var(--font)">查看任务进展</span></td><td>14 / 22px</td><td>400</td></tr><tr><th scope="row">按钮文字</th><td><span style="font:var(--weight-button) 14px/22px var(--font)">创建</span></td><td>14 / 22px</td><td>450</td></tr><tr><th scope="row">辅助说明</th><td><span style="font:400 12px/20px var(--font)">查看任务进展</span></td><td>12 / 20px</td><td>400</td></tr></tbody></table></div>
-<div class="panel"><h3>间距节奏</h3><div class="scale"><div><i style="width:4px"></i><code>4</code></div><div><i style="width:8px"></i><code>8</code></div><div><i style="width:12px"></i><code>12</code></div><div><i style="width:16px"></i><code>16</code></div><div><i style="width:24px"></i><code>24</code></div><div><i style="width:32px"></i><code>32</code></div></div><h3 style="margin-top:22px">控件与容器圆角</h3><div class="scale radius"><div><i style="border-radius:8px"></i><code>8px</code></div><div><i style="border-radius:12px"></i><code>12px</code></div><div><i style="border-radius:20px"></i><code>20px</code></div><div><i style="border-radius:24px"></i><code>24px</code></div><div><i style="border-radius:28px"></i><code>28px</code></div></div><small>8px 用于紧凑控件，12px 用于卡片等容器，24px 与 28px 用于较大的面板和窗口。</small></div></div></section>
+<div class="panel" id="type-scale" data-topic=""><h3>字级</h3><table><thead><tr><th>用途</th><th>示例</th><th>字号 / 行高</th><th>字重</th></tr></thead><tbody><tr><th scope="row">页面大标题（Demo）</th><td><span style="font:600 22px/32px var(--font)">查看任务进展</span></td><td>22 / 32px</td><td>600</td></tr><tr><th scope="row">对话标题</th><td><span style="font:600 18px/28px var(--font)">查看任务进展</span></td><td>18 / 28px</td><td>600</td></tr><tr><th scope="row">对话正文、控件文字</th><td><span style="font:var(--weight-body) var(--type-md)/var(--line-md) var(--font)">查看任务进展</span></td><td>14 / 22px</td><td>400</td></tr><tr><th scope="row">按钮文字</th><td><span style="font:var(--weight-button) 14px/22px var(--font)">创建</span></td><td>14 / 22px</td><td>450</td></tr><tr><th scope="row">辅助说明</th><td><span style="font:400 12px/20px var(--font)">查看任务进展</span></td><td>12 / 20px</td><td>400</td></tr></tbody></table></div>
+<div class="panel" id="spacing" data-topic=""><h3>间距节奏</h3><div class="scale"><div><i style="width:4px"></i><code>4</code></div><div><i style="width:8px"></i><code>8</code></div><div><i style="width:12px"></i><code>12</code></div><div><i style="width:16px"></i><code>16</code></div><div><i style="width:24px"></i><code>24</code></div><div><i style="width:32px"></i><code>32</code></div></div></div><div class="panel" id="corner-radius" data-topic="圆角"><h3>控件与容器圆角</h3><div class="scale radius"><div><i style="border-radius:8px"></i><code>8px</code></div><div><i style="border-radius:12px"></i><code>12px</code></div><div><i style="border-radius:20px"></i><code>20px</code></div><div><i style="border-radius:24px"></i><code>24px</code></div><div><i style="border-radius:28px"></i><code>28px</code></div></div><small>8px 用于紧凑控件，12px 用于卡片等容器，24px 与 28px 用于较大的面板和窗口。</small></div></div></section>
 <section id="buttons"><h2>按钮 · 统一约束</h2><p class="lead">适用于对话中的选择、授权、问卷与恢复操作。默认使用同一尺寸，同组按钮保持等高。</p>
-<div class="panel button-table"><table><thead><tr><th>尺寸</th><th>高度</th><th>字号 / 行高</th><th>左右内边距</th><th>适用场景</th></tr></thead><tbody>
+<div class="panel button-table" id="button-rules" data-topic="尺寸与使用规则"><table><thead><tr><th>尺寸</th><th>高度</th><th>字号 / 行高</th><th>左右内边距</th><th>适用场景</th></tr></thead><tbody>
 <tr><td>XS · 超小</td><td>24px</td><td>12px / 16px</td><td>6px</td><td>行内操作、紧凑工具条</td></tr>
 <tr><td>SM · 小号</td><td>28px</td><td>12px / 16px</td><td>10px</td><td>工具调用、密集卡片辅助操作</td></tr>
 <tr><td>默认 · 纯文字</td><td>32px</td><td>14px / 20px</td><td>12px</td><td>下一步、授权、替代方案、重新尝试</td></tr>
 <tr><td><a href="#primary-button-32">32px · 前置图标主按钮</a></td><td>32px</td><td>14px / 22px</td><td>左 12px · 右 16px</td><td>资料库「＋ 创建」</td></tr>
 <tr><td>LG · 大号</td><td>40px</td><td>16px / 24px</td><td>14px</td><td>独立页面的突出操作</td></tr></tbody></table>
 <ul class="button-rule-list"><li>默认与大号圆角 8px，XS 与 SM 圆角 6px；描边 1px；使用固定高度和 border-box，禁止靠不同的上下 padding 拼出高度。</li><li>每个操作组最多一个实心主按钮。主操作放右侧；“暂不处理”“跳过本题”使用线框按钮，放左侧。</li><li>并列的替代方案使用线框按钮，不预设用户选择；按钮间距 8px，空间不足时换行。</li><li>按钮文字统一使用 450 字重，图标 16px、图文间距 6px；带前置图标（含加载图标）时在基础内边距上左侧减少 6px（最小 4px），右侧不变；默认纯文字按钮左右内边距为 12px，其他尺寸在基础内边距上左右各减少 2px；纯图标按钮保持居中。不单独缩小某个按钮的字号。</li><li>禁用按钮不可点击；键盘聚焦必须可见。图标按钮使用 24 / 28 / 32 / 40px 正方形，必须有可访问名称；圆形发送按钮保留专用形态。</li></ul><small>本页定义后续统一标准；现有 Demo 中的历史按钮尚未全部迁移。</small></div>
-<div class="grid" style="margin-top:12px"><article class="example"><h3>主次操作 · 默认尺寸</h3><div class="sample"><button class="ds-button">暂不处理</button><button class="ds-button primary">去授权</button></div><div class="sample"><button class="ds-button">跳过本题</button><button class="ds-button primary">下一步</button></div><small>32px 高 · 左右 12px · 间距 8px</small></article>
-<article class="example" id="primary-button-32"><h3>32px 主按钮 · 资料库「创建」</h3>
+<div class="grid" style="margin-top:12px"><article class="example" id="button-actions" data-topic="主次操作"><h3>主次操作 · 默认尺寸</h3><div class="sample"><button class="ds-button">暂不处理</button><button class="ds-button primary">去授权</button></div><div class="sample"><button class="ds-button">跳过本题</button><button class="ds-button primary">下一步</button></div><small>32px 高 · 左右 12px · 间距 8px</small></article>
+<article class="example" id="primary-button-32" data-topic="资料库创建按钮"><h3>32px 主按钮 · 资料库「创建」</h3>
 <div class="sample"><button type="button" class="catpaw-primary-regular catpaw-toolbar-create"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>创建</button></div>
 <small>高 32px · 圆角 8px · 无描边 · 字号 14px / 行高 22px / 字重 450。图标 16px，图文间距 4px，左内边距 12px，右内边距 16px。背景 Fill–10，文字 Text–7，悬停背景 Fill–8。</small></article>
-<article class="example" id="browser-control-buttons"><h3>浏览器控制 · 常规主按钮</h3>
+<article class="example" id="browser-control-buttons" data-topic="浏览器控制按钮"><h3>浏览器控制 · 常规主按钮</h3>
 <p>对话中的「接管」用于接手妙手的电脑。退出接管时，「发送并继续」提交交接说明并归还控制。</p>
 <div class="sample"><button type="button" class="catpaw-primary-regular">接管</button><button type="button" class="catpaw-primary-regular">发送并继续</button></div>
 <small>高 34px · 圆角 8px · 内边距 6px × 16px · 字号 14px / 行高 22px / 字重 450。背景 Fill–10，文字 Text–7。</small>
 <p><a href="https://www.figma.com/design/wojWSXcThx3qAUL2NX6VSa/?node-id=393-18135">接管 · Figma</a> · <a href="https://www.figma.com/design/wojWSXcThx3qAUL2NX6VSa/?node-id=393-18235">发送并继续 · Figma</a></p></article>
-<article class="example"><h3>替代方案 · 同级选择</h3><div class="sample"><button class="ds-button">整理分镜和解说稿</button><button class="ds-button">只写解说稿</button><button class="ds-button">先暂停</button></div><small>所有选项同样大小、同样权重。</small></article>
-<article class="example"><h3>状态</h3><div class="sample"><button class="ds-button">重新尝试</button><button class="ds-button" disabled>暂不可用</button><button class="ds-button primary" disabled>下一步</button></div><small>悬停、按下和 Tab 键聚焦均可在此预览。</small></article>
-<article class="example"><h3>尺寸对照</h3><div class="sample"><button class="ds-button  xs">XS · 24</button><button class="ds-button  compact">SM · 28</button><button class="ds-button  ">默认 · 32</button><button class="ds-button  large">LG · 40</button></div><div class="sample"><button class="ds-button primary xs">XS · 24</button><button class="ds-button primary compact">SM · 28</button><button class="ds-button primary ">默认 · 32</button><button class="ds-button primary large">LG · 40</button></div><div class="sample"><button class="ds-button icon-only xs" aria-label="添加 · 24px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="ds-button icon-only compact" aria-label="添加 · 28px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="ds-button icon-only " aria-label="添加 · 32px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="ds-button icon-only large" aria-label="添加 · 40px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><small>上方为尺寸对照；实际操作组内保持等高。XS / SM 用于桌面密集场景，触屏操作需扩大点击区域。</small></article></div><div class="panel" style="margin-top:12px"><h3>按钮类型 · 与尺寸独立组合</h3><div class="button-variants"><div><button class="ds-button primary">主按钮</button><small>Primary · 当前最重要的操作</small></div><div><button class="ds-button ">线框按钮</button><small>Outline · 取消、跳过、同级选择</small></div><div><button class="ds-button secondary">次级按钮</button><small>Secondary · 浅灰底辅助操作</small></div><div><button class="ds-button ghost">幽灵按钮</button><small>Ghost · 工具栏低强调操作</small></div><div><button class="ds-button destructive">删除</button><small>Destructive · 删除等破坏性操作</small></div><div><a class="ds-button link" href="#sources">查看来源</a><small>Link · 跳转使用链接语义</small></div></div></div>
-<div class="panel"><h3>带图标与加载状态</h3><div class="sample"><button class="ds-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>新建任务</button><button class="ds-button primary" disabled aria-busy="true"><span class="button-spinner" aria-hidden="true"></span>处理中</button></div><small>加载时保留按钮尺寸并阻止重复提交；不只依赖旋转图标表达状态。</small></div>
-<p class="lead" style="margin-top:16px">类型与尺寸分离参考 <a href="https://ui.shadcn.com/docs/components/base/button" target="_blank" rel="noopener">shadcn Button</a>；上述像素值为 CatPaw 自身规范，默认保持 32px。</p>
+<article class="example" id="button-alternatives" data-topic="同级选择"><h3>替代方案 · 同级选择</h3><div class="sample"><button class="ds-button">整理分镜和解说稿</button><button class="ds-button">只写解说稿</button><button class="ds-button">先暂停</button></div><small>所有选项同样大小、同样权重。</small></article>
+<article class="example" id="button-states" data-topic="按钮状态"><h3>状态</h3><div class="sample"><button class="ds-button">重新尝试</button><button class="ds-button" disabled>暂不可用</button><button class="ds-button primary" disabled>下一步</button></div><small>悬停、按下和 Tab 键聚焦均可在此预览。</small></article>
+<article class="example" id="button-sizes" data-topic=""><h3>尺寸对照</h3><div class="sample"><button class="ds-button  xs">XS · 24</button><button class="ds-button  compact">SM · 28</button><button class="ds-button  ">默认 · 32</button><button class="ds-button  large">LG · 40</button></div><div class="sample"><button class="ds-button primary xs">XS · 24</button><button class="ds-button primary compact">SM · 28</button><button class="ds-button primary ">默认 · 32</button><button class="ds-button primary large">LG · 40</button></div><div class="sample"><button class="ds-button icon-only xs" aria-label="添加 · 24px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="ds-button icon-only compact" aria-label="添加 · 28px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="ds-button icon-only " aria-label="添加 · 32px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="ds-button icon-only large" aria-label="添加 · 40px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><small>上方为尺寸对照；实际操作组内保持等高。XS / SM 用于桌面密集场景，触屏操作需扩大点击区域。</small></article></div><div class="panel" style="margin-top:12px" id="button-types" data-topic="按钮类型"><h3>按钮类型 · 与尺寸独立组合</h3><div class="button-variants"><div><button class="ds-button primary">主按钮</button><small>Primary · 当前最重要的操作</small></div><div><button class="ds-button ">线框按钮</button><small>Outline · 取消、跳过、同级选择</small></div><div><button class="ds-button secondary">次级按钮</button><small>Secondary · 浅灰底辅助操作</small></div><div><button class="ds-button ghost">幽灵按钮</button><small>Ghost · 工具栏低强调操作</small></div><div><button class="ds-button destructive">删除</button><small>Destructive · 删除等破坏性操作</small></div><div><a class="ds-button link" href="#sources">查看来源</a><small>Link · 跳转使用链接语义</small></div></div></div>
+<div class="panel" id="button-loading" data-topic="图标与加载"><h3>带图标与加载状态</h3><div class="sample"><button class="ds-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>新建任务</button><button class="ds-button primary" disabled aria-busy="true"><span class="button-spinner" aria-hidden="true"></span>处理中</button></div><small>加载时保留按钮尺寸并阻止重复提交；不只依赖旋转图标表达状态。</small></div>
+<p class="lead" data-category-note style="margin-top:16px">类型与尺寸分离参考 <a href="https://ui.shadcn.com/docs/components/base/button" target="_blank" rel="noopener">shadcn Button</a>；上述像素值为 CatPaw 自身规范，默认保持 32px。</p>
 </section>
 <section id="compact-action-menu">
   <h2>紧凑操作面板</h2>
   <p class="lead">以侧栏任务的“更多”菜单为准。上传、创建等单层操作沿用同一面板，按内容选择图标、分组和右侧提示。</p>
-  <div class="menu-specimens">
+  <div id="menu-examples" data-topic="菜单示例"><div class="menu-specimens">
     <figure>
       <figcaption id="task-menu-caption">侧栏任务 · 更多</figcaption>
       <div class="row-menu" role="group" aria-labelledby="task-menu-caption">
@@ -470,18 +565,18 @@ section#sources ul{padding-inline-start:20px}.source-link{display:inline-block;m
       </div>
     </figure>
   </div>
-  <p class="menu-result" role="status"></p>
+  <p class="menu-result" role="status"></p></div>
   <div class="panel menu-guide">
-    <div>
+    <div id="menu-specs" data-topic="">
       <h3>面板规格</h3>
       <dl>
-        <dt>容器</dt><dd>最小宽 144px，圆角 12px，上方和左右内边距各 4px，下方内边距 0。使用浮层底色与菜单阴影，文件树和产物菜单最小宽 180px。</dd>
+        <dt>容器</dt><dd>最小宽 144px，圆角 12px，四周内边距均为 4px。使用浮层底色与菜单阴影，文件树和产物菜单最小宽 180px。</dd>
         <dt>菜单项</dt><dd>最小高度 32px，圆角 8px，左右各留 8px。图标 14px，图文间距 8px；文字 12px / 22px，常规字重 400。</dd>
         <dt>分组</dt><dd>分隔线粗 0.5px，距菜单项两侧各 8px。删除操作独立成组，图标和文字均使用危险色。</dd>
         <dt>定位</dt><dd>侧栏菜单距触发器 4px，默认向下展开、右缘对齐；下方空间不足时向上展开。</dd>
       </dl>
     </div>
-    <div>
+    <div id="menu-locations" data-topic="">
       <h3>全局使用位置</h3>
       <dl>
         <dt>项目与对话</dt><dd>侧栏任务更多、项目文件夹排序、对话标题栏任务操作、产物卡片更多。</dd>
@@ -495,33 +590,169 @@ section#sources ul{padding-inline-start:20px}.source-link{display:inline-block;m
 </section>
 <section id="controls"><h2>控件</h2><p class="lead">以下示例取自 Demo 侧栏、任务对话和输入栏。可以悬停、按下或用 Tab 查看状态。</p>
 <div class="grid">
-<article class="example" id="checkbox"><h3>复选框</h3>
+<article class="example" id="checkbox" data-topic=""><h3>复选框</h3>
   <div class="sample checkbox-sample">
     <label><input type="checkbox" class="ds-checkbox" checked>周末午市接待指引.md</label>
     <label><input type="checkbox" class="ds-checkbox">高峰候位登记模板.md</label>
   </div>
   <small>文件多选 · 16 × 16px · 圆角 4px · 边框 1px。点击文件名或聚焦后按空格可切换选中状态。</small>
 </article>
-<article class="example" id="dialog-name-field"><h3><label for="name-field-demo">文件名称</label></h3><div class="sample"><input class="ds-name-field" id="name-field-demo" value="无标题文档"></div><small>单行名称输入框 · 圆角 8px · 左右内边距 10px · 上下内边距 8px</small></article>
-<article class="example"><h3>发送按钮</h3><div class="sample demo-shell"><button class="send-btn" aria-label="发送"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button><button class="send-btn" aria-label="不可发送" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div><small>任务对话的圆形主操作。空输入时禁用。</small></article>
-<article class="example"><h3>图标按钮</h3><div class="sample demo-shell"><button class="icon-btn" aria-label="搜索项目"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg></button><button class="round-btn" aria-label="添加信息"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div><small>侧栏搜索、输入栏添加。紧凑操作使用图标和可访问名称。</small></article>
-<article class="example" id="tooltip"><h3>工具提示</h3>
+<article class="example" id="dialog-name-field" data-topic=""><h3><label for="name-field-demo">文件名称</label></h3><div class="sample"><input class="ds-name-field" id="name-field-demo" value="无标题文档"></div><small>单行名称输入框 · 圆角 8px · 左右内边距 10px · 上下内边距 8px</small></article>
+<article class="example" id="send-button" data-topic=""><h3>发送按钮</h3><div class="sample demo-shell"><button class="send-btn" aria-label="发送"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button><button class="send-btn" aria-label="不可发送" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div><small>任务对话的圆形主操作。空输入时禁用。</small></article>
+<article class="example" id="icon-button" data-topic=""><h3>图标按钮</h3><div class="sample demo-shell"><button class="icon-btn" aria-label="搜索项目"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg></button><button class="round-btn" aria-label="添加信息"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div><small>侧栏搜索、输入栏添加。紧凑操作使用图标和可访问名称。</small></article>
+<article class="example" id="tooltip" data-topic=""><h3>工具提示</h3>
 <div class="sample demo-shell tooltip-sample">
   <button type="button" class="icon-btn" aria-label="侧边栏打开" data-tooltip="侧边栏打开"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M15 3v18"/></svg></button>
   <button type="button" class="ds-button" aria-label="管理" aria-description="前往企业管理后台" data-tooltip="前往企业管理后台">管理</button>
 </div>
 <small>悬停或用 Tab 聚焦「管理」时，在按钮下方 8px 处居中显示「前往企业管理后台」。点击按钮无操作。白底，圆角 7px，内边距 6px × 9px，文字 12px / 18px、字重 400。</small>
 </article>
-<article class="example"><h3>能力入口</h3><div class="sample demo-shell"><button class="composer-quick-add-trigger">专家</button><button class="composer-quick-add-trigger">知识库</button><button class="composer-quick-add-trigger">技能</button></div><small>输入栏内的次级操作。示例展示入口外观。</small></article>
-<article class="example"><h3>任务列表项</h3><div class="demo-shell specimen-list" id="task-samples"><button class="task" aria-current="page"><span class="task-name">整理本周门店履约异常明细</span></button><button class="task"><span class="task-name">把季度复盘要点汇总成幻灯片</span></button></div><small>点击可切换当前项，查看侧栏选中底色。</small></article>
+<article class="example" id="notification-toast" data-topic=""><h3>通知条</h3>
+  <div class="sample demo-shell sidebar-panel-actions notification-sample">
+    <p class="library-feedback" role="status" aria-atomic="true"><img src="./assets/library-page/notification.svg" width="16" height="16" alt=""><span>暂无新通知</span></p>
+    <button type="button" class="icon-btn" data-library-notifications aria-label="通知" title="通知"><img class="library-control-icon" src="./assets/library-page/notification.svg" alt=""></button>
+  </div>
+  <small>点击资料库铃铛显示「暂无新通知」。通知条在顶部居中停留 5 秒，再次点击会重新计时。</small>
+</article>
+<article class="example" id="capability-entry" data-topic=""><h3>能力入口</h3><div class="sample demo-shell"><button class="composer-quick-add-trigger">专家</button><button class="composer-quick-add-trigger">知识库</button><button class="composer-quick-add-trigger">技能</button></div><small>输入栏内的次级操作。示例展示入口外观。</small></article>
+<article class="example" id="task-list-item" data-topic=""><h3>任务列表项</h3><div class="demo-shell specimen-list" id="task-samples"><button class="task" aria-current="page"><span class="task-name">整理本周门店履约异常明细</span></button><button class="task"><span class="task-name">把季度复盘要点汇总成幻灯片</span></button></div><small>点击可切换当前项，查看侧栏选中底色。</small></article>
 </div></section>
 <section id="patterns"><h2>组合示例</h2><p class="lead">两种在任务对话里实际使用的组合。</p>
-<div class="grid"><article class="example"><h3>任务对话输入栏</h3><div class="demo-shell compose"><textarea id="compose-input" aria-label="任务" placeholder="描述你要完成的任务"></textarea><div><button class="round-btn" aria-label="添加信息"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="send-btn" aria-label="演示发送" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div></div><small role="status" id="compose-status"></small><small>输入后可试按钮状态，点击在本页反馈。</small></article>
-<article class="example"><h3>待办进度</h3><div class="demo-shell"><button class="stage-plan-toggle" aria-expanded="true" aria-controls="plan-demo"><strong>待办任务</strong><span>已完成 1/3</span></button><div class="plan-demo" id="plan-demo"><div class="stage-plan-step" data-state="done"><span class="stage-plan-number">✓</span><span class="stage-plan-title-text">核对资料口径</span></div><div class="stage-plan-step" data-state="current"><span class="stage-plan-number">2</span><span>比较门店跟进优先级</span></div><div class="stage-plan-step"><span class="stage-plan-number">3</span><span>整理处理建议</span></div></div></div><small>点击标题可展开和收起。三行分别示意已完成、进行中、待开始。</small></article></div></section>
+<div class="grid"><article class="example" id="task-composer" data-topic=""><h3>任务对话输入栏</h3><div class="demo-shell compose"><textarea id="compose-input" aria-label="任务" placeholder="描述你要完成的任务"></textarea><div><button class="round-btn" aria-label="添加信息"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="send-btn" aria-label="演示发送" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div></div><small role="status" id="compose-status"></small><small>输入后可试按钮状态，点击在本页反馈。</small></article>
+<article class="example" id="task-progress" data-topic=""><h3>待办进度</h3><div class="demo-shell"><button class="stage-plan-toggle" aria-expanded="true" aria-controls="plan-demo"><strong>待办任务</strong><span>已完成 1/3</span></button><div class="plan-demo" id="plan-demo"><div class="stage-plan-step" data-state="done"><span class="stage-plan-number">✓</span><span class="stage-plan-title-text">核对资料口径</span></div><div class="stage-plan-step" data-state="current"><span class="stage-plan-number">2</span><span>比较门店跟进优先级</span></div><div class="stage-plan-step"><span class="stage-plan-number">3</span><span>整理处理建议</span></div></div></div><small>点击标题可展开和收起。三行分别示意已完成、进行中、待开始。</small></article></div></section>
 <section id="sources" class="panel"><h2>来源</h2><ul><li>颜色依据提供的设计色板；页面底色保留。字级、间距、圆角和控件结构参考 Demo 的 <code>styles.css</code>。</li><li>按钮、输入栏、侧栏任务和进度示例参考 <code>index.html</code> 与 <code>app.js</code>。</li></ul><a href="http://127.0.0.1:8000/index.html">打开原型 ↗</a></section>
 </main>
+</div>
+<template id="dev-inspector-template">
+  <div class="dev-guides" aria-hidden="true">
+    <i class="dev-padding"></i>
+    <div class="dev-width"><span></span></div>
+    <div class="dev-height"><span></span></div>
+  </div>
+  <aside class="dev-inspector" aria-label="研发标注">
+    <div class="dev-inspector-head">
+      <strong class="dev-title" aria-live="polite"></strong>
+      <div class="dev-stepper">
+        <button type="button" class="dev-prev" aria-label="上一个标注对象" title="上一个标注对象">‹</button>
+        <span class="dev-count"></span>
+        <button type="button" class="dev-next" aria-label="下一个标注对象" title="下一个标注对象">›</button>
+      </div>
+    </div>
+    <dl class="dev-properties"></dl>
+  </aside>
+  <p class="dev-empty">此页没有可标注的控件。</p>
+</template>
 <script>
 const root = document.documentElement;
+const catalog = document.querySelector('#catalog');
+const main = document.querySelector('main');
+const hero = document.querySelector('.hero');
+const catalogToggle = document.querySelector('.catalog-toggle');
+const narrowScreen = matchMedia('(max-width: 700px)');
+const categories = Array.from(catalog.querySelectorAll('.catalog-groups > li > a'), link => {
+  const section = document.getElementById(link.hash.slice(1));
+  const topics = [...section.querySelectorAll('[data-topic]')];
+  const list = document.createElement('ul');
+  const children = topics.map(topic => {
+    const item = document.createElement('li');
+    const childLink = document.createElement('a');
+    childLink.href = '#' + topic.id;
+    childLink.textContent = topic.dataset.topic || topic.querySelector('h3').textContent;
+    item.append(childLink);
+    list.append(item);
+    return {topic, link: childLink};
+  });
+  if (children.length) {
+    list.id = section.id + '-links';
+    list.className = 'catalog-children';
+    link.setAttribute('aria-controls', list.id);
+    link.after(list);
+  }
+  return {section, link, list, children};
+});
+
+function setCatalogOpen(open) {
+  catalogToggle.setAttribute('aria-expanded', String(open));
+  catalog.classList.toggle('is-open', open);
+  if (open) catalog.querySelector('a[aria-current="page"]').focus();
+}
+
+function markCurrent(link, current) {
+  if (current) link.setAttribute('aria-current', 'page');
+  else link.removeAttribute('aria-current');
+}
+
+function showCatalogPage() {
+  const target = document.getElementById(location.hash.slice(1));
+  const active = categories.find(category => category.section.contains(target));
+  const category = active || categories[0];
+  const topic = target?.closest('[data-topic]');
+  hero.hidden = Boolean(active);
+  main.classList.toggle('topic-view', Boolean(topic));
+  for (const entry of categories) {
+    const selected = entry === category;
+    entry.section.hidden = !selected;
+    entry.link.parentElement.toggleAttribute('data-active', selected);
+    markCurrent(entry.link, selected && !topic);
+    if (entry.children.length) {
+      entry.list.hidden = !selected;
+      entry.link.setAttribute('aria-expanded', String(selected));
+    }
+    for (const child of entry.children) {
+      child.topic.hidden = selected && Boolean(topic) && child.topic !== topic;
+      markCurrent(child.link, selected && child.topic === topic);
+    }
+    const note = entry.section.querySelector('[data-category-note]');
+    if (note) note.hidden = selected && Boolean(topic);
+  }
+  const currentLink = catalog.querySelector('[aria-current="page"]');
+  document.title = active ? currentLink.textContent + ' · CatPaw Design System' : 'CatPaw Design System';
+  main.dispatchEvent(new Event('catalogchange'));
+}
+
+catalogToggle.addEventListener('click', () => setCatalogOpen(!catalog.classList.contains('is-open')));
+narrowScreen.addEventListener('change', () => setCatalogOpen(false));
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && catalog.classList.contains('is-open')) {
+    setCatalogOpen(false);
+    catalogToggle.focus();
+  }
+});
+document.addEventListener('focusin', event => {
+  if (!catalog.contains(event.target) && !catalogToggle.contains(event.target)) setCatalogOpen(false);
+});
+document.addEventListener('click', event => {
+  if (!catalog.contains(event.target) && !catalogToggle.contains(event.target)) setCatalogOpen(false);
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (link.classList.contains('skip-link')) {
+    event.preventDefault();
+    main.focus();
+    return;
+  }
+  event.preventDefault();
+  if (location.hash === link.hash && link.hasAttribute('aria-controls')) {
+    const list = document.getElementById(link.getAttribute('aria-controls'));
+    list.hidden = !list.hidden;
+    link.setAttribute('aria-expanded', String(!list.hidden));
+    return;
+  }
+  if (location.hash !== link.hash) history.pushState(null, '', link.hash);
+  showCatalogPage();
+  window.scrollTo(0, 0);
+  if (!catalog.contains(link) || (narrowScreen.matches && !link.hasAttribute('aria-controls'))) {
+    setCatalogOpen(false);
+    main.focus({preventScroll: true});
+  }
+});
+window.addEventListener('hashchange', () => {
+  showCatalogPage();
+  setCatalogOpen(false);
+  window.scrollTo(0, 0);
+});
+root.classList.add('catalog-ready');
+showCatalogPage();
+
 const theme = document.querySelector('.theme');
 function updateColors() {
   document.querySelectorAll('[data-value]').forEach(node => {
@@ -538,6 +769,21 @@ theme.addEventListener('click', () => {
   updateColors();
 });
 updateColors();
+const notificationSample = document.querySelector('.notification-sample');
+let notificationTimeout;
+function previewNotification() {
+  clearTimeout(notificationTimeout);
+  notificationSample.classList.add('is-previewing');
+  notificationTimeout = setTimeout(() => notificationSample.classList.remove('is-previewing'), 5000);
+}
+function updateNotificationPreview() {
+  clearTimeout(notificationTimeout);
+  notificationSample.classList.remove('is-previewing');
+  if (location.hash === '#notification-toast') previewNotification();
+}
+notificationSample.querySelector('[data-library-notifications]').addEventListener('click', previewNotification);
+main.addEventListener('catalogchange', updateNotificationPreview);
+updateNotificationPreview();
 const menuSpecimens = document.querySelector('.menu-specimens');
 menuSpecimens.addEventListener('click', event => {
   const item = event.target.closest('.row-menu-item');
