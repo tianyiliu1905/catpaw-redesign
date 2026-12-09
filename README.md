@@ -1,5 +1,7 @@
 # CatPaw Desktop UI · 项目交接指南
 
+**第一次接手设计？** 请先读[设计 Agent 交接说明](docs/design-agent-handoff.md)，启动主 Demo 和 Design System，并使用仓库自带的 `$html-demo-design`。
+
 这是 CatPaw 桌面端 Agent 的可交互设计原型，以及配套的设计策略作品集、Design System 和动效实验。**主产品入口是根目录的 `index.html`；设计汇报入口是 `design-strategy-slides.html`。** 修改主项目请在根目录源码中进行，不要误改 `dist/`、`release-v2/` 或 `_deploy/` 的副本。
 
 本文按 2026-11-18 的本地目录整理。部分实验、打包和发布目录未被 Git 跟踪，换机器后不一定存在；以实际文件和 `git status` 为准。旧版详细体验说明保留在 [历史 README](docs/README-legacy-20261104.md)，其中任务顺序、入口和功能边界可能已过时。
