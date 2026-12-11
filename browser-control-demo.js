@@ -58,7 +58,7 @@ window.createBrowserControlDemo = function ({thread, onComplete, syncProgress, p
       const text=initial?`<article class="md conversation-reply stage-acknowledgement"><p>${renderStageAcknowledgement(reply)}</p></article>`:`<section class="${done?'stage-result':'stage-current'}"><p>${replyText}</p>${presentation==='summary'?'':card}</section>`;
       if(!initial)panel.classList.remove('is-entering');
       const entering = panel.classList.contains('is-entering') && !panel.hasChildNodes();
-      replaceStageContent(panel,statusLine+text,panel.hasChildNodes() && !startBrowsing);
+      replaceStageContent(panel,text+statusLine,panel.hasChildNodes() && !startBrowsing);
       if(startBrowsing)panel.querySelector('.stage-current')?.animate([{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'});
       if (entering) {
         const animations=panel.getAnimations({subtree:true}).filter(a=>a.effect.getTiming().iterations!==Infinity);

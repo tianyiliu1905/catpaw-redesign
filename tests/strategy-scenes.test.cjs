@@ -144,12 +144,18 @@ test('the process slide pairs an animated three-phase schematic with one live co
   const html = fs.readFileSync('design-strategy-slides.html', 'utf8');
   const source = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(match => match[1]).find(script => script.includes('const pointSlides'));
   const canvas = {innerHTML: ''};
-  vm.runInNewContext(source.split('    const pages=')[0], {
-    document: {getElementById: () => canvas}, CatPawStrategyScenes: {scenes},
+  vm.runInNewContext(source.split('    const evidencePositions=')[0], {
+    document: {getElementById: () => canvas}, CatPawStrategyScenes: {scenes}, CatPawWidgetCases: {cases: []},
   });
   const slide = canvas.innerHTML.match(/<section[^>]*id="slide-2\.1"[\s\S]*?<\/section>/)[0];
   assert.equal((slide.match(/<iframe /g) || []).length, 1);
   assert.ok(slide.includes('data-process-sync="true"'));
+  const conversationFrame = slide.match(/<iframe\b[^>]*>/)[0];
+  const frameUrl = new URL(conversationFrame.match(/data-src="([^"]+)"/)[1].replaceAll('&amp;', '&'), 'http://localhost');
+  assert.equal(frameUrl.pathname, '/index.html');
+  assert.equal(frameUrl.searchParams.get('strategyScene'), '2.1');
+  assert.equal(frameUrl.searchParams.get('strategyPanel'), 'conversation');
+  assert.doesNotMatch(conversationFrame, /aria-hidden="true"|tabindex="-1"/);
   assert.ok(!slide.includes('strategyFrame='), 'the real conversation advances rather than holding a snapshot');
   assert.equal((slide.match(/class="process-map-column/g)||[]).length, 4);
   for (const label of ['初步生成', '生成中', '生成后', '信息展示示意', '实际对话演示']) assert.ok(slide.includes(label));
@@ -553,14 +559,16 @@ test('schematic phase and activity follow the actual process frame instead of a 
   const source = html.slice(html.indexOf('    function syncProcessDiagram('),html.indexOf('    function revealDemo('));
   const columns = ['before','working','after'].map(phase=>({dataset:{phase}, classes:new Set(), setAttribute(name,value){this[name]=value},removeAttribute(name){delete this[name]}}));
   columns.forEach(column=>column.classList={toggle(name,value){if(value)column.classes.add(name);else column.classes.delete(name)}});
-  const caption={textContent:''},tool={textContent:''},label={textContent:''},statusLabel={textContent:'',setAttribute(name,value){this[name]=value}};
-  const diagram={dataset:{phase:'before'},querySelector:selector=>selector==='[data-process-tool]'?tool:selector==='[data-process-status]'?statusLabel:caption};
+  const caption={textContent:''},tool={textContent:''},statusLabel={textContent:'',setAttribute(name,value){this[name]=value}};
+  const taskCount={textContent:''};
+  const diagram={dataset:{phase:'before'},querySelector:selector=>({'[data-process-tool]':tool,'[data-process-status]':statusLabel,'[data-process-task-count]':taskCount}[selector])};
   const tabs=[0,4,10].map(frame=>({dataset:{processFrame:String(frame)},setAttribute(name,value){this[name]=value}}));
-  const page={querySelector:selector=>selector==='.process-schematic'?diagram:label,querySelectorAll:selector=>selector==='[data-process-frame]'?tabs:columns};
+  const page={querySelector:selector=>selector==='.process-schematic'?diagram:caption,querySelectorAll:selector=>selector==='[data-process-frame]'?tabs:columns};
   const ctx={CatPawStrategyScenes:api,page};vm.createContext(ctx);vm.runInContext(source,ctx);
-  for(const [frame,phase,activity,status] of [[0,'before','','思考中'],[0,'before','','正在制定计划'],[1,'working','读取文件','读取中'],[3,'working','阶段总结','整理中'],[10,'after','','已完成']]){
-    ctx.frame=frame;ctx.activity=activity;ctx.status=status;
-    vm.runInContext('syncProcessDiagram(page,frame,activity,status)',ctx);
+  for(const [frame,phase,activity,status,completed] of [[0,'before','','思考中',0],[0,'before','','正在制定计划',0],[1,'working','读取文件','读取中',0],[3,'working','阶段总结','整理中',1],[7,'working','整理结果','生成中',2],[10,'after','','已完成',3]]){
+    ctx.frame=frame;ctx.activity=activity;ctx.status=status;ctx.completed=completed;
+    vm.runInContext('syncProcessDiagram(page,frame,activity,status,null,completed)',ctx);
+    assert.equal(taskCount.textContent,`${completed}/3`);
     assert.equal(statusLabel.textContent,'全局响应状态');
     assert.equal(statusLabel['aria-label'],`全局响应状态：${status}`);
     assert.equal(diagram.dataset.phase,phase);
@@ -574,18 +582,22 @@ test('schematic phase and activity follow the actual process frame instead of a 
   }
   assert.equal(api.processPhaseForFrame(11),null);
   assert.equal(api.processPhaseForFrame('1'),null);
-  assert.equal(caption.textContent,'收起过程信息，直接呈现文字、产物与变化，修改可撤回。');
+  assert.equal(caption.textContent,'收起过程信息，直接呈现文字、产物与变化，用户可以撤回本轮修改。');
   vm.runInContext('syncProcessDiagram(page,0)',ctx);
   assert.equal(diagram.dataset.initialStep,'intent','returning to the initial phase hides planning until the live status advances');
   assert.ok(html.includes("frame.dataset.processSync==='true'&&page.classList.contains('active')&&!document.hidden"));
 });
 
-test('the live process preview shares the conversation renderer and preserves elapsed time through completion', () => {
+for (const fullConversation of [false, true]) test(`the live process ${fullConversation ? 'conversation' : 'panel'} preserves elapsed time, phase status and file revisions`, () => {
   const source=fs.readFileSync('app.js','utf8');
-  const renderer=source.slice(source.indexOf('    function showStrategyProcessSnapshot('),source.indexOf('    function reserveStrategySplit('));
+  const renderer=source.slice(source.indexOf('    function showStrategyProcess('),source.indexOf('    function reportProcessProgress(')) +
+    source.slice(source.indexOf('    function showStrategyProcessSnapshot('),source.indexOf('    function reserveStrategySplit('));
   const intervals=new Map(),timeouts=new Map(),reported=[],rendered=[],elapsed={textContent:''},status={textContent:''},thinking={dataset:{}};let now=1000,id=0;
-  const panel={dataset:{},isConnected:true,scrollHeight:700,scrollTop:0,classList:{toggle(){}},querySelector:selector=>selector==='.stage-global-label'?status:selector==='.stage-thinking'?thinking:elapsed};
+  const panel={dataset:{},isConnected:true,scrollHeight:700,scrollTop:0,classList:{toggle(){}},querySelector:selector=>({'.stage-global-label':status,'.stage-thinking':thinking,'.stage-elapsed':elapsed})[selector]||null};
+  const node={preview:{sheets:[{rows:[[1,0,0,10,3],[2,0,0,10,8]]}]}};
   const ctx={document:{documentElement:{classList:{add(){},toggle(){}}},getElementById:()=>panel},Date:{now:()=>now},
+    conversationPage:{hidden:true},conversationTask:{},conversationThread:{querySelector:()=>panel},setConversationOpen(){},syncInterventionComposer(){},renderConversationTurnNav(){},
+    stageResultHistory:[],stageResultNode:()=>node,structuredClone,embeddedProcessConversation:fullConversation,
     conversationStageFrames:Array.from({length:11},(_,i)=>({stage:i===10?'done':i===0?'plan':'work'})),
     renderConversationStageBody:(frame,open)=>{rendered.push([frame,open]);return `frame-${frame}`},
     reducedMotion:{matches:false},stageClockTimer:null,processPlanningTimer:null,strategyDemoActive:true,processVisibleFrames:[0,1,3,4,6,7,9,10],
@@ -595,24 +607,27 @@ test('the live process preview shares the conversation renderer and preserves el
     updateStageClock:panel=>{elapsed.textContent=String((Number(panel.dataset.finishedAt)||now)-Number(panel.dataset.startedAt))},
     requestAnimationFrame:callback=>callback(),formatStageElapsed:seconds=>`${seconds}秒`};
   vm.createContext(ctx);vm.runInContext(renderer,ctx);
-  vm.runInContext('showStrategyProcessSnapshot(0,true)',ctx);
+  const show=frame=>vm.runInContext(fullConversation?`showStrategyProcess(${frame})`:`showStrategyProcessSnapshot(${frame},true)`,ctx);
+  show(0);
   assert.equal(panel.dataset.startedAt,'1000');assert.equal(intervals.size,1);
   assert.equal(status.textContent,'思考中');
   const [timeoutId,timeout]=timeouts.entries().next().value;
   assert.equal(timeout.duration,1950);timeouts.delete(timeoutId);timeout.callback();
   assert.equal(status.textContent,'正在制定计划');assert.deepEqual(reported,[0]);
-  now=3000;vm.runInContext('showStrategyProcessSnapshot(4,true)',ctx);
-  assert.equal(panel.dataset.startedAt,'1000');assert.equal(elapsed.textContent,'2000');assert.equal(panel.scrollTop,700);
-  now=5000;vm.runInContext('showStrategyProcessSnapshot(0,true)',ctx);
+  now=3000;show(4);
+  assert.equal(panel.dataset.startedAt,'1000');assert.equal(elapsed.textContent,'2000');assert.equal(panel.scrollTop,fullConversation?0:700);
+  now=5000;show(0);
   assert.equal(panel.dataset.startedAt,'1000','returning to the initial phase is not a task restart');
   assert.equal(elapsed.textContent,'4000');
-  now=6000;vm.runInContext('showStrategyProcessSnapshot(10,true)',ctx);
+  now=6000;show(10);
+  assert.equal(ctx.stageResultHistory.length,1);assert.equal(node.preview.sheets[0].rows[0][0],2);
   assert.equal(panel.dataset.finishedAt,'6000');assert.equal(intervals.size,0);assert.equal(elapsed.textContent,'5000');
-  now=9000;vm.runInContext('showStrategyProcessSnapshot(4,true)',ctx);
+  now=9000;show(4);
+  assert.equal(ctx.stageResultHistory.length,0);assert.equal(node.preview.sheets[0].rows[0][0],1);
   assert.equal(panel.dataset.startedAt,'1000');assert.equal(panel.dataset.finishedAt,'6000');
   assert.equal(elapsed.textContent,'5000','reviewing a finished task keeps its final elapsed time');
   assert.equal(intervals.size,0);
-  now=12000;vm.runInContext('showStrategyProcessSnapshot(10,true)',ctx);
+  now=12000;show(10);
   assert.equal(panel.dataset.finishedAt,'6000','completion time must not change on a rerender');
   assert.equal(elapsed.textContent,'5000');
   assert.deepEqual(rendered,[[0,true],[4,false],[0,true],[10,false],[4,false],[10,false]]);
@@ -792,15 +807,18 @@ test('the next greeting page restores the previous welcome text before zooming o
 test('tool completion records come from the same execution frames and never include stage summaries as calls', () => {
   const source=fs.readFileSync('app.js','utf8');
   const report=source.slice(source.indexOf('    function reportProcessProgress('),source.indexOf('    function showStrategyProcessSnapshot('));
-  const frames=stageRenderer().frames,messages=[];
-  const ctx={conversationStageFrames:frames,strategyScene:'2.1',conversationGlobalStates:{},processPanelMode:false,processVisibleFrames:[0,1,3,4,6,7,9,10],window:{parent:{postMessage:message=>messages.push(message)}}};
+  const frames=vm.runInNewContext(source.slice(source.indexOf('  const conversationStageFrames ='),source.indexOf('  const conversationStagePlan ='))+'conversationStageFrames');
+  const messages=[];
+  const ctx={conversationStageFrames:frames,strategyScene:'2.1',conversationGlobalStates:{},processPanelMode:false,embeddedProcessConversation:true,processVisibleFrames:scenes['2.1'].map(step=>step.frame),window:{parent:{postMessage:message=>messages.push(message)}}};
   vm.createContext(ctx);vm.runInContext(report,ctx);
-  vm.runInContext('reportProcessProgress(2,null);reportProcessProgress(3,null);reportProcessProgress(10,null)',ctx);
-  assert.deepEqual(Array.from(messages[0].tools.completed,item=>item.id),[1]);
-  assert.equal(messages[0].tools.current.id,2);
-  assert.equal(messages[1].tools.current,null);
-  assert.deepEqual(Array.from(messages[1].tools.completed,item=>item.id),[1,2]);
-  assert.deepEqual(Array.from(messages[2].tools.completed,item=>item.id),[1,2,4,5,7,8]);
+  vm.runInContext('reportProcessProgress(1,null);reportProcessProgress(3,null);reportProcessProgress(10,null)',ctx);
+  assert.deepEqual(Array.from(messages[0].tools.completed,item=>item.id),[]);
+  assert.equal(messages[0].tools.current.id,1);
+  assert.equal(messages[1].tools.current.id,3);
+  assert.deepEqual(Array.from(messages[1].tools.completed,item=>item.id),[1]);
+  assert.equal(messages[2].tools.current,null);
+  const shownTools=ctx.processVisibleFrames.filter(index=>frames[index].call);
+  assert.deepEqual(Array.from(messages[2].tools.completed,item=>item.id),shownTools);
   const {completedToolTransfer}=require('../strategy-scenes.js');
   assert.equal(completedToolTransfer({frame:1,current:{id:1}},3,messages[1].tools.completed).id,1);
   assert.equal(completedToolTransfer({frame:1,current:{id:1}},10,messages[2].tools.completed),null,'manual jumps do not animate skipped tools');

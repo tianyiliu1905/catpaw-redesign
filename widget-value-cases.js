@@ -85,7 +85,7 @@
   }
 
   function renderReply(id) {
-    return `<section class="wvc-reply" data-wvc-reply="${id}" data-wvc-phase="0"><div data-wvc-process></div><div data-wvc-answer></div></section>`;
+    return `<section class="wvc-reply" data-wvc-reply="${id}" data-wvc-phase="0"><div data-wvc-answer></div><div data-wvc-process></div></section>`;
   }
 
   function renderTextTable(headers, rows) {

@@ -1,45 +1,16 @@
-.copy-lab {
-  background: #f9f9f9;
-  min-height: 100vh;
-}
-
 .copy-definitions {
   position: absolute;
   pointer-events: none;
 }
 
-.copy-lab .topbar,
 .copy-lab main {
-  max-width: 880px;
-  padding-inline: 24px;
-}
-
-.copy-lab .topbar {
-  align-items: center;
-  min-height: 56px;
-}
-
-.copy-lab .back-link,
-.copy-comparison figcaption span {
-  color: var(--muted);
-}
-
-.copy-lab main {
-  padding-block: 40px 48px;
+  display: grid;
+  grid-template-columns: minmax(0, 832px);
+  justify-content: center;
 }
 
 .copy-intro {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
   margin-bottom: 24px;
-}
-
-.replay-button {
-  height: 40px;
-  padding-inline: 16px;
 }
 
 .copy-comparison {
@@ -84,6 +55,7 @@
 }
 
 .copy-comparison figcaption span {
+  color: var(--muted);
   font-size: 12px;
 }
 
@@ -159,15 +131,6 @@
 }
 
 @media (max-width: 540px) {
-  .copy-lab .topbar,
-  .copy-lab main {
-    padding-inline: 16px;
-  }
-
-  .copy-lab main {
-    padding-top: 24px;
-  }
-
   .copy-stage {
     min-height: 124px;
   }

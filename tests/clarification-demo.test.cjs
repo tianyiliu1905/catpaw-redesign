@@ -103,7 +103,7 @@ test('the shared task renderer differentiates a user wait from active execution'
  const steps=[{title:'确认要求'},{title:'整理套餐'},{title:'撰写文案'}];
  const waiting=context.renderConversationPlan(steps,0,true,false,true,'waiting-plan');
  assert.match(waiting,/data-state="waiting"/);assert.doesNotMatch(waiting,/class="spinner"/);assert.match(waiting,/已完成 0\/3/);
- const running=context.renderConversationPlan(steps,0,true,true);assert.match(running,/class="spinner"/);
+ const running=context.renderConversationPlan(steps,0,true,true);assert.match(running,/data-state="current"/);assert.match(running,/aria-current="step"/);
  const done=context.renderConversationPlan(steps,3,false);assert.equal((done.match(/data-state="done"/g)||[]).length,3);
 });
 

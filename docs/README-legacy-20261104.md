@@ -58,7 +58,6 @@ python3 -m http.server 8000
 | [`app.js`](../app.js) | 原生 JS 交互、示例文件夹和产物数据、案例与对话内容、页签/预览/输入状态等。 |
 | [`assets/`](../assets/) | 输入区吉祥物和对话产物类型 SVG 图标。 |
 | [`design.md`](../design.md) | 可复用的界面设计约定，重点区分输入加号的大面板与任务操作的小面板，并注明三角入口的后续约定和当前 Demo 的差异。 |
-| [`DECISIONS.md`](../DECISIONS.md) | 按用户目标整理的设计取舍与历史方案。**以现行决策为准，勿把标注为历史或已替代的方案重新实现。** |
 | [`PANEL_INTERACTION_ANIMATIONS.md`](../PANEL_INTERACTION_ANIMATIONS.md) | 侧栏、右侧面板、目录树的拖拽阈值、响应式让位和动画时序。 |
 | [`page-skeleton.html`](../page-skeleton.html) | 平台通用区域与可选业务自定义区域的**示意骨架**，不是主页面。 |
 | [`icon-preview.html`](../icon-preview.html) | 独立的基础图标实验与 Keyline、尺寸对照页；不代表所有图标都已替换进主页面。 |

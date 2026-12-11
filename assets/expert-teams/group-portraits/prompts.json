@@ -1,0 +1,25 @@
+{
+  "generator": "built-in image_gen",
+  "portraits": [
+    {
+      "team": "商圈选址专家团",
+      "file": "location-assessment-v1.png",
+      "prompt": "Create one finished square team-avatar illustration for a Chinese desktop AI assistant. A posed group portrait of exactly three anthropomorphic cat experts, chest-up, clustered closely, all faces large and fully visible, friendly competent expressions. Center: a silver tabby with round black glasses and a navy blazer, slightly forward as team lead. Left: orange-and-white cat with a simple light shirt, holding a small folded map with a single location pin. Right: black-and-white tuxedo cat with a muted green jacket and a small clipboard. Modern polished 2D mascot illustration, strong clean charcoal outlines, warm flat colors with very subtle paper grain, matching playful professional cat avatar artwork in a productivity app. Pale sage-green solid background. Tight balanced triangular group composition, generous safe inset around the three ears, readable when cropped into a rounded-square 32-60px avatar. Restrained props at bottom edge, focus on the cats' faces. No lettering, no numbers, no logos, no watermark, no border. Square 1024x1024."
+    },
+    {
+      "team": "市场调研专家团",
+      "file": "market-research-v1.png",
+      "prompt": "Create one finished square team-avatar illustration for a Chinese desktop AI assistant. A posed group portrait of exactly three anthropomorphic cat experts, chest-up, clustered closely with all three faces large and fully visible. Center: orange-and-white cat wearing round glasses and a dark simple jacket, slightly forward as team lead. Left: a silver tabby in a light shirt, holding a small magnifying glass low beside its chest. Right: black-and-white tuxedo cat with a pale cream jacket, holding a small research notebook with a tiny abstract bar chart, no text. Friendly observant expressions. Modern polished 2D mascot illustration, strong clean charcoal outlines, warm flat colors with very subtle paper grain, matching playful professional cat avatar artwork in a productivity app. Pale powder-blue solid background. Tight balanced triangular group composition with safe inset around ears, immediately legible when cropped to a rounded-square 32-60px avatar. Restrained props at bottom edge, focus on faces. No lettering, no numbers, no logos, no watermark, no border. Square 1024x1024."
+    },
+    {
+      "team": "经营分析专家团",
+      "file": "business-analysis-v1.png",
+      "prompt": "Create one finished square team-avatar illustration for a Chinese desktop AI assistant. A posed group portrait of exactly three anthropomorphic cat experts, chest-up, clustered closely, all three faces large and fully visible. Center: a black-and-white tuxedo cat wearing small round glasses and a navy blazer, slightly forward as team lead. Left: orange-and-white cat wearing a soft green cardigan, holding a compact closed ledger. Right: a silver tabby with a cream shirt, holding a small tablet showing only a simple rising chart shape with no text. Friendly thoughtful professional expressions. Modern polished 2D mascot illustration, strong clean charcoal outlines, warm flat colors with very subtle paper grain, matching playful professional cat avatar artwork in a productivity app. Pale warm apricot solid background. Tight balanced triangular group composition with comfortable safe inset around ears, readable when cropped into a rounded-square 32-60px avatar. Restrained props low at chest, focus on cats' faces. No lettering, no numbers, no logos, no watermark, no border. Square 1024x1024."
+    },
+    {
+      "expert": "经营分析专家",
+      "file": "../business-analysis-expert.png",
+      "prompt": "Square avatar for CatPaw’s 经营分析专家. Illustrate exactly one black-and-white tuxedo cat with round glasses and a navy blazer, holding a small ledger at chest level. Friendly, thoughtful expression. Close-up, both ears visible, face prominent and readable at 32px. Clean charcoal outlines, warm flat colors, subtle paper grain, plain apricot background. Full bleed. No lettering or other characters."
+    }
+  ]
+}

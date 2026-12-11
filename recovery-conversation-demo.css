@@ -47,7 +47,6 @@
 .recovery-thinking{display:block}
 .recovery-thinking>summary,.recovery-plan>summary{list-style:none;cursor:pointer}
 .recovery-thinking>summary::-webkit-details-marker,.recovery-plan>summary::-webkit-details-marker{display:none}
-.recovery-thinking[open] .stage-thinking-chevron,.recovery-plan[open] .stage-plan-chevron{transform:rotate(180deg)}
 .recovery-thinking .stage-completed-item{display:flex;align-items:center;gap:8px}
 .recovery-plan>ol{list-style:none;margin:0 0 10px;padding:0}
 .recovery-demo[data-recovery-mode] .recovery-tool{background:none;color:var(--text-3);animation:none}

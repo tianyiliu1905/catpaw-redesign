@@ -1,6 +1,6 @@
 /* PPT 的 AI 模式与编辑模式共享画布。 */
-.ppt-workbar{--ppt-control-bg:var(--ds-background-3);position:relative;z-index:5;display:flex;align-items:flex-start;gap:8px;height:56px;min-height:56px;padding:8px;background:var(--artifact-preview-bg);font-size:12px;color:var(--text-2);container-type:inline-size}
-:root[data-theme="dark"] .ppt-workbar{--ppt-control-bg:var(--ds-background-4)}
+.ppt-workbar{--ppt-control-bg:var(--ds-background-3);--ppt-history-disabled:#d6d6d6;position:relative;z-index:5;display:flex;align-items:flex-start;gap:8px;height:56px;min-height:56px;padding:8px;background:var(--artifact-preview-bg);font-size:12px;color:var(--text-2);container-type:inline-size}
+:root[data-theme="dark"] .ppt-workbar{--ppt-control-bg:var(--ds-background-4);--ppt-history-disabled:var(--ds-text-6)}
 .ppt-workbar-left{flex:none;padding-right:0}
 .ppt-workbar-right{flex:none;min-width:0}
 .ppt-workbar button,.ppt-workbar select,.ppt-selection-tools button{font:inherit;color:var(--text-1);border:0;background:transparent;border-radius:7px;padding:7px 9px;cursor:pointer;white-space:nowrap}
@@ -11,11 +11,12 @@
 .ppt-workbar-left .ppt-workbar-controls{width:100%;gap:5px}
 .ppt-workbar-group{display:flex;align-items:center;flex:none;gap:4px;padding:0}
 .ppt-workbar-group button{display:grid;place-items:center;width:27px;height:27px;padding:0;border-radius:8px}
+.ppt-workbar .ppt-workbar-group button:disabled{color:var(--ppt-history-disabled);opacity:1}
 .ppt-workbar-group button:hover:not(:disabled){background:var(--hover)}
 .ppt-history-icon{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ppt-tools-combo{display:flex;align-items:center;flex:none;min-width:0;max-width:calc(100cqw - 90px);overflow:hidden}
 .ppt-workbar-left .ppt-tools-combo{max-width:none}
-.ppt-workbar .ppt-tools-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;width:27px;height:27px;min-height:0;padding:0;border-radius:8px;background:transparent;font-weight:var(--weight-emphasis,600)}
+.ppt-workbar .ppt-tools-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;width:27px;height:27px;min-height:0;padding:0;border-radius:8px;background:transparent;color:var(--ds-text-4);font-weight:var(--weight-emphasis,600)}
 .ppt-workbar .ppt-tools-toggle:hover:not(:disabled),.ppt-workbar .ppt-tools-toggle:focus-visible,.ppt-workbar .ppt-tools-toggle[aria-expanded=true]{background:var(--hover)}
 .ppt-tools-toggle svg{display:block;flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ppt-tools-toggle .ppt-tools-icon-open{display:none}

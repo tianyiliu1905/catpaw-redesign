@@ -13,19 +13,28 @@
   if (window.self !== window.top) {
     if (['1.3-2','1.3-3'].includes(new URLSearchParams(location.search).get('strategyScene'))) document.documentElement.classList.add('strategy-greeting-frame');
     document.documentElement.classList.add('strategy-framed');
-    if (new URLSearchParams(location.search).get('slideBackdrop') === 'outer') {
+    const slideBackdrop = new URLSearchParams(location.search).get('slideBackdrop');
+    if (slideBackdrop === 'outer') {
       document.documentElement.classList.add('slide-outer-backdrop');
+    } else if (slideBackdrop === 'gray') {
+      document.documentElement.classList.add('slide-gray-backdrop');
     }
   }
 </script>
 <title>CatPaw</title>
-<link rel="stylesheet" href="./styles.css?v=20261130-card-illustrations" />
+<link rel="stylesheet" href="./styles.css?v=20261210-home-icons-lower" />
+<link rel="stylesheet" href="./sanlitun-conversation.css">
+<link rel="stylesheet" href="./expert-team-demo.css?v=20261211-match-tag-right4">
 <link rel="stylesheet" href="./credits-demo.css?v=20261111-ds-audit">
-<link rel="stylesheet" href="./capability-market.css?v=20261110-palette-sync">
-<link rel="stylesheet" href="./nocode-page.css">
-<link rel="stylesheet" href="./library-page.css">
-<link rel="stylesheet" href="./artifact-editing-demo.css?v=20261110-palette-sync">
-<link rel="stylesheet" href="./ppt-workbar.css?v=20261110-palette-sync">
+<link rel="stylesheet" href="./capability-market.css?v=20261209-expert-detail-scroll">
+<link rel="stylesheet" href="./nocode-page.css?v=20261201-site-editor">
+<link rel="stylesheet" href="./nocode-editor.css?v=20261207-mode-radius">
+<link rel="stylesheet" href="./nocode-composer.css?v=20261207-expert-footer">
+<link rel="stylesheet" href="./library-page.css?v=20261208-search-sync">
+<link rel="stylesheet" href="./catpaw-checkbox.css">
+<link rel="stylesheet" href="./artifact-editing-demo.css?v=20261207-properties-button-fill">
+<link rel="stylesheet" href="./annotation-properties.css?v=20261210-ppt-annotation-editing">
+<link rel="stylesheet" href="./ppt-workbar.css?v=20261210-toolbar-icon-colors">
 <link rel="stylesheet" href="./assets/widget-design-system.css?v=20261110-palette-sync">
 <link rel="stylesheet" href="./supplier-conversation-demo.css?v=ds014">
 <link rel="stylesheet" href="./widget-value-cases.css?v=20261111-ds-audit">
@@ -39,12 +48,41 @@
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
   <defs>
+    <symbol id="folder-plus-glyph" viewBox="0 0 24 24"><path d="M13 20H6.5A3.5 3.5 0 0 1 3 16.5v-9A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8V13"/><path d="M3 10.5h18"/><path d="M19 15.5v6m-3-3h6"/></symbol>
+    <symbol id="sidebar-search-glyph" viewBox="0 0 18 18"><path d="M12.3668 13.1623C11.1565 14.1915 9.58823 14.8125 7.875 14.8125C4.04353 14.8125 0.9375 11.7065 0.9375 7.875C0.9375 4.04353 4.04353 0.9375 7.875 0.9375C11.7065 0.9375 14.8125 4.04353 14.8125 7.875C14.8125 9.58823 14.1915 11.1565 13.1623 12.3668L16.8977 16.1023C17.1174 16.3219 17.1174 16.6781 16.8977 16.8977C16.6781 17.1174 16.3219 17.1174 16.1023 16.8977L12.3668 13.1623ZM2.0625 7.875C2.0625 4.66484 4.66484 2.0625 7.875 2.0625C11.0851 2.0625 13.6875 4.66484 13.6875 7.875C13.6875 9.44175 13.0676 10.8638 12.0597 11.9091C12.0306 11.9288 12.003 11.9515 11.9773 11.9773C11.9515 12.003 11.9288 12.0306 11.9091 12.0597C10.8638 13.0676 9.44175 13.6875 7.875 13.6875C4.66484 13.6875 2.0625 11.0851 2.0625 7.875Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></symbol>
+    <mask id="sidebar-collapsed-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24" style="mask-type:alpha">
+      <image href="assets/sidebar-collapsed-figma.svg" width="24" height="24"/>
+    </mask>
+    <mask id="sidebar-expanded-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24" style="mask-type:alpha">
+      <image href="assets/sidebar-expanded-figma.svg" width="24" height="24"/>
+    </mask>
+    <mask id="library-notification-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24" style="mask-type:alpha">
+      <image href="assets/library-page/notification.svg" width="24" height="24"/>
+    </mask>
+    <mask id="sidebar-back-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24" style="mask-type:alpha">
+      <image href="assets/sidebar-back-figma.svg" width="24" height="24"/>
+    </mask>
+    <mask id="sidebar-forward-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24" style="mask-type:alpha">
+      <image href="assets/chevron-right-figma.svg" width="24" height="24"/>
+    </mask>
     <filter id="artifact-action-icon-color" color-interpolation-filters="sRGB">
       <feFlood flood-color="var(--text-3)"/>
       <feComposite in2="SourceAlpha" operator="in"/>
     </filter>
+    <filter id="artifact-toolbar-icon-color" color-interpolation-filters="sRGB">
+      <feFlood flood-color="var(--text-2)"/>
+      <feComposite in2="SourceAlpha" operator="in"/>
+    </filter>
     <filter id="artifact-action-icon-hover-color" color-interpolation-filters="sRGB">
       <feFlood flood-color="var(--text-1)"/>
+      <feComposite in2="SourceAlpha" operator="in"/>
+    </filter>
+    <filter id="annotation-selected-icon-color" color-interpolation-filters="sRGB">
+      <feFlood flood-color="var(--brand-green-strong)"/>
+      <feComposite in2="SourceAlpha" operator="in"/>
+    </filter>
+    <filter id="annotation-tag-icon-color" color-interpolation-filters="sRGB">
+      <feFlood flood-color="var(--accent-blue)"/>
       <feComposite in2="SourceAlpha" operator="in"/>
     </filter>
   </defs>
@@ -60,8 +98,32 @@
 </div>
 
 <div class="stage-demo-controls" id="stageDemoControls" role="group" aria-label="原型演示控制" hidden>
-  <button type="button" id="stageDemoPrevious" title="回到上一个预置工作阶段" disabled>← 上一步</button>
-  <button type="button" id="stageDemoAdvance" title="切换预置进展，仅用于交互演示">1/3 · 开始工作 →</button>
+  <div class="stage-demo-header">
+    <span class="stage-demo-title" id="stageDemoTitle">交互演示</span>
+    <button type="button" class="stage-demo-toggle" id="stageDemoToggle" aria-label="收起交互演示" title="收起交互演示" aria-expanded="true" aria-controls="stageDemoBody">
+      <svg class="ic stage-demo-minimize-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+      <svg class="ic stage-demo-expand-icon" viewBox="0 0 24 24" aria-hidden="true" hidden><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m10 8 4 4-4 4"/></svg>
+    </button>
+  </div>
+  <div class="stage-demo-body" id="stageDemoBody">
+    <span id="teamDemoStep" hidden><span data-demo-description></span><span data-demo-count></span></span>
+    <div class="stage-demo-transport">
+      <button type="button" id="stageDemoPrevious" title="上一步" disabled>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>
+        <span class="stage-demo-action-text">← 上一步</span>
+      </button>
+      <button type="button" data-team-pause aria-label="暂停演示" title="暂停演示" hidden>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m8 5 11 7-11 7Z"/></svg>
+      </button>
+      <button type="button" id="stageDemoAdvance" title="切换预置进展，仅用于交互演示">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M4 5v6h6M4.5 11a7.5 7.5 0 1 1 1 5"/></svg>
+        <span class="stage-demo-action-text">1/3 · 开始工作 →</span>
+      </button>
+    </div>
+    <div id="teamMotionControls" hidden></div>
+  </div>
 </div>
 
 <div class="stage">
@@ -78,20 +140,19 @@
           <button class="light minimize" aria-label="最小化"></button>
           <button class="light zoom"     aria-label="全屏"></button>
         </div>
-        <h2 class="project-title">我的项目</h2>
-        <div class="titlebar-actions">
-          <button class="icon-btn" id="searchSidebar" type="button" title="搜索项目" aria-label="搜索项目" aria-expanded="false" aria-controls="sidebarSearchPanel">
-            <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M12.3668 13.1623C11.1565 14.1915 9.58823 14.8125 7.875 14.8125C4.04353 14.8125 0.9375 11.7065 0.9375 7.875C0.9375 4.04353 4.04353 0.9375 7.875 0.9375C11.7065 0.9375 14.8125 4.04353 14.8125 7.875C14.8125 9.58823 14.1915 11.1565 13.1623 12.3668L16.8977 16.1023C17.1174 16.3219 17.1174 16.6781 16.8977 16.8977C16.6781 17.1174 16.3219 17.1174 16.1023 16.8977L12.3668 13.1623ZM2.0625 7.875C2.0625 4.66484 4.66484 2.0625 7.875 2.0625C11.0851 2.0625 13.6875 4.66484 13.6875 7.875C13.6875 9.44175 13.0676 10.8638 12.0597 11.9091C12.0306 11.9288 12.003 11.9515 11.9773 11.9773C11.9515 12.003 11.9288 12.0306 11.9091 12.0597C10.8638 13.0676 9.44175 13.6875 7.875 13.6875C4.66484 13.6875 2.0625 11.0851 2.0625 7.875Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>
-          </button>
-          <button class="icon-btn" id="toggleSidebar" title="折叠侧边栏">
-            <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M7.45768 1.6875C6.07937 1.68748 4.98764 1.68748 4.13324 1.80236C3.25392 1.92057 2.54221 2.16966 1.98093 2.73093C1.41966 3.29221 1.17057 4.00392 1.05235 4.88324C0.937477 5.73764 0.937485 6.82936 0.9375 8.2077V9.7923C0.937485 11.1707 0.937477 12.2623 1.05235 13.1168C1.17057 13.996 1.41966 14.7078 1.98093 15.2691C2.54221 15.8303 3.25392 16.0794 4.13324 16.1977C4.98764 16.3125 6.07935 16.3125 7.45765 16.3125H10.5423C10.7779 16.3125 11.0053 16.3125 11.2245 16.3119C11.233 16.3123 11.2414 16.3125 11.25 16.3125C11.2597 16.3125 11.2693 16.3123 11.2788 16.3118C12.3168 16.3086 13.1705 16.2913 13.8668 16.1977C14.746 16.0794 15.4578 15.8303 16.0191 15.2691C16.5803 14.7078 16.8294 13.996 16.9477 13.1168C17.0625 12.2623 17.0625 11.1707 17.0625 9.79238V8.2077C17.0625 6.82939 17.0625 5.73764 16.9477 4.88324C16.8294 4.00392 16.5803 3.29221 16.0191 2.73093C15.4578 2.16966 14.746 1.92057 13.8668 1.80236C13.1705 1.70875 12.3168 1.69142 11.2788 1.68822C11.2693 1.68774 11.2597 1.6875 11.25 1.6875C11.2414 1.6875 11.233 1.68769 11.2245 1.68807C11.0053 1.6875 10.778 1.6875 10.5423 1.6875H7.45768ZM10.6875 2.81252C10.6258 2.8125 10.5633 2.8125 10.5 2.8125H7.5C6.06988 2.8125 5.05388 2.81369 4.28314 2.91732C3.52857 3.01877 3.09383 3.20902 2.77643 3.52643C2.45902 3.84383 2.26877 4.27857 2.16732 5.03314C2.06369 5.80388 2.0625 6.81988 2.0625 8.25V9.75C2.0625 11.1801 2.06369 12.1961 2.16732 12.9669C2.26877 13.7214 2.45902 14.1562 2.77643 14.4736C3.09383 14.791 3.52857 14.9813 4.28314 15.0827C5.05388 15.1863 6.06988 15.1875 7.5 15.1875H10.5C10.5633 15.1875 10.6258 15.1875 10.6875 15.1875V2.81252ZM11.8125 15.1832C12.5877 15.1751 13.2061 15.1514 13.7169 15.0827C14.4714 14.9813 14.9062 14.791 15.2236 14.4736C15.541 14.1562 15.7313 13.7214 15.8327 12.9669C15.9363 12.1961 15.9375 11.1801 15.9375 9.75V8.25C15.9375 6.81988 15.9363 5.80388 15.8327 5.03314C15.7313 4.27857 15.541 3.84383 15.2236 3.52643C14.9062 3.20902 14.4714 3.01877 13.7169 2.91732C13.2061 2.84866 12.5877 2.82496 11.8125 2.8168V15.1832Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>
-          </button>
+        <div class="sidebar-panel-header">
+          <div class="sidebar-panel-actions titlebar-actions">
+            <button class="icon-btn" id="toggleSidebar" title="折叠侧边栏">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect width="24" height="24" fill="currentColor" mask="url(#sidebar-expanded-mask)"/></svg>
+            </button>
+            <button class="icon-btn" id="searchSidebar" type="button" title="搜索对话和文件" aria-label="搜索对话和文件" aria-haspopup="dialog" aria-expanded="false" aria-controls="sidebarSearchPanel">
+              <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><use href="#sidebar-search-glyph"/></svg>
+            </button>
+            <button class="icon-btn" id="panelBack" type="button" title="后退" aria-label="后退" disabled><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect width="24" height="24" fill="currentColor" mask="url(#sidebar-back-mask)"/></svg></button>
+            <button class="icon-btn" id="panelForward" type="button" title="前进" aria-label="前进" disabled><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect width="24" height="24" fill="currentColor" mask="url(#sidebar-forward-mask)"/></svg></button>
+          </div>
         </div>
       </header>
-      <div class="sidebar-search-panel" id="sidebarSearchPanel" hidden>
-        <input id="sidebarSearchInput" type="search" aria-label="搜索任务和文件夹" placeholder="搜索任务和文件夹" autocomplete="off">
-        <div class="sidebar-search-results" id="sidebarSearchResults" role="status" aria-live="polite"></div>
-      </div>
 
       <!-- 常用入口集中到左侧窄栏，任务与文件夹在右侧独立滚动。 -->
       <nav class="sidebar-rail" id="nav" aria-label="主要入口">
@@ -99,8 +160,8 @@
         <div class="rail-primary">
           <a class="nav-item home-nav" id="homeNav" href="#" title="首页" aria-label="首页" aria-current="page"><img class="rail-icon" src="assets/figma-rail-home.svg" alt="" aria-hidden="true"><img class="rail-icon rail-icon-selected" src="assets/figma-rail-home-selected.svg" alt="" aria-hidden="true"><span>首页</span></a>
           <a class="nav-item" id="scheduledPageNav" href="#" title="定时任务" aria-label="定时任务"><img class="rail-icon" src="assets/figma-rail-clock.svg" alt="" aria-hidden="true"><img class="rail-icon rail-icon-selected" src="assets/figma-rail-clock-selected.svg" alt="" aria-hidden="true"><span>定时任务</span></a>
+          <a class="nav-item" id="libraryPageNav" href="#" data-scope="office" title="资料库" aria-label="资料库"><img class="rail-icon" src="assets/figma-rail-library-default.svg" alt="" aria-hidden="true"><img class="rail-icon rail-icon-selected" src="assets/figma-rail-library-selected.svg" alt="" aria-hidden="true"><span>资料库</span></a>
           <a class="nav-item" id="capabilityPageNav" href="#" data-scope="all" title="专家 · 技能" aria-label="专家 · 技能"><img class="rail-icon" src="assets/figma-rail-chart.svg" alt="" aria-hidden="true"><img class="rail-icon rail-icon-selected" src="assets/figma-rail-chart-selected.svg" alt="" aria-hidden="true"><span>专家 · 技能</span></a>
-          <a class="nav-item" id="libraryPageNav" href="#" data-scope="office" title="资料库" aria-label="资料库"><img class="rail-icon" src="assets/figma-rail-library.svg" alt="" aria-hidden="true"><img class="rail-icon rail-icon-selected" src="assets/figma-rail-library-selected.svg" alt="" aria-hidden="true"><span>资料库</span></a>
           <a class="nav-item" id="nocodePageNav" href="#" data-scope="dev" title="应用" aria-label="应用"><img class="rail-icon" src="assets/figma-rail-nocode.svg" alt="" aria-hidden="true"><img class="rail-icon rail-icon-selected" src="assets/figma-rail-nocode-selected.svg" alt="" aria-hidden="true"><span>应用</span></a>
         </div>
         <div class="rail-bottom">
@@ -111,6 +172,7 @@
 
       <!-- 新建任务固定在任务列表上方。 -->
       <div class="sidebar-pinned">
+        <h2 class="sidebar-panel-title project-title">我的项目</h2>
         <a class="nav-item" id="newTaskNav" href="#" data-scope="all">
           <img src="assets/figma-task-new.svg" alt="" aria-hidden="true" width="18" height="18">
           <span>新任务</span>
@@ -138,71 +200,37 @@
           <a class="task flush" id="batchArtifactsTask" href="#" data-scope="office" data-open-conversation>
             <span class="task-name">整理季度经营复盘材料</span><span class="task-state"></span>
           </a>
-          <a class="task flush" id="backgroundAgentTask" href="#" data-scope="office" data-open-conversation>
-            <span class="task-name">主对话完成，子智能体 后台核查</span><span class="task-state"></span>
-          </a>
           <!-- 回复结尾提示方案已停用，保留入口代码。
           <a class="task flush" id="backgroundAgentInlineTask" href="#" data-scope="office" data-open-conversation>
-            <span class="task-name">子智能体后台核查 · 回复结尾提示</span><span class="task-state"></span>
+            <span class="task-name">子智能体后台核查回复结尾提示</span><span class="task-state"></span>
           </a>
           -->
-          <a class="task flush" id="backgroundProcessTask" href="#" data-scope="office" data-open-conversation>
-            <span class="task-name">后台进程 · 悬浮提示</span><span class="task-state"></span>
-          </a>
-          <a class="task flush" id="backgroundMixedTask" href="#" data-scope="office" data-open-conversation>
-            <span class="task-name">子智能体与后台进程 · 悬浮提示</span><span class="task-state"></span>
-          </a>
           <a class="task flush" id="interventionTask" href="#" data-scope="office" data-open-conversation>
-            <span class="task-name">消息队列 · 补充与引导</span><span class="task-state"></span>
+            <span class="task-name">消息队列补充与引导</span><span class="task-state"></span>
           </a>
 
           <!-- 回复结尾提示方案已停用，保留入口代码。
           <a class="task flush" id="backgroundProcessInlineTask" href="#" data-scope="office" data-open-conversation>
-            <span class="task-name">后台进程 · 回复结尾提示</span><span class="task-state"></span>
+            <span class="task-name">后台进程回复结尾提示</span><span class="task-state"></span>
           </a>
           -->
           <!-- 正文链接方案已停用，保留入口代码。
           <a class="task flush" id="backgroundProcessTextTask" href="#" data-scope="office" data-open-conversation>
-            <span class="task-name">后台进程 · 正文链接</span><span class="task-state"></span>
+            <span class="task-name">后台进程正文链接</span><span class="task-state"></span>
           </a>
           -->
           <a class="task flush" id="scheduledReportTask" href="#" data-scope="office" data-task-type="scheduled" data-state="new" data-open-conversation>
             <span class="task-name">汇总门店履约周报</span>
             <span class="task-state"><svg class="task-schedule-icon" viewBox="0 0 24 24" role="img" aria-label="定时任务" title="定时任务"><path d="m5.5 5.5-2 2M18.5 5.5l2 2"/><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.8 2"/></svg><i class="dot-new" role="img" aria-label="新消息" title="新消息"></i></span>
           </a>
-          <a class="task flush" id="widgetCase-compare" href="#" data-scope="office" data-open-conversation><span class="task-name">可视：供应商报价对比</span><span class="task-state"></span></a>
-          <a class="task flush" id="widgetCase-budget" href="#" data-scope="office" data-open-conversation><span class="task-name">可视：套菜预算试算</span><span class="task-state"></span></a>
-          <a class="task flush" id="widgetCase-diagnose" href="#" data-scope="office" data-open-conversation><span class="task-name">可视：履约异常定位</span><span class="task-state"></span></a>
-          <a class="task flush" id="recoveryTask" href="#" data-scope="office" data-state="await" data-open-conversation>
-            <span class="task-name">异常：准备下周上线的双人套餐</span>
-            <span class="task-state"><em class="tag-await">待确认</em></span>
-          </a>
-          <a class="task flush" id="browserControlTask" data-browser-presentation="pip" href="#" data-scope="office" data-open-conversation>
-            <span class="task-name">浏览器控制 · 查询门店营业时间</span><span class="task-state"></span>
-          </a>
           <!-- 备选浏览器控制方案，取消注释即可恢复。
           <a class="task flush" id="browserControlSummaryTask" data-browser-presentation="summary" href="#" data-scope="office" data-open-conversation>
-            <span class="task-name">浏览器控制 · 摘要内查看</span><span class="task-state"></span>
+            <span class="task-name">浏览器控制摘要内查看</span><span class="task-state"></span>
           </a>
           <a class="task flush" id="browserControlPromptTask" data-browser-presentation="prompt" href="#" data-scope="office" data-open-conversation>
-            <span class="task-name">浏览器控制 · 仅需操作时提示</span><span class="task-state"></span>
+            <span class="task-name">浏览器控制仅需操作时提示</span><span class="task-state"></span>
           </a>
           -->
-          <a class="task flush" id="authRecoveryTask" href="#" data-scope="office" data-open-conversation>
-              <span class="task-name">异常：更新门店巡检标准作业流程</span>
-            <span class="task-state"><span class="task-time">6d</span></span>
-          </a>
-          <a class="task flush" id="retryRecoveryTask" href="#" data-scope="office" data-open-conversation>
-            <span class="task-name">异常：梳理供应链风险预案清单</span>
-            <span class="task-state"><span class="task-time">3d</span></span>
-          </a>
-          <a class="task flush" id="systemRecoveryTask" href="#" data-scope="office" data-open-conversation>
-            <span class="task-name">异常：全局网络连接中断</span><span class="task-state"></span>
-          </a>
-          <a class="task flush" id="failureRecoveryTask" href="#" data-scope="office" data-open-conversation>
-            <span class="task-name">异常：把季度经营复盘做成视频</span>
-            <span class="task-state"><span class="task-time">4d</span></span>
-          </a>
 
           <button class="expand" data-expand-tasks hidden>展开</button>
         </div>
@@ -212,7 +240,7 @@
   <div class="folder-section-actions">
     <button class="folder-section-action" id="toggleAllFolders" type="button" title="全部收起" aria-label="全部收起"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path class="folder-collapse-icon" d="m7 5 5 5 5-5M7 19l5-5 5 5"/><path class="folder-expand-icon" d="m7 10 5-5 5 5M7 14l5 5 5-5"/></svg></button>
     <button class="folder-section-action" id="folderSortButton" type="button" title="排序" aria-label="排序" aria-haspopup="menu" aria-expanded="false" aria-controls="folderSortMenu"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M7 4v16m-3-3 3 3 3-3M17 20V4m-3 3 3-3 3 3"/></svg></button>
-    <button class="folder-section-action" id="createSidebarFolder" type="button" title="新建文件夹" aria-label="新建文件夹"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M3 9V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v6.7a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z"/><path d="M12 10.5v6M9 13.5h6"/></svg></button>
+    <button class="folder-section-action" id="createSidebarFolder" type="button" title="新建文件夹" aria-label="新建文件夹"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><use href="#folder-plus-glyph"/></svg></button>
   </div>
 </div>
 <div class="folder-sort-menu" id="folderSortMenu" role="menu" aria-label="文件夹排序" hidden>
@@ -228,6 +256,124 @@
 
         <p class="folder-storage-empty" id="folderStorageEmpty" role="status" hidden>本地文件夹暂未接入。切回云端查看示例文件夹。</p>
         <div id="folderGroups">
+        <section class="group" data-group data-scope="office" data-folder="expert-team">
+          <div class="group-head">
+            <button class="group-head-main" data-toggle-group>
+              <img class="folder folder-open" src="assets/figma-task-project.svg" alt="" aria-hidden="true" width="18" height="18"><svg viewBox="0 0 24 24" class="ic folder folder-closed" aria-hidden="true"><path d="M3 9V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v6.7a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z"/><path d="M3 10.5h18"/></svg>
+              <span class="group-name" data-folder-name>专家团</span>
+            </button>
+          </div>
+          <div class="group-body">
+            <a class="task" id="expertTeamTask" href="#" data-scope="office" data-state="await" data-open-conversation>
+              <span class="task-name">选址专家团分析三里屯商圈竞争与客群画像</span><span class="task-state"><em class="tag-await">待确认</em></span>
+            </a>
+            <a class="task" id="expertAgentTask" href="#" data-scope="office" data-open-conversation>
+              <span class="task-name">专家与子智能体协作核对选址报告</span><span class="task-state"></span>
+            </a>
+            <a class="task" id="expertAgentProcessTask" href="#" data-scope="office" data-open-conversation>
+              <span class="task-name">专家、子智能体与后台程序协作</span><span class="task-state"></span>
+            </a>
+          </div>
+        </section>
+
+        <section class="group" data-group data-scope="office" data-folder="background-work">
+          <div class="group-head">
+            <button class="group-head-main" data-toggle-group>
+              <img class="folder folder-open" src="assets/figma-task-project.svg" alt="" aria-hidden="true" width="18" height="18"><svg viewBox="0 0 24 24" class="ic folder folder-closed" aria-hidden="true"><path d="M3 9V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v6.7a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z"/><path d="M3 10.5h18"/></svg>
+              <span class="group-name" data-folder-name>子智能体和后台进程</span>
+            </button>
+          </div>
+          <div class="group-body">
+            <a class="task" id="backgroundAgentTask" href="#" data-scope="office" data-open-conversation>
+              <span class="task-name">主对话完成，子智能体 后台核查</span><span class="task-state"></span>
+            </a>
+            <a class="task" id="backgroundProcessTask" href="#" data-scope="office" data-open-conversation>
+              <span class="task-name">后台进程悬浮提示</span><span class="task-state"></span>
+            </a>
+            <a class="task" id="backgroundMixedTask" href="#" data-scope="office" data-open-conversation>
+              <span class="task-name">子智能体与后台进程悬浮提示</span><span class="task-state"></span>
+            </a>
+          </div>
+        </section>
+
+        <section class="group" data-group data-scope="office" data-folder="browser-control">
+          <div class="group-head">
+            <button class="group-head-main" data-toggle-group>
+              <img class="folder folder-open" src="assets/figma-task-project.svg" alt="" aria-hidden="true" width="18" height="18"><svg viewBox="0 0 24 24" class="ic folder folder-closed" aria-hidden="true"><path d="M3 9V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v6.7a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z"/><path d="M3 10.5h18"/></svg>
+              <span class="group-name" data-folder-name>浏览器控制</span>
+            </button>
+          </div>
+          <div class="group-body">
+            <a class="task" id="browserControlTask" data-browser-presentation="pip" href="#" data-scope="office" data-open-conversation>
+              <span class="task-name">浏览器控制查询门店营业时间</span><span class="task-state"></span>
+            </a>
+          </div>
+        </section>
+
+        <section class="group folded" data-group data-scope="office" data-folder="visual-cases">
+          <div class="group-head">
+            <button class="group-head-main" data-toggle-group>
+              <img class="folder folder-open" src="assets/figma-task-project.svg" alt="" aria-hidden="true" width="18" height="18"><svg viewBox="0 0 24 24" class="ic folder folder-closed" aria-hidden="true"><path d="M3 9V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v6.7a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z"/><path d="M3 10.5h18"/></svg>
+              <span class="group-name" data-folder-name>可视化</span>
+            </button>
+          </div>
+          <div class="group-body">
+            <a class="task" id="widgetCase-compare" href="#" data-scope="office" data-open-conversation><span class="task-name">可视：供应商报价对比</span><span class="task-state"></span></a>
+            <a class="task" id="widgetCase-budget" href="#" data-scope="office" data-open-conversation><span class="task-name">可视：套菜预算试算</span><span class="task-state"></span></a>
+            <a class="task" id="widgetCase-diagnose" href="#" data-scope="office" data-open-conversation><span class="task-name">可视：履约异常定位</span><span class="task-state"></span></a>
+          </div>
+        </section>
+
+        <section class="group folded" data-group data-scope="office" data-folder="exception-cases">
+          <div class="group-head">
+            <button class="group-head-main" data-toggle-group>
+              <img class="folder folder-open" src="assets/figma-task-project.svg" alt="" aria-hidden="true" width="18" height="18"><svg viewBox="0 0 24 24" class="ic folder folder-closed" aria-hidden="true"><path d="M3 9V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v6.7a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z"/><path d="M3 10.5h18"/></svg>
+              <span class="group-name" data-folder-name>异常处理</span>
+            </button>
+          </div>
+          <div class="group-body">
+            <a class="task" id="recoveryTask" href="#" data-scope="office" data-state="await" data-open-conversation>
+              <span class="task-name">异常：准备下周上线的双人套餐</span>
+              <span class="task-state"><em class="tag-await">待确认</em></span>
+            </a>
+            <a class="task" id="authRecoveryTask" href="#" data-scope="office" data-open-conversation>
+              <span class="task-name">异常：更新门店巡检标准作业流程</span>
+              <span class="task-state"><span class="task-time">6d</span></span>
+            </a>
+            <a class="task" id="retryRecoveryTask" href="#" data-scope="office" data-open-conversation>
+              <span class="task-name">异常：梳理供应链风险预案清单</span>
+              <span class="task-state"><span class="task-time">3d</span></span>
+            </a>
+            <a class="task" id="systemRecoveryTask" href="#" data-scope="office" data-open-conversation>
+              <span class="task-name">异常：全局网络连接中断</span><span class="task-state"></span>
+            </a>
+            <a class="task" id="failureRecoveryTask" href="#" data-scope="office" data-open-conversation>
+              <span class="task-name">异常：把季度经营复盘做成视频</span>
+              <span class="task-state"><span class="task-time">4d</span></span>
+            </a>
+          </div>
+        </section>
+
+        <!-- 分组：经营月报 -->
+        <section class="group" data-group data-scope="office" data-folder="reports">
+          <div class="group-head">
+            <button class="group-head-main" data-toggle-group>
+              <img class="folder folder-open" src="assets/figma-task-project.svg" alt="" aria-hidden="true" width="18" height="18"><svg viewBox="0 0 24 24" class="ic folder folder-closed" aria-hidden="true"><path d="M3 9V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v6.7a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z"/><path d="M3 10.5h18"/></svg>
+              <span class="group-name" data-folder-name>经营月报</span>
+            </button>
+          </div>
+          <div class="group-body">
+            <a class="task" id="exhaustedRecoveryTask" href="#" data-scope="office" data-open-conversation>
+              <span class="task-name">异常：三月份核心指标归因</span>
+              <span class="task-state"><span class="task-time">6d</span></span>
+            </a>
+            <a class="task" href="#">
+              <span class="task-name">区域对比图表重做</span>
+              <span class="task-state"><span class="task-time">7d</span></span>
+            </a>
+          </div>
+        </section>
+
         <!-- 分组：默认文件夹 -->
         <section class="group" data-group data-scope="office" data-folder="retail">
           <div class="group-head">
@@ -267,117 +413,12 @@
           </div>
         </section>
 
-        <!-- 分组：经营月报 -->
-        <section class="group" data-group data-scope="office" data-folder="reports">
-          <div class="group-head">
-            <button class="group-head-main" data-toggle-group>
-              <img class="folder folder-open" src="assets/figma-task-project.svg" alt="" aria-hidden="true" width="18" height="18"><svg viewBox="0 0 24 24" class="ic folder folder-closed" aria-hidden="true"><path d="M3 9V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v6.7a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z"/><path d="M3 10.5h18"/></svg>
-              <span class="group-name" data-folder-name>经营月报</span>
-            </button>
-          </div>
-          <div class="group-body">
-            <a class="task" id="exhaustedRecoveryTask" href="#" data-scope="office" data-open-conversation>
-              <span class="task-name">异常：三月份核心指标归因</span>
-              <span class="task-state"><span class="task-time">6d</span></span>
-            </a>
-            <a class="task" href="#">
-              <span class="task-name">区域对比图表重做</span>
-              <span class="task-state"><span class="task-time">7d</span></span>
-            </a>
-          </div>
-        </section>
-
-        <!-- 分组：mtd_skills -->
-        <section class="group" data-group data-scope="design" data-folder="mtd_skills">
-          <div class="group-head">
-            <button class="group-head-main" data-toggle-group>
-              <img class="folder folder-open" src="assets/figma-task-project-alt.svg" alt="" aria-hidden="true" width="18" height="18"><svg viewBox="0 0 24 24" class="ic folder folder-closed" aria-hidden="true"><path d="M3 9V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v6.7a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z"/><path d="M3 10.5h18"/></svg>
-              <span class="group-name" data-folder-name>mtd_skills</span>
-            </button>
-          </div>
-          <div class="group-body">
-            <a class="task" href="#">
-              <span class="task-name">组件文档索引重建</span>
-              <span class="task-state"><span class="task-time">6d</span></span>
-            </a>
-          </div>
-        </section>
-
-        <!-- 分组：nocode_fe -->
-        <section class="group" data-group data-scope="dev" data-folder="nocode_fe">
-          <div class="group-head">
-            <button class="group-head-main" data-toggle-group>
-              <img class="folder folder-open" src="assets/figma-task-project.svg" alt="" aria-hidden="true" width="18" height="18"><svg viewBox="0 0 24 24" class="ic folder folder-closed" aria-hidden="true"><path d="M3 9V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v6.7a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z"/><path d="M3 10.5h18"/></svg>
-              <span class="group-name" data-folder-name>nocode_fe</span>
-            </button>
-          </div>
-          <div class="group-body">
-            <a class="task" href="#" data-state="new">
-              <span class="task-name">添加半径相关实用工具类</span>
-              <span class="task-state"><i class="dot-new"></i></span>
-            </a>
-            <a class="task" href="#">
-              <span class="task-name">添加缺失的逻辑内边距变量</span>
-              <span class="task-state"><span class="task-time">3d</span></span>
-            </a>
-            <a class="task" href="#">
-              <span class="task-name">补齐字体特性在暗色模式的回退</span>
-              <span class="task-state"><span class="task-time">12d</span></span>
-            </a>
-            <div class="more-wrap hidden" data-more>
-              <a class="task" href="#">
-                <span class="task-name">重构 Token 主题变量</span>
-                <span class="task-state"><span class="task-time">15d</span></span>
-              </a>
-            </div>
-            <button class="expand" data-expand>展开</button>
-          </div>
-        </section>
-
-        <!-- 分组：基建与部署 -->
-        <section class="group" data-group data-scope="dev" data-folder="infra">
-          <div class="group-head">
-            <button class="group-head-main" data-toggle-group>
-              <img class="folder folder-open" src="assets/figma-task-project.svg" alt="" aria-hidden="true" width="18" height="18"><svg viewBox="0 0 24 24" class="ic folder folder-closed" aria-hidden="true"><path d="M3 9V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v6.7a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z"/><path d="M3 10.5h18"/></svg>
-              <span class="group-name" data-folder-name>基建与部署</span>
-            </button>
-          </div>
-          <div class="group-body">
-            <a class="task" href="#" data-state="running">
-              <span class="task-name">灰度发布策略调整</span>
-              <span class="task-state"><span class="spinner"></span></span>
-            </a>
-            <a class="task" href="#">
-              <span class="task-name">镜像体积优化</span>
-              <span class="task-state"><span class="task-time">9d</span></span>
-            </a>
-          </div>
-        </section>
-
-        <!-- 分组：品牌视觉 -->
-        <section class="group" data-group data-scope="design" data-folder="brand">
-          <div class="group-head">
-            <button class="group-head-main" data-toggle-group>
-              <img class="folder folder-open" src="assets/figma-task-project.svg" alt="" aria-hidden="true" width="18" height="18"><svg viewBox="0 0 24 24" class="ic folder folder-closed" aria-hidden="true"><path d="M3 9V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v6.7a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z"/><path d="M3 10.5h18"/></svg>
-              <span class="group-name" data-folder-name>品牌视觉</span>
-            </button>
-          </div>
-          <div class="group-body">
-            <a class="task" href="#" data-state="new">
-              <span class="task-name">节点运营主视觉提案</span>
-              <span class="task-state"><i class="dot-new"></i></span>
-            </a>
-            <a class="task" href="#">
-              <span class="task-name">Logo 最小使用尺寸规范</span>
-              <span class="task-state"><span class="task-time">11d</span></span>
-            </a>
-          </div>
-        </section>
         </div>
 
       </div>
 
       <div class="scheduled-sidebar-pinned" id="scheduledSidebarPinned" hidden>
+        <h2 class="sidebar-panel-title project-title">定时任务</h2>
         <button class="nav-item" id="scheduledSidebarCreate" type="button"><img src="assets/figma-rail-clock.svg" alt="" width="18" height="18"><span>新建定时任务</span></button>
       </div>
       <div class="scheduled-sidebar-scroll" id="scheduledSidebarScroll" hidden>
@@ -455,8 +496,11 @@
           <button class="light zoom"     aria-label="全屏"></button>
         </div>
         <div class="topbar-actions">
-          <button class="icon-btn" id="expandSidebar" title="展开侧边栏">
-            <svg viewBox="0 0 24 24" class="ic"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M9 3v18"/></svg>
+          <button class="icon-btn sidebar-toggle" id="expandSidebar" title="展开侧边栏">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect width="24" height="24" fill="currentColor" mask="url(#sidebar-collapsed-mask)"/></svg>
+          </button>
+          <button class="icon-btn" type="button" data-conversation-search-trigger title="搜索对话和文件" aria-label="搜索对话和文件" aria-haspopup="dialog" aria-expanded="false" aria-controls="sidebarSearchPanel">
+            <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><use href="#sidebar-search-glyph"/></svg>
           </button>
         </div>
       </div>
@@ -474,8 +518,11 @@
            产物卡片可直接在右侧以纯预览模式打开。 -->
       <section class="conversation-page" id="conversationPage" aria-label="任务对话" hidden>
         <header class="conversation-task-bar">
-          <button class="icon-btn conversation-task-expand" id="expandSidebarFromConversation" type="button" title="展开侧边栏" aria-label="展开侧边栏" aria-expanded="true">
-            <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M9 3v18"/></svg>
+          <button class="icon-btn sidebar-toggle conversation-task-expand" id="expandSidebarFromConversation" type="button" title="展开侧边栏" aria-label="展开侧边栏" aria-expanded="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect width="24" height="24" fill="currentColor" mask="url(#sidebar-collapsed-mask)"/></svg>
+          </button>
+          <button class="icon-btn conversation-task-search" type="button" data-conversation-search-trigger title="搜索对话和文件" aria-label="搜索对话和文件" aria-haspopup="dialog" aria-expanded="false" aria-controls="sidebarSearchPanel">
+            <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><use href="#sidebar-search-glyph"/></svg>
           </button>
           <span id="conversationTaskTitle">整理本周门店履约异常明细</span>
           <button class="conversation-task-more" id="conversationTaskMore" type="button" aria-label="任务操作" aria-haspopup="menu" aria-expanded="false" aria-controls="conversationTaskMenu">
@@ -506,6 +553,7 @@
           <section class="conversation-queue-group" id="browserMessageQueue" aria-label="待发送队列" hidden></section>
           <section class="conversation-queue-group" id="browserSummaryQueue" aria-label="待发送队列" hidden></section>
           <section class="conversation-queue-group" id="browserPromptQueue" aria-label="待发送队列" hidden></section>
+          <section class="et-recommend" id="expertTeamRecommendation" aria-label="推荐专家团" hidden></section>
           <div id="clarificationQuestionHost" hidden></div>
           <div class="conversation-composer" id="conversationComposer">
             <div id="recoveryActionHost" hidden></div>
@@ -527,16 +575,16 @@
             </button>
           </div>
           <div class="composer-quick-add" aria-label="选择对话能力">
-            <span class="composer-knowledge-control"><button class="composer-quick-add-trigger" type="button" data-quick-add="knowledge" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 6.3c-2.1-1.5-4.7-1.8-7.4-1.2A2.1 2.1 0 0 0 3 7.2v11.2c0 .7.7 1.2 1.4 1 2.8-.7 5.5-.3 7.6 1.1 2.1-1.4 4.8-1.8 7.6-1.1.7.2 1.4-.3 1.4-1V7.2a2.1 2.1 0 0 0-1.6-2.1c-2.7-.6-5.3-.3-7.4 1.2Z"/><path d="M12 6.3v14.2M6 9.3c.8-.1 1.6 0 2.4.2M6 12.6c.8-.1 1.6 0 2.4.2"/></svg><span>知识库</span></button></span>
-            <button class="composer-quick-add-trigger" type="button" data-quick-add="skill" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3" y="3.5" width="18" height="17" rx="5.5"/><path d="M7.6 8v8M11.6 8v8M15.6 8l1.6 8"/></svg><span>技能</span></button>
+            <span class="composer-knowledge-control"><button class="composer-quick-add-trigger" type="button" data-quick-add="knowledge" aria-haspopup="dialog" aria-expanded="false"><img class="ic composer-knowledge-icon" src="assets/figma-rail-library-default.svg" alt="" aria-hidden="true" width="18" height="18"><span>知识库</span></button></span>
+            <button class="composer-quick-add-trigger" type="button" data-quick-add="skill" aria-haspopup="menu" aria-expanded="false"><span class="ic composer-skill-icon" aria-hidden="true"><img src="assets/composer-skill-figma.svg" alt="" width="24" height="24"></span><span>技能</span></button>
             <span class="composer-quick-add-divider" aria-hidden="true"></span>
             <span class="expert-chip" hidden>
             <button class="chip-agent conversation-expert-trigger" type="button" title="切换专家" aria-label="选择专家" aria-haspopup="menu" aria-expanded="false">
-<span class="avatar" aria-hidden="true"></span><span class="expert-name">选择专家</span><svg viewBox="0 0 24 24" class="ic expert-chevron" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+<span class="avatar" aria-hidden="true"></span><span class="expert-name">选择专家</span><span class="expert-chevron" aria-hidden="true"><img src="assets/expert-expand-vertical-figma.svg" alt="" width="24" height="24"></span>
 </button>
             <button class="expert-clear" type="button" title="取消选择专家" aria-label="取消选择专家"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5m0-11-11 11"/></svg></button>
           </span>
-                  <button class="composer-quick-add-trigger" type="button" data-quick-add="expert" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 6.1c-1.5-2.5-5.4-2.8-6.8.2-.5 1-.5 2.1-.1 3.1-1.8 1.7-2 4.2-.5 6-.2 2.7 1.6 4.7 4 4.7 1.7 0 2.8-1.1 3.4-2.5.6 1.4 1.7 2.5 3.4 2.5 2.4 0 4.2-2 4-4.7 1.5-1.8 1.3-4.3-.5-6 .4-1 .4-2.1-.1-3.1-1.4-3-5.3-2.7-6.8-.2Z"/><path d="M12 6.1v11.5M8.9 14.2q1.55-2 3.1 0 1.55-2 3.1 0"/></svg><span>选择专家</span></button>
+                  <button class="composer-quick-add-trigger" type="button" data-quick-add="expert" aria-haspopup="menu" aria-expanded="false"><span class="ic composer-expert-icon" aria-hidden="true"><img src="assets/composer-expert-brain-figma.svg" alt="" width="21.5" height="21.5"></span><span>选择专家</span></button>
             <button class="composer-quick-add-trigger" type="button" data-quick-add="mcp" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M2.6 11.3 10.8 3.2a3.54 3.54 0 0 1 5 5L11 13"/><path d="m13.2 5.7-5.4 5.4a3.5 3.5 0 0 0 4.9 4.9l5.3-5.3"/><path d="M15.8 8.2a3.54 3.54 0 0 1 5 5l-7.7 7.7 1.7 1.7"/></svg><span>连接器</span></button>
             <span class="connector-tray" id="conversationConnectorTray" role="group" aria-label="已启用的连接器" hidden></span>
             <button class="composer-quick-add-overflow-trigger" id="conversationQuickAddOverflowTrigger" type="button" title="更多对话能力" aria-label="更多对话能力" aria-haspopup="menu" aria-expanded="false" aria-controls="conversationQuickAddOverflowMenu"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
@@ -544,16 +592,19 @@
           <div class="composer-capability-group" aria-label="已添加的对话能力">
               </div>
               <div class="conversation-model-picker">
+                <img class="deepseek-model-icon" src="assets/deepseek-model.svg" alt="" aria-hidden="true" width="16" height="16">
                 <select class="model-btn" id="conversationModel" aria-label="选择对话模型">
-                  <option value="glm-5.2">GLM–5.2</option>
+                  <option value="deepseek-v4.1-flash">DeepSeek-V4.1-Flash</option>
                   <option value="auto">自动选择</option>
                 </select>
               </div>
               <button class="conversation-send" id="conversationSend" type="button" title="发送" aria-label="发送" disabled>
+                <img class="composer-stop-icon" src="assets/composer-stop-figma.svg" width="12" height="12" alt="">
                 <svg viewBox="0 0 24 24" class="ic"><path d="m5.5 11.5 6.5-6.5 6.5 6.5M12 5v14"/></svg>
               </button>
             </div>
           </div>
+          <p class="ai-content-notice">内容由 AI 生成</p>
         </div>
       </section>
 
@@ -582,7 +633,7 @@
               </g>
             </svg>
           </span>
-          <span class="greeting-title"><span>妙手，</span><span>让工作得心应手</span></span>
+          <span class="greeting-title">妙手，让工作得心应手</span>
           <span class="greeting-bubble" aria-live="polite" hidden></span>
         </h1>
 
@@ -615,18 +666,18 @@
                   </button>
                 </div>
                 <div class="composer-quick-add" aria-label="选择对话能力">
-                  <span class="composer-knowledge-control"><button class="composer-quick-add-trigger" type="button" data-quick-add="knowledge" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 6.3c-2.1-1.5-4.7-1.8-7.4-1.2A2.1 2.1 0 0 0 3 7.2v11.2c0 .7.7 1.2 1.4 1 2.8-.7 5.5-.3 7.6 1.1 2.1-1.4 4.8-1.8 7.6-1.1.7.2 1.4-.3 1.4-1V7.2a2.1 2.1 0 0 0-1.6-2.1c-2.7-.6-5.3-.3-7.4 1.2Z"/><path d="M12 6.3v14.2M6 9.3c.8-.1 1.6 0 2.4.2M6 12.6c.8-.1 1.6 0 2.4.2"/></svg><span>知识库</span></button></span>
-                  <button class="composer-quick-add-trigger" type="button" data-quick-add="skill" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3" y="3.5" width="18" height="17" rx="5.5"/><path d="M7.6 8v8M11.6 8v8M15.6 8l1.6 8"/></svg><span>技能</span></button>
+                  <span class="composer-knowledge-control"><button class="composer-quick-add-trigger" type="button" data-quick-add="knowledge" aria-haspopup="dialog" aria-expanded="false"><img class="ic composer-knowledge-icon" src="assets/figma-rail-library-default.svg" alt="" aria-hidden="true" width="18" height="18"><span>知识库</span></button></span>
+                  <button class="composer-quick-add-trigger" type="button" data-quick-add="skill" aria-haspopup="menu" aria-expanded="false"><span class="ic composer-skill-icon" aria-hidden="true"><img src="assets/composer-skill-figma.svg" alt="" width="24" height="24"></span><span>技能</span></button>
                   <span class="composer-quick-add-divider" aria-hidden="true"></span>
                   <span class="expert-chip" hidden>
                   <button class="chip-agent" type="button" title="切换专家" aria-haspopup="menu" aria-expanded="false">
                     <span class="avatar" aria-hidden="true"></span>
                     <span class="expert-name">选择专家</span>
-                    <svg viewBox="0 0 24 24" class="ic expert-chevron" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    <span class="expert-chevron" aria-hidden="true"><img src="assets/expert-expand-vertical-figma.svg" alt="" width="24" height="24"></span>
                   </button>
                   <button class="expert-clear" type="button" title="取消选择专家" aria-label="取消选择专家"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5m0-11-11 11"/></svg></button>
                 </span>
-                  <button class="composer-quick-add-trigger" type="button" data-quick-add="expert" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 6.1c-1.5-2.5-5.4-2.8-6.8.2-.5 1-.5 2.1-.1 3.1-1.8 1.7-2 4.2-.5 6-.2 2.7 1.6 4.7 4 4.7 1.7 0 2.8-1.1 3.4-2.5.6 1.4 1.7 2.5 3.4 2.5 2.4 0 4.2-2 4-4.7 1.5-1.8 1.3-4.3-.5-6 .4-1 .4-2.1-.1-3.1-1.4-3-5.3-2.7-6.8-.2Z"/><path d="M12 6.1v11.5M8.9 14.2q1.55-2 3.1 0 1.55-2 3.1 0"/></svg><span>选择专家</span></button>
+                  <button class="composer-quick-add-trigger" type="button" data-quick-add="expert" aria-haspopup="menu" aria-expanded="false"><span class="ic composer-expert-icon" aria-hidden="true"><img src="assets/composer-expert-brain-figma.svg" alt="" width="21.5" height="21.5"></span><span>选择专家</span></button>
                   <button class="composer-quick-add-trigger" type="button" data-quick-add="mcp" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M2.6 11.3 10.8 3.2a3.54 3.54 0 0 1 5 5L11 13"/><path d="m13.2 5.7-5.4 5.4a3.5 3.5 0 0 0 4.9 4.9l5.3-5.3"/><path d="M15.8 8.2a3.54 3.54 0 0 1 5 5l-7.7 7.7 1.7 1.7"/></svg><span>连接器</span></button>
                   <span class="connector-tray" id="connectorTray" role="group" aria-label="已启用的连接器" hidden></span>
                   <button class="composer-quick-add-overflow-trigger" id="homeQuickAddOverflowTrigger" type="button" title="更多对话能力" aria-label="更多对话能力" aria-haspopup="menu" aria-expanded="false" aria-controls="conversationQuickAddOverflowMenu"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button>
@@ -637,7 +688,7 @@
               </div>
 
               <div class="composer-right">
-                <button class="model-btn">GLM–5.2</button>
+                <button class="model-btn">Auto</button>
                 <button class="send-btn" id="sendBtn" title="发送" disabled>
                   <svg viewBox="0 0 24 24" class="ic"><path d="m5.5 11.5 6.5-6.5 6.5 6.5M12 5v14"/></svg>
                 </button>
@@ -662,7 +713,6 @@
 
               <div class="access-picker" data-access-picker>
                 <button class="foot-item" type="button" aria-label="主页访问模式：完全访问" aria-haspopup="menu" aria-expanded="false">
-                  <svg viewBox="0 0 24 24" class="ic" aria-hidden="true" data-project-icon="access-full"><rect x="4" y="10" width="16" height="11" rx="3.5"/><path d="M8 10V7a4 4 0 0 1 7.7-1.5M12 14.5v2"/></svg>
                   <span data-access-label>完全访问</span>
                   <svg viewBox="0 0 24 24" class="ic chev"><path d="m6 9 6 6 6-6"/></svg>
                 </button>
@@ -747,7 +797,7 @@
               <span class="pill-copy"><strong>分析数据</strong></span>
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" class="pill-art analysis-bars-art" aria-hidden="true" fill="none">
                 <g transform="translate(0 128) scale(1 .84) translate(0 -128)">
-                  <defs><clipPath id="analysis-frame-clip"><rect x="18" y="27" width="100" height="101" rx="13"/></clipPath></defs>
+                  <defs><clipPath id="analysis-frame-clip"><rect x="18" y="27" width="100" height="101" rx="18" ry="21.43"/></clipPath></defs>
                   <path d="M18 46h100"/>
                   <g clip-path="url(#analysis-frame-clip)" class="analysis-bars" fill="var(--pill-art-paper)">
                     <path transform="translate(20 0)" d="M0 128V63q0-4 4-4h10q4 0 4 4v65"/>
@@ -755,7 +805,7 @@
                     <path transform="translate(99 0)" d="M0 128V63q0-4 4-4h10q4 0 4 4v65"/>
                     <path class="analysis-incoming" transform="translate(99 0)" d="M0 128V63q0-4 4-4h10q4 0 4 4v65"/>
                   </g>
-                  <rect x="18" y="27" width="100" height="101" rx="13"/>
+                  <rect x="18" y="27" width="100" height="101" rx="18" ry="21.43"/>
                 </g>
               </svg>
             </button>
@@ -763,15 +813,15 @@
               <template class="prompt-category-icon"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="9" cy="9" r="2"/><path d="m5 17 4-4 3 3 3-3 4 4"/></svg></template>
               <span class="pill-copy"><strong>设计与创作</strong></span>
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" class="pill-art design-canvas-art" aria-hidden="true" fill="none">
-                <rect x="18" y="43.16" width="100" height="84.84" rx="11"/>
-                <circle cx="97" cy="73" r="9"/>
+                <rect x="18" y="43.16" width="100" height="84.84" rx="18"/>
                 <defs>
-                  <clipPath id="design-canvas-clip"><rect x="18" y="43.16" width="100" height="84.84" rx="11"/></clipPath>
+                  <clipPath id="design-canvas-clip"><rect x="18" y="43.16" width="100" height="84.84" rx="18"/></clipPath>
                 </defs>
                 <g clip-path="url(#design-canvas-clip)">
-                  <g transform="translate(8.625 13) scale(.78125 1)">
+                  <circle class="design-sun" cx="97" cy="73" r="9"/>
+                  <g transform="translate(8.625 13) scale(.78125 1)" fill="var(--pill-art-paper)">
                     <path d="M89 99C92 89 94 82 100 82S109 85 113 92L131 121"/>
-                    <path d="M23 123C34 101 46 77 55 67Q59 62 65 63C74 63 81 77 85 88S93 110 102 123"/>
+                    <path d="M23 123C34 103 46 82 55 73Q59 69 65 70C74 70 81 82 85 92S93 111 102 123"/>
                   </g>
                 </g>
               </svg>
@@ -965,18 +1015,21 @@
           <svg viewBox="0 0 24 24" class="ic"><path d="M13 3H7a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-8a2 2 0 0 0-.6-1.4l-5-5A2 2 0 0 0 13 3Z"/><path d="M14 3.5V7a2 2 0 0 0 2 2h3.5"/></svg>
           <span id="toolFilePreviewTitle">选择文件</span>
           <button class="file-mode-toggle" id="toolFileHistoryToggle" type="button" aria-pressed="false" hidden>版本记录</button>
-          <button class="file-region-button" id="toolFileHtmlCrop" type="button" data-reference-crop aria-pressed="false" hidden><span class="file-ppt-action-label">标注区域</span></button>
-          <button class="file-mode-toggle" id="toolFileModeToggle" type="button" hidden>编辑代码</button>
+          <button class="ds-button preview-annotation" id="toolFileHtmlCrop" type="button" data-reference-crop="批注" aria-pressed="false" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" filter="url(#artifact-action-icon-hover-color)"><image href="assets/figma-window-pointer.svg" width="24" height="24"/></svg>
+            <span class="file-ppt-action-label">批注</span>
+          </button>
+          <button class="ds-button" id="toolFileModeToggle" type="button" hidden>编辑</button>
           <button class="file-edit-save" id="toolFileEditSave" type="button" hidden>保存</button>
           <button class="file-edit-discard" id="toolFileEditDiscard" type="button" hidden>取消</button>
           <div class="file-ppt-actions" id="toolFilePptActions" hidden>
-            <button class="file-region-button" id="toolFilePptCrop" type="button" data-reference-crop aria-pressed="false" title="标注区域"><span class="file-ppt-action-label">标注区域</span></button>
+            <button class="ds-button preview-annotation" id="toolFilePptCrop" type="button" data-reference-crop="批注" aria-pressed="false" title="批注"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" filter="url(#artifact-action-icon-hover-color)"><image href="assets/figma-window-pointer.svg" width="24" height="24"/></svg><span class="file-ppt-action-label">批注</span></button>
           </div>
           <div class="file-ppt-actions" id="toolFileWordActions" hidden>
             <button class="file-region-button" id="toolFileWordComment" type="button" data-reference-crop aria-pressed="false" title="标注区域"><span class="file-ppt-action-label">标注区域</span></button>
           </div>
           <button class="file-share-button" id="toolFileShare" type="button" title="分享产物" aria-label="分享当前产物" hidden>
-            <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4"/><path d="M4 13v5a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-5"/></svg>
+            <img class="ic artifact-share-icon" src="assets/artifact-share-figma.svg" alt="">
           </button>
           <div class="file-actions" id="fileActions" hidden>
             <button class="file-actions-trigger" id="fileActionsTrigger" type="button" title="更多文件操作" aria-label="更多文件操作" aria-haspopup="menu" aria-controls="fileActionsMenu" aria-expanded="false">
@@ -1038,14 +1091,26 @@
 
     <!-- 面板全屏时浮在预览上方的快捷对话框，不占用文件内容布局。 -->
     <div class="fullscreen-chat" id="fullscreenChat" hidden>
+      <div class="fullscreen-annotation-summary">
+        <div class="fullscreen-annotation-count-wrap">
+          <button class="fullscreen-annotation-count" id="fullscreenAnnotationCount" type="button" aria-controls="fullscreenAnnotationDetails" aria-expanded="false" hidden>
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false" filter="url(#annotation-tag-icon-color)"><image href="assets/figma-window-pointer.svg" width="24" height="24"/></svg>
+            <span id="fullscreenAnnotationCountLabel"></span>
+          </button>
+          <div class="fullscreen-annotation-details" id="fullscreenAnnotationDetails" role="region" aria-label="批注详情" tabindex="0" hidden></div>
+        </div>
+      </div>
+      <div class="fullscreen-site-selections" id="fullscreenSiteSelections"></div>
       <div class="artifact-reference-drafts" id="fullscreenReferences" aria-label="引用的产物内容" hidden></div>
-      <button class="fullscreen-chat-attach" id="fullscreenChatAttach" type="button" title="引用当前文件" aria-label="引用当前文件">
+      <button class="fullscreen-chat-attach composer-add-trigger" id="fullscreenChatAttach" type="button" title="引用当前文件" aria-label="引用当前文件">
         <svg viewBox="0 0 24 24" class="ic"><path d="M12 5v14M5 12h14"/></svg>
       </button>
       <textarea id="fullscreenChatInput" rows="1" aria-label="针对当前文件提出修改要求" placeholder="针对当前文件提出修改要求"></textarea>
+      <textarea id="fullscreenSiteInput" rows="1" aria-label="针对当前网站提出修改要求" placeholder="针对当前网站提出修改要求" hidden></textarea>
       <button class="fullscreen-chat-send" id="fullscreenChatSend" type="button" title="发送" aria-label="发送" disabled>
         <svg viewBox="0 0 24 24" class="ic"><path d="m5.5 11.5 6.5-6.5 6.5 6.5M12 5v14"/></svg>
       </button>
+      <p class="ai-content-notice">内容由 AI 生成</p>
     </div>
 
     </div>
@@ -1104,6 +1169,30 @@
       </form>
     </aside>
 
+    <dialog id="sidebarSearchPanel" class="sidebar-search-panel" aria-label="搜索对话和文件" aria-describedby="sidebarSearchHints">
+      <div class="sidebar-search-head">
+        <div class="sidebar-search-field">
+          <input id="sidebarSearchInput" type="text" enterkeyhint="search" role="combobox" aria-label="搜索对话和文件" aria-autocomplete="list" aria-expanded="true" aria-controls="sidebarSearchResults" placeholder="搜索对话…" autocomplete="off" spellcheck="false" autofocus>
+          <button id="sidebarSearchClear" class="sidebar-search-clear" type="button">清除</button>
+        </div>
+        <button id="sidebarSearchClose" class="sidebar-search-close" type="button" aria-label="关闭搜索">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="sidebar-search-body">
+        <div id="sidebarSearchResults" class="sidebar-search-results" role="listbox" aria-label="搜索结果"></div>
+        <p id="sidebarSearchStatus" class="sidebar-search-status" role="status" aria-live="polite" aria-atomic="true"></p>
+      </div>
+      <footer id="sidebarSearchHints" class="sidebar-search-hints">
+        <span class="sidebar-search-shortcut">
+          <kbd><svg viewBox="0 0 24 24" role="img" aria-label="上方向键"><path d="M11.4697 3.46967C11.7626 3.17678 12.2374 3.17678 12.5303 3.46967L18.5303 9.46967C18.8232 9.76256 18.8232 10.2374 18.5303 10.5303C18.2374 10.8232 17.7626 10.8232 17.4697 10.5303L12.75 5.81066V20C12.75 20.4142 12.4142 20.75 12 20.75C11.5858 20.75 11.25 20.4142 11.25 20V5.81066L6.53033 10.5303C6.23744 10.8232 5.76256 10.8232 5.46967 10.5303C5.17678 10.2374 5.17678 9.76256 5.46967 9.46967L11.4697 3.46967Z"/></svg></kbd>
+          <kbd><svg viewBox="0 0 24 24" role="img" aria-label="下方向键"><path d="M12 3.25C12.4142 3.25 12.75 3.58579 12.75 4V18.1893L17.4697 13.4697C17.7626 13.1768 18.2374 13.1768 18.5303 13.4697C18.8232 13.7626 18.8232 14.2374 18.5303 14.5303L12.5303 20.5303C12.3897 20.671 12.1989 20.75 12 20.75C11.8011 20.75 11.6103 20.671 11.4697 20.5303L5.46967 14.5303C5.17678 14.2374 5.17678 13.7626 5.46967 13.4697C5.76256 13.1768 6.23744 13.1768 6.53033 13.4697L11.25 18.1893V4C11.25 3.58579 11.5858 3.25 12 3.25Z"/></svg></kbd>
+          上下切换
+        </span>
+        <span class="sidebar-search-shortcut"><kbd><svg viewBox="0 0 24 24" role="img" aria-label="回车键"><path d="M8.68945 9.96973C8.98235 9.67686 9.45712 9.67684 9.75 9.96973C10.0429 10.2626 10.0429 10.7374 9.75 11.0303L6.28027 14.5H17C17.6903 14.5 18.25 13.9403 18.25 13.25V6.53027C18.25 5.83992 17.6904 5.28027 17 5.28027H13.5C13.0858 5.28026 12.75 4.94448 12.75 4.53027C12.75 4.11607 13.0858 3.78029 13.5 3.78027H17C18.5188 3.78027 19.75 5.01149 19.75 6.53027V13.25C19.75 14.7688 18.5188 16 17 16H6.28027L9.75 19.4697C10.0428 19.7626 10.0429 20.2374 9.75 20.5303C9.45713 20.8231 8.98234 20.8231 8.68945 20.5303L3.83344 15.6743C3.59913 15.4399 3.59913 15.0601 3.83344 14.8257L8.68945 9.96973Z"/></svg></kbd> 打开</span>
+        <span class="sidebar-search-shortcut"><kbd class="sidebar-search-text-key">Esc</kbd> 关闭搜索</span>
+      </footer>
+    </dialog>
   </div>
 </div>
 
@@ -1297,6 +1386,8 @@
   </div>
 </dialog>
 
+<div id="htmlAnnotationHover" class="html-annotation-hover" aria-hidden="true" hidden></div>
+
 <template id="strategyArtifactEditingTask">
   <span class="task"><span class="task-name">把季度复盘要点汇总成幻灯片</span></span>
 </template>
@@ -1304,7 +1395,10 @@
 <!-- 云同步层：初始化云客户端、WorkBuddy 登录与四类本地数据的云端同步；成功后按原顺序注入下方应用脚本 -->
 <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
 <script src="./assets/case-covers/posters.js"></script>
+<script src="./sanlitun-report-data.js"></script>
+<script src="./sanlitun-conversation.js"></script>
+<script src="./sanlitun-motion.js"></script>
 <script src="./catpaw-cloud-config.js"></script>
-<script src="./catpaw-cloud.js?v=20261130-sidebar-navigation"></script>
+<script src="./catpaw-cloud.js?v=20261210-ppt-annotation-editing"></script>
 </body>
 </html>

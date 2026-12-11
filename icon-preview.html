@@ -75,6 +75,7 @@
     .sample-row { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 48px; padding: 0 10px; border-radius: 11px; font-size: 13px; letter-spacing: .01em; }
     .sample-row:first-of-type { background: #4a4a4a; color: #fff; }
     .sample-row svg { width: 22px; height: 22px; flex: none; }
+    .sample-row .icon image { filter: brightness(0) invert(.93); }
     .scale-sample { display: flex; flex-direction: column; justify-content: center; gap: 22px; padding: 30px; border: 1px solid #e8e8ed; border-radius: 20px; background: #fff; }
     .scale-sample h2 { margin-bottom: 0; }
     .scale-row { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 28px; }
@@ -198,11 +199,12 @@
         <article class="card" data-filename="new-folder.svg">
           <div class="icon-well">
             <svg class="icon" viewBox="0 0 24 24" role="img" aria-label="新建文件夹图标">
-              <path d="M3 9V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v6.7a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z" />
-              <path d="M12 10.5v6M9 13.5h6" />
+              <path d="M13 20H6.5A3.5 3.5 0 0 1 3 16.5v-9A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8V13" />
+              <path d="M3 10.5h18" />
+              <path d="M19 15.5v6m-3-3h6" />
             </svg>
           </div>
-          <h3>新建文件夹</h3><p class="caption">文件夹 · 居中加号</p>
+          <h3>新建文件夹</h3><p class="caption">文件夹 · 右下角加号</p>
           <button class="download" type="button">下载 SVG ↗</button>
         </article>
         <article class="card" data-filename="website-nocode.svg">
@@ -284,7 +286,9 @@
         ['更多', 'more', '<g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></g>', '横向三个实心圆点'],
         ['复制', 'copy', '<path d="M3 15.5V5.8A2.8 2.8 0 0 1 5.8 3h8.4A2.8 2.8 0 0 1 17 5.8V6M3 15.5A2.5 2.5 0 0 0 5.5 18H8"/><rect x="8" y="9" width="13" height="12" rx="3"/>', '前后两页均采用更饱满的圆角，保持叠放关系'],
         ['附件', 'attachment', '<path d="m20.5 11.5-8.3 8.3a5.5 5.5 0 0 1-7.8-7.8l9-9a3.5 3.5 0 0 1 5 5l-9 9a1.6 1.6 0 0 1-2.3-2.3l7.6-7.6"/>', '斜向上回环的单线回形针，末端自然敞开'],
+        ['分享', 'share', '<image href="assets/artifact-share-figma.svg" width="24" height="24"/>', '将当前产物分享给他人'],
         ['上传', 'upload', '<path d="M7.5 8 11.3 4.2a1 1 0 0 1 1.4 0L16.5 8M12 4.5v11"/><path d="M3 15.5v2.2a2.8 2.8 0 0 0 2.8 2.8h12.4a2.8 2.8 0 0 0 2.8-2.8v-2.2"/>', '箭头顶端微弧，敞口托盘下角更圆润'],
+        ['云端上传', 'cloud-upload', '<image href="assets/library-page/cloud-upload.svg" width="24" height="24"/>', '云朵轮廓与向上箭头'],
         ['下载', 'download', '<path d="M12 3.5v10.8m-4.5-3.3 3.8 3.8a1 1 0 0 0 1.4 0l3.8-3.8"/><path d="M3 15.5v2.2a2.8 2.8 0 0 0 2.8 2.8h12.4a2.8 2.8 0 0 0 2.8-2.8v-2.2"/>', '箭头下端微弧，与上传共用圆润敞口托盘'],
         ['点赞', 'thumbs-up', '<path d="M4.3 10h4.9l3.1-5.9a1.6 1.6 0 0 1 3 1v3.4h3.5a2.1 2.1 0 0 1 2 2.6l-1.6 7a2.5 2.5 0 0 1-2.4 1.9H4.3A1.3 1.3 0 0 1 3 18.7v-7.4A1.3 1.3 0 0 1 4.3 10ZM7 10v10"/>', '袖口与手掌连为一体的圆润拇指向上'],
         ['点踩', 'thumbs-down', '<g transform="rotate(180 12 12)"><path d="M4.3 10h4.9l3.1-5.9a1.6 1.6 0 0 1 3 1v3.4h3.5a2.1 2.1 0 0 1 2 2.6l-1.6 7a2.5 2.5 0 0 1-2.4 1.9H4.3A1.3 1.3 0 0 1 3 18.7v-7.4A1.3 1.3 0 0 1 4.3 10ZM7 10v10"/></g>', '与点赞同形、无断口的拇指向下'],
@@ -317,6 +321,10 @@
         ['连接器', 'connector', '<path d="M10.5 3.8 20 13.3a1.4 1.4 0 0 1 0 2l-3.2 3.2a7.5 7.5 0 0 1-10.6-10.6l3.3-3.3q.5-.5 1-.8"/><path d="m14.3 7.6 3-3M17.4 10.7l3-3M5.6 17.8l-2.8 2.8"/>', '两根插针在斜边上居中均布，引线准确接到左下轮廓、不露尖头'],
         ['专家', 'expert', '<path d="M12 6.1c-1.5-2.5-5.4-2.8-6.8.2-.5 1-.5 2.1-.1 3.1-1.8 1.7-2 4.2-.5 6-.2 2.7 1.6 4.7 4 4.7 1.7 0 2.8-1.1 3.4-2.5.6 1.4 1.7 2.5 3.4 2.5 2.4 0 4.2-2 4-4.7 1.5-1.8 1.3-4.3-.5-6 .4-1 .4-2.1-.1-3.1-1.4-3-5.3-2.7-6.8-.2Z"/><path d="M12 6.1v11.5M8.9 14.2q1.55-2 3.1 0 1.55-2 3.1 0"/>', '俯视大脑：完整双脑轮廓与中央分叉脑沟，减少零碎短线'],
         ['浏览器', 'browser', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-2.5 2.5-3.8 5.5-3.8 9s1.3 6.5 3.8 9c2.5-2.5 3.8-5.5 3.8-9S14.5 5.5 12 3Z"/>', '地球经纬线'],
+        ['窗口指针', 'window-pointer', '<image href="assets/figma-window-pointer.svg" width="24" height="24"/>', '在网页预览中选择批注位置'],
+        ['尺子钢笔', 'annotation-ruler-pen', '<image href="assets/annotation-ruler-pen.svg" width="24" height="24"/>', '展开或收起所选元素的属性面板'],
+        ['钢笔书写2', 'annotation-writing-pen', '<image href="assets/annotation-writing-pen.svg" width="24" height="24"/>', '在选区内自由绘制'],
+        ['垃圾桶', 'annotation-trash', '<image href="assets/annotation-trash.svg" width="24" height="24"/>', '删除当前批注或所选文字'],
         ['终端', 'terminal', '<rect x="3" y="4" width="18" height="16" rx="5"/><path d="m7 9 3 3-3 3m6 0h4"/>', '命令行窗口'],
         ['搜索', 'search', '<circle cx="10.5" cy="10.5" r="7.7"/><path d="m15.95 15.95 4.55 4.55"/>', '放大镜镜面更大、握柄更短'],
         ['返回', 'back', '<path d="m11 5-7 7 7 7M4 12h16"/>', '向左返回'],
@@ -578,10 +586,24 @@
     };
     scalePicker.addEventListener('change', renderScale);
     renderScale();
+    // Local file pages can download a data URL, but navigate to a sibling file URL.
+    const localSvgDownloads = {
+      'share.svg': 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJGcmFtZSI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik0yMiAxMkMyMiAxNi43MTQgMjIgMTkuMDcxMSAyMC41MzU1IDIwLjUzNTVDMTkuMDcxMSAyMiAxNi43MTQgMjIgMTIgMjJDNy4yODU5NSAyMiA0LjkyODkzIDIyIDMuNDY0NDcgMjAuNTM1NUMyIDE5LjA3MTEgMiAxNi43MTQgMiAxMkMyIDcuMjg1OTUgMiA0LjkyODkzIDMuNDY0NDcgMy40NjQ0N0M0LjkyODkzIDIgNy4yODU5NSAyIDEyIDIiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZT0iYmxhY2siLz4KPHBhdGggaWQ9IlZlY3Rvcl8yIiBkPSJNMTYuMTU0OSAzLjQzNDE1TDE4LjUxMjIgNS40NzcxMkMyMC4xMzQ5IDYuODgzNDUgMjAuOTQ2MiA3LjU4NjYyIDIwLjk0NjIgOC40OTk4OEMyMC45NDYyIDkuNDEzMTQgMjAuMTM0OSAxMC4xMTYzIDE4LjUxMjIgMTEuNTIyNkwxNi4xNTQ5IDEzLjU2NTZDMTUuNDQxNCAxNC4xODQgMTUuMDg0NiAxNC40OTMyIDE0Ljc5MjMgMTQuMzU5N0MxNC41IDE0LjIyNjIgMTQuNSAxMy43NTQxIDE0LjUgMTIuODA5OVYxMS4yODU2QzExLjUgMTEuMjg1NiA4LjI1IDEyLjY3ODUgNyAxNC45OTk5QzcgNy41NzEzMSAxMS40NDQ0IDUuNzE0MTYgMTQuNSA1LjcxNDE2VjQuMTg5ODRDMTQuNSAzLjI0NTYyIDE0LjUgMi43NzM1MSAxNC43OTIzIDIuNjQwMDNDMTUuMDg0NiAyLjUwNjU2IDE1LjQ0MTQgMi44MTU3NSAxNi4xNTQ5IDMuNDM0MTVaIiBzdHJva2Utd2lkdGg9IjEuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2U9ImJsYWNrIi8+CjwvZz4KPC9zdmc+Cg==',
+      'window-pointer.svg': 'data:image/svg+xml;base64,PHN2ZyBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJub25lIiBvdmVyZmxvdz0idmlzaWJsZSIgc3R5bGU9ImRpc3BsYXk6IGJsb2NrOyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGlkPSJGcmFtZSI+CjxwYXRoIGlkPSJWZWN0b3IiIGQ9Ik01LjY2NjcgOEM2LjIxODcgOCA2LjY2NjYgNy41NDY2IDYuNjY2NiA3QzYuNjY2NiA2LjQ1MzMgNi4yMTg3IDYgNS42NjY3IDZDNS4xMTQ3IDYgNC42NjY3IDYuNDUzMyA0LjY2NjcgN0M0LjY2NjcgNy41NDY2IDUuMTE0NyA4IDUuNjY2NyA4WiIgZmlsbD0iYmxhY2siLz4KPHBhdGggaWQ9IlZlY3Rvcl8yIiBkPSJNOSA4QzkuNTUyIDggMTAgNy41NDY2IDEwIDdDMTAgNi40NTMzIDkuNTUyIDYgOSA2QzguNDQ4IDYgOCA2LjQ1MzMgOCA3QzggNy41NDY2IDguNDQ4IDggOSA4WiIgZmlsbD0iYmxhY2siLz4KPHBhdGggaWQ9IlZlY3Rvcl8zIiBkPSJNMi4zMzMzIDEwLjMzMzNIMjEuNjY2NiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSJibGFjayIvPgo8cGF0aCBpZD0iVmVjdG9yXzQiIGQ9Ik0yMS42NjY2IDEyLjU5NzFWNi4zMzMzQzIxLjY2NjYgNC44NjY3IDIwLjQ3MzMgMy42NjY3IDE5IDMuNjY2N0g1QzMuNTI2NyAzLjY2NjcgMi4zMzMzIDQuODY2NyAyLjMzMzMgNi4zMzMzVjE3LjY2NjZDMi4zMzMzIDE5LjEzMzMgMy41MjY3IDIwLjMzMzMgNSAyMC4zMzMzSDEyLjEwMzgiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZT0iYmxhY2siLz4KPHBhdGggaWQ9IlZlY3Rvcl81IiBkPSJNMTQuODM0NiAxNC4zNjAxTDIyLjc1NDYgMTcuMjUzM0MyMy4wODc5IDE3LjM3MzQgMjMuMDc4NiAxNy44NTMzIDIyLjczOTkgMTcuOTU5OEwxOS4xMTQ2IDE5LjExOThMMTcuOTU0NiAyMi43NDY3QzE3Ljg0NjYgMjMuMDgwMSAxNy4zNzA2IDIzLjA5MzMgMTcuMjQ5MyAyMi43NTk5TDE0LjM1NiAxNC44NEMxNC4yNDY2IDE0LjUzMzMgMTQuNTM2IDE0LjI1MzMgMTQuODM0NiAxNC4zNjAxWiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlPSJibGFjayIvPgo8L2c+Cjwvc3ZnPgo='
+    };
     document.querySelectorAll('.download').forEach(button => {
       button.addEventListener('click', () => {
         const card = button.closest('.card');
         const svg = card.querySelector('.icon').cloneNode(true);
+        const link = document.createElement('a');
+        link.download = card.dataset.filename;
+        const sourceImage = svg.querySelector(':scope > image:only-child');
+        if (sourceImage) {
+          const offlineUrl = location.protocol === 'file:' && localSvgDownloads[card.dataset.filename];
+          link.href = offlineUrl || sourceImage.getAttribute('href');
+          link.click();
+          return;
+        }
         svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
         svg.setAttribute('width', '24');
         svg.setAttribute('height', '24');
@@ -595,9 +617,7 @@
         svg.removeAttribute('class');
         const file = new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' });
         const url = URL.createObjectURL(file);
-        const link = document.createElement('a');
         link.href = url;
-        link.download = card.dataset.filename;
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       });

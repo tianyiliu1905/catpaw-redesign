@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Motion Lab · 复制图标</title>
   <link rel="stylesheet" href="lab.css">
-  <link rel="stylesheet" href="copy-icon.css">
+  <link rel="stylesheet" href="header.css?v=20261201-shared-sidebar">
+  <link rel="stylesheet" href="copy-icon.css?v=20261201-shared-sidebar">
+  <script src="header.js?v=20261201-off-white" defer></script>
   <script src="copy-icon.js" defer></script>
 </head>
 <body class="copy-lab">
@@ -17,17 +19,33 @@
     </defs>
   </svg>
 
-  <header class="topbar">
-    <a class="wordmark" href="index.html">Motion Lab</a>
-    <a class="back-link" href="index.html">返回实验室</a>
-  </header>
+  <aside class="lab-sidebar" aria-label="Motion Lab 导航">
+    <div class="lab-navigation-panel">
+      <div class="lab-navigation-heading"><a class="wordmark" href="index.html">Motion Lab</a></div>
+      <nav aria-label="测试页面">
+        <a href="index.html">Text &amp; tools</a>
+        <a href="background-motion.html">背景动效</a>
+        <a href="voice-motion.html">语音输入</a>
+        <a href="task-plan.html">Task list</a>
+        <a href="agent-motion.html">Subagent motion</a>
+        <a href="percentage.html">Percentage</a>
+        <a href="copy-icon.html" aria-current="page">Copy icon</a>
+      </nav>
+    </div>
+    <div class="lab-chrome">
+      <div class="lab-toolbar-wrap">
+        <section class="toolbar" aria-label="复制动效播放控制">
+          <div class="control-group">
+            <button class="primary" type="button" id="replay">对照播放</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </aside>
   <main>
     <header class="copy-intro">
-      <div>
-        <h1>复制图标</h1>
-        <p class="subtitle">用 CatPaw 的双纸片图标表现复制成功。</p>
-      </div>
-      <button class="primary replay-button" type="button" id="replay">对照播放</button>
+      <h1>复制图标</h1>
+      <p class="subtitle">用 CatPaw 的双纸片图标表现复制成功。</p>
     </header>
 
     <section class="copy-comparison" aria-label="图标动效对照">

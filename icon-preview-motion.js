@@ -45,7 +45,7 @@
         { transform: 'scaleY(0)' }
       ], { origin: '12px 11.2px' })
     ],
-    'new-folder': [marks(1, { origin: '12px 13.5px' })],
+    'new-folder': [marks(2, { origin: '19px 18.5px' })],
     'website-nocode': [scale(1, 1, .14, { origin: '12px 11.5px' })],
 
     'request-user-input': [move([1, 2], 0, -2)],
@@ -85,6 +85,7 @@
     more: [move(0, 0, -2, { duration: 180 }), move(1, 0, -2, { duration: 180, delay: 55 }), move(2, 0, -2, { duration: 180, delay: 110 })],
     copy: [move(1, 2, 2)],
     attachment: [turn('glyph', 15, { origin: '18px 9px' })],
+    share: [move('glyph', 1.8, -1.3)],
     upload: [move(0, 0, -2.3), move(1, 0, .65, { delay: 65, duration: 180 })],
     download: [move(0, 0, 2.1), move(1, 0, .85, { delay: 80, duration: 180 })],
     'thumbs-up': [turn('glyph', -16, { origin: '6px 17px' })],
@@ -107,6 +108,7 @@
     connector: [move('glyph', 1.55, -1.55)],
     expert: [scale(1, .83, .88, { delay: 30 })],
     browser: [scale(2, .35, 1)],
+    'window-pointer': [move('glyph', -1, -1)],
     terminal,
     search: [track('glyph', 'translate(1.7px, -1.1px) rotate(-12deg)', { origin: '10.5px 10.5px' })],
     back: [move('glyph', -2.5, 0)],

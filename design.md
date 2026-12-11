@@ -1,59 +1,179 @@
-# CatPaw 桌面端设计规范
+# CatPaw Desktop Design Dictionary
 
-本文记录 `index.html` 设计 Demo 中可复用的界面语言。它不是功能实现清单：现行代码与后续约定有差异时，分别标明。具体设计取舍与已废弃方案见 [`DECISIONS.md`](./DECISIONS.md)，分栏拖拽阈值与动画见 [`PANEL_INTERACTION_ANIMATIONS.md`](./PANEL_INTERACTION_ANIMATIONS.md)，运行方式见 [`README.md`](./README.md)。
+Use this dictionary for the controls, screen regions, and design tokens in the desktop demo. The demo can simulate tasks, AI replies, file paths, a browser, and a terminal. Describe a connection to a service, disk, or system application only when the implementation provides it. See the [README](./README.md) to run the demo.
 
-## 核心布局与信息层级
+| Category | Entries |
+| --- | --- |
+| [Component](#component) | [Button](#button) · [Checkbox](#checkbox) · [Composer](#composer) · [Dialog](#dialog) · [Icon](#icon) · [Menu](#menu) · [Tooltip](#tooltip) |
+| [Layout](#layout) | [Sidebar](#sidebar) · [Main area](#main-area) · [Conversation area](#conversation-area) · [Summary](#summary) · [Workspace](#workspace) |
+| [Design token](#design-token) | [Color](#color) · [Typography](#typography) · [Spacing](#spacing) · [Radius](#radius) · [Shadow](#shadow) |
 
-- **左侧导航**承载能力入口、任务与文件夹。任务行左侧表达层级，右侧表达运行中、新任务、待确认或时间等状态；子 Agent 是父任务的执行状态，不应被设计为另一项需要独立管理的任务。
-- **中间主区**在首页以需求输入、两级 Prompt 推荐和案例引导开始任务；进入任务后变为可滚动对话，输入框留在底部。推荐负责启发和回填，不代替用户可编辑的需求。
-- **「摘要」与右侧「工具」职责不同**：摘要只聚合当前任务产物和最近打开，帮助快速确认结果；右侧工具工作区按需提供完整文件树、文件预览/编辑、浏览器和终端。不要将摘要做成文件管理器的缩小版，也不要把目录树和终端前置到摘要。
-- **文件夹**是任务归属的统一称呼，不用「项目」或「空间」代替。办公、开发、设计能力拍平展示，不恢复互斥的场景 Tab；智能掌柜若出现，仍是独立产品模式。
+## Component
 
-## 浮动面板组件：两种尺寸、两种用途
+### Button
 
-**这是后续讨论与设计时的组件约定。** 单说「大面板」或「小操作面板」，默认指下表的浮动菜单，不是右侧可调整宽度的工具工作区，也不是「摘要」或居中的案例弹窗。两者可以共用圆角、字体与语义色，但**不能只缩放同一个菜单**：信息密度、分组和触发语义都不同。
+- **Button label weight.** Use `--weight-button` (450) across button sizes, variants, and interaction states. Inside a [compact action menu](#compact-action-menu), command labels use the regular menu weight (400).
+- **Primary button.** Use `.catpaw-primary-regular` or `.catpaw-primary-small` for the corresponding design-system button. Both variants share their hover fill and keyboard focus outline. See the [button styles](./catpaw-primary-button.css) and [button examples](./catpaw-design-system.html#buttons).
+- **32 px primary button.** The Library toolbar’s “＋ 创建” is the reference for a primary action with a leading icon. Use `.catpaw-primary-regular.catpaw-toolbar-create` with a fixed 32 px height, 8 px corner radius and no border. Center a 16 px icon and a 14 px label (22 px line height, weight 450) with a 4 px gap. Apply 12 px of padding on the icon side and 16 px on the label side. Use `--ds-fill-10` and `--ds-text-7` for the surface and foreground, and `--ds-fill-8` on hover. See the [32 px reference button](./catpaw-design-system.html#primary-button-32).
+- **Plus button.** In either composer, “添加信息” (`.composer-add-trigger`) opens the [content picker](#content-picker). In the workspace tab bar, “＋ 新建工作区” opens the [workspace creation menu](#workspace-creation-menu).
+- **Task actions button.** The current sidebar ellipsis (`.row-act[data-act="task-more"]`) opens the [compact action menu](#compact-action-menu). The intended trigger for a future task-row design is a triangle. A request for the compact menu refers to its appearance and behavior. Move the trigger only when requested, updating its accessible label and keyboard handling together. In `app.js`, `attachTaskActions()` creates the ellipsis and `handleRowAct()` handles activation.
+- **Disclosure button.** Within the conversation, `.conversation-subagent-toggle` expands the initially collapsed list of child agents. See `renderConversationSubagents()` in `app.js`.
 
-| 组件 | 入口与用途 | 内容和视觉密度 | 当前 Demo 对照 |
-| --- | --- | --- | --- |
-| **大面板／内容选择面板** | 首页或对话输入框中的 **「＋ 添加信息」**。用于浏览、搜索、选择要加入对话的内容与能力。 | 较宽、较舒展；容纳图标、文字、补充说明、搜索、分组和级联菜单。主面板当前约 **230–232 px** 宽，子面板依内容约 **200 或 300 px**；菜单项常规最小高度 **40 px**，级联列表可更紧凑。 | `index.html` 的 `.composer-add-trigger`；`app.js` 动态创建 `.composer-add-menu`、`.composer-add-submenu`，必要时再打开 `.composer-add-dialog` 浏览完整资料或广场。 |
-| **小操作面板／紧凑操作菜单** | 按本约定，**点任务的三角 icon** 后出现；以后提到「小操作面板」即沿用这一款设计。用于对当前任务或对象执行少量就地操作。 | 更窄、更紧凑；短标签、表意图标、必要的分组线和危险操作强调，不放大段说明、搜索和多级内容浏览。当前类似的紧凑菜单以 **156 px 最小宽**、**28 px 行高** 为基准；文案更长时可增宽（如文件树右键菜单 **180 px 最小宽**），并非所有小菜单锁死同一宽度。 | 当前视觉基准是 `.row-menu` / `.row-menu-item`，适用于任务操作；**现有触发入口是任务右侧三点，不是三角 icon**，详见下方差异说明。 |
+### Checkbox
 
-### 共用的外壳与行为
+In “上传文件（模拟）”, use a 16 × 16 px checkbox with a 4 px corner radius (`--checkbox-radius`) and a 1 px border. Clicking the file label or pressing Space on the focused checkbox toggles that file’s selection. See the [interactive checkbox example](./catpaw-design-system.html#checkbox) and [shared checkbox styles](./catpaw-checkbox.css).
 
-- 两类浮层都沿用 `styles.css` 的语义 token：`--menu-radius` 当前为 **16 px**，文本/背景跟随明暗主题；大面板使用细描边与 `--menu-large-shadow`，小面板无实体边框、使用 `--menu-shadow`。大面板一般采用 `--menu-large-padding`（局部按内容调整），小面板采用 `--menu-small-padding`。不要把这些像素误当所有场景下不变的绝对规格，新增变体优先复用 token。
-- 菜单锚定触发控件，不改变页面网格和任务行布局；靠近窗口边缘时调整方向与位置，避免被侧栏滚动容器裁掉。输入框加号菜单优先在按钮上方，子面板优先在主菜单右侧、空间不足转到左侧；紧凑任务菜单默认在触发点下方，空间不足向上翻。
-- 触发器表达展开状态；再次点击、点击外部或 Escape 可关闭。点击菜单操作不能同时触发底层任务打开。键盘可聚焦操作项，菜单与子菜单提供合理的焦点返回。动画应轻微，尊重系统的「减少动态效果」设置。
-- 「删除」等危险项用文本与图标共同提示，普通项主要通过悬停/焦点背景反馈；不要为了增加操作入口挤走任务状态或造成行内容抖动。
+### Composer
 
-### 三角入口与当前代码的差异（重要）
+Display “内容由 AI 生成” centered below each chat input surface, including home, main conversations, subagent conversations, and fullscreen editing. Use 12 px regular text with a 16 px line height, the auxiliary text color, and an 8 px top gap. When a question card replaces the main input, keep one attribution below that card.
 
-用户指定的**后续语义**是「点任务的三角 icon → 小操作面板」。但目前 `index.html` 中的 `[data-toggle-agents]` 三角位于带子 Agent 的父任务左侧；`app.js` 的 `toggleAgentTasks()` 会切换 `.subagent-list` 的**行内展开/收起**，不会弹出操作菜单。现有紧凑任务菜单 `.row-menu` 则由任务右侧的 `.row-act[data-act="task-more"]` 三点按钮触发。`DECISIONS.md` 第 17 条规定子 Agent 默认折叠、第 34 条规定子 Agent 行不提供更多操作；父任务的三点管理入口见第 10 条及当前实现。
+The home and conversation composers reserve at least two lines and grow when the input exceeds that space. On the home page, two levels of prompt suggestions and a set of examples help users start a task. Suggestions can fill the composer with editable text. Inside a task, the composer stays at the bottom while the conversation scrolls.
 
-因此，**本文是新增设计意图，不宣称 Demo 已实现三角触发菜单**。后续需求若说「采用小操作面板」，应复用紧凑操作菜单的视觉与交互；若进一步要求**实际改为三角触发**，需同时调整三角原有的子 Agent 展开入口、事件处理、无障碍文案和任务管理路径，不能仅把菜单绑定到三角上导致两种动作冲突。在明确迁移方案之前，当前页面保持原有三角展开与三点菜单行为。
+### Conversation questions
 
-### 与其他「加号」和弹窗的边界
+When a reply needs a choice, show the question card in the composer’s place. Keep the original request visible. For standard clarification questions, use numbered options with a visible selected state and enable confirmation after a selection. For expert-team recruitment, activating an option starts the selected team immediately. Explain the skip fallback in context and restore the composer when the question is resolved. The clarification flow and expert-team recommendation share `renderQuestionCard()` and the styles in `clarification-demo.css`. See the [interactive question card](./catpaw-design-system.html#conversation-question).
 
-- **大面板的加号**特指首页或对话输入区的「添加信息」；右侧工作区页签栏的「＋ 新建工作区」是创建文件/浏览器/终端页签的菜单，不自动归入此处的内容选择面板。
-- `.composer-add-dialog` 是从大面板继续浏览全部资料/广场的**居中模态弹窗**；大面板本身是锚定输入框的浮层，不等同于整个模态弹窗。案例详情和「我的模版」也各有独立的弹窗结构。
-- 右侧文件工作区有可拖拽的宽度与文件全屏状态，那是**工作区布局**，不属于这里的「大/小操作面板」尺寸体系。
+### Dialog
 
-## 设计 Token 与图标复用
+Content dialogs grow to fit their content up to 720 px (`--dialog-max-height`). Also cap their height at the available application window height minus 64 px, leaving at least 32 px above and below (`--dialog-window-inset`). Measure against the CatPaw window, including embedded and compact layouts. Keep action footers visible and scroll the body when the limit is reached. Short content does not stretch to the maximum height.
 
-- **颜色以 [Figma 亮暗语义色表](https://www.figma.com/design/wojWSXcThx3qAUL2NX6VSa/Catpaw-Design-System?node-id=79-11345) 和 [色板](https://www.figma.com/design/wojWSXcThx3qAUL2NX6VSa/Catpaw-Design-System?node-id=81-11369) 为准。**`styles.css` 的 `--ds-background-*`、`--ds-fill-*`、`--ds-text-*`、`--ds-border-*`、`--ds-primary-*` 分别对应 Figma 的 Background、Fill、Text、Border、Primary 语义色，并提供亮暗两套值。旧组件使用的 `--gray-*`、`--text-*`、`--brand-green` 等别名已接入这套 token；新增界面应优先直接选择语义色，不要按视觉近似另造灰阶。仅特殊状态色和产物内容可保留自身色彩。
-- **字级以 [Figma 中英文字级](https://www.figma.com/design/wojWSXcThx3qAUL2NX6VSa/Catpaw-Design-System?node-id=79-11180) 为准。**中文标题 22/32、18/28（字号/行高，半粗）；正文 15/26、14/22、12/20、10/18，常规或中等字重。英文及数字沿用对应尺寸，macOS 采用 SF Pro 与苹方，Windows 采用 Segoe UI 与微软雅黑；代码采用 SF Mono / Consolas。`styles.css` 用 `--type-*` 与 `--line-*` 映射常用级别。
-- **新增或调整界面时优先使用上述语义 token**，不要在不同页面重复硬编码同一颜色、字号、间距、圆角和阴影。间距用 `--space-1` 至 `--space-6`，圆角用 `--radius-*`，浮层用 `--menu-*`。确有新语义时先定义 token 并补齐浅色/暗色映射，再在组件中引用；例外值仅用于明确的光学修正或特殊产物内容。
-- **线性 UI 图标以 `icon-preview.html` 为唯一视觉基准**：按语义复用 24 × 24 轮廓与圆润笔画，嵌入 `index.html` 或由 `app.js` 动态渲染时保持一致；不要把 Keyline 辅助线带进实际界面。二维码、品牌头像、彩色文件类型图标和产物缩略图不属于这套线性图标。新增语义应先补预览页再应用到主页面。
+Contain modal dimming within the application window and clip it to the window's rounded corners. The surrounding desktop wallpaper stays visible at its original brightness. For native dialogs, use a transparent `::backdrop` and render the dimming layer inside the window while retaining native modal focus and Escape handling. The expert and expert-team detail popup follows this rule.
 
-## 视觉与交互基线
+Single-line name fields use an 8 px corner radius (`--radius-sm`) and 10 px of inline padding on each side. The Library creation dialog uses 8 px of vertical padding. See the [editable example](./catpaw-design-system.html#dialog-name-field).
 
-- **层级克制**：导航、任务、按钮和文件名采用正文层级；说明/时间更轻，页面主标题更显著。`styles.css` 以 Figma 字级、4 px 间距节奏和 `--radius-sm/md/lg/panel/window` 等 token 组织界面。明暗主题切换整页语义色，真实文件内容预览尽量保留文件自身外观。
-- **稳定的输入与阅读位置**：首页及对话输入至少预留两行，超过后再自动增高；任务行操作覆盖预留区域而不挤占状态；对话轮次刻度用于快速回看，滚到底时仍要看清最后一轮与产物。
-- **按需展开**：侧边栏、摘要、右侧工作区独立工作。窄窗口优先让右栏、再让左栏，保住中间读写空间；用户主动在窄窗口打开工具时可由工具替代主区。面板拖拽采用「先吸附边界、第二次越界再折叠/全屏」的二段手势，具体数值不要在这里另立一套，请以面板动画文档为准。
-- **原型与产品能力分开**：示例任务、AI 回复、文件路径、浏览器与终端等可能只是演示内容；新增设计时不要把视觉反馈误写成已经接通服务、磁盘或系统应用的能力。
+The content picker can open a centered `.composer-add-dialog` to browse the full resource library or marketplace. Case details and “我的模版” each use their own dialog. The [content picker](#content-picker) itself stays anchored to its button.
 
-## 查找实现的位置
+### Icon
 
-- 主结构：`index.html` 中的 `.sidebar`、`.hero`、`.conversation-page`、`.summary-popover`、`.workbench`；两个输入区均有 `.composer-add-trigger`。
-- 浮层外壳与尺寸：`styles.css` 中的 `--menu-*`、`.composer-add-menu`、`.composer-add-submenu`、`.row-menu` 和 `.row-menu-item`。
-- 输入加号面板：`app.js` 的「输入框添加信息」段，含 `renderAddMenu()`、`renderAddSubmenu()`、`placeAddMenu()` 和 `placeAddSubmenu()`。
-- 当前任务三角/三点行为：`app.js` 的 `toggleAgentTasks()` 和 `openRowMenu()` / `handleRowAct()`；详见 `DECISIONS.md` 第 10、17、34 条。
+Use the [icon preview](./icon-preview.html) as the sole visual reference for outline UI icons. Select the icon that represents the action or object. Preserve its **24 × 24** outline and rounded strokes in both static `index.html` markup and dynamic `app.js` rendering. Keep keyline guides in the preview. Add any new icon meaning there before using it on the main page.
+
+QR codes, brand avatars, colored file-type icons, and output thumbnails have their own visual treatments.
+
+### Menu
+
+An anchored menu floats above the page. Opening it preserves the page grid and task-row layout. Position it within the window and clear of the sidebar’s scroll clipping.
+
+- **Appearance.** Menus use the active theme’s text and surface colors and the shared [menu radius](#radius). Choose padding and shadow for the variant.
+- **Activation.** Expose the expanded state on the trigger. Clicking the trigger again, clicking outside, or pressing Escape dismisses the menu. A menu action must not also open the task underneath.
+- **Feedback.** Make actions keyboard-focusable, give ordinary items a hover and focus background, and return focus appropriately when a menu or submenu closes. Identify destructive actions such as “删除” with both a label and an icon. Keep motion subtle and respect the system’s reduced-motion preference.
+
+#### Content picker
+
+Also called the **large panel**. Use it to browse, search, and select content or capabilities to add to the conversation. Rows can include icons, labels, descriptions, groups, and cascading submenus.
+
+- **Size.** The main menu is about **230–232 px** wide. Submenus are about **200 or 300 px** wide depending on content. Standard rows have a **40 px** minimum height. Nested lists may be denser.
+- **Surface.** Use a thin border, `--menu-large-shadow`, and `--menu-large-padding`, with local padding adjustments where the content needs them.
+- **Placement.** Open above the composer’s plus button when possible. Submenus open to the right and flip to the left when space is tight.
+- **Implementation.** In the “输入框添加信息” section of `app.js`, `renderAddMenu()` and `renderAddSubmenu()` build `.composer-add-menu` and `.composer-add-submenu`. `placeAddMenu()` and `placeAddSubmenu()` position them.
+
+#### Compact action menu
+
+The sidebar task’s “更多” menu defines the **small panel** for a short list of commands. The sidebar, conversation header, conversation artifact cards, workspace file tree, and Library upload, create, source-filter, and column-visibility menus share its visual styles. See the [menu examples](./catpaw-design-system.html#compact-action-menu) and [shared stylesheet](./catpaw-action-menu.css).
+
+- **Surface.** Start at 144 px wide (`--menu-min-width`) with 4 px of padding on all sides (`--menu-small-padding`), a 12 px radius (`--menu-radius`), `--menu-bg`, and `--menu-shadow`. Allow width for longer labels and trailing details. The file-tree and conversation artifact menus start at 180 px.
+- **Rows.** Use a minimum height of 32 px, 8 px side padding, and an 8 px hover radius. Pair a 14 px icon with a 12/22 px regular label (400) and an 8 px gap. Keep the same weight on hover and keyboard focus. Where actions form groups, use a 0.5 px divider inset 8 px from each row edge. Place “删除” in the final group with its icon and label in `--ds-danger-6`.
+- **Placement.** The sidebar menu opens 4 px below the trigger, aligned to its right edge. In Quick Access, “全部空间” and “设置显示列” each align to their own trigger’s right edge and open 8 px below the shared toolbar row. Flip upward or adjust horizontal alignment to fit the window.
+- **Other applications.** Use this reference for Library file-row actions, workspace tab creation and file-preview actions, NoCode site-card actions, scheduled-task actions, and the PPT text toolbar’s “更多操作”. Library creation rows retain their file-type icons and right-aligned extensions.
+
+#### Workspace creation menu
+
+The plus button in the right workspace tab bar opens this menu to create file, browser, or terminal tabs. Content selected in the composer’s picker belongs to the conversation.
+
+### Tooltip
+
+Use `data-tooltip` for a short action or destination hint on hover and keyboard focus. In the headquarters Library, “管理” serves only as a tooltip trigger. Center “前往企业管理后台” horizontally beneath the button with an 8 px gap and use the same text for its accessible description. See the [tooltip example](./catpaw-design-system.html#tooltip) and [shared tooltip styles](./tooltip.css).
+
+## Layout
+
+The sidebar, summary, and right workspace operate independently. As the window narrows, reclaim space from the right first, then the left, to preserve room for reading and writing in the center. When the user explicitly opens a tool in a narrow window, it can occupy the main area.
+
+Resizing a panel uses a two-stage gesture. Snap to the boundary on the first pass. Collapse the panel or enter full screen when the user crosses the boundary again. Use the thresholds and timing in the [panel interaction guide](./PANEL_INTERACTION_ANIMATIONS.md).
+
+### Sidebar
+
+The sidebar (`.sidebar` in `index.html`) contains capabilities, tasks, and folders.
+
+- **Task row.** Show hierarchy on the left. Use the right side for a timestamp or a status such as running, new, or awaiting confirmation. Reserve space for hover actions so they can appear without displacing the status or shifting the row. A child agent shows progress within its parent task and is managed there.
+- **Folder.** Use “文件夹” for the container that a task belongs to. “项目” and “空间” have different meanings.
+- **Capabilities.** Present office, development, and design together in a flat list. Mutually exclusive scenario tabs were retired. If “智能掌柜” is available, it remains a separate product mode.
+
+### Main area
+
+The main area shows the home page (`.hero`) or the active conversation (`.conversation-page`). Both contain a [composer](#composer). Conversation turn markers help users revisit earlier turns. At the end of the scroll range, keep the latest turn and its outputs clearly visible.
+
+In “烤棠总部资料库”, “开始上传” closes the file picker and opens a collapsible upload panel in the lower-right corner of the Library content area. Use a 420 px panel with 16 px edge insets on desktop. On small screens, fit the available width and clear the theme controls. Show the completed file count in the header, transfer speed over a green progress strip, and bytes transferred and a percentage for each active file. After the files are saved, show “全部上传成功”, the task count and total size. Selecting a completed filename locates it in the headquarters file list.
+
+Library file lists expose a 14 × 14 px checkbox to the left of the file icon on row hover or keyboard focus. An unchecked checkbox has a transparent fill. The 32 px gutter to the left of the first cell participates in row and header hover, including when the pointer enters directly from outside the table. Hovering the table header exposes “选择当前列表全部资料”. Selecting any row keeps all checkboxes visible, and the header shows a mixed state for partial selection. Selection replaces the filters with “已选择 N 项”, “下载”, “移动到”, and “删除”. The count clears selection. Select-all covers the current filtered list, and changing the view or filters clears selection. Batch moves include folder descendants and save together. Batch deletion asks for confirmation and offers undo. Read-only team files disable move and delete. Download stays enabled whenever the list has a selection. Selected folders include their non-deleted descendant files, and duplicate files are downloaded once. Empty folders and unavailable demo originals show feedback when activated.
+
+“移动到” uses a centered folder-browser dialog, up to 560 × 520 px, with a title, close control, clickable breadcrumbs, and scrollable folder rows. Start in the first selected file's current directory. “全部空间” returns to the available writable spaces. Selecting a folder opens it, and the footer stays visible with “取消” and “移动到此处”. Disable confirmation at the shared current location or the space overview. Exclude selected folders and their descendants from destination navigation.
+
+“快速访问”, “我的产物”, and “个人空间” share a filename column width of `clamp(220px, 30cqi, 400px)`, measured against the Library content pane. Their visible metadata columns divide the remaining table width equally after reserving the filename and action columns. Keep the action column at 44 px, or 92 px for cloud outputs. Use an 740 px minimum table width with horizontal scrolling in narrow panes so hiding columns or switching views preserves the shared filename width.
+
+### Conversation area
+
+At the end of a completed conversation, leave at least 48 CSS px between the bottom of the final reply’s action row (including points and timestamp) and the top border of the composer. Preserve this clearance when the thread scrolls and on narrow screens. See the [conversation area entry](./catpaw-design-system.html#conversation-area).
+
+Show the team recruitment disclosure immediately after the opening plan, before the first lookup. Use the team’s avatar with a 4 px corner radius. Expanding it keeps the header at its current viewport position and reveals the participating members in one horizontal row with a 4 px top margin. Allow the row to scroll horizontally when space is limited. Each finished member opens its execution details. While recruited experts work, show the subagent progress control above the composer with the active experts’ portraits and count. Expanding it shows each expert’s task and progress with 8 px horizontal list padding. Use weight 500 for expert and subagent names in their progress lists. Selecting an expert opens their execution details. On completion, remove the progress indicator and retain the results and points. After the feedback buttons, show the timestamp, a vertical divider, the outlined points icon (Figma 995:699) followed by the two-decimal amount, and the model used. Keep the points unit and breakdown action in the button’s accessible name. Display “Auto” as the demo model. All three text items use the 14 px body token at all widths. In points lists, use muted “专家”, “子智能体”, and “对话” section headings for the participants present at each level. Show the main conversation’s own charge as “主对话”. Follow Figma node 6614:16529 for the points popover. Use a 200 px panel capped to the viewport minus 16 px. Use 14 px regular-weight item rows and amounts, 12 px regular-weight section headings at every level, a regular-weight total label, and a medium-weight total amount. Use 8 px vertical and 4 px horizontal padding, 28 px rows, and 12 px gaps between top-level groups. Place a 0.5 px divider between adjacent top-level groups, spanning the full inner width of the popover and positioned 4 px below the preceding group and 8 px above the next group, measured to the top of the divider. Use the same full-width divider above the total. Display top-level participant amounts in the secondary text color (#737373). Keep indented guide lines inset 4 px from both the top and bottom of their child container, and muted child amounts. Align the total label with the left edge of the item labels and its amount with the right edge of the item amounts. Give the total row no top padding. Branches start collapsed. Expanding or collapsing a branch animates its height and rotates the chevron beside its name over 180 ms. Reduced motion switches states immediately. A parent subtotal includes its own charge and all descendants. Keep experts delegated by the team inside the team branch and show each participant once. Match the reference content exactly for the initial team round. The team subtotal is 9.88, with “选址规划专家” 2.96, “竞争格局专家” 3.46 including “竞品数据核对” 0.70, “客群研究专家” 1.55, and “开店选址评估” 1.91 in that order. Top-level subagents are “图表核对” 0.50 and “网站设计” 10.45. “主对话” is 1.87 and the total is 22.70.
+
+Use the same 8 px vertical gap between adjacent execution paragraphs and tool rows, including two consecutive tool calls. Once execution finishes, group the opening plan, interim narration, expert and subagent activity, and tool records under one initially collapsed “已处理” disclosure. Keep the final answer, artifacts, and feedback row below it.
+
+All artifact cards use a 0 px row gap between the filename and its metadata. Apply this to single, grouped, and versioned cards, the component catalog, and embedded artifact examples at all viewport widths.
+
+The “招募专家/专家团” card offers two teams, “商圈选址专家团” and “市场调研专家团”, followed by the individual “经营分析专家”. Selecting any option starts the round immediately. Show the selected name and portrait in the conversation and recruitment record, and use the same name in the points breakdown. Use a single-cat portrait for the individual expert. Set each option name to weight 500 and leave 4 px before its subtitle. Start the subtitle with “匹配度” and the sample percentage, followed by a vertical divider and the description.
+
+Place the close icon at the right end of the recruitment card header. Right-align the 20-second countdown and “跳过” button together in the footer. Use the shared extra-small ghost icon button for close and the standard 32 px `.ds-button` for “跳过”. Closing, skipping, or letting the countdown expire continues with the current configuration. Return keyboard focus to the conversation input after a manual dismissal.
+
+The floating prototype controls have a “交互演示” header and a right-aligned minimize icon. Collapse to the theme switch's width, 44 px on desktop and 78 px in the compact horizontal layout. The remaining icon expands the panel. Preserve the current playback and pause state while toggling the panel. Support keyboard activation and expose the expanded state with `aria-expanded`.
+
+The expert-team demo controls include “暂停演示” and “继续演示”. Pausing freezes the recruitment countdown, text and tool animations, and automatic phase transitions. Resuming continues the remaining countdown and the current text position. While paused, disable the previous/next step buttons and text replay. Selecting a team, closing the card, or skipping recruitment starts the next phase. Disable pause once the reply has completed.
+
+Present the turn in reading order. Place a tool call immediately after the assistant text that explains it, and put its finding before the next action. Use expandable rows for file and analysis tools, delegated subagent tasks, and experts or team members. Animate active work in place and support reduced motion. A confirmation about a proposed operation stays in the reply with its scope and choices. A question that needs user input occupies the composer until the user submits or skips it. Preserve the decision in the result. The conversation area entry demonstrates these stages with tabs and a replayable tool sequence.
+
+The “需求问答” and “对话问答卡” examples include expert-team selection and the exception conversation “异常：准备下周上线的双人套餐”. The latter uses the demo’s four-step questionnaire: a required goal with preset or custom answers, optional dish requirements, an optional validated price range, and an editable review before confirmation. Closing and reopening the card preserves the draft.
+
+In the design system’s “研发模式”, label the vertical edge-to-edge gap between adjacent paragraphs and tool calls in CSS pixels. Measure the rendered blocks as the conversation streams, wraps or expands.
+
+In the Sanlitun example, reveal Chinese characters and English words from left to right, continuing at the next natural line break for the current text width. Keep inline emphasis, links and emoji intact. Show the associated tool after the last character or word settles and update its running label in place when the result arrives. The demo and the conversation specimen use only “逐字上浮”. Display its name as a fixed status label. Remove the fade option and animation selector. The expert-team demo opens with the request already sent and the sidebar showing the standard “待确认” badge until the recommendation is accepted or skipped. The four steps are team selection, execution, a streaming summary, and the finished reply with reports and points. Reduced motion presents the text immediately and preserves tool state changes.
+
+### Summary
+
+The summary (“摘要”, `.summary-popover`) gathers the current task’s outputs and recently opened items for a quick check of the results. The [workspace](#workspace) provides the full file tree and tools.
+
+### Workspace
+
+The right workspace (“工具”, `.workbench`) provides the full file tree, preview and editing, browser, and terminal on demand. Users can drag the file workspace to resize it or view a file full screen.
+
+PPT annotation editing follows the first NoCode work's preview flow. The header uses the shared “批注” button and pointer icon. While annotation mode is active, clicking slide text opens inline editing and the compact comment bar; clicking another slide element opens the same bar with its supported properties. Dragging selects a screenshot region with circle, rectangle, line, arrow, and pen tools and a color palette. Text and property edits update the slide, thumbnail, and undo history in the current session. Show only properties supported by the selected slide element. Comments and drawings remain in the owning conversation's numbered annotation draft until sent. The draft details support locating, editing, and deleting annotations; reopening a region preserves its drawing and selected color. Markers belong to the original slide identity and appear only on that slide.
+
+## Design token
+
+Use shared tokens from `styles.css` across pages. When a new semantic role is needed, define its light and dark theme mappings before using it in a component. Reserve one-off values for intentional optical corrections or special content within an output.
+
+### Color
+
+Use semantic colors directly for new UI. The `--ds-background-*`, `--ds-fill-*`, `--ds-text-*`, `--ds-border-*`, and `--ds-primary-*` families map to the corresponding Figma roles in both themes. Legacy aliases such as `--gray-*`, `--text-*`, and `--brand-green` already use these tokens. Reserve custom colors for exceptional states and output content. When changing themes, preserve a file’s original appearance in its preview wherever possible. See the Figma [semantic colors](https://www.figma.com/design/wojWSXcThx3qAUL2NX6VSa/Catpaw-Design-System?node-id=79-11345) and [palette](https://www.figma.com/design/wojWSXcThx3qAUL2NX6VSa/Catpaw-Design-System?node-id=81-11369).
+
+### Typography
+
+| Role | Font size / line height (px) | Weight |
+| --- | --- | --- |
+| Heading | 22/32 or 18/28 | Medium (500) |
+| Body | 15/26, 14/22, 12/20, or 10/18 | Regular (400) |
+
+Use 400 for regular interface text and 500 for emphasis, including headings, selected tabs, and expert names. Cap interface text at 500 across themes and viewport sizes. Use the same sizes for Chinese, English, and numerals. Use body-level type for navigation, tasks, buttons, and filenames. Give descriptions and timestamps less emphasis and the page title more. Use SF Pro and PingFang on macOS, Segoe UI and Microsoft YaHei on Windows, and SF Mono or Consolas for code. Shared sizes and line heights map to `--type-*` and `--line-*`. See the [Figma type scale](https://www.figma.com/design/wojWSXcThx3qAUL2NX6VSa/Catpaw-Design-System?node-id=79-11180).
+
+### Spacing
+
+Use a **4 px** spacing rhythm and the `--space-1` through `--space-6` scale. Floating menus use the corresponding `--menu-*` padding token for each variant.
+
+Full desktop page headers use a 52 px top inset (`--page-toolbar-inset`) and share a 48 px horizontal gutter (`--page-content-inset`) with their content. Apply these tokens to the Library, Scheduled Tasks, NoCode, and capability marketplace. Keep each page's compact-screen overrides for narrower windows, and align its header and content gutters at every breakpoint.
+
+The capability marketplace uses a 44 px top inset and 40 px horizontal gutters on desktop through its local catalog tokens. Its toolbar and scroll content share those gutters. At viewport widths of 1050 px and below, use the existing 24 px top inset and 20 px gutters. At 760 px and below, use 20 px top and 16 px gutters. The NoCode page title uses the 18 px title token.
+
+### Radius
+
+Choose from `--radius-*` by role, including `--radius-sm`, `--radius-md`, `--radius-lg`, `--radius-panel`, and `--radius-window`. Floating menus use `--menu-radius`, mapped to `--radius-md` at **12 px**.
+
+### Shadow
+
+Use `--menu-large-shadow` for the content picker and `--menu-shadow` for the compact action menu. Both follow the active theme.

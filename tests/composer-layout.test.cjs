@@ -13,7 +13,9 @@ function setup() {
     style:{setProperty:(_, value) => { indent = value; }},
   }};
   const context = {conversationPrompt:input};
-  vm.runInNewContext(source.slice(source.indexOf('  function syncComposerTags(input)'), source.indexOf('  function renderSkillTags(input)')), context);
+  const start = source.indexOf('  function syncComposerTags(input)');
+  const end = source.indexOf('\n  }', start) + '\n  }'.length;
+  vm.runInNewContext(source.slice(start, end), context);
   return {input, tags, measure() { context.syncComposerTags(input); return {wrapped, indent}; }};
 }
 

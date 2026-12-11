@@ -6,7 +6,7 @@
 }
 .wvc-widget h3 {
   margin: 0 0 var(--widget-space-3);
-  font: 600 var(--widget-title-lg-size)/var(--widget-title-lg-line) var(--font-sans);
+  font: var(--weight-emphasis, 500) var(--widget-title-lg-size)/var(--widget-title-lg-line) var(--font-sans);
 }
 .wvc-widget b { font-variant-numeric: tabular-nums; }
 .wvc-widget .wvc-secondary, .wvc-constraints, .wvc-scale, .wvc-actions > span {
@@ -32,7 +32,7 @@
 .wvc-supplier-detail dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 10px 0 0; }
 .wvc-supplier-detail dt { color: var(--widget-text-secondary); font-size: var(--widget-text-sm-size); }
 .wvc-supplier-detail dd { margin: 0; }
-.wvc-supplier-detail dd:first-of-type { font-weight: 600; }
+.wvc-supplier-detail dd:first-of-type { font-weight: var(--weight-emphasis, 500); }
 .wvc-actions {
   display: flex;
   flex-wrap: wrap;
@@ -285,7 +285,7 @@
 }
 .wvc-deck-panel .conversation-artifact-icon { width: 40px; height: 40px; flex: none; display: grid; place-items: center; }
 .wvc-deck-panel .conversation-artifact-icon img { width: 32px; height: 32px; }
-.wvc-deck-panel .conversation-artifact-info { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.wvc-deck-panel .conversation-artifact-info { min-width: 0; display: flex; flex-direction: column; gap: 0; }
 .wvc-deck-panel .conversation-artifact-info strong { font-size: 14px; }
 .wvc-deck-panel .conversation-artifact-info small { font-size: 12px; color: var(--text-4); }
 

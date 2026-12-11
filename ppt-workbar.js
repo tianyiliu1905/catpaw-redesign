@@ -54,7 +54,7 @@
       const size=e.size||24,align=e.align||'left',lineHeight=e.lineHeight||1.25;
       const lines=fitLines(e.text,w,size).slice(0,Math.max(1,Math.floor(h/(size*lineHeight))));
       const decoration=[e.underline?'underline':'',e.strike?'line-through':''].filter(Boolean).join(' ')||'none';
-      return `${e.highlight?`<rect x="${x}" y="${y}" width="${w}" height="${Math.min(h,lines.length*size*lineHeight)}" rx="3" fill="${e.highlight}"/>`:''}<text font-family="${esc(e.fontFamily||'PingFang SC, Microsoft YaHei, sans-serif')}" font-size="${size}" font-weight="${e.bold?'600':'400'}" font-style="${e.italic?'italic':'normal'}" text-decoration="${decoration}" fill="${e.color||'#183f42'}" text-anchor="${align==='center'?'middle':align==='right'?'end':'start'}">${lines.map((line,i)=>`<tspan x="${x+(align==='center'?w/2:align==='right'?w:0)}" y="${y+size+(i*size*lineHeight)}">${i===0&&e.list==='bullet'?'• ':i===0&&e.list==='number'?'1. ':''}${esc(line)}</tspan>`).join('')}</text>`;
+      return `${e.highlight?`<rect x="${x}" y="${y}" width="${w}" height="${Math.min(h,lines.length*size*lineHeight)}" rx="3" fill="${e.highlight}"/>`:''}<text font-family="${esc(e.fontFamily||'PingFang SC, Microsoft YaHei, sans-serif')}" font-size="${size}" font-weight="${e.fontWeight||(e.bold?'600':'400')}" font-style="${e.italic?'italic':'normal'}" text-decoration="${decoration}" fill="${e.color||'#183f42'}" text-anchor="${align==='center'?'middle':align==='right'?'end':'start'}">${lines.map((line,i)=>`<tspan x="${x+(align==='center'?w/2:align==='right'?w:0)}" y="${y+size+(i*size*lineHeight)}">${i===0&&e.list==='bullet'?'• ':i===0&&e.list==='number'?'1. ':''}${esc(line)}</tspan>`).join('')}</text>`;
     }
     if(e.type==='table'){
       const rows=e.rows,cols=Math.max(...rows.map(r=>r.length)),ch=h/rows.length,cw=w/cols;
@@ -65,7 +65,7 @@
       return e.rows.map((row,i)=>{const bh=(h-38)*Number(row[1])/max;return `<rect x="${x+i*cw+12}" y="${y+h-28-bh}" width="${cw-24}" height="${bh}" rx="4" fill="#4bcc7a"/><text x="${x+(i+.5)*cw}" y="${y+h-5}" text-anchor="middle" font-size="16" fill="#183f42">${esc(row[0])}</text><text x="${x+(i+.5)*cw}" y="${y+h-36-bh}" text-anchor="middle" font-size="16" fill="#183f42">${row[1]}</text>`;}).join('');
     }return '';
   }
-  function svg(item,index=item.referenceSlide||0){const deck=model(item),p=deck[index];return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540"><rect width="960" height="540" fill="${p.background}"/><g font-family="PingFang SC, Microsoft YaHei, sans-serif">${p.elements.map(elementSvg).join('')}<text x="56" y="518" font-size="12" fill="#789087">CATPAW · 季度复盘 / 示例数据</text></g></svg>`;}
+  function svg(item,index=item.referenceSlide||0,omitId){const deck=model(item),p=deck[index];return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540"><rect width="960" height="540" fill="${p.background}"/><g font-family="PingFang SC, Microsoft YaHei, sans-serif">${p.elements.filter(e=>e.id!==omitId).map(e=>`<g opacity="${e.opacity??1}">${elementSvg(e)}</g>`).join('')}<text x="56" y="518" font-size="12" fill="#789087">CATPAW · 季度复盘 / 示例数据</text></g></svg>`;}
   const image=(item,index)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(item,index));
   const text=(item,index=item.referenceSlide||0)=>model(item)[index].elements.map(e=>e.text||e.rows?.map(r=>r.join(' / ')).join('；')||'').filter(Boolean).join('；');
   const button=(action,label,disabled=false,title=label)=>`<button type="button" data-ppt-action="${action}" ${disabled?'disabled':''} title="${title}" aria-label="${title}">${label}</button>`;
@@ -302,7 +302,7 @@
         if(name==='insert-icon'){const el={id:uid(),type:'text',x:200,y:160,w:100,h:112,text:'✦',size:80,color:'#246f58',align:'center'};elements.push(el);item.pptSelection=el.id;return;}
         if(name==='insert-text'||name==='insert-shape'){const type=name.slice(7),el={id:uid(),type,x:160,y:160,w:320,h:100,text:type==='text'?'双击修改文字':undefined,size:26,color:type==='text'?'#183f42':'#b7e4c6'};elements.push(el);item.pptSelection=el.id;return;}
         if(!e)return;
-        if(name==='bold')e.bold=!e.bold;if(name==='italic')e.italic=!e.italic;
+        if(name==='bold'){e.bold=!e.bold;e.fontWeight=e.bold?'600':'400';}if(name==='italic')e.italic=!e.italic;
         if(name==='underline')e.underline=!e.underline;if(name==='strike')e.strike=!e.strike;
         if(name==='delete-element'){elements.splice(elements.indexOf(e),1);item.pptSelection=null;}
         if(name==='copy-element'){const el={...copy(e),id:uid(),x:Math.min(960-e.w,e.x+16),y:Math.min(540-e.h,e.y+16)};elements.push(el);item.pptSelection=el.id;}
@@ -329,6 +329,7 @@
               if(kind==='preset'){
                 const preset={title:{size:38,bold:true},body:{size:24,bold:false},note:{size:18,bold:false}}[value];
                 Object.assign(selectedText,preset);
+                selectedText.fontWeight=preset.bold?'600':'400';
               }
               if(kind==='font')selectedText.fontFamily=value;
               if(kind==='size')selectedText.size=Number(value);

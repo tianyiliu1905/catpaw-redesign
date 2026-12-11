@@ -14,7 +14,7 @@
 .conversation-queue-actions button{color:var(--text-3)}
 :root[data-theme="dark"] .conversation-queue-handle img,:root[data-theme="dark"] .conversation-queue-actions img{filter:invert(.8)}
 .conversation-queue-group :is(button,input):focus-visible{outline:2px solid var(--brand-green);outline-offset:2px}
-.queue-demo-status{display:flex;align-items:center;gap:10px;margin-bottom:20px;padding-bottom:var(--space-3);border-bottom:1px solid var(--gray-4);color:var(--text-3)}
+.queue-demo-status{display:flex;align-items:center;gap:10px;margin-top:var(--space-3);padding-top:var(--space-3);border-top:1px solid var(--gray-4);color:var(--text-3)}
 .queue-demo-output,.conversation-stage-demo{--paused-reply-animation:pausedReplyBreath 5s ease-in-out infinite}
 .conversation-send.is-pause,:root[data-theme="dark"] .conversation-send.is-pause{background:var(--ds-fill-10);color:var(--on-solid)}
 .conversation-send.is-pause:hover{background:var(--ds-fill-8)}

@@ -111,10 +111,10 @@
   --widget-series-3: #30A55D;
   --widget-title-lg-size: 22px;
   --widget-title-lg-line: 32px;
-  --widget-title-lg-weight: 600;
+  --widget-title-lg-weight: var(--weight-emphasis, 500);
   --widget-title-md-size: 18px;
   --widget-title-md-line: 28px;
-  --widget-title-md-weight: 600;
+  --widget-title-md-weight: var(--weight-emphasis, 500);
   --widget-body-size: 14px;
   --widget-body-line: 22px;
   --widget-body-weight: 400;

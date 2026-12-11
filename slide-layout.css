@@ -1,8 +1,9 @@
 /* Shared editorial hierarchy; existing slide content and demos stay intact. */
-.slide{--layout-gap:24px;--layout-body:15px;--layout-note:12px}
+.slide{--layout-gap:24px;--layout-body:15px;--layout-note:12px;--slide-demo-backdrop:#f2f2f2}
 .slide h1,.slide h2,.slide h3{text-wrap:balance}
 .slide p{overflow-wrap:break-word;text-wrap:pretty}
-.slide h2,.slide h3,.slide strong{font-weight:550}
+.slide :is(h1,h2,h3,.story-kicker,.phase-state){font-weight:400}
+.slide strong{font-weight:550}
 .slide .label{font-weight:400;letter-spacing:.04em}
 .slide .action-detail h3{line-height:1.5;margin-top:10px}
 .slide .action-detail p{line-height:1.7}

@@ -19,20 +19,28 @@
 
   /* 应用脚本清单：与原 index.html 静态脚本完全一致（顺序敏感）。 */
   var APP_SCRIPTS = [
-    './ppt-workbar.js',
-    './artifact-editing-demo.js?v=20261126-artifact-file-size',
+    './ppt-workbar.js?v=20261210-ppt-annotation-editing',
+    './annotation-properties.js?v=20261210-ppt-annotation-editing',
+    './annotation-markers.js?v=20261207-marker-hover',
+    './artifact-editing-demo.js?v=20261210-ppt-annotation-editing',
     './strategy-scenes.js?v=20261113-slide-layout',
+    './expert-team-catalog.js',
+    './expert-team-demo.js?v=20261211-match-tag-right',
     './supplier-conversation-demo.js?v=ds003',
     './conversation-queue-demo.js',
     './browser-control-demo.js?v=20261125-browser-only',
     './recovery-conversation-demo.js?v=20261113-slide-layout',
-    './clarification-demo.js?v=20261110-question-icon',
-    './capability-market.js?v=20261130-sidebar-navigation',
-    './nocode-page.js?v=20261130-sidebar-navigation',
-    './library-page.js?v=20261130-sidebar-navigation',
+    './clarification-demo.js?v=20261209-question-card',
+    './capability-market.js?v=20261210-all-types',
+    './nocode-page.js?v=20261207-annotation-demo',
+    './nocode-editor.js?v=20261207-site-menu',
+    './nocode-composer.js?v=20261207-fullscreen-add',
+    './library-upload-demo.js',
+    './library-page.js?v=20261208-sidebar-history-search',
     './widget-value-cases.js?v=20261110-current',
-    './app.js?v=20261130-sidebar-navigation',
-    './credits-demo.js',
+    './sidebar-conversation-search.js?v=20261208-grouped-search',
+    './app.js?v=20261210-ppt-annotation-editing',
+    './credits-demo.js?v=20261209-team-flow',
   ];
 
   /* 参与云同步的 localStorage 数据源。idOf 生成云端 item_id（market 条目无自带 id，用 kind|name）。 */
@@ -292,7 +300,7 @@
       '#catpawCloudMenu button{display:block;width:100%;text-align:left;padding:7px 12px;border:0;background:none;',
       'border-radius:8px;cursor:pointer;color:#333;font:inherit}',
       '#catpawCloudMenu button:hover{background:rgba(0,0,0,.06)}',
-      '#catpawCloudMenu .cloud-user{padding:6px 12px 2px;font-weight:600;border-bottom:1px solid rgba(0,0,0,.08);margin-bottom:4px}',
+      '#catpawCloudMenu .cloud-user{padding:6px 12px 2px;font-weight:var(--weight-emphasis, 500);border-bottom:1px solid rgba(0,0,0,.08);margin-bottom:4px}',
     ].join('');
     document.head.appendChild(style);
   }

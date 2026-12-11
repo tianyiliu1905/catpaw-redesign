@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="./assets/widget-design-system.css?v=ds026">
   <link rel="stylesheet" href="./widget-value-cases.css">
   <style>
-    :root{color-scheme:light;--black:#111;--gray:#575757;--muted:#777;--line:#d8d8d8;--paper:#fafafa;--surround:#fafafa;--action-title-size:18px;--detail-label-size:10.8px;--detail-body-size:14.4px;--detail-copy-width:320px;--detail-demo-width:884px}
+    :root{color-scheme:light;--black:#111;--gray:#575757;--muted:#777;--line:#d8d8d8;--paper:#fff;--surround:var(--paper);--action-title-size:18px;--detail-label-size:10.8px;--detail-body-size:14.4px;--detail-copy-width:320px;--detail-demo-width:884px}
     *{box-sizing:border-box}
     html,body{margin:0;min-height:100%;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;color:var(--black)}
     body{background:var(--surround)}
@@ -16,7 +16,7 @@
     .shell{min-height:100dvh;display:grid;grid-template-rows:1fr auto;gap:12px;padding:24px}
     .stage{position:relative;align-self:center;justify-self:center;width:min(1440px,calc(100vw - 48px),calc((100dvh - 112px)*16/9));aspect-ratio:16/9;background:var(--paper);box-shadow:0 12px 38px #00000012;overflow:hidden}
     .canvas{position:absolute;left:0;top:0;width:1280px;height:720px;transform:scale(var(--scale,1));transform-origin:top left}
-    .slide{position:absolute;inset:0;display:none;padding:0 48px 40px;background:var(--paper)}
+    .slide{--story-copy-size:13.5px;--annotation-ink:#32f477;position:absolute;inset:0;display:none;padding:0 48px 40px;background:var(--paper)}
     .slide.active{display:flex;flex-direction:column}
     .slide.preparing{visibility:hidden}
     .topline{position:relative;display:flex;flex:none;line-height:16px;align-items:center;justify-content:space-between;padding-bottom:13px;font-size:11.7px;font-weight:600;letter-spacing:.025em}
@@ -35,11 +35,10 @@
     .deck-points a[aria-current="step"]{font-weight:650}
     .topline .right{color:var(--gray);font-weight:400;font-variant-numeric:tabular-nums}
     .mainline{margin-top:24px;display:flex;align-items:baseline;flex-wrap:wrap;column-gap:12px;row-gap:6px;color:var(--gray);font-size:12.6px;line-height:1.6;flex-shrink:0}
-    .mainline .number{flex:0 0 24px;font-weight:700;color:var(--black)}
-    .mainline>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+    .mainline>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
     .mainline .status{margin-left:auto;font-size:10.8px;color:var(--gray)}
     h1,h2,h3,p{margin:0}
-    h1{margin-top:22px;max-width:1128px;font-size:36px;font-weight:680;line-height:1.22;letter-spacing:-.045em}
+    h1{margin-top:22px;max-width:1128px;font-size:36px;line-height:1.22}
     .body{display:grid;grid-template-columns:36% minmax(0,1fr);gap:52px;flex:1;min-height:0;margin-top:43px}
     .action-slide .mainline,.action-slide h1{max-width:var(--detail-copy-width)}
     .action-slide .mainline .status{margin-left:0;flex-basis:100%;white-space:nowrap}
@@ -55,12 +54,12 @@
     .action{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;padding:13px 0;border-bottom:0.5px solid var(--line)}
     .action:last-child{border-bottom:0}
     .action-no{font-size:10.8px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:3px}
-    .action h3{font-size:13.5px;line-height:1.44;font-weight:600}
+    .action h3{font-size:13.5px;line-height:1.44}
     .action-detail{min-width:0}
     .user-concern{display:block;margin-bottom:18px;padding-bottom:15px}
     .user-concern .label{display:block}
     .user-concern p{margin-top:14px;color:var(--gray);font-size:var(--action-title-size);line-height:1.5;font-weight:650}
-    .action-detail h3{margin-top:14px;font-size:var(--action-title-size);line-height:1.5;font-weight:650}
+    .action-detail h3{margin-top:14px;font-size:var(--action-title-size);line-height:1.5}
     .action-detail p{margin-top:12px;font-size:var(--detail-body-size);line-height:1.75;color:var(--gray)}
     .feedback-component-table{width:100%;border-collapse:collapse;margin-top:12px;font-size:var(--detail-body-size);line-height:1.5;color:var(--gray)}
     .feedback-component-table th,.feedback-component-table td{text-align:left;padding:8px 0;border-bottom:0.5px solid var(--line);vertical-align:top}
@@ -70,7 +69,7 @@
     .design-slot.has-demo{border:0}
     #slide-3\.1-analysis .design-slot{border:0;box-shadow:none}
     .design-slot-body{display:grid;place-items:center;flex:1;min-height:0;color:#aaa;font-size:14.4px}
-    .demo-slot-body{display:block;overflow:hidden;background:#6c9476 url('./assets/demo-wallpaper-emerald-valley.jpg') center / cover no-repeat}
+    .demo-slot-body{display:block;overflow:hidden;background:var(--slide-demo-backdrop)}
     .demo-viewport{position:relative;width:100%;height:100%;overflow:hidden}
     .demo-viewport iframe{position:absolute;width:1200px;height:800px;border:0;transform-origin:top left;pointer-events:none;visibility:hidden}
     .demo-viewport iframe.is-ready{visibility:visible}
@@ -91,38 +90,47 @@
 .process-research-slide .mainline,.process-research-slide h1{max-width:var(--detail-copy-width)}
 .process-research-slide .phase-demo-context{top:230px;left:48px;right:auto;width:var(--detail-copy-width)}
 .process-research-slide .phase-demo-context .user-concern{margin-bottom:22px}
-.process-research-slide .process-pair{top:96px;right:0px;bottom:84px;left:auto;width:var(--detail-demo-width);grid-template-columns:minmax(0,3fr) minmax(0,5fr);gap:20px}
-.process-research-slide .process-pair-panel figcaption{min-height:34px;flex-wrap:wrap;align-content:flex-start;align-items:baseline;justify-content:center;text-align:center;gap:8px}
+.process-research-slide .process-pair{top:96px;right:0px;bottom:84px;left:auto;width:var(--detail-demo-width);grid-template-columns:minmax(0,15fr) minmax(0,8fr);gap:20px}
 .process-research-slide .process-pair{grid-template-rows:auto minmax(0,1fr)}
 .process-research-slide .process-pair-panel{grid-row:2;margin:12px}
 .process-research-slide .process-pair-panel:first-of-type{grid-column:1;margin-right:0}
 .process-research-slide .process-pair-panel:last-of-type{grid-column:2;margin-left:0}
 .process-pair>.process-header{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;text-align:center}
     .process-header .process-tabs{flex:none;margin:0}
-.process-research-slide .process-pair-panel .demo-viewport{border:0;border-radius:0;background:transparent}
-[data-process-plan]{padding:6px 0;border-bottom:0.5px solid var(--line);font-size:11.7px;line-height:1.7}
-[data-process-plan][hidden]{display:none}
+.process-research-slide .process-pair-panel .demo-viewport{border:1px solid var(--line);border-radius:0;background:var(--slide-demo-backdrop);overflow:clip}
 
-    .process-pair-panel figcaption{display:flex;align-items:baseline;gap:12px;min-height:34px;font-size:14.4px;font-weight:650}
-    .process-pair-panel figcaption span{color:var(--muted);font-size:10.8px;font-weight:400}
     .process-pair-panel .demo-viewport{flex:1;min-height:0;border:0.5px solid var(--line);border-radius:10px;background:#fff}
-    .process-pair-panel iframe{width:660px;height:500px}
+    .process-pair-panel iframe[data-process-sync]{pointer-events:auto}
     .process-schematic{--process-intent-height:48px;--process-plan-height:110px;--process-block-gap:6px;--process-plan-compact-height:48px;position:relative;overflow:hidden;display:flex;flex:1;flex-direction:column;min-height:0;padding:16px 0 0}
-    .process-tabs{display:inline-flex;align-items:center;gap:4px;border-bottom:0.5px solid var(--line)}
-    .process-tabs button{margin-bottom:-1px;padding:5px 8px;border:0;border-bottom:0.5px solid transparent;background:transparent;color:var(--muted);font-size:14.4px;line-height:1.5;cursor:pointer}
-    .process-tabs button[aria-selected="true"]{border-color:var(--black);color:var(--black);font-weight:650}
-.process-map-status{display:block;position:relative;background:transparent;text-align:left;cursor:pointer;width:min(100%,440px);min-height:22px;margin:0 auto 8px;padding:7px 32px 7px 10px;border:0;border-bottom:0.5px solid #f2f2f2;border-radius:0;color:var(--muted);font-size:12.6px;line-height:1.5}
-    .process-map-status::after{content:"";position:absolute;right:13px;top:12px;width:7px;height:7px;border-right:0.5px solid currentColor;border-bottom:0.5px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
-    .process-map-status[aria-expanded="true"]::after{transform:rotate(45deg)}
-    .process-map-history{position:absolute;top:57px;left:50%;z-index:5;width:min(100%,440px);max-height:220px;overflow:auto;padding:7px 10px;border:0.5px solid var(--line);background:#fff;transform:translateX(-50%);box-shadow:0 5px 15px #0000000d}
+    @media (min-width:641px){.process-schematic{margin-block-start:20px}}
+    .process-tabs{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:#efefed}
+    .process-tabs button{min-width:70px;padding:6px 12px;border:0;border-radius:inherit;background:transparent;color:var(--gray);font:inherit;font-size:14px;line-height:20px;white-space:nowrap;cursor:pointer}
+    .process-tabs button:hover{color:var(--black)}
+    .process-tabs button[aria-selected="true"]{background:var(--paper);color:var(--black);font-weight:600;box-shadow:0 1px 3px #0002}
+    .process-tabs button:focus-visible{outline:2px solid var(--black);outline-offset:1px}
+    .process-map-footer{position:relative;display:flex;align-items:center;flex:none;width:min(100%,440px);margin:var(--process-block-gap) auto 0;border-radius:8px;background:var(--ds-primary-2,#a8f1bb);color:var(--black);font-size:12.6px;line-height:1.5}
+    .process-map-status,.process-map-tasks summary{display:flex;align-items:center;gap:6px;margin:0;padding:7px 8px;border:0;background:transparent;color:inherit;font:inherit;white-space:nowrap;cursor:pointer}
+    .process-map-status:disabled{cursor:default}
+    .process-map-status::after,.process-map-tasks summary::after{content:"";width:5px;height:5px;border-top:1px solid currentColor;border-right:1px solid currentColor;transform:rotate(45deg)}
+    .process-map-status:disabled::after{visibility:hidden}
+    .process-map-status[aria-expanded="true"]::after,.process-map-tasks[open] summary::after{transform:rotate(-45deg)}
+    .process-map-tasks summary{list-style:none}
+    .process-map-tasks summary::-webkit-details-marker{display:none}
+    .process-map-tasks summary::before{content:"";width:1px;height:14px;margin-right:6px;background:var(--ds-primary-6,#2c8f52)}
+    .process-map-tasks summary span{font-variant-numeric:tabular-nums}
+    .process-schematic[data-phase="before"][data-initial-step="intent"] .process-map-tasks{visibility:hidden}
+    .process-map-history,.process-map-task-list{position:absolute;bottom:calc(100% + 4px);left:0;z-index:5;width:100%;max-height:220px;overflow:auto;padding:7px 10px;border:0.5px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 5px 15px #0000000d}
+    .process-map-task-list{margin:0;padding-inline-start:32px}
+    .process-schematic:has(.is-current .process-map-tools.is-idle) :is(.process-map-history,.process-map-task-list){top:calc(100% + 4px);bottom:auto}
+    .process-map-task-list li{padding:5px 0}
     .process-map-history[hidden]{display:none}
     .process-map-history ol{margin:0;padding:0;list-style:none}
     .process-map-history li{padding:6px 0;color:var(--gray);font-size:11.7px;line-height:1.5}
     .process-map-history li::before{content:"✓";margin-right:10px;color:var(--muted)}
-    .process-map-tools.is-idle{visibility:hidden}
+    .process-map-tools.is-idle{display:none}
     .process-tool-transfer{position:absolute!important;z-index:6;flex-direction:column;gap:5px;min-height:0;pointer-events:none;transform-origin:top left}
     .process-tool-transfer small{font-size:9.9px;font-weight:400}
-    .process-map-columns{position:relative;flex:1;min-height:0}
+    .process-map-columns{position:relative;flex:none}
     .process-map-column{width:min(100%,440px);margin:0 auto}
     .process-map-column[hidden],.process-map-column:not(.is-current){display:none}
     .process-map-body{display:flex;flex-direction:column;gap:var(--process-block-gap);padding-top:12px}
@@ -131,7 +139,7 @@
     .process-map-intent{min-height:var(--process-intent-height)}
     .process-map-plan{min-height:var(--process-plan-height)}
 .process-map-history,.process-map-block{border-radius:12px}
-    .process-schematic[data-phase="before"][data-initial-step="intent"] .process-map-plan{visibility:hidden}
+    .process-schematic[data-phase="before"][data-initial-step="intent"] .process-map-plan{display:none}
     .process-schematic[data-phase="before"][data-initial-step="planning"] .process-map-plan{animation:processMapResult .45s ease-out both}
     .process-map-plan-compact{min-height:var(--process-plan-compact-height);background:#f3f3f3;color:var(--muted)}
     .process-map-tools{min-height:126px;flex-direction:column;gap:5px}
@@ -165,7 +173,7 @@
     .layout-demo-status{margin-left:10px;color:var(--muted);font-size:10.8px;font-weight:400}
     .layout-demo-card figcaption span{margin-left:auto;text-align:right;white-space:nowrap}
     .layout-demo-description{min-height:1.5em;margin:6px 0 6px;color:var(--gray);font-size:10.8px;line-height:1.5}
-    .layout-demo-card .demo-viewport{border:0;border-radius:0;background:#6c9476 url('./assets/demo-wallpaper-emerald-valley.jpg') center / cover no-repeat}
+    .layout-demo-card .demo-viewport{border:0;border-radius:0;background:var(--slide-demo-backdrop)}
     .layout-demo-card iframe{width:1200px;height:800px}
     .process-demo{display:flex;flex-direction:column;width:100%;height:100%;padding:27px 30px;background:#fff}
     .process-demo-heading{padding-bottom:16px;border-bottom:0.5px solid var(--line);font-size:11.7px;font-weight:600}
@@ -249,7 +257,7 @@
     .result-review-row b{font-weight:650}
     .result-review-link{display:block;margin-top:21px;padding-top:12px;border-top:0.5px solid var(--line);font-size:10.8px}
     .reply-analysis-top{display:grid;grid-template-columns:.8fr 1.2fr;gap:32px;margin-top:16px}
-    .reply-analysis-top h2,.reply-analysis-top p{margin-top:8px;font-size:18px;line-height:1.4;font-weight:650}
+    .reply-analysis-top h2,.reply-analysis-top p{margin-top:8px;font-size:18px;line-height:1.4}
     .reply-analysis-top p{color:var(--gray)}
     .reply-analysis-map{margin:16px 0 0;border:0;height:348px;flex:none}
     .reply-decision-map{display:block;width:100%;height:100%;font-family:inherit}
@@ -307,44 +315,45 @@
     .capability-card small{margin-top:3px;color:var(--muted);font-size:9px;line-height:1.3}
     .capability-card .capability-illustration{position:absolute;right:-8px;bottom:-12px;width:88px;height:88px;object-fit:contain;opacity:.4;pointer-events:none}
     .capability-evidence{margin-top:4px;color:var(--gray);font-size:8.1px;line-height:1.3}
-    .capability-source{margin-top:8px;color:var(--muted);font-size:9px;line-height:1.35}
-    .capability-source a{color:inherit;text-decoration:underline;text-underline-offset:2px}
-    .story-kicker{margin-top:24px;flex-shrink:0;line-height:1.6;color:var(--gray);font-size:12.6px;font-weight:600}
+    .story-kicker{margin-top:24px;flex-shrink:0;line-height:1.6;color:var(--gray);font-size:12.6px}
     .story-slide h1{margin-top:20px;max-width:1010px;font-size:42.3px;line-height:1.22}
-    .story-copy{margin-top:26px;max-width:930px;color:var(--gray);font-size:18.9px;line-height:1.6}
+    .story-copy{margin-top:26px;max-width:930px;color:var(--gray);font-size:var(--story-copy-size);line-height:1.6}
     .story-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:auto;padding-top:23px;border-top:0.5px solid var(--black)}
     .story-step{min-height:104px;border-right:0.5px solid var(--line)}
     .story-step:last-child{border-right:0}
     .story-step span{display:block;color:var(--muted);font-size:10.8px}
     .story-step strong{display:block;margin-top:13px;font-size:17.1px;line-height:1.35;font-weight:650}
     .chapter-slide .story-kicker{margin-top:24px;max-width:510px}
-    .chapter-slide h1{max-width:510px;font-size:39.6px;line-height:1.3;margin-top:24px}
-    .chapter-slide .story-copy{max-width:500px;margin-top:30px;font-size:18px;line-height:1.7}
+    .chapter-slide h1{font-size:39.6px;line-height:1.3;margin-top:24px}
+    .chapter-slide .story-copy{max-width:500px;margin-top:30px;line-height:1.7}
     .chapter-questions{position:absolute;top:124px;right:48px;width:550px;bottom:48px;display:flex;flex-direction:column;justify-content:center}
     .chapter-question-list{display:flex;flex-direction:column;gap:28px;margin:18px 0 0;padding:0;list-style:none}
     .chapter-flow-headings,.chapter-flow-node{display:grid;grid-template-columns:minmax(0,1fr) 126px;column-gap:24px;align-items:center}
     #slide-strategy-1 .chapter-flow-headings{text-align:center}
     .chapter-flow-node{position:relative}
-    .chapter-flow-node:not(:last-child)::after{content:"";position:absolute;left:calc((100% - 150px)/2);top:100%;height:21px;border-left:0.5px solid var(--black);transform:translateX(-50%)}
-    .chapter-flow-node:not(:last-child)::before{content:"";position:absolute;left:calc((100% - 150px)/2);top:calc(100% + 20px);border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid var(--black);transform:translateX(-50%)}
+    .chapter-flow-node:has(> p):not(:last-child)::after{content:"";position:absolute;left:calc((100% - 150px)/2);top:100%;height:21px;border-left:0.5px solid var(--black);transform:translateX(-50%)}
+    .chapter-flow-node:has(> p):not(:last-child)::before{content:"";position:absolute;left:calc((100% - 150px)/2);top:calc(100% + 20px);border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid var(--black);transform:translateX(-50%)}
     .chapter-flow-step{display:flex;align-items:center;gap:9px;font-size:15.3px;line-height:1.4;white-space:nowrap}
     .chapter-flow-step span{color:var(--muted);font-size:10.8px;font-variant-numeric:tabular-nums}
     .chapter-flow-step strong{font-weight:600}
     .chapter-flow-node p{display:flex;align-items:center;min-height:88px;padding:13px 18px;border:0.5px solid var(--black);font-size:15.3px;line-height:1.5;font-weight:600}
     .overview-slide .story-kicker{margin-top:24px}
     .overview-slide h1{font-size:37.8px;max-width:1120px}
-    .overview-slide .story-copy{margin-top:15px;max-width:1060px;font-size:17.1px}
-    .scene-flow{display:grid;grid-template-columns:minmax(0,1fr) 78px minmax(0,1fr) 78px minmax(0,1fr);align-items:stretch;flex:1;min-height:0;margin-top:36px}
-    .scene-flow-node{display:flex;flex-direction:column;min-width:0;border-top:0.5px solid var(--black);padding:19px 0 52px}
+    .overview-slide .story-copy{margin-top:15px;max-width:1060px}
+    .scene-flow{--scene-card-width:172px;display:grid;grid-template-columns:repeat(2,var(--scene-card-width) minmax(0,1fr)) var(--scene-card-width);grid-template-rows:max-content auto;align-items:stretch;flex:1;min-height:0;margin-top:36px;padding-inline:min(8%,60px)}
+    .scene-flow-node{--scene-card-inset:22px;display:grid;grid-row:span 2;grid-template-rows:subgrid;min-width:0;padding-bottom:52px}
+    .scene-flow-card{position:relative;display:flex;flex-direction:column;padding:24px var(--scene-card-inset) 0;border:0.5px solid var(--line);border-radius:16px}
     .scene-flow-node .step-number{color:var(--muted);font-size:10.8px;font-variant-numeric:tabular-nums}
-    .scene-flow-node h2{margin-top:16px;font-size:19.8px;line-height:1.3;font-weight:650}
-    .scene-flow-node .question{display:flex;align-items:center;min-height:120px;flex:none;margin-top:27px;padding:18px;border:0.5px solid var(--line);font-size:21.6px;line-height:1.42;font-weight:620}
-    .scene-flow-node .purpose{margin-top:auto;padding-top:16px;color:var(--gray);font-size:18px;line-height:1.45}
+    .scene-flow-node h2{margin-top:10px;font-size:19.8px;line-height:1.3}
+    .scene-flow-node .question{display:flex;align-items:center;min-height:120px;flex:none;margin-top:27px;padding-block:18px;font-size:var(--story-copy-size);line-height:1.42;font-weight:400}
+    .scene-flow-node .purpose{margin-top:auto;padding-top:26px;padding-inline-start:calc(var(--scene-card-inset) + 0.5px);color:var(--gray);font-size:18px;line-height:1.45}
     .scene-flow-node .purpose span{display:block;margin-bottom:8px;color:var(--muted);font-size:12.6px}
-    .scene-flow-connector{display:flex;flex-direction:column;align-items:center;align-self:start;gap:13px;margin-top:164px;padding:0 8px;color:var(--gray)}
-    .scene-flow-connector .arrow{position:relative;display:block;width:100%;height:1px;background:var(--black)}
-    .scene-flow-connector .arrow:after{content:"";position:absolute;right:0;top:-5px;width:10px;height:10px;border-top:0.5px solid var(--black);border-right:0.5px solid var(--black);transform:rotate(45deg)}
-    .scene-flow-connector span:last-child{font-size:9.9px;line-height:1.3;text-align:center}
+    .scene-flow-connector{display:flex;align-self:center;align-items:center;justify-content:space-evenly;padding-inline:min(10%,8px)}
+    .scene-flow-edge{position:absolute;top:50%;transform:translateY(-50%);width:32px;padding:0;gap:3px;pointer-events:none}
+    .scene-flow-edge.start{right:calc(100% + 16px)}
+    .scene-flow-edge.end{left:calc(100% + 16px)}
+    .scene-flow-connector span{flex:0 1 13px;aspect-ratio:1;background:url('./assets/scenario-paw-print.svg') center/contain no-repeat;transform:translateY(-3px) rotate(58deg)}
+    .scene-flow-connector span:nth-child(even){transform:translateY(3px) rotate(72deg)}
     .catalog-slide .story-kicker{margin-top:24px}
     .catalog-slide h1{margin-top:14px;font-size:36px}
     .catalog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;flex:1;min-height:0;margin-top:28px}
@@ -401,7 +410,7 @@
     .interruption-flowchart-vertical text{font-size:13.5px}
     .interruption-flowchart-vertical .flow-small{font-size:10.8px}
     .interruption-research-heading{display:flex;align-items:baseline;gap:12px;margin-top:12px}
-    .interruption-research-heading h2{font-size:19.8px;line-height:1.35;font-weight:650}
+    .interruption-research-heading h2{font-size:19.8px;line-height:1.35}
     .interruption-research .research-intro{margin-top:8px;font-size:14.4px;line-height:1.5;color:var(--gray)}
     .interruption-flowchart{display:block;width:100%;height:326px;margin-top:12px;flex:none}
     .interruption-flowchart text{fill:var(--black);font-size:14.4px;text-anchor:middle}
@@ -410,40 +419,63 @@
     .interruption-flowchart .flow-node{fill:var(--paper);stroke:var(--black);stroke-width:0.5}
     .interruption-feedback{margin-top:8px;font-size:12.6px;line-height:1.5;color:var(--gray)}
     .interruption-feedback strong{margin-right:8px;font-size:13.5px;font-weight:650;color:var(--black)}
+    .strategy-demo-cover{display:none}
     .evolution-slide .story-kicker{margin-top:24px}
     .evolution-slide h1{font-size:39.6px;max-width:1100px}
-    .evolution-slide .story-copy{margin-top:17px;max-width:1070px;font-size:17.1px}
-    .evolution-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;flex:1;min-height:0;margin-top:42px}
-    .evolution-phase{display:flex;flex-direction:column;border-top:0.5px solid var(--line);padding-top:20px;min-width:0}
-    .evolution-phase.current{border-top:0.5px solid var(--black);padding-top:18px}
+    .evolution-slide .story-copy{margin-top:17px;max-width:1070px}
+    .evolution-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(5,max-content);column-gap:clamp(32px,4vw,40px);flex:1;min-height:0;margin-top:42px}
+    .evolution-phase{display:grid;grid-template-rows:subgrid;grid-row:span 5;padding-top:20px;min-width:0}
     .evolution-phase .phase-no{color:var(--muted);font-size:10.8px}
-    .evolution-phase h2{margin-top:19px;font-size:20.7px;line-height:1.3}
-    .evolution-phase .phase-type{margin-top:8px;color:var(--gray);font-size:13.5px}
-    .evolution-phase p{margin-top:24px;max-width:345px;color:var(--gray);font-size:13.5px;line-height:1.62}
-    .evolution-phase.current h2,.evolution-phase.current .phase-type{color:var(--black)}
-    .evolution-phase .phase-state{margin-top:auto;padding-top:14px;border-top:0.5px solid var(--line);font-size:11.7px;color:var(--gray)}
-    .evolution-phase.current .phase-state{font-weight:650;color:var(--black)}
+    .evolution-phase h2{margin-top:10px;font-size:20.7px;line-height:1.3}
+    .evolution-phase .phase-state{margin-top:8px;color:var(--gray);font-size:13.5px}
+    .evolution-phase p{margin-top:24px;max-width:345px;color:var(--gray);font-size:var(--story-copy-size);line-height:1.62;white-space:pre-line}
+    .evolution-phase p + p{margin-top:1.62em}
+    .evolution-phase.current h2{color:var(--black)}
+    .evolution-selection{position:relative;display:inline-block;max-width:100%}
+    .evolution-selection svg{position:absolute;top:-12px;left:-22px;width:calc(100% + 40px);height:calc(100% + 23px);overflow:visible;pointer-events:none}
+    .evolution-selection svg,.context-journey-ink{z-index:1;opacity:.6;fill:none;stroke:var(--annotation-ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+    @media screen and (prefers-reduced-motion:no-preference){
+      :is(.evolution-selection,.context-journey-ink)[data-draw] path{stroke-dasharray:1.02;stroke-dashoffset:1.02}
+      .evolution-selection[data-draw="visible"] path{animation:hand-ink-draw 600ms linear forwards}
+      .context-journey-ink[data-draw="visible"] path:nth-child(1){animation:hand-ink-draw 160ms linear forwards}
+      .context-journey-ink[data-draw="visible"] path:nth-child(2){animation:hand-ink-draw 620ms linear 160ms forwards}
+      .context-journey-ink[data-draw="visible"] path:nth-child(3){animation:hand-ink-draw 100ms linear 780ms forwards}
+    }
+    @keyframes hand-ink-draw{to{stroke-dashoffset:0}}
+    .evolution-phase.current .phase-state{color:#000}
+    .evolution-phase:not(.current) :is(h2,.phase-state,p){color:#858585}
+    .evolution-phase:not(.current) .phase-no{color:#989895}
+    .evidence-citation{font-size:.68em;line-height:0}
+    .evidence-trigger{padding:2px 3px;border:0;background:none;color:var(--gray);line-height:1;cursor:pointer}
+    .evidence-trigger:is(:hover,:focus-visible,[aria-expanded="true"]){color:var(--black)}
+    .evidence-popover{position:fixed;inset:auto;margin:0;width:min(520px,calc(100% - 24px));max-width:none;max-height:calc(100% - 24px);overflow:auto;padding:22px;border:1px solid #efefef;border-radius:18px;background:var(--paper);color:var(--gray);box-shadow:0 8px 32px #0002;font-size:14px;line-height:1.6}
+    .evidence-popover h2{font-size:18px;color:var(--black)}
+    .evidence-popover p{margin-top:8px}
+    .evidence-popover a{color:var(--black);text-underline-offset:3px}
+    .evidence-popover dl{margin:16px 0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+    .evidence-popover dl div{border-top:1px solid var(--line);padding-top:8px}
+    .evidence-popover dt{font-weight:650;color:var(--black)}
+    .evidence-popover dd{margin:2px 0 0}
+    .reference-list{padding-inline-start:1.4em;color:var(--gray);font-size:14px;line-height:1.75}
+    .reference-list a{color:var(--black);text-underline-offset:3px}
     .context-slide .story-kicker{margin-top:24px}
     .context-slide h1{font-size:37.8px;max-width:1110px}
-    .context-slide .story-copy{margin-top:15px;max-width:1050px;font-size:16.2px}
+    .context-slide .story-copy{margin-top:15px;max-width:1050px}
     .context-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));column-gap:44px;row-gap:22px;flex:1;min-height:0;margin-top:32px}
     .context-block{border-top:0.5px solid var(--black);padding-top:19px;min-width:0}
     .context-block:first-child{grid-row:1 / -1}
+    .context-grid-compact{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;align-content:start}
+    .context-grid-compact .context-block:first-child{grid-row:auto}
     .context-block:not(:first-child){padding-top:12px}
     .context-block .block-label{color:var(--muted);font-size:10.8px}
     .context-block h2{margin-top:20px;font-size:19.8px;line-height:1.36}
     .context-block p{margin-top:16px;color:var(--gray);font-size:13.5px;line-height:1.62}
-    .context-block .block-note{display:block;margin-top:18px;color:var(--black);font-size:11.7px;font-weight:600;line-height:1.5}
     .context-block:not(:first-child) h2{margin-top:10px;font-size:18px}
     .context-block:not(:first-child) p{margin-top:9px;font-size:12.6px;line-height:1.45}
-    .context-block:not(:first-child) .block-note{margin-top:8px;font-size:10.8px}
-    .context-evidence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
-    .context-evidence p{margin:0;padding:8px 0;border-top:0.5px solid var(--line);font-size:11.7px;line-height:1.45}
-    .context-evidence strong{display:block;color:var(--black);font-weight:650}
-    .context-evidence span{display:block;margin-top:3px}
-    .context-block:first-child .block-note{margin-top:10px;color:var(--gray);font-size:10.8px;font-weight:400}
-    .context-sources{display:flex;gap:20px;align-items:center;border-top:0.5px solid var(--line);padding-top:13px;color:var(--muted);font-size:9.9px}
-    .context-sources a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+    .context-challenges{display:grid;grid-template-columns:minmax(0,1fr);gap:36px;margin-top:16px}
+    .context-challenges h2{margin-top:0}
+    .context-journey span{display:inline-block}
+    .context-journey-ink{display:none}
     @media print{
       @page{size:16in 9in;margin:0}
       html,body{width:16in;margin:0;background:var(--paper);print-color-adjust:exact;-webkit-print-color-adjust:exact}
@@ -519,7 +551,8 @@
   <link rel="stylesheet" href="./strategy-journal.css">
 <link rel="stylesheet" href="./widget-catpaw-components.css?v=20261111-ds-components">
 <link rel="stylesheet" href="./slide-layout.css">
-<link rel="stylesheet" href="./strategy-case-study.css?v=20261116">
+<link rel="stylesheet" href="./assets/lenis-1.3.26/lenis.css">
+<link rel="stylesheet" href="./strategy-case-study.css?v=20261209-demo-frame">
 </head>
 <body>
   <div class="shell">
@@ -530,7 +563,8 @@
   <script src="./strategy-scenes.js?v=20261113-slide-layout"></script>
   <script src="./widget-value-cases.js"></script>
   <script src="./strategy-journal.js"></script>
-  <script src="./strategy-case-study.js?v=20261116"></script>
+  <script src="./assets/lenis-1.3.26/lenis.min.js"></script>
+  <script src="./strategy-case-study.js?v=20261208-stage-switch"></script>
   <script>
     const pointSlides = [
       {
@@ -706,39 +740,44 @@
       throw new Error('每个设计动作都需要对应一条用户关注');
     }
 
+    const userEvidence = {
+      title:'用户群体和任务类型的变化',
+      detail:'从熟悉 Agent 的内部研发用户，扩展到岗位和技术背景更丰富的外部用户。',
+      samples:[
+        ['CatPaw ToC · 首轮 n=3,322','软件开发 50.4% · 内容创作 18.5%'],
+        ['CatPaw ToB · 抽样 n=938','追问/指代 53.5%；经营分析/报告 7.9%，纯查数 2.8%']
+      ],
+      comparison:'WorkBuddy 外部参照：25–35 岁职场白领超 70%；文档/PPT 近 40%，数据约 20%。'
+    };
     const evolution = {
-      no:'evolution', kind:'evolution', title:'让办公用户也能把工作交给 Agent',
-      story:'想做一份经营报告的人，可能很清楚要交付什么，却不熟悉工具名称，也读不懂执行日志。CatPaw 从研发工作台走向办公场景时，首页要让人认得出自己的任务，对话要说清工作进展，需要核对时还要找得到执行依据。',
+      no:'evolution', kind:'evolution', title:'从Coding Agent到办公Agent',
+      story:[
+        '这次改版，我们把市面上的工作类 Agent 概括为研发型、办公型和团队协作型三种形态。CatPaw 首轮 ToC 样本中，软件开发任务约占一半，其余任务涵盖内容创作等场景。',
+        '基于这一任务分布，本次设计在保留研发能力的基础上，重点拓展办公场景。'
+      ],
       phases:[
-        ['研发型 Agent','IDE → Codex 形态','保留工作台和研发术语，适合专业开发者。虽已简化部分交互并加入 Office 基础能力，对普通办公用户仍有门槛。','已有基础'],
-        ['办公型 Agent','本次设计聚焦','围绕办公任务组织能力与产物，把执行过程翻译成工作语言，收起大多数研发视角的信息，降低首次委托与修改门槛。','当前目标'],
-        ['个人型 Agent','未来方向','更贴近个人情境，更主动地理解目标、连接信息并提出下一步。此次只作为方向，不把未来能力写成当前承诺。','后续演化']
+        ['研发型 Agent','已有基础','提供丰富的专业工具和研发术语，适合专业开发者。','已经简化了交互并加入 Office 基础能力，但对很多办公用户仍有门槛。'],
+        ['办公型 Agent','当前目标','围绕更通用和轻量的办公任务，同时保留复杂任务能力。','需要“翻译”过于研发专业的信息，和更清晰的交互引导降低用户委托任务的门槛。'],
+        ['团队协作型 Agent','后续探索方向','更主动？ 更灵活？ 更情感化？']
       ]
     };
     const contextSlide = {
-      no:'context', kind:'context', title:'面向更多样的职场用户',
-      story:'CatPaw 正从内部专业工具走向对外使用。当前阶段要让不熟悉 Agent 工具的人更容易开始，也修复既有体验问题。',
-      blocks:[
-        ['背景','用户群体和任务类型的变化','从熟悉 Agent 的内部研发用户，扩展到岗位和技术背景更丰富的外部用户。','WorkBuddy 外部参照：25–35 岁职场白领超 70%；文档/PPT 近 40%，数据约 20%。',[
-          ['CatPaw ToC · 首轮 n=3,322','软件开发 50.4% · 内容创作 18.5%'],
-          ['CatPaw ToB · 抽样 n=938','追问/指代 53.5%；经营分析/报告 7.9%，纯查数 2.8%']
-        ]],
-        ['目标','降低用户使用门槛','无需先学专业工具，也能发起任务、看懂进展与结果，并愿意采用产物。','对条件齐备、可一次交付的任务，观察一轮对话完成率；对交付产物的任务，观察成果采纳率。'],
-        ['挑战','门槛贯穿整段协作','发起前不知道能做什么，执行中难判断是否做对，拿到产物后又说不清具体要改哪里。','默认展示用户此刻要判断的事。需要查工具调用或核对修改记录时，再展开细节。']
-      ]
+      no:'context', kind:'context', title:'当前阶段的挑战',
+      balance:['兼顾新老用户的使用体验','在降低办公用户上手门槛的同时，保留研发用户熟悉的工作流和依赖的专业能力。'],
+      balancePrinciple:'用直白的任务语言命名入口，突出每个阶段最常用的操作，让新用户一眼知道下一步怎么做。原有的专业操作保留在熟悉的位置，弱化视觉呈现，让有经验的用户需要时仍能顺手找到。'
     };
     const overview = {
       no:'overview', kind:'overview', title:'三个使用场景',
-      story:'从发起任务到检查结果，用户的关注点会变化。先解决能否开始，再建立执行信任；出现完整产物后，进入查看与修改场景。',
+      story:'为了看清整段协作中的使用门槛，我们把任务过程拆成发起任务、推进任务和协作迭代三个场景，分别分析用户在每个阶段需要判断什么。',
       steps:[
-        ['发起任务','它能做什么？','降低启动门槛，建立正确预期'],
-        ['推进任务','它懂我、做对了吗？','看清任务进展，随时调整方向'],
+        ['发起任务','它能用来做什么？怎么帮我？','降低启动门槛，建立正确预期'],
+        ['推进任务','它懂我意思了吗','看清任务进展，随时调整方向'],
         ['协作迭代','怎样看清、改好并核对版本？','指得出要改哪里，也核对得了改动']
       ]
     };
     const catalog = {no:'catalog',kind:'catalog',title:'三个场景的策略与设计动作'};
     const chapters = {
-      1:{no:'strategy-1',kind:'chapter',label:'策略一 / 发起任务前',title:'降低启动门槛，建立正确预期',story:'通过熟悉的任务入口、可查看的成品案例和主动接话的引导，让用户知道 Agent 能做什么、会交付什么，并轻松发起第一轮任务。',steps:['直观了解功能','轻松表达需求']},
+      1:{no:'strategy-1',kind:'chapter',label:'策略一 / 发起任务前',title:'降低启动门槛，建立正确预期',story:'通过熟悉的任务入口、可查看的成品案例和主动接话的引导，让用户知道 Agent 能做什么、会交付什么，更轻松发起第一轮任务。',steps:['直观了解功能','轻松表达需求']},
       2:{no:'strategy-2',kind:'chapter',label:'策略二 / 对话与执行中',title:'看清任务进展，随时调整方向',story:'发出任务后，用户先要确认 Agent 理解得对不对。执行顺利时，看进展就够了；想起遗漏的要求，可以先记下，也可以立即改方向。任务受阻时，界面要说清该等系统重试、由本人接管，还是另选做法。拿到回复后，再按下一步要做的决定呈现结果。',steps:['清晰掌握进展','灵活调整方向','顺畅恢复任务','便捷观看结果']},
       3:{no:'strategy-3',kind:'chapter',label:'策略三 / 完整产物修改',title:'指得出要改哪里，也核对得了改动',story:'当任务交付的是一份需要细看的文档、幻灯片或设计稿，用户可以边看边聊，也可以专心批注。要改哪里，就选中那一处，把位置和意见一起带进对话。改完对照本轮差异，再决定保留还是撤回。',steps:['灵活切换视图','精准标注位置','准确追溯改动']}
     };
@@ -782,7 +821,7 @@
       ]
     });
     const reviewStart=slides.length;
-    slides.push(catalog,{no:'2.4-research',supplementary:true,kind:'genui-research',pointNo:'2.4',title:'对话内 UI 生成路径调研'});
+    slides.push(catalog,{no:'2.4-research',supplementary:true,kind:'genui-research',pointNo:'2.4',title:'对话内 UI 生成路径调研'},{no:'references',kind:'references',title:'References'});
 
     const pageView = {
       '1.1':['直观了解功能','首页：任务入口与产物类型'],
@@ -929,17 +968,30 @@
       return `<svg class="recovery-wireframe" viewBox="0 0 360 240" role="img" aria-label="${pattern.place}，${pattern.input}"><g>${skeleton}</g><g>${prompts[index]}</g>${showLabels?'':'<rect x="1" y="1" width="358" height="238" rx="10" fill="none" stroke="#e5e8e6" stroke-width="1" vector-effect="non-scaling-stroke"/>'}</svg>`;
     }
     const processDemo = `<div class="process-pair" aria-label="信息示意与实际对话同步演示"><div class="process-header"><div class="process-tabs" role="tablist" aria-label="任务展示状态" data-process-tabs><button type="button" id="process-tab-before" role="tab" aria-controls="process-map-before" aria-selected="true" tabindex="0" data-process-frame="0">初步生成</button><button type="button" id="process-tab-working" role="tab" aria-controls="process-map-working" aria-selected="false" tabindex="-1" data-process-frame="1">生成中</button><button type="button" id="process-tab-after" role="tab" aria-controls="process-map-after" aria-selected="false" tabindex="-1" data-process-frame="10">生成后</button></div><p class="process-map-caption" role="status" aria-live="polite">先确认理解与目标，展示任务规划。</p></div>
-      <figure class="process-pair-panel"><figcaption>信息展示示意</figcaption>
+      <figure class="process-pair-panel" aria-label="实际对话演示">
+        <div class="demo-viewport" data-demo-width="1200" data-demo-height="800" data-demo-viewbox="368 -40 848 746.5">
+          <iframe title="CatPaw 实际对话演示" data-scene="2.1" data-process-sync="true" src="./index.html?strategyScene=2.1&amp;strategyPanel=conversation&amp;v=20261208-progress-footer"></iframe>
+        </div>
+      </figure>
+      <figure class="process-pair-panel" aria-label="信息展示示意">
         <div class="process-schematic" data-phase="before" data-initial-step="intent">
-          <button type="button" class="process-map-status" data-process-status aria-expanded="false" aria-controls="process-map-history" aria-label="全局响应状态：思考中">全局响应状态</button><div class="process-map-history" id="process-map-history" data-process-history hidden><div data-process-plan hidden><strong>待办任务 · 已完成 3/3</strong><p>核对资料与口径<br>分析优先异常<br>整理跟进建议</p></div><ol data-process-completed></ol></div>
           <div class="process-map-columns">
             <div class="process-map-column is-current" data-phase="before" id="process-map-before" role="tabpanel" aria-labelledby="process-tab-before"><div class="process-map-body"><div class="process-map-block process-map-intent">意图理解</div><div class="process-map-block process-map-plan">任务规划</div></div></div>
             <div class="process-map-column" data-phase="working" id="process-map-working" role="tabpanel" aria-labelledby="process-tab-working" hidden><div class="process-map-body"><div class="process-map-block process-map-plan-compact">弱化任务规划</div><div class="process-map-block process-map-tools">工具调用<small data-process-tool>突出当前执行</small></div></div></div>
             <div class="process-map-column" data-phase="after" id="process-map-after" role="tabpanel" aria-labelledby="process-tab-after" hidden><div class="process-map-body"><div class="process-map-block process-map-result">总结</div><div class="process-map-block process-map-result">成果</div><div class="process-map-block process-map-result">本轮变化</div></div></div>
           </div>
+          <div class="process-map-footer">
+            <button type="button" class="process-map-status" data-process-status aria-expanded="false" aria-controls="process-map-history" aria-label="全局响应状态：思考中">全局响应状态</button>
+            <details class="process-map-tasks">
+              <summary>待办任务 <span data-process-task-count>0/3</span></summary>
+              <ol class="process-map-task-list"><li>核对资料口径</li><li>比较门店跟进优先级</li><li>整理处理建议与待人工确认事项</li></ol>
+            </details>
+            <div class="process-map-history" id="process-map-history" data-process-history hidden>
+              <ol data-process-completed></ol>
+            </div>
+          </div>
         </div>
       </figure>
-      <figure class="process-pair-panel"><figcaption>实际对话演示</figcaption><div class="demo-viewport" data-demo-width="510" data-demo-height="570"><iframe title="任务进程 Demo：与信息示意同步播放" data-scene="2.1" data-process-sync="true" src="./index.html?strategyScene=2.1&amp;strategyPanel=process" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></div></figure>
     </div>`;
     const layoutComparisonsDemo = `<div class="phase-demo-grid" aria-label="四种人机参与场景的 2×2 设计 Demo">${[
       [0,'Face-to-face','对话为主 · 建立方向','先讨论修改目标与整体方向，产物保留可打开的预览。'],
@@ -1028,31 +1080,72 @@
       return `<div class="topline"><span>CATPAW / 设计策略</span><div class="deck-progress" role="progressbar" aria-label="设计策略场景进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress.value}" aria-valuetext="${description}">${labels.map((label,i)=>`<span class="deck-progress-step ${progress.phase===i?'is-current':progress.fractions[i]===1?'is-complete':''}"${progress.phase===i?' aria-current="step"':''}><span>${label}</span><span class="deck-progress-track"><span class="deck-progress-fill" style="--phase-progress:${(progress.fractions[i]*100).toFixed(1)}%"></span></span></span>`).join('')}</div>${pointNav}<span class="right">${String(index+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}</span></div>`;
     };
     const demoJump = (scene,label) => `<a class="slide-demo-jump" href="./index.html?strategyScene=${encodeURIComponent(scene)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(label)}（在新标签页打开）">${escapeHtml(label)} ↗</a>`;
+    const evidenceCitation = (number,id,label) => `<sup class="evidence-citation"><button type="button" class="evidence-trigger" popovertarget="${id}" aria-label="[${number}] ${escapeHtml(label)}" aria-controls="${id}" aria-expanded="false">[${number}]</button></sup>`;
+    const evolutionSelection = `<svg viewBox="0 0 184 75" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path pathLength="1" vector-effect="non-scaling-stroke" d="M174 60 C149 65 111 66 78 66 S5 60 5 43 S43 13 86 8 S181 0 181 23 S138 69 88 73"/>
+    </svg>`;
     canvas.innerHTML=slides.map((slide,index)=>{
       if(slide.kind==='evolution')return `
         <section class="slide story-slide evolution-slide" id="slide-evolution" aria-label="Agent 工作形态演化：${escapeHtml(slide.title)}">
           ${topline(index)}
-          <div class="story-kicker">前序背景 / Agent 工作形态的演化</div>
+          <a class="strategy-demo-cover" href="./index.html" target="_blank" rel="noopener" aria-label="打开 CatPaw Demo（在新标签页打开）">
+            <img src="./assets/catpaw-demo-home.png" width="1920" height="1140" alt="CatPaw 桌面端首页">
+          </a>
+          <div class="story-kicker">前序背景 / Catpaw工作形态的演化</div>
           <h1>${escapeHtml(slide.title)}</h1>
-          <p class="story-copy">${escapeHtml(slide.story)}</p>
-          <div class="evolution-grid">${slide.phases.map(([name,type,description,state],i)=>`<div class="evolution-phase ${i===1?'current':''}"><span class="phase-no">0${i+1}</span><h2>${escapeHtml(name)}</h2><span class="phase-type">${escapeHtml(type)}</span><p>${escapeHtml(description)}</p><span class="phase-state">${escapeHtml(state)}</span></div>`).join('')}</div>
+          <p class="story-copy">${escapeHtml(slide.story[0])}${evidenceCitation(1,'user-evidence','用户数据')} ${escapeHtml(slide.story[1])}</p>
+          <div class="evidence-popover" id="user-evidence" popover="auto" role="region" aria-labelledby="user-evidence-title">
+            <h2 id="user-evidence-title">${escapeHtml(userEvidence.title)}</h2>
+            <p>${escapeHtml(userEvidence.detail)}</p>
+            <dl>${userEvidence.samples.map(([scope,finding])=>`<div><dt>${escapeHtml(scope)}</dt><dd>${escapeHtml(finding)}</dd></div>`).join('')}</dl>
+            <p>${escapeHtml(userEvidence.comparison)}</p>
+          </div>
+          <div class="evolution-grid">${slide.phases.map(([name,state,...paragraphs],i)=>`<div class="evolution-phase ${i===1?'current':''}"><span class="phase-no">0${i+1}${i===0?'/':''}</span><h2>${i===1?`<span class="evolution-selection">${escapeHtml(name)}${evolutionSelection}</span>`:escapeHtml(name)}</h2><span class="phase-state">${escapeHtml(state)}</span>${paragraphs.map(text=>`<p>${escapeHtml(text)}</p>`).join('')}</div>`).join('')}</div>
         </section>`;
       if(slide.kind==='context')return `
-        <section class="slide story-slide context-slide" id="slide-context" aria-label="当前阶段的背景、目标与挑战">
+        <section class="slide story-slide context-slide" id="slide-context" aria-label="${escapeHtml(slide.title)}">
           ${topline(index)}
-          <div class="story-kicker">当前目标 / 对外办公型 Agent</div>
-          <h1>${escapeHtml(slide.title)}</h1>
-          <p class="story-copy">${escapeHtml(slide.story)}</p>
-          <div class="context-grid">${slide.blocks.map(([label,heading,detail,note,evidence])=>`<div class="context-block"><span class="block-label">${escapeHtml(label)}</span><h2>${escapeHtml(heading)}</h2><p>${escapeHtml(detail)}</p>${evidence?`<div class="context-evidence">${evidence.map(([scope,finding])=>`<p><strong>${escapeHtml(scope)}</strong><span>${escapeHtml(finding)}</span></p>`).join('')}</div>`:''}<span class="block-note">${escapeHtml(note)}</span></div>`).join('')}</div>
-          <div class="context-sources"><span>CatPaw 数据为 2026 年 9 月样本，ToC 与 ToB 口径不同；WorkBuddy 仅作外部参照</span><a href="https://km.sankuai.com/collabpage/2789760458" target="_blank" rel="noopener noreferrer">ToC query 报告</a><a href="https://km.sankuai.com/collabpage/2786789535" target="_blank" rel="noopener noreferrer">ToB query 报告</a></div>
+          <div class="context-grid context-grid-compact">
+            <div class="context-block">
+              <span class="block-label">挑战</span>
+              <div class="context-challenges">
+                <div>
+                  <h2>${escapeHtml(slide.balance[0])}</h2>
+                  <p>${escapeHtml(slide.balance[1])}</p>
+                  <p><strong>设计原则</strong> ${escapeHtml(slide.balancePrinciple)}</p>
+                </div>
+                <div>
+                  <h2 class="context-journey">门槛贯穿<span>多流程</span></h2>
+                  <p>发起前不知道能做什么，执行中难判断是否做对，拿到产物后又说不清具体要改哪里。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <svg class="context-journey-ink" aria-hidden="true" focusable="false">
+            <path pathLength="1"/>
+            <path pathLength="1"/>
+            <path pathLength="1"/>
+          </svg>
+        </section>`;
+      if(slide.kind==='references')return `
+        <section class="slide story-slide" id="slide-references" aria-labelledby="references-title">
+          ${topline(index)}
+          <h1 id="references-title">${escapeHtml(slide.title)}</h1>
+          <p class="story-copy">[1] CatPaw 数据来自 2026 年 9 月。ToC 与 ToB 样本口径不同，WorkBuddy 仅作外部参照。</p>
+          <ul class="reference-list">
+            <li><a href="https://km.sankuai.com/collabpage/2789760458" target="_blank" rel="noopener noreferrer">CatPaw ToC query 报告</a></li>
+            <li><a href="https://km.sankuai.com/collabpage/2786789535" target="_blank" rel="noopener noreferrer">CatPaw ToB query 报告</a></li>
+            <li>WorkBuddy 外部参照</li>
+          </ul>
+          <p class="story-copy">[2] 四类任务方向依据上述 CatPaw ToC 与 ToB 样本归并。</p>
         </section>`;
       if(slide.kind==='overview')return `
         <section class="slide story-slide overview-slide" id="slide-overview" aria-label="项目总览：${escapeHtml(slide.title)}">
           ${topline(index)}
-          <div class="story-kicker">项目总览 / 任务推进中的三个场景</div>
+          <div class="story-kicker">项目拆解</div>
           <h1>${escapeHtml(slide.title)}</h1>
           <p class="story-copy">${escapeHtml(slide.story)}</p>
-          <div class="scene-flow" aria-label="三个使用场景的推进流程">${slide.steps.map(([scene,question,purpose],i)=>`${i?`<div class="scene-flow-connector" aria-label="${i===1?'发出任务':'出现完整产物'}"><span class="arrow" aria-hidden="true"></span><span>${i===1?'发出任务':'形成完整产物'}</span></div>`:''}<div class="scene-flow-node"><span class="step-number">场景 0${i+1}</span><h2>${escapeHtml(scene)}</h2><p class="question">“${escapeHtml(question)}”</p><p class="purpose"><span>策略${['一','二','三'][i]}</span>${escapeHtml(purpose)}</p></div>`).join('')}</div>
+          <div class="scene-flow" aria-label="三个使用场景的推进流程">${slide.steps.map(([scene,question,purpose],i)=>`${i?`<div class="scene-flow-connector" aria-hidden="true"><span></span><span></span><span></span><span></span></div>`:''}<div class="scene-flow-node"><div class="scene-flow-card">${i===0||i===slide.steps.length-1?`<div class="scene-flow-connector scene-flow-edge ${i===0?'start':'end'}" aria-hidden="true"><span></span><span></span></div>`:''}<span class="step-number">场景 0${i+1}</span><h2>${escapeHtml(scene)}</h2><p class="question">“${escapeHtml(question)}”</p></div><p class="purpose"><span>策略${['一','二','三'][i]}</span>${escapeHtml(purpose).replace('，','，<br>')}</p></div>`).join('')}</div>
         </section>`;
       if(slide.kind==='validation')return `
         <section class="slide story-slide context-slide" id="slide-validation" aria-label="待验证的问题">
@@ -1067,25 +1160,28 @@
           <h1>${escapeHtml(slide.title)}</h1>
           <div class="catalog-grid">${[1,2,3].map(chapter=>`<div class="catalog-column"><span class="scene">场景 0${chapter} / ${escapeHtml(chapters[chapter].label.split(' / ')[1])}</span><h2>${escapeHtml(pointSlides.find(point=>Number(point.no.split('.')[0])===chapter).strategy)}</h2>${pointSlides.filter(point=>Number(point.no.split('.')[0])===chapter).map(point=>`<div class="catalog-point"><div class="catalog-point-heading"><span>${escapeHtml(point.no)}</span><strong>${escapeHtml(pageView[point.no][0])}</strong><p class="catalog-point-concern">${escapeHtml(catalogConcerns[point.no])}</p></div><ol>${point.actions.map((action,actionIndex)=>`<li><span>${escapeHtml(`${point.no}.${actionIndex+1}`)}</span><span>${escapeHtml(action[0])}</span></li>`).join('')}</ol></div>`).join('')}</div>`).join('')}</div>
         </section>`;
-      if(slide.kind==='chapter')return `
+      if(slide.kind==='chapter'){
+        const showQuestions=slide.no!=='strategy-1';
+        return `
         <section class="slide story-slide chapter-slide" id="slide-${escapeHtml(slide.no)}" aria-label="${escapeHtml(slide.label+'：'+slide.title)}">
           ${topline(index)}
           <div class="story-kicker">${escapeHtml(slide.label)}</div>
-          <h1>${escapeHtml(slide.title).replace('，','，<br>')}</h1>
+          <h1>${escapeHtml(slide.title)}</h1>
           <p class="story-copy">${escapeHtml(slide.story)}</p>
-          <div class="chapter-questions"><div class="chapter-flow-headings"><span class="label">${slide.no==='strategy-1'?'用户关注':'用户此刻正在想'}</span><span class="label">策略点</span></div><ol class="chapter-question-list" aria-label="${escapeHtml(slide.label)}的用户关注流程">${slide.questions.map((question,i)=>`<li class="chapter-flow-node"><p>${escapeHtml(question)}</p><div class="chapter-flow-step"><span>0${i+1}</span><strong>${escapeHtml(slide.steps[i])}</strong></div></li>`).join('')}</ol></div>
+          <div class="chapter-questions"><div class="chapter-flow-headings">${showQuestions?'<span class="label">用户此刻正在想</span>':''}<span class="label">策略点</span></div><ol class="chapter-question-list" aria-label="${escapeHtml(slide.label)}的${showQuestions?'用户关注流程':'策略点'}">${slide.questions.map((question,i)=>`<li class="chapter-flow-node">${showQuestions?`<p>${escapeHtml(question)}</p>`:''}<div class="chapter-flow-step"><span>0${i+1}</span><strong>${escapeHtml(slide.steps[i])}</strong></div></li>`).join('')}</ol></div>
         </section>`;
+      }
       if(slide.kind==='participation-analysis')return `
         <section class="slide action-slide analysis-slide" id="slide-${escapeHtml(slide.no)}" aria-label="策略三场景分析：${escapeHtml(slide.title)}">
           ${topline(index)}
-          <div class="mainline"><span class="number">3.1</span><span>策略三 · 场景分析</span></div>
+          <div class="mainline"><span>策略三 · 场景分析</span></div>
           <h1>${escapeHtml(slide.title)}</h1>
           <div class="body"><div class="left-content"><div class="action-detail"><span class="label">场景分析</span><h3>谁在场，谁在持续工作？</h3><p>同一份完整产物，在讨论、边看边改、专心批注和人暂离时，需要不同的窗口关系。</p></div><p class="design-note">先看人和 Agent 的参与度，再分别设计四种状态；切换时仍沿用同一任务、产物和修改上下文。</p></div><figure class="design-slot" aria-label="人和 Agent 参与度的四状态分析图">${participationAnalysis}</figure></div>
         </section>`;
       if(slide.kind==='recovery-analysis')return `
         <section class="slide recovery-analysis" id="slide-${slide.no}" aria-label="顺畅恢复任务：异常类型与交互方式研究">
           ${topline(index)}
-          <div class="mainline"><span class="number">2.3</span><span>策略二 · 四类受阻情景</span></div>
+          <div class="mainline"><span>策略二 · 四类受阻情景</span></div>
           <h1>顺畅恢复任务</h1>
           <p class="recovery-analysis-intro"><strong>异常类型与交互方式研究</strong><br>共同保留已有成果；按当前是否需要用户补充、能否继续执行，决定输入框与提示的关系。</p>
           <div class="recovery-pattern-grid" role="region" aria-label="异常类型与交互方式" tabindex="0">${recoveryPatterns.map((pattern,i)=>`<article class="recovery-pattern-card"><h2>${i+1}. ${pattern.name}</h2>${recoveryWireframe(i,{showLabels:false})}<h3>${pattern.place}</h3><p>${pattern.input}</p><ul class="recovery-scenario-tags" aria-label="适用场景">${pattern.tags.map(tag=>`<li>${escapeHtml(tag)}</li>`).join('')}</ul></article>`).join('')}</div>
@@ -1094,7 +1190,7 @@
       if(slide.pointNo==='2.3'&&slide.kind==='action'&&slide.actionIndex===2)return `
         <section class="slide recovery-analysis recovery-comparison-slide" id="slide-${escapeHtml(slide.no)}" aria-label="顺畅恢复任务：执行与系统异常">
           ${topline(index)}
-          <div class="mainline"><span class="number">2.3</span><span>策略二 · 设计动作 2.3.3</span></div>
+          <div class="mainline"><span>策略二 · 设计动作 2.3.3</span></div>
           <h1>顺畅恢复任务</h1>
           <p class="recovery-analysis-intro"><strong>执行与系统异常：按影响范围呈现恢复状态</strong><br>针对两种更系统性的异常，区分当前步骤受阻与整体运行条件受限，分别就近提示或全局提示。</p>
           <div class="recovery-comparison-grid">
@@ -1108,7 +1204,7 @@
       if(slide.pointNo==='2.3'&&slide.kind==='action')return `
         <section class="slide action-slide recovery-pattern-action" id="slide-${escapeHtml(slide.no)}" aria-label="${escapeHtml(slide.action[0])}">
           ${topline(index)}
-          <div class="mainline"><span class="number">2.3</span><span>${escapeHtml(slide.strategy)}</span></div>
+          <div class="mainline"><span>${escapeHtml(slide.strategy)}</span></div>
           <h1>顺畅恢复任务</h1>
           <div class="body"><div class="left-content">
             <div class="user-concern"><span class="label">用户关注</span><p>${escapeHtml(actionConcerns['2.3'][slide.actionIndex])}</p></div>
@@ -1122,7 +1218,7 @@
       if(slide.kind==='interruption-research')return `
         <section class="slide interruption-research" id="slide-${escapeHtml(slide.no)}" aria-label="2.2 灵活调整方向：打断场景的体验研究">
           ${topline(index)}
-          <div class="mainline"><span class="number">2.2</span><span>策略二 · 体验研究 / 场景推演</span></div>
+          <div class="mainline"><span>策略二 · 体验研究 / 场景推演</span></div>
           <h1>${escapeHtml(pageView[slide.pointNo][0])}</h1>
           <div class="interruption-research-copy">
           <div class="interruption-research-heading"><span class="label">体验研究</span><h2>${escapeHtml(slide.interruptionResearch.title)}</h2></div>
@@ -1136,7 +1232,7 @@
         <section class="slide genui-research" id="slide-2.4-research" aria-label="2.4 对话中的交互界面如何生成">
           ${topline(index)}
           <nav class="research-return" aria-label="补充研究导航"><span>补充研究</span><a href="#2.4">返回结果展示</a><a href="#2.4-cases">继续常规流程 →</a></nav>
-          <div class="mainline"><span class="number">2.4</span><span>策略二 · 便捷观看结果 / 实现路径调研</span></div>
+          <div class="mainline"><span>策略二 · 便捷观看结果 / 实现路径调研</span></div>
           <h1>对话中的交互界面如何生成</h1>
           <table class="genui-compare" aria-label="组件组合式与代码生成式比较">
             <thead><tr><th>对比维度</th><th>组件组合式</th><th>代码生成式</th></tr></thead>
@@ -1157,7 +1253,7 @@
         <section class="slide widget-modules" id="slide-2.4-modules" aria-label="2.4 便捷观看结果：Widget 核心模块与设计规定">
           ${topline(index)}
           <nav class="research-return" aria-label="补充研究导航"><span>补充研究</span><a href="#2.4">返回结果展示</a><a href="#2.4-cases">继续常规流程 →</a></nav>
-          <div class="mainline"><span class="number">2.4</span><span>策略二 · 便捷观看结果 / 设计研究</span></div>
+          <div class="mainline"><span>策略二 · 便捷观看结果 / 设计研究</span></div>
           <h1>Widget 核心模块与设计规定</h1>
           <table class="widget-modules-table" aria-label="六类核心模块、用户任务及设计规定">
             <thead><tr><th>核心模块</th><th>解决什么问题</th><th>设计需要规定什么</th></tr></thead>
@@ -1183,7 +1279,7 @@
         return `
         <section class="slide" id="slide-${slide.no}" aria-label="2.4 结果展示实验案例：${item.title}">
           ${topline(index)}
-          <div class="mainline"><span class="number">2.4</span><span>策略二 · 便捷观看结果 / 案例 ${caseIndex+1} / ${CatPawWidgetCases.cases.length}</span></div>
+          <div class="mainline"><span>策略二 · 便捷观看结果 / 案例 ${caseIndex+1} / ${CatPawWidgetCases.cases.length}</span></div>
           <h1>${item.category}：${item.value}</h1>
           <div class="wvc-deck-case">
             <div class="wvc-deck-copy">
@@ -1204,7 +1300,7 @@
         <section class="slide reply-flow-slide" id="slide-2.4-flow" aria-label="2.4 便捷观看结果：CatPaw widget 实验流程">
           ${topline(index)}
           <nav class="research-return" aria-label="补充研究导航"><span>补充研究</span><a href="#2.4">返回结果展示</a><a href="#2.4-cases">继续常规流程 →</a></nav>
-          <div class="mainline"><span class="number">2.4</span><span>策略二 · 便捷观看结果 / 展示与交互流程</span></div>
+          <div class="mainline"><span>策略二 · 便捷观看结果 / 展示与交互流程</span></div>
           <h1>在对话中组合结果，让操作就地完成</h1>
           <p class="reply-flow-intro">当前 HTML 按案例组织回复，将文字、文件和 Widget 穿插呈现；用户可在结果内调整参数、查看差异并整理核查清单。</p>
           <figure class="reply-flow-map" aria-label="实验准备定义生成规则与运行边界，组装案例回复，widget 承载运行；用户操作分为本地更新和通过宿主回传 Agent">
@@ -1256,7 +1352,7 @@
       if(slide.kind==='reply-analysis')return `
         <section class="slide reply-analysis-slide" id="slide-2.4" aria-label="2.4 便捷观看结果：场景分析">
           ${topline(index)}
-          <div class="mainline"><span class="number">2.4</span><span>策略二 · 场景分析</span></div>
+          <div class="mainline"><span>策略二 · 场景分析</span></div>
           <h1>便捷观看结果</h1><a class="research-entry" href="#2.4-research">补充研究 · 生成路径调研 ↗</a>
           <div class="reply-analysis-top"><div><span class="label">问题洞察</span><h2>${escapeHtml(slide.analysis.premiseTitle)}</h2></div><div><span class="label">用户关注</span><p>${escapeHtml(slide.analysis.concern)}</p></div></div>
           <figure class="reply-analysis-map" aria-label="三类任务与回复形式的并排场景分析">${replyDecisionDemo}</figure>
@@ -1266,7 +1362,7 @@
       if(slide.no==='3.1')return `
         <section class="slide phase-demo-slide layout-demo-slide" id="slide-3.1" aria-label="3.1.1 灵活切换视图：四种参与场景对照">
           ${topline(index)}
-          <div class="mainline"><span class="number">3.1</span><span>${escapeHtml(slide.strategy)}</span></div>
+          <div class="mainline"><span>${escapeHtml(slide.strategy)}</span></div>
           <h1>${escapeHtml(pageView[slide.pointNo][0])}</h1>
           <div class="phase-demo-context">
             <div class="user-concern"><span class="label">用户关注</span><p>${escapeHtml(actionConcerns[slide.pointNo][slide.actionIndex])}</p></div>
@@ -1277,7 +1373,7 @@
       if(slide.no==='2.1')return `
         <section class="slide phase-demo-slide process-research-slide" id="slide-2.1" aria-label="2.1 清晰掌握进展：设计研究与阶段展示分析">
           ${topline(index)}
-          <div class="mainline"><span class="number">2.1</span><span>${escapeHtml(slide.strategy)}</span></div>
+          <div class="mainline"><span>${escapeHtml(slide.strategy)}</span></div>
           <h1>${escapeHtml(pageView[slide.pointNo][0])}</h1>
           <div class="phase-demo-context">
             <div class="user-concern"><span class="label">用户关注</span><p>${escapeHtml(slide.research.concern)}</p></div>
@@ -1286,18 +1382,27 @@
           ${processDemo}
         </section>`;
       const demoScene=slide.no==='1.1-2'?'1.2':slide.no;
+      const hasTaskEvidence=slide.no==='1.1';
+      const actionCopy=escapeHtml(slide.action[1]);
+      const annotatedCopy=hasTaskEvidence
+        ? actionCopy.replace('常见任务方向，',`常见任务方向${evidenceCitation(2,'task-evidence','四类任务方向的依据')}，`)
+        : actionCopy;
       return `
         <section class="slide action-slide${interruptionRoutes[slide.no]?' interruption-action-slide':''}" id="slide-${escapeHtml(slide.no)}" aria-label="${escapeHtml(slide.pointNo+' '+pageView[slide.pointNo][0]+'：'+slide.action[0])}">
           ${topline(index)}
-          <div class="mainline"><span class="number">${escapeHtml(slide.pointNo)}</span><span>${escapeHtml(slide.strategy)}</span>${slide.status?`<span class="status">${escapeHtml(slide.status)}</span>`:''}</div>
+          <div class="mainline"><span>${escapeHtml(slide.strategy)}</span>${slide.status?`<span class="status">${escapeHtml(slide.status)}</span>`:''}</div>
           <h1>${escapeHtml(pageView[slide.pointNo][0])}${['2.4','3.3'].includes(slide.pointNo)?'<span class="title-status">（设计中）</span>':''}</h1>
           <div class="body">
             <div class="left-content">
               <div class="user-concern"><span class="label">用户关注</span><p>${escapeHtml(actionConcerns[slide.pointNo][slide.actionIndex])}</p></div>
-              <div class="action-detail"><span class="label">设计动作 ${escapeHtml(`${slide.pointNo}.${slide.actionIndex+1}`)}</span><h3>${escapeHtml(slide.action[0])}</h3>${slide.pointNo==='2.3'&&slide.actionIndex===0?`<p>共用底部问题卡片，按信息类型提供：</p><table class="feedback-component-table" aria-label="四类补充信息组件"><thead><tr><th scope="col">组件类型</th><th scope="col">适用信息</th></tr></thead><tbody><tr><th scope="row">单选</th><td>确定方向与偏好</td></tr><tr><th scope="row">文本输入</th><td>补充开放信息</td></tr><tr><th scope="row">范围输入</th><td>限定预算或时间</td></tr><tr><th scope="row">摘要确认</th><td>核对目标与约束</td></tr></tbody></table><p>登录失效或权限不足时，提供“前往登录／授权”入口，在目标系统完成；说明所需权限，返回后接着处理原任务。</p>`:`<p>${escapeHtml(slide.action[1])}</p>`}</div>
+              <div class="action-detail"><span class="label">设计动作 ${escapeHtml(`${slide.pointNo}.${slide.actionIndex+1}`)}</span><h3>${escapeHtml(slide.action[0])}</h3>${slide.pointNo==='2.3'&&slide.actionIndex===0?`<p>共用底部问题卡片，按信息类型提供：</p><table class="feedback-component-table" aria-label="四类补充信息组件"><thead><tr><th scope="col">组件类型</th><th scope="col">适用信息</th></tr></thead><tbody><tr><th scope="row">单选</th><td>确定方向与偏好</td></tr><tr><th scope="row">文本输入</th><td>补充开放信息</td></tr><tr><th scope="row">范围输入</th><td>限定预算或时间</td></tr><tr><th scope="row">摘要确认</th><td>核对目标与约束</td></tr></tbody></table><p>登录失效或权限不足时，提供“前往登录／授权”入口，在目标系统完成；说明所需权限，返回后接着处理原任务。</p>`:`<p>${annotatedCopy}</p>`}</div>
               ${slide.note&&slide.actionIndex===0?`<p class="design-note">${escapeHtml(slide.note)}</p>`:''}
               ${slide.pointNo==='3.3'?demoJump(slide.no,slide.actionIndex===0?'打开版本修改摘要 Demo':'打开版本差异与撤销 Demo'):''}
-              ${slide.pointNo==='1.1'&&slide.actionIndex===0?`<p class="capability-source">四类是任务归并，并非统计标签。ToC 首轮 n=3,322；ToB 抽样 n=938。来源：<a href="https://km.sankuai.com/collabpage/2789760458" target="_blank" rel="noopener noreferrer">ToC 报告</a> · <a href="https://km.sankuai.com/collabpage/2786789535" target="_blank" rel="noopener noreferrer">ToB 报告</a></p>`:''}
+              ${hasTaskEvidence?`<div class="evidence-popover" id="task-evidence" popover="auto" role="region" aria-labelledby="task-evidence-title">
+                <h2 id="task-evidence-title">四类任务方向的依据</h2>
+                <p>网站和应用、分析数据、设计与创作、查找与解答。四类方向依据 CatPaw ToC 与 ToB 样本中的任务归并，并非报告原有的统计标签。</p>
+                <p><a href="#references">查看 References</a></p>
+              </div>`:''}
             </div>
             <figure class="design-slot ${CatPawStrategyScenes.scenes[demoScene]?'has-demo':''}" data-design-slot="${escapeHtml(slide.no)}" aria-label="设计稿：${escapeHtml(demoScene==='2.1-5'?'四个后台运行的子智能体':demoScene==='1.2'?'案例列表与完整成品':pageView[slide.pointNo][1])}">${slide.no==='3.2'?toolbarComparison:''}${CatPawStrategyScenes.scenes[demoScene]?`<div class="design-slot-body demo-slot-body"><div class="demo-viewport"><iframe title="CatPaw Demo：${escapeHtml(slide.action[0])}" data-scene="${escapeHtml(demoScene)}" src="./index.html?strategyScene=${escapeHtml(demoScene)}" tabindex="-1" aria-hidden="true" scrolling="no"></iframe></div></div>`:slide.no==='2.1'?processDemo:slide.no==='2.1-5'?modeDemo:slide.pointNo==='2.2'?`<div class="design-slot-body">${slide.actionIndex===0?'中途干预':'异常恢复'}设计待定</div>`:slide.pointNo==='3.1'?workspaceDemo[0]:slide.pointNo==='3.3'?`<div class="design-slot-body">版本界面待设计</div>`:`<div class="design-slot-body">对应设计稿放在这里</div>`}</figure>
           </div>
@@ -1305,8 +1410,85 @@
         </section>`;
     }).join('').replace(/<iframe\b[^>]*>/g,tag=>tag.replace(' src=',' data-src='));
 
+    const evidencePositions=[...canvas.querySelectorAll('.evidence-trigger')].map(evidenceTrigger=>{
+      const evidencePopover=document.getElementById(evidenceTrigger.getAttribute('aria-controls'));
+      let evidencePinned=false;
+      let evidenceCloseTimer;
+      function positionEvidence(){
+        if(!evidencePopover.matches(':popover-open'))return;
+        const anchor=evidenceTrigger.getBoundingClientRect();
+        const {clientWidth:width,clientHeight:height}=document.documentElement;
+        if(!anchor.width||anchor.bottom<0||anchor.top>height){
+          evidencePopover.hidePopover();
+          return;
+        }
+        const inset=12, gap=8;
+        const {offsetWidth:panelWidth,offsetHeight:panelHeight}=evidencePopover;
+        const left=Math.min(Math.max(inset,anchor.left),width-panelWidth-inset);
+        const below=anchor.bottom+gap;
+        const above=anchor.top-gap-panelHeight;
+        const top=below+panelHeight<=height-inset||above<inset?below:above;
+        evidencePopover.style.left=Math.max(inset,left)+'px';
+        evidencePopover.style.top=Math.max(inset,Math.min(top,height-panelHeight-inset))+'px';
+      }
+      function showEvidence(){
+        clearTimeout(evidenceCloseTimer);
+        if(!evidencePopover.matches(':popover-open'))evidencePopover.showPopover();
+        positionEvidence();
+      }
+      function scheduleEvidenceClose(){
+        clearTimeout(evidenceCloseTimer);
+        evidenceCloseTimer=setTimeout(()=>{
+          if(!evidencePinned&&!evidenceTrigger.matches(':focus-visible')&&!evidencePopover.contains(document.activeElement)&&evidencePopover.matches(':popover-open'))evidencePopover.hidePopover();
+        },220);
+      }
+      evidenceTrigger.addEventListener('pointerenter',event=>{
+        if(event.pointerType==='mouse'||event.pointerType==='pen')showEvidence();
+      });
+      evidenceTrigger.addEventListener('pointerleave',scheduleEvidenceClose);
+      evidenceTrigger.addEventListener('focus',()=>{
+        if(evidenceTrigger.matches(':focus-visible'))showEvidence();
+      });
+      evidenceTrigger.addEventListener('blur',scheduleEvidenceClose);
+      evidenceTrigger.addEventListener('click',event=>{
+        event.preventDefault();
+        if(evidencePinned&&evidencePopover.matches(':popover-open')){
+          evidencePopover.hidePopover();
+        }else{
+          evidencePinned=true;
+          showEvidence();
+        }
+      });
+      evidencePopover.addEventListener('pointerenter',()=>clearTimeout(evidenceCloseTimer));
+      evidencePopover.addEventListener('pointerleave',scheduleEvidenceClose);
+      evidencePopover.addEventListener('focusin',()=>clearTimeout(evidenceCloseTimer));
+      evidencePopover.addEventListener('focusout',scheduleEvidenceClose);
+      evidencePopover.querySelector('a[href="#references"]')?.addEventListener('click',()=>evidencePopover.hidePopover());
+      evidencePopover.addEventListener('toggle',()=>{
+        const open=evidencePopover.matches(':popover-open');
+        evidenceTrigger.setAttribute('aria-expanded',String(open));
+        if(!open)evidencePinned=false;
+      });
+      return positionEvidence;
+    });
+    const positionEvidenceCards=()=>evidencePositions.forEach(position=>position());
+    window.addEventListener('resize',positionEvidenceCards);
+    window.addEventListener('scroll',positionEvidenceCards,{capture:true,passive:true});
+
     const pages=[...canvas.querySelectorAll('.slide')];
     const stage=document.querySelector('.stage');
+    function drawInkOnView(ink,trigger=ink,threshold=0.6){
+      if(!ink||!trigger||!('IntersectionObserver' in window)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+      ink.dataset.draw='pending';
+      const observer=new IntersectionObserver(([entry])=>{
+        if(!entry.isIntersecting||entry.intersectionRatio<threshold)return;
+        ink.dataset.draw='visible';
+        observer.disconnect();
+      },{threshold,rootMargin:'0px 0px -40px 0px'});
+      observer.observe(trigger);
+    }
+    drawInkOnView(canvas.querySelector('.evolution-selection'));
+    drawInkOnView(canvas.querySelector('.context-journey-ink'),canvas.querySelector('#slide-context .context-grid'),0.8);
     let sharedGreetingText='';
     const fromHash=()=>{
       const hash=decodeURIComponent(location.hash);
@@ -1322,15 +1504,17 @@
         const demoHeight=Number(viewport.dataset.demoHeight)||800;
         // Close-ups crop intentionally. Full-window scenes expand their native canvas
         // to the container ratio, so the iframe (including its spotlight) fills every edge.
-        const closeUp=['1.3-2','1.3-3'].includes(frame.dataset?.scene);
-        const scale=(closeUp?Math.max:Math.min)(viewport.clientWidth/demoWidth,viewport.clientHeight/demoHeight);
+        const viewBox=viewport.dataset.demoViewbox;
+        const [viewX,viewY,viewWidth,viewHeight]=viewBox?viewBox.split(' ').map(Number):[0,0,demoWidth,demoHeight];
+        const closeUp=Boolean(viewBox)||['1.3-2','1.3-3'].includes(frame.dataset?.scene);
+        const scale=(closeUp?Math.max:Math.min)(viewport.clientWidth/viewWidth,viewport.clientHeight/viewHeight);
         const fittedWidth=closeUp?demoWidth:viewport.clientWidth/scale;
         const fittedHeight=closeUp?demoHeight:viewport.clientHeight/scale;
         frame.style.width=`${fittedWidth}px`;
         frame.style.height=`${fittedHeight}px`;
         frame.style.transform=`scale(${scale})`;
-        frame.style.left=closeUp?`${(viewport.clientWidth-demoWidth*scale)/2}px`:'0px';
-        frame.style.top=closeUp?`${(viewport.clientHeight-demoHeight*scale)/2}px`:'0px';
+        frame.style.left=closeUp?`${(viewport.clientWidth-viewWidth*scale)/2-viewX*scale}px`:'0px';
+        frame.style.top=closeUp?`${(viewport.clientHeight-viewHeight*scale)/2-viewY*scale}px`:'0px';
       });
     }
     function clearProcessToolTransfer(diagram){
@@ -1383,7 +1567,7 @@
       effect.timers.push(setTimeout(()=>{if(diagram.processToolEffect===effect)ghost.remove()},260));
 
     }
-    function syncProcessDiagram(page,frameIndex,activity='',status='',tools=null){
+    function syncProcessDiagram(page,frameIndex,activity='',status='',tools=null,planCompleted=0){
       const phase=CatPawStrategyScenes.processPhaseForFrame(frameIndex);
       const diagram=page.querySelector('.process-schematic');
       if(!phase||!diagram)return;
@@ -1391,7 +1575,7 @@
       const changed=diagram.dataset.phase!==phase;
       if(changed)diagram.dataset.transition=diagram.dataset.phase==='before'&&phase==='working'?'before-working':'';
       diagram.dataset.phase=phase;
-      diagram.querySelector('[data-process-plan]').hidden=phase!=='after';
+      diagram.querySelector('[data-process-task-count]').textContent=`${planCompleted}/3`;
       if(phase==='after')diagram.querySelector('[data-process-status]').disabled=false;
       const statusLabel=typeof status==='string'&&status?status:{before:'思考中',working:'生成中',after:'已完成'}[phase];
       // Reveal the plan when the live demo starts planning, keeping both views in sync.
@@ -1422,32 +1606,71 @@
     }
     function ensureFrames(page){
       page.querySelectorAll('iframe[data-src]').forEach(frame=>{
-        if(!frame.hasAttribute('src'))frame.src=frame.dataset.src;
+        if(frame.hasAttribute('src'))return;
+        const src=new URL(frame.dataset.src,document.baseURI);
+        if(!src.searchParams.has('slideBackdrop'))src.searchParams.set('slideBackdrop','gray');
+        frame.src=src.href;
       });
     }
+    const caseStudyView=document.documentElement.classList.contains('case-study-view');
+    const recentDemoPages=new Map();
+    const recentDemoLimit=3;
+    const recentDemoLifetime=60_000;
+    let demoCacheTimer;
+    let printing=false;
+    function pruneDemoFrames(){
+      clearTimeout(demoCacheTimer);
+      if(printing)return;
+      const now=Date.now();
+      for(const [index,expiresAt] of recentDemoPages){
+        if(expiresAt<=now)recentDemoPages.delete(index);
+      }
+      pages.forEach((page,index)=>{
+        if(Math.abs(index-current)<=1||recentDemoPages.has(index))return;
+        page.querySelectorAll('iframe[src]').forEach(frame=>{
+          frame.removeAttribute('src');frame.classList.remove('is-ready');
+          delete frame.dataset.connected;delete frame.dataset.prepared;delete frame.dataset.loaded;
+        });
+      });
+      if(recentDemoPages.size){
+        const nextExpiry=recentDemoPages.values().next().value;
+        demoCacheTimer=setTimeout(pruneDemoFrames,Math.max(0,nextExpiry-Date.now()));
+      }
+    }
     function activate(index){
-      pages[current]?.querySelectorAll('.process-schematic').forEach(clearProcessToolTransfer);
-      pages[current]?.querySelectorAll('.demo-viewport iframe').forEach(frame=>{
+      const previousPage=pages[current];
+      const nextIndex=Math.max(0,Math.min(pages.length-1,index));
+      previousPage?.querySelectorAll('.process-schematic').forEach(clearProcessToolTransfer);
+      previousPage?.querySelectorAll('.demo-viewport iframe[src]').forEach(frame=>{
         frame.contentWindow?.postMessage({type:'catpaw:scene-deactivate',scene:frame.dataset.scene},'*');
       });
-      current=Math.max(0,Math.min(pages.length-1,index));
-      if(!document.documentElement.classList.contains('case-study-view') && document.activeElement?.matches('iframe')){
+      const reusePreview=(recentDemoPages.get(nextIndex)??0)>Date.now();
+      recentDemoPages.delete(nextIndex);
+      if(caseStudyView&&nextIndex!==current&&previousPage?.querySelector('.demo-viewport iframe[src]')){
+        recentDemoPages.set(current,Date.now()+recentDemoLifetime);
+        if(recentDemoPages.size>recentDemoLimit)recentDemoPages.delete(recentDemoPages.keys().next().value);
+      }
+      current=nextIndex;
+      if(!caseStudyView && document.activeElement?.matches('iframe')){
         stage.setAttribute('tabindex','-1');
         stage.focus({preventScroll:true});
       }
       const page=pages[current];
-      // Load only the current scene and its neighbours for the current turn.
+      // Warm up adjacent slides and keep a bounded set of recently viewed demos.
       pages.forEach((item,i)=>{
         if(Math.abs(i-current)<=1)ensureFrames(item);
-        else item.querySelectorAll('iframe[src]').forEach(frame=>{
-          frame.removeAttribute('src');frame.classList.remove('is-ready');
-          delete frame.dataset.connected;delete frame.dataset.prepared;delete frame.dataset.loaded;
-        });
         item.inert=i!==current;
       });
+      pruneDemoFrames();
       page.classList.add('preparing');
       const frames=page.querySelectorAll('.demo-viewport iframe');
-      frames.forEach(frame=>{frame.classList.remove('is-ready');delete frame.dataset.prepared;delete frame.dataset.requestedFrame;if(frame.dataset.widgetCase&&frame.dataset.loaded==='true')frame.dataset.prepared='true';});
+      frames.forEach(frame=>{
+        delete frame.dataset.requestedFrame;
+        if(reusePreview&&frame.dataset.prepared==='true')return;
+        frame.classList.remove('is-ready');
+        delete frame.dataset.prepared;
+        if(frame.dataset.widgetCase&&frame.dataset.loaded==='true')frame.dataset.prepared='true';
+      });
       pages.forEach((page,i)=>page.classList.toggle('active',i===current));
       fitDemo(page);
       if(slides[current].no==='2.1')syncProcessDiagram(page,0);
@@ -1471,7 +1694,7 @@
       if(frame.dataset.connected==='true')frame.contentWindow.postMessage({type:'catpaw:scene-seek',scene:frame.dataset.scene,frame:target},'*');
     });
     canvas.addEventListener('keydown',event=>{
-      if(event.target.closest('[data-process-status]')&&['Enter',' '].includes(event.key)){event.stopPropagation();return}
+      if(event.target.closest('.process-map-footer')&&['Enter',' '].includes(event.key)){event.stopPropagation();return}
       const tab=event.target.closest('[data-process-frame]');
       if(!tab)return;
       const tabs=[...tab.closest('[data-process-tabs]').querySelectorAll('[data-process-frame]')];
@@ -1485,8 +1708,15 @@
       }else if(['Enter',' '].includes(event.key))event.stopPropagation();
     });
     canvas.addEventListener('click',event=>{
-      const status=event.target.closest('[data-process-status]');if(!status)return;
-      const diagram=status.closest('.process-schematic'),history=diagram.querySelector('[data-process-history]');
+      const footer=event.target.closest('.process-map-footer');if(!footer)return;
+      const status=footer.querySelector('[data-process-status]'),history=footer.querySelector('[data-process-history]');
+      const tasks=footer.querySelector('.process-map-tasks'),diagram=footer.closest('.process-schematic');
+      if(event.target.closest('summary')){
+        diagram.dataset.historyPinned='false';history.hidden=true;status.setAttribute('aria-expanded','false');
+        return;
+      }
+      if(!event.target.closest('[data-process-status]'))return;
+      tasks.open=false;
       const open=history.hidden;diagram.dataset.historyPinned=String(open);history.hidden=!open;status.setAttribute('aria-expanded',String(open));
     });
     document.addEventListener('keydown',event=>{
@@ -1511,7 +1741,7 @@
       if(event.data.type==='catpaw:scene-progress'&&frame.dataset.processSync==='true'&&page.classList.contains('active')&&!document.hidden){
         if(frame.dataset.requestedFrame!==undefined&&Number(frame.dataset.requestedFrame)!==event.data.frame)return;
         delete frame.dataset.requestedFrame;
-        syncProcessDiagram(page,event.data.frame,event.data.activity,event.data.status,event.data.tools);
+        syncProcessDiagram(page,event.data.frame,event.data.activity,event.data.status,event.data.tools,event.data.planCompleted);
       }
       if(event.data.type==='catpaw:scene-prepared'){
         frame.dataset.prepared='true';
@@ -1530,8 +1760,15 @@
         if(frame.dataset.connected==='true')frame.contentWindow.postMessage({type:document.hidden?'catpaw:scene-deactivate':'catpaw:scene-activate',scene:frame.dataset.scene,greetingText:sharedGreetingText},'*');
       });
     });
-    window.addEventListener('beforeprint',()=>pages.forEach(page=>{ensureFrames(page);fitDemo(page)}));
-    window.addEventListener('afterprint',()=>journal.fit());
+    window.addEventListener('beforeprint',()=>{
+      printing=true;
+      pages.forEach(page=>{ensureFrames(page);fitDemo(page)});
+    });
+    window.addEventListener('afterprint',()=>{
+      printing=false;
+      pruneDemoFrames();
+      journal.fit();
+    });
     pages.forEach(page=>page.querySelectorAll('.demo-viewport iframe').forEach(frame=>{
       frame.addEventListener('load',()=>{if(!frame.hasAttribute('src'))return;frame.dataset.loaded='true';if(frame.dataset.widgetCase)frame.dataset.prepared='true';fitDemo(page);revealDemo(page)});
     }));

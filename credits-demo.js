@@ -39,6 +39,15 @@
   const records=costs.map((cost,index)=>({id:index+1,message:names[index%names.length],cost,model:index%5===2?'Kimi-K3':'GLM-5.3',updated:`2026-11-${String(6-Math.floor(index/5)).padStart(2,'0')} ${String(15-index%5).padStart(2,'0')}:${String(41-index%7).padStart(2,'0')}:53`,channel:'client'}));
   function sample(config={}) {
     const data={personalLimit:config.unlimited?null:100000,personalUsed:1719.45,enterpriseTotal:1000000,enterpriseRemaining:500000,departmentTotal:100000,departmentRemaining:50000,refreshAt:nextRefresh(),records};
+    const team = typeof window !== 'undefined' && window.CatPawExpertTeam;
+    if (team) {
+      const history = team.rounds.filter(round=>round.complete).reverse().map(round => ({
+        roundId:round.id, message:round.prompt, cost:team.total(round.root)/100,
+        model:'GLM-5.3', channel:'client', updated:round.at.toLocaleString('sv-SE'),
+      }));
+      data.records = [...history, ...records];
+      data.personalUsed = (171945 + history.reduce((sum,row)=>sum+Math.round(row.cost*100),0))/100;
+    }
     if(config.status==='enterprise')data.enterpriseRemaining=0;
     if(config.status==='department')data.departmentRemaining=0;
     if(config.status==='personal'&&!config.unlimited)data.personalUsed=data.personalLimit;
@@ -52,21 +61,29 @@
     return `${state.message?`<div class="credits-notice${state.state==='personal'?' credits-notice-neutral':''}" role="status">${esc(state.message)}</div>`:''}<section class="credits-balance-card" aria-label="个人积分余额"><div class="credits-balance-top"><span>积分余额</span><strong class="${state.locked?'credits-error':state.state==='personal'?'credits-personal-empty':''}">${state.locked?'<small class="credits-unavailable">不可用</small>':''}${money(state.balance)}<small>积分</small></strong></div></section><section class="credits-usage-summary" aria-label="个人积分使用情况"><div class="credits-usage-heading"><span>积分使用情况</span><strong class="credits-usage-percentage ${state.locked?'credits-error':state.state==='personal'?'credits-personal-empty':''}">${state.percentage.toFixed(2)}<small>%</small></strong></div><div class="credits-usage-values"><b>${money(state.used)}</b> / <b>${money(data.personalLimit)}</b> 已用</div><div class="credits-progress" role="progressbar" aria-label="个人积分已使用比例" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${state.percentage.toFixed(2)}"><span class="${state.locked?'credits-progress-error':state.state==='personal'?'credits-progress-neutral':''}" style="width:${state.percentage}%"></span></div></section><div class="credits-usage-caption"><span>下次积分刷新时间：${esc(data.refreshAt)}</span></div>`;
   }
 
-  function usageHTML(data,page) {
+  function usageHTML(data,page,expandedRound = null) {
     const result=paginate((data.records||[]).filter(row=>row.channel==='client'),page);
-    return `<div class="credits-table-frame"><div class="credits-table-scroll"><table class="credits-table"><thead><tr><th scope="col">消息内容</th><th scope="col">积分消耗</th><th scope="col">模型</th><th scope="col">更新时间</th></tr></thead><tbody>${result.rows.length?result.rows.map(row=>`<tr><td title="${esc(row.message)}"><span>${esc(row.message)}</span></td><td>${money(row.cost)}</td><td>${esc(row.model)}</td><td>${esc(row.updated)}</td></tr>`).join(''):'<tr><td colspan="4" class="credits-empty">暂无积分使用记录</td></tr>'}</tbody></table></div><footer class="credits-pagination"><span>第 ${result.page} 页（每页 20 条），共 ${result.total} 条</span><div><button type="button" data-credits-page="${result.page-1}" ${result.page===1?'disabled':''}>上一页</button><label>第 <select aria-label="跳转到页码" data-credits-page-select>${Array.from({length:result.pages},(_,i)=>`<option value="${i+1}" ${result.page===i+1?'selected':''}>${i+1}</option>`).join('')}</select> / ${result.pages} 页</label><button type="button" data-credits-page="${result.page+1}" ${result.page===result.pages?'disabled':''}>下一页</button></div></footer></div>`;
+    return `<div class="credits-table-frame"><div class="credits-table-scroll"><table class="credits-table"><thead><tr><th scope="col">消息内容</th><th scope="col">积分消耗</th><th scope="col">模型</th><th scope="col">更新时间</th></tr></thead><tbody>${result.rows.length?result.rows.map(row => {
+      const round = row.roundId == null ? null : window.CatPawExpertTeam?.rounds[row.roundId];
+      const expanded = round && expandedRound === round.id;
+      const message = esc(row.message);
+      const title = round ? `<button class="et-ledger-trigger" type="button" data-credits-round="${round.id}" aria-expanded="${Boolean(expanded)}">${message}</button>` : `<span>${message}</span>`;
+      const detail = expanded ? `<tr><td colspan="4"><div class="et-ledger"><strong>本轮积分明细</strong>${window.CatPawExpertTeam.history(round.root)}</div></td></tr>` : '';
+      return `<tr><td title="${message}">${title}</td><td>${money(row.cost)}</td><td>${esc(row.model)}</td><td>${esc(row.updated)}</td></tr>${detail}`;
+    }).join(''):'<tr><td colspan="4" class="credits-empty">暂无积分使用记录</td></tr>'}</tbody></table></div><footer class="credits-pagination"><span>第 ${result.page} 页（每页 20 条），共 ${result.total} 条</span><div><button type="button" data-credits-page="${result.page-1}" ${result.page===1?'disabled':''}>上一页</button><label>第 <select aria-label="跳转到页码" data-credits-page-select>${Array.from({length:result.pages},(_,i)=>`<option value="${i+1}" ${result.page===i+1?'selected':''}>${i+1}</option>`).join('')}</select> / ${result.pages} 页</label><button type="button" data-credits-page="${result.page+1}" ${result.page===result.pages?'disabled':''}>下一页</button></div></footer></div>`;
   }
   const model={derive,warnings,paginate,sample,balanceHTML,usageHTML,nextRefresh,money};
   if(typeof module!=='undefined'&&module.exports)module.exports=model;
   if(typeof document==='undefined')return;
   const trigger=document.querySelector('.settings-nav');
   if(!trigger)return;
-  const coin='<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 5v14m4-11h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8"/></svg>';
+  const coin='<img class="ic credits-points-icon" src="assets/points-outline-figma.svg" alt="" aria-hidden="true" width="17" height="17">';
   const chevron='<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
   const refreshIcon='<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M20 10a8 8 0 0 0-14-5L3 8m0-5v5h5M4 14a8 8 0 0 0 14 5l3-3m0 5v-5h-5"/></svg>';
   let config={status:'normal',warning:'none',unlimited:false};
   try{const saved=JSON.parse(localStorage.getItem('catpaw-credits-demo-v1')||'null');if(saved)config={...config,...saved};}catch{/* Preview storage is optional. */}
   let data=sample(config),tab=derive(data).limited?'balance':'usage',page=1,busy=false,loadGeneration=0;
+  let expandedRound = null, roundTrigger = null;
   const shownWarnings=new Set();let warningQueue=[];
   const menu=document.createElement('div');menu.id='creditsAccountMenu';menu.className='credits-account-menu';menu.hidden=true;menu.setAttribute('role','menu');menu.setAttribute('aria-label','个人菜单');
   const dialog=document.createElement('dialog');dialog.className='credits-dialog';dialog.id='creditsDetailsDialog';dialog.setAttribute('aria-labelledby','creditsDialogTitle');
@@ -84,7 +101,7 @@
   function closeMenu(focus=false){menu.hidden=true;trigger.setAttribute('aria-expanded','false');if(focus)trigger.focus();}
   function render(){
     const state=derive(data);if(!state.limited)tab='usage';
-    balancePanel.innerHTML=balanceHTML(data);usagePanel.innerHTML=usageHTML(data,page);balancePanel.hidden=tab!=='balance';usagePanel.hidden=tab!=='usage';
+    balancePanel.innerHTML=balanceHTML(data);usagePanel.innerHTML=usageHTML(data,page,expandedRound);balancePanel.hidden=tab!=='balance';usagePanel.hidden=tab!=='usage';
     const tabs=[...dialog.querySelectorAll('[data-credits-tab]')];tabs.forEach(button=>{const selected=button.dataset.creditsTab===tab;button.hidden=!state.limited&&button.dataset.creditsTab==='balance';button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;});
     dialog.querySelectorAll('[data-credits-config]').forEach(select=>{select.value=String(config[select.dataset.creditsConfig]);if(select.dataset.creditsConfig==='status')select.querySelector('[value="personal"]').disabled=config.unlimited;});
     renderMenu();
@@ -105,7 +122,10 @@
     const button=dialog.querySelector('[data-credits-refresh]');if(showBusy){button.disabled=true;button.querySelector('span').textContent='刷新中';button.setAttribute('aria-busy','true');}
     try{
       if(window.CatPawCreditsData?.load){const next=await window.CatPawCreditsData.load();if(!next||!Array.isArray(next.records))throw Error('积分数据格式不正确');if(generation===loadGeneration)data=next;}
-      else if(showBusy)await new Promise(resolve=>setTimeout(resolve,450));
+      else {
+        if(showBusy)await new Promise(resolve=>setTimeout(resolve,450));
+        if(generation===loadGeneration)data=sample(config);
+      }
       if(generation!==loadGeneration)return;
       dialog.querySelector('.credits-load-error').hidden=true;render();checkWarnings();
     }catch{const error=dialog.querySelector('.credits-load-error');error.textContent='积分刷新失败，请稍后重试。';error.hidden=false;}
@@ -123,7 +143,10 @@
     dialog.style.setProperty('--credits-product-height',`${rect.height}px`);
     dialog.style.setProperty('--credits-product-radius',getComputedStyle(product).borderRadius);
   }
-  function openDetails(){closeMenu();tab=derive(data).limited?'balance':'usage';page=1;render();dialog.showModal();syncProductMask();if(!warning.hidden)dialog.append(warning);reload();}
+  function openDetails(roundId=null,source=null){closeMenu();expandedRound=roundId;roundTrigger=source;
+    if(!window.CatPawCreditsData?.load)data=sample(config);
+    tab=roundId!==null || !derive(data).limited?'usage':'balance';
+    page=roundId===null ? 1 : Math.max(1,1+Math.floor(data.records.findIndex(row=>row.roundId===roundId)/PAGE_SIZE));render();dialog.showModal();syncProductMask();if(!warning.hidden)dialog.append(warning);reload();}
   trigger.addEventListener('click',event=>{event.preventDefault();event.stopImmediatePropagation();openMenu();},true);
   menu.addEventListener('click',event=>{if(event.target.closest('[data-credits-open]'))openDetails();if(event.target.closest('[data-credits-settings]')){closeMenu();document.getElementById('disclosureSettings').showModal();reload();}});
   menu.addEventListener('keydown',event=>{const items=[...menu.querySelectorAll('button:not(:disabled)')];const index=items.indexOf(document.activeElement);if(event.key==='Escape'){event.preventDefault();closeMenu(true);}if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)){event.preventDefault();const next=event.key==='Home'?0:event.key==='End'?items.length-1:(index+(event.key==='ArrowDown'?1:-1)+items.length)%items.length;items[next].focus();}});
@@ -133,7 +156,7 @@
   const productWindow=document.getElementById('window');
   if(productWindow&&typeof ResizeObserver!=='undefined')new ResizeObserver(syncProductMask).observe(productWindow);
   dialog.querySelector('[data-credits-close]').addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('close',()=>{document.body.append(warning);trigger.focus();});
+  dialog.addEventListener('close',()=>{document.body.append(warning);(roundTrigger?.isConnected ? roundTrigger : trigger).focus();roundTrigger=null;});
   const usageScrollTimers=new WeakMap();
   dialog.addEventListener('scroll',event=>{
     const area=event.target;
@@ -143,6 +166,14 @@
     usageScrollTimers.set(area,setTimeout(()=>{area.classList.remove('is-scrolling');usageScrollTimers.delete(area);},650));
   },true);
   dialog.addEventListener('click',event=>{
+    const round = event.target.closest('[data-credits-round]');
+    if (round) {
+      const id = Number(round.dataset.creditsRound);
+      expandedRound = id === expandedRound ? null : id;
+      render();
+      usagePanel.querySelector(`[data-credits-round="${id}"]`)?.focus();
+      return;
+    }
     const button=event.target.closest('[data-credits-tab],[data-credits-page],[data-credits-refresh]');if(!button)return;
     if(button.dataset.creditsTab){tab=button.dataset.creditsTab;render();}
     if(button.dataset.creditsPage){page=Number(button.dataset.creditsPage);render();}
@@ -160,6 +191,6 @@
   warning.addEventListener('click',event=>{if(event.target.closest('[data-credits-warning-close]')){warning.hidden=true;showNextWarning();}});
   document.addEventListener('focusin',event=>{if(event.target.matches('#prompt,#conversationPrompt,#fullscreenChatInput'))reload();});
   document.addEventListener('submit',event=>{if(event.target.matches('#conversationForm,#fullscreenChatForm')&&event.target.querySelector('textarea')?.value.trim()){warning.hidden=true;warningQueue=[];}},true);
-  window.CatPawCredits={open:openDetails,openMenu,reload,model};
+  window.CatPawCredits={open:openDetails,openRound:openDetails,openMenu,reload,model};
   render();
 })();

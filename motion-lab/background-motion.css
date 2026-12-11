@@ -1,21 +1,3 @@
-html.white-background-lab {
-  background: #fff;
-}
-
-body.background-motion-page::before {
-  display: none;
-}
-
-.background-motion-page .lab-navigation-panel,
-.background-motion-page .lab-sidebar > .lab-chrome {
-  border-color: #e7ece8;
-  background: #f9faf9;
-}
-
-.background-motion-page .lab-sidebar nav a[aria-current="page"] {
-  background: #eaf0ec;
-}
-
 .background-heading {
   margin: 0 0 20px;
 }
@@ -134,24 +116,6 @@ body.background-motion-page::before {
   animation: backgroundDotsPulse 6.4s ease-in-out infinite;
 }
 
-.background-motion-page .lab-sidebar .toolbar {
-  gap: 12px;
-}
-
-.background-motion-page .toolbar input {
-  accent-color: #315f4d;
-}
-
-.background-motion-page .toolbar input:focus-visible {
-  outline: 2px solid #315f4d;
-  outline-offset: 3px;
-}
-
-.background-motion-page .toolbar input[type="range"] {
-  width: 100%;
-  margin: 0;
-}
-
 .intensity-label {
   display: flex;
   justify-content: space-between;
@@ -175,20 +139,6 @@ body.background-motion-page::before {
 }
 
 @media (max-width: 600px) {
-  .background-motion-page .lab-sidebar .toolbar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-
-  .background-motion-page .lab-sidebar .control-group {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-    min-width: 0;
-    gap: 8px 12px;
-  }
-
   .background-workspace {
     --canvas-height: 300px;
   }

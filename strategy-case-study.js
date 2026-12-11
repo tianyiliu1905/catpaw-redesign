@@ -8,7 +8,6 @@
     const nav=document.querySelector('.case-nav');
     const entries=[['项目背景',0],['设计总览',slides.findIndex(s=>s.kind==='overview')],...ranges.map((r,i)=>[['发起任务','推进任务','协作迭代'][i],r.start])];
     entries.forEach(([label,index])=>{if(index<0)return;const a=document.createElement('a');a.href='#'+slides[index].no;a.textContent=label;nav.append(a);});
-    canvas.querySelector('[data-process-tabs]').setAttribute('aria-orientation','vertical');
     let active=-1,queued=false;
     pages.forEach((page,i)=>{
       page.classList.add('case-section');
@@ -103,14 +102,118 @@
       [...nav.children].forEach(a=>{if(chapter&&a.hash==='#'+slides[chapter[1]].no)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
       pages.slice(Math.max(0,index-1),index+2).forEach(onLayout);
     }
-    function seek(index){index=Math.max(0,Math.min(pages.length-1,index));activate(index);pages[index].scrollIntoView({block:'start',inline:'start'});}
-    function fit(){pages.forEach(onLayout);}
+    function seek(index){
+      index=Math.max(0,Math.min(pages.length-1,index));
+      activate(index);
+      const page=pages[index];
+      releaseWheelRow();
+      lenis?.reset();
+      page.scrollIntoView({block:'start',inline:page.matches('#slide-context,#slide-overview')?'nearest':'start'});
+      lenis?.reset();
+    }
+    const journeyInk=canvas.querySelector('.context-journey-ink');
+    const journeyPhrase=canvas.querySelector('.context-journey span');
+    const journeyDestination=canvas.querySelector('#slide-overview h1');
+    function positionJourneyInk(){
+      if(!journeyInk||!journeyPhrase||!journeyDestination)return;
+      const origin=journeyInk.getBoundingClientRect();
+      const from=journeyPhrase.getBoundingClientRect();
+      const range=document.createRange();
+      range.selectNodeContents(journeyDestination);
+      const to=range.getBoundingClientRect();
+      const left=from.left-origin.left;
+      const start=left+from.width*.48;
+      const y=from.bottom-origin.top;
+      const tipX=to.left-origin.left+to.width*.84;
+      const tipY=to.top-origin.top-7;
+      journeyInk.children[0].setAttribute('d',`M ${left-3} ${y+1} Q ${left+from.width*.54} ${y-5} ${left+from.width+6} ${y+1}`);
+      journeyInk.children[1].setAttribute('d',`M ${start} ${y+1}
+        C ${start-3} ${y+56}, ${tipX+26} ${tipY-69}, ${tipX} ${tipY}`);
+      const arrowhead=journeyInk.children[2];
+      arrowhead.setAttribute('transform',`rotate(10 ${tipX} ${tipY})`);
+      arrowhead.setAttribute('d',`M ${tipX-3.8} ${tipY-19.6}
+        Q ${tipX+1.3} ${tipY-19}, ${tipX+6.8} ${tipY-13.6}
+        Q ${tipX+7.9} ${tipY-12.6}, ${tipX+6.8} ${tipY-11}
+        Q ${tipX+4.2} ${tipY-5.1}, ${tipX} ${tipY}
+        Q ${tipX-1.3} ${tipY-2.4}, ${tipX-1.7} ${tipY-6.1}
+        Q ${tipX-2.2} ${tipY-8.8}, ${tipX-2.9} ${tipY-10.6}`);
+    }
+    if(journeyInk&&journeyPhrase&&journeyDestination){
+      const journeyResize=new ResizeObserver(positionJourneyInk);
+      [journeyInk.closest('.slide'),journeyPhrase,journeyDestination].forEach(node=>journeyResize.observe(node));
+    }
+    function fit(){pages.forEach(onLayout);positionJourneyInk();}
     function track(){queued=false;const y=window.innerHeight*.35;let index=0;pages.forEach((p,i)=>{const rect=p.getBoundingClientRect();if(rect.top>y)return;const row=p.parentElement;if(row.classList.contains('case-action-row')&&Math.abs(rect.left-row.getBoundingClientRect().left)>(rect.width+24)/2)return;index=i;});activate(index);}
     function scheduleTrack(){if(!queued){queued=true;requestAnimationFrame(track);}}
+
+    const horizontalRowSelector='.case-action-row,.recovery-pattern-grid,.interruption-comparison,.chapter-questions';
+    let wheelRow=null;
+    let wheelOffset=0;
+    function releaseWheelRow(){
+      wheelRow=null;
+    }
+    function acceptsPageWheel(event){
+      if(event.defaultPrevented||event.ctrlKey||event.metaKey||!event.cancelable)return false;
+      if(event.shiftKey||Math.abs(event.deltaX)>=Math.abs(event.deltaY)){
+        releaseWheelRow();
+        return false;
+      }
+      if(!(event.target instanceof Element)||event.target.closest('input,textarea,select,[contenteditable],:popover-open'))return false;
+      for(let element=event.target;element&&element!==stage;element=element.parentElement){
+        const remaining=event.deltaY>0?element.scrollHeight-element.clientHeight-element.scrollTop:element.scrollTop;
+        if(remaining>1&&/^(auto|scroll)$/.test(getComputedStyle(element).overflowY))return false;
+      }
+      return true;
+    }
+    function scrollHoveredRow(event){
+      const target=event.target;
+      if(!(target instanceof Element))return;
+      const actionRow=target.closest('.case-action-row');
+      if(actionRow&&!target.closest('.design-slot,.demo-viewport,.interruption-route-map')){
+        releaseWheelRow();
+        const horizontalWheel=event.shiftKey||Math.abs(event.deltaX)>Math.abs(event.deltaY);
+        if(horizontalWheel&&event.cancelable&&!event.ctrlKey&&!event.metaKey)event.preventDefault();
+        return;
+      }
+      if(!acceptsPageWheel(event))return;
+      let row=target.closest(horizontalRowSelector);
+      while(row&&row.scrollWidth-row.clientWidth<=1){
+        row=row.parentElement?.closest(horizontalRowSelector);
+      }
+      if(!row){
+        releaseWheelRow();
+        return;
+      }
+      if(wheelRow!==row){
+        wheelRow=row;
+        wheelOffset=row.scrollLeft;
+      }
+      const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?row.clientWidth:1);
+      const nextOffset=Math.max(0,Math.min(row.scrollWidth-row.clientWidth,wheelOffset+delta));
+      if(nextOffset===wheelOffset){
+        releaseWheelRow();
+        return;
+      }
+      event.preventDefault();
+      if(lenis?.isScrolling==='smooth')lenis.reset();
+      wheelOffset=nextOffset;
+      row.scrollLeft=wheelOffset;
+    }
+    const lenis=typeof window.Lenis==='function'?new window.Lenis({
+      autoRaf:true,
+      virtualScroll({event}){
+        return event.type==='wheel'&&!lenis.prefersReducedMotion&&acceptsPageWheel(event);
+      }
+    }):null;
+    stage.addEventListener('wheel',scrollHoveredRow,{passive:false});
+    stage.addEventListener('pointerdown',releaseWheelRow,{passive:true});
+    stage.addEventListener('keydown',event=>{
+      if(event.key==='ArrowLeft'||event.key==='ArrowRight')releaseWheelRow();
+    });
     window.addEventListener('scroll',scheduleTrack,{passive:true});
     window.addEventListener('resize',fit);
     stage.setAttribute('aria-label','CatPaw 设计作品集');
-    activate(initialIndex);requestAnimationFrame(()=>{fit();if(initialIndex)pages[initialIndex].scrollIntoView({block:'start',inline:'start'});});
+    activate(initialIndex);requestAnimationFrame(()=>{fit();if(initialIndex)seek(initialIndex);});
     return {seek,fit,update:track,step:delta=>seek(active+delta)};
   };
 })();

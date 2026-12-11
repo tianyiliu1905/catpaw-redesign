@@ -177,8 +177,7 @@ node scripts/generate-subagent-avatars.mjs --seed catpaw --count 24
 设计理由与背景优先看：
 
 - [DESIGN_REVIEW_STRATEGIES.md](DESIGN_REVIEW_STRATEGIES.md)：设计策略与研究材料。
-- [DECISIONS.md](DECISIONS.md)：设计取舍和历史决策；注意已替代方案。
-- [design.md](design.md)：界面与交互约定。
+- [Desktop design guidelines](design.md) — current interface and interaction conventions.
 - [PANEL_INTERACTION_ANIMATIONS.md](PANEL_INTERACTION_ANIMATIONS.md)：面板、拖拽和动效约定。
 - [INFORMATION_DISCLOSURE_FLOW.md](INFORMATION_DISCLOSURE_FLOW.md)：信息披露流程。
 - [HOMEPAGE_CASES_RESEARCH.md](HOMEPAGE_CASES_RESEARCH.md)、[CATDESK_GENUI_OBSERVATIONS.md](CATDESK_GENUI_OBSERVATIONS.md)：案例与 GenUI 研究。

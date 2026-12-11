@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   let artifactSelection;
+  const annotationMarkers = window.ArtifactAnnotationMarkers.create();
   // Summary rendering runs during sidebar initialization, before conversation setup.
   let activeConversationTask = null;
   const strategyScene = new URLSearchParams(window.location.search).get('strategyScene');
@@ -54,6 +55,7 @@
   const conversationExpandBtn = document.getElementById('expandSidebarFromConversation');
   const sidebarResizer = document.getElementById('sidebarResizer');
   const SIDEBAR_COLLAPSE_THRESHOLD = 156;
+  let projectSidebarCollapsed = false;
   let preferredSidebarWidth = null;
   let sidebarResizePointer = null;
   let sidebarCollapseReady = false;
@@ -87,12 +89,11 @@
     sidebarTextMotions.clear();
   }
 
-  function revealSidebarText() {
+  function revealSidebarText(sidebar = document.getElementById('sidebar'), selector) {
     cancelSidebarTextMotion();
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const sidebar = document.getElementById('sidebar');
     const bounds = sidebar.getBoundingClientRect();
-    const labels = Array.from(sidebar.querySelectorAll(
+    const labels = Array.from(sidebar.querySelectorAll(selector ||
       '.project-title, .sidebar-pinned .nav-item > span, .sidebar-scroll .section-toggle > span, ' +
       '.sidebar-scroll .task-name, .sidebar-scroll .group-name, .sidebar-scroll .expand-btn, ' +
       '.scheduled-sidebar-pinned .nav-item > span, .scheduled-sidebar-title, .scheduled-sidebar-schedule'
@@ -119,8 +120,7 @@
     });
   }
 
-  function setCollapsed(collapsed) {
-    const wasCollapsed = win.classList.contains('collapsed');
+  function renderSidebarCollapsed(collapsed) {
     if (collapsed) cancelSidebarTextMotion();
     win.classList.toggle('collapsed', collapsed);
     collapseBtn.setAttribute('aria-expanded', String(!collapsed));
@@ -128,6 +128,14 @@
     collapseBtn.setAttribute('aria-label', collapseBtn.title);
     expandBtn.setAttribute('aria-expanded', String(!collapsed));
     conversationExpandBtn.setAttribute('aria-expanded', String(!collapsed));
+  }
+
+  function setCollapsed(collapsed) {
+    const wasCollapsed = win.classList.contains('collapsed');
+    const site = adaptiveLayoutReady && siteWorkspaceForSidebar();
+    if (site) site.sidebarCollapsed = collapsed;
+    else projectSidebarCollapsed = collapsed;
+    renderSidebarCollapsed(collapsed);
     if (adaptiveLayoutReady) syncAdaptiveLayout();
     else if (!collapsed) syncSidebarWidth();
     if (wasCollapsed && !collapsed) revealSidebarText();
@@ -200,6 +208,7 @@
   document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
       e.preventDefault();
+      if (win.classList.contains('site-rail-only')) return;
       setCollapsed(!win.classList.contains('collapsed'));
     }
   });
@@ -627,6 +636,11 @@ function renderGroups() {
         { name: '封面图-终稿.png',           type: 'image' },
       ],
     },
+    { id: 'expert-team', name: '专家团', scope: 'office', path: '~/CatPaw/专家团', files: [] },
+    { id: 'background-work', name: '子智能体和后台进程', scope: 'office', path: '~/CatPaw/子智能体和后台进程', files: [] },
+    { id: 'browser-control', name: '浏览器控制', scope: 'office', path: '~/CatPaw/浏览器控制', files: [] },
+    { id: 'visual-cases', name: '可视化', scope: 'office', path: '~/CatPaw/可视化', files: [] },
+    { id: 'exception-cases', name: '异常处理', scope: 'office', path: '~/CatPaw/异常处理', files: [] },
     {
       id: 'reports', name: '经营月报', scope: 'office',
       path: '~/CatPaw/经营月报',
@@ -637,65 +651,12 @@ function renderGroups() {
         { name: '人效对比图.png',            type: 'image' },
       ],
     },
-    {
-      id: 'nocode_fe', name: 'nocode_fe', scope: 'dev',
-      repo: 'fe/nocode-web',
-      path: '~/Developer/nocode-web',
-      files: [
-        { name: 'src',                      type: 'folder' },
-        { name: 'public',                   type: 'folder' },
-        { name: 'index.html',               type: 'code' },
-        { name: 'vite.config.ts',           type: 'code' },
-        { name: 'package.json',             type: 'code' },
-        { name: 'README.md',                type: 'doc' },
-        { name: 'preview.png',              type: 'image' },
-      ],
-      branches: [
-        { name: 'main',                   current: true },
-        { name: 'develop' },
-        { name: 'feature/radius-tokens',  ahead: 3 },
-        { name: 'feature/inline-chat',    ahead: 12 },
-        { name: 'hotfix/login-refresh',   ahead: 1 },
-      ],
-    },
-    {
-      id: 'infra', name: '基建与部署', scope: 'dev',
-      repo: 'infra/deploy-pipeline',
-      path: '~/Developer/deploy-pipeline',
-      files: [
-        { name: 'charts',                   type: 'folder' },
-        { name: 'scripts',                  type: 'folder' },
-        { name: 'Dockerfile',               type: 'code' },
-        { name: 'pipeline.yaml',            type: 'code' },
-        { name: '灰度发布策略.md',           type: 'doc' },
-      ],
-      branches: [
-        { name: 'main',              current: true },
-        { name: 'release/v2.4' },
-        { name: 'feature/gray-rollout', ahead: 5 },
-      ],
-    },
-    {
-      id: 'mtd_skills', name: 'mtd_skills', scope: 'design',
-      path: '~/CatPaw/mtd_skills',
-      files: [
-        { name: 'components',               type: 'folder' },
-        { name: 'SKILL.md',                 type: 'doc' },
-        { name: '组件索引.csv',              type: 'sheet' },
-      ],
-    },
-    {
-      id: 'brand', name: '品牌视觉', scope: 'design',
-      path: '~/CatPaw/品牌视觉',
-      files: [
-        { name: '主视觉提案',                type: 'folder' },
-        { name: 'Logo 使用规范.docx',        type: 'doc' },
-        { name: 'KV-节点运营-横版.png',       type: 'image' },
-        { name: 'KV-节点运营-竖版.png',       type: 'image' },
-        { name: '色板映射表.xlsx',            type: 'sheet' },
-      ],
-    },
   ];
+
+  const backgroundReportNames = ['门店履约分析.docx', '门店履约异常明细.xlsx'];
+  FOLDERS.find(folder => folder.id === 'background-work').files = structuredClone(
+    FOLDERS.find(folder => folder.isDefault).files.filter(file => backgroundReportNames.includes(file.name))
+  );
 
   /* 拍平后展示全部文件夹，默认文件夹仍恒在首位。 */
   function foldersForScope(scope) {
@@ -876,7 +837,7 @@ return `<img src="assets/artifact-${icon}.svg" alt="" aria-hidden="true">`;
       .map((f, i) => ({ f, i }))
       .filter(({ f }) => isArtifactNode(f));
     if (!files.length) {
-      fileGrid.innerHTML = `<p class="file-empty">这个文件夹还是空的</p>`;
+      fileGrid.innerHTML = '';
       return;
     }
 
@@ -1190,8 +1151,9 @@ function openSubagentConversation(button, workspaceHost = null, returnToParent =
     <div class="conversation-scroll-area"><div class="conversation-scroll"><div class="conversation-thread">
       <div class="conversation-message user-message"><div class="message-bubble">${esc(detail)}</div></div>
       <div class="conversation-message assistant-message"><div class="assistant-content">
-        <div class="stage-thinking"><div class="stage-thinking-status"><span class="global-status-paw" aria-hidden="true"></span><strong data-agent-live-status>${status}</strong></div></div>
+
         <article class="md conversation-reply"><p data-agent-live-copy>${subagentStatusCopy(status)}</p></article>
+        <div class="stage-thinking"><div class="stage-thinking-status"><span class="global-status-paw" aria-hidden="true"></span><strong data-agent-live-status>${status}</strong></div></div>
       </div></div></div></div></div>
     <div class="conversation-composer-wrap">
       <div class="conversation-composer subagent-composer">
@@ -1199,7 +1161,7 @@ function openSubagentConversation(button, workspaceHost = null, returnToParent =
         <div class="conversation-prompt-entry"><textarea rows="1" placeholder="继续对话" aria-label="给子智能体补充要求"></textarea></div>
         <div class="conversation-composer-actions"><button type="submit" class="subagent-send" aria-label="发送给子智能体" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div>
       </form>
-    </div></div>`;
+    </div><p class="ai-content-notice">内容由 AI 生成</p></div>`;
   const parent = document.getElementById('conversationPage');
   if (!workspaceHost) {
     parent.inert = true;
@@ -1375,7 +1337,7 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
       `<span>选择文件夹…</span>` +
       `</button>` +
       `<button class="folder-act" data-folder-act="create">` +
-      `<svg viewBox="0 0 24 24" class="ic"><path d="M3 9V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v6.7a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z"/><path d="M12 10.5v6M9 13.5h6"/></svg>` +
+      `<svg viewBox="0 0 24 24" class="ic"><path d="M13 20H6.5A3.5 3.5 0 0 1 3 16.5v-9A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8V13"/><path d="M3 10.5h18"/><path d="M19 15.5v6m-3-3h6"/></svg>` +
       `<span>新建文件夹</span>` +
       `</button>` +
       `</div>`;
@@ -1528,98 +1490,6 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
     });
   }
   groups.forEach(initSidebarGroup);
-
-  const sidebarSearchButton = document.getElementById('searchSidebar');
-  const sidebarSearchPanel = document.getElementById('sidebarSearchPanel');
-  const sidebarSearchInput = document.getElementById('sidebarSearchInput');
-  const sidebarSearchResults = document.getElementById('sidebarSearchResults');
-
-  function closeSidebarSearch(restoreFocus = false) {
-    if (sidebarSearchPanel.hidden) return;
-    sidebarSearchPanel.hidden = true;
-    sidebarSearchButton.setAttribute('aria-expanded', 'false');
-    sidebarSearchInput.value = '';
-    sidebarSearchResults.replaceChildren();
-    if (restoreFocus) sidebarSearchButton.focus();
-  }
-
-  function renderSidebarSearch() {
-    const query = sidebarSearchInput.value.trim().toLocaleLowerCase();
-    sidebarSearchResults.replaceChildren();
-    if (!query) return;
-    const matches = [...document.querySelectorAll('#looseTasks .task, #folderGroups .group, #folderGroups .group .task')]
-      .filter((item) => {
-        const name = item.matches('.group') ? item.querySelector('.group-name') : item.querySelector('.task-name');
-        return name?.textContent.toLocaleLowerCase().includes(query);
-      });
-    if (!matches.length) {
-      const empty = document.createElement('p');
-      empty.textContent = '没有找到匹配的任务或文件夹';
-      sidebarSearchResults.append(empty);
-      return;
-    }
-    matches.forEach((item) => {
-      const isFolder = item.matches('.group');
-      const button = document.createElement('button');
-      const name = document.createElement('span');
-      const category = document.createElement('small');
-      button.type = 'button';
-      name.textContent = item.querySelector(isFolder ? '.group-name' : '.task-name').textContent.trim();
-      category.textContent = isFolder ? '文件夹' : item.dataset.taskType === 'scheduled' ? '定时任务' : '任务';
-      button.append(name, category);
-      button.addEventListener('click', () => {
-        if (item.closest('#looseTasks')) {
-          if (item.hidden) {
-            tasksExpanded = true;
-            renderTasks();
-          }
-          if (looseTasksEl.classList.contains('folded')) toggleTasksSection.click();
-        } else {
-          if (folderStorage === 'local') {
-            folderStorage = 'cloud';
-            syncFolderStorage();
-          }
-          if (toggleFoldersSection.getAttribute('aria-expanded') !== 'true') toggleFoldersSection.click();
-          if (folderLayout === 'time' || (!isFolder && !showAllFolderTasks)) {
-            folderLayout = 'project';
-            if (!isFolder) showAllFolderTasks = true;
-            applyFolderSort();
-          }
-          const group = isFolder ? item : item.closest('.group');
-          if (!isFolder && group.classList.contains('folded')) group.querySelector('[data-toggle-group]').click();
-          if (item.closest('.more-wrap.hidden')) item.closest('.group-body').querySelector('[data-expand]')?.click();
-        }
-        closeSidebarSearch();
-        requestAnimationFrame(() => {
-          item.scrollIntoView({ block: 'nearest' });
-          (isFolder ? item.querySelector('[data-toggle-group]') : item).focus();
-          refreshClipped();
-        });
-      });
-      sidebarSearchResults.append(button);
-    });
-  }
-
-  sidebarSearchButton.addEventListener('click', () => {
-    if (!sidebarSearchPanel.hidden) {
-      closeSidebarSearch(true);
-      return;
-    }
-    sidebarSearchPanel.hidden = false;
-    sidebarSearchButton.setAttribute('aria-expanded', 'true');
-    renderSidebarSearch();
-    sidebarSearchInput.focus();
-  });
-  sidebarSearchInput.addEventListener('input', renderSidebarSearch);
-  document.addEventListener('click', (event) => {
-    if (!sidebarSearchPanel.contains(event.target) && !sidebarSearchButton.contains(event.target)) closeSidebarSearch();
-  });
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && !sidebarSearchPanel.hidden) {
-      event.preventDefault();
-      closeSidebarSearch(true);
-    }
-  });
 
   const toggleAllFolders = document.getElementById('toggleAllFolders');
   const folderSortButton = document.getElementById('folderSortButton');
@@ -2089,6 +1959,7 @@ safeHouseToggle.addEventListener('click', toggleSafeHouse);
   const promptChipClear = document.getElementById('promptChipClear');
   const promptChipSourceIcon = document.getElementById('promptChipSourceIcon');
   const homeGoalTag = document.getElementById('homeGoalTag');
+  const homeGoalSummary = card.querySelector('.composer-goal-summary');
   const hero = document.querySelector('.hero');
   const greeting = document.getElementById('homeGreeting');
   const greetingMascot = greeting.querySelector('.greeting-mascot');
@@ -2108,6 +1979,7 @@ safeHouseToggle.addEventListener('click', toggleSafeHouse);
   let hintInterval = null;
   let hintTransition = null;
   let promptGuide = '';
+  let siteComposer;
   const greetingTitle = greeting.querySelector('.greeting-title');
   const greetingBubble = greeting.querySelector('.greeting-bubble');
   // 正常布局最窄文字区约 261px；22px 字号、-0.5px 字距下，12 个全角字约 258.5px。
@@ -2238,7 +2110,21 @@ safeHouseToggle.addEventListener('click', toggleSafeHouse);
     prompt.style.height = Math.min(prompt.scrollHeight, 200) + 'px';
   }
 
+  function canSubmitSiteDraft() {
+    return Boolean(prompt.value.trim() || (homeGoalTag.hidden && (siteComposer?.references.length ||
+      selectedLibraryFiles.get(prompt).length || selectedSkills.get(prompt).length || prompt.knowledgeBases?.length)));
+  }
+
   function refreshSendState() {
+    if (siteComposer?.item) {
+      sendBtn.disabled = !canSubmitSiteDraft();
+      if (!fullscreenChat.hidden && !fullscreenSiteInput.hidden) {
+        if (fullscreenSiteInput.value !== prompt.value) fullscreenSiteInput.value = prompt.value;
+        fullscreenSiteInput.placeholder = homeGoalTag.hidden ? '针对当前网站提出修改要求' : prompt.placeholder;
+        refreshFullscreenInput();
+      }
+      return;
+    }
     sendBtn.disabled = prompt.value.trim().length === 0 && (homeGoalTag.hidden ? !promptGuide && !selectedLibraryFiles?.get(prompt)?.length && !selectedSkills?.get(prompt)?.length && !prompt.knowledgeBases?.length : true);
   }
 
@@ -2269,9 +2155,17 @@ promptGuide = text;
 
   sendBtn.addEventListener('click', submit);
 
+  function submitPrototypeRequest({ site, text, files = [], references = [] }) {
+    const context = site ? `编辑网站「${site.name}」` : '';
+    console.log('[CatPaw] 提交需求：', [context, text].filter(Boolean).join(' '), files, ...references);
+  }
+
   function submit() {
     const text = prompt.value.trim();
-    if (!text && (!promptGuide || !homeGoalTag.hidden) && !selectedLibraryFiles.get(prompt).length && !selectedSkills.get(prompt).length && !prompt.knowledgeBases?.length) return;
+    const site = siteComposer?.item;
+    const siteReferences = siteComposer?.references || [];
+    if (site && !canSubmitSiteDraft()) return;
+    if (!text && !siteReferences.length && (!promptGuide || !homeGoalTag.hidden) && !selectedLibraryFiles.get(prompt).length && !selectedSkills.get(prompt).length && !prompt.knowledgeBases?.length) return;
     if (!homeGoalTag.hidden) {
       if (!text) return;
       updateGoal(prompt, text);
@@ -2280,13 +2174,39 @@ promptGuide = text;
     const skillReferences = selectedSkills.get(prompt).map(name => `skill:${name}`).join(' ');
     const knowledgeReferences = (prompt.knowledgeBases || []).map(name => `知识库:${name}`).join(' ');
     const connectorReferences = [...selectedConnectors.get(prompt)].map(name => `MCP:${name}`).join(' ');
-    console.log('[CatPaw] 提交需求：', [promptGuide + text, knowledgeReferences, skillReferences, connectorReferences].filter(Boolean).join(' '), selectedLibraryFiles.get(prompt).map(entry => entry.node.name));
+    if (scheduledPageMode && !scheduledPage.hidden) {
+      setScheduledEditing(true, 'create');
+      const fileNames = selectedLibraryFiles.get(prompt).map(entry => entry.node.name);
+      scheduledEditForm.elements.namedItem('prompt').value = [
+        promptGuide + text, knowledgeReferences, skillReferences, connectorReferences, ...fileNames,
+      ].filter(Boolean).join('\n');
+      updateScheduledFieldCounts();
+      return;
+    }
+    const siteExpert = site && expertSelections.get(null);
+    const requestText = [promptGuide + text, knowledgeReferences, skillReferences, connectorReferences, siteExpert ? `@专家:${siteExpert}` : ''].filter(Boolean).join(' ');
+    const attachments = selectedLibraryFiles.get(prompt).slice();
+    const fromExpandedSite = site && !fullscreenChat.hidden && !fullscreenSiteInput.hidden;
+    const siteMessage = site && (siteReferences.length || fromExpandedSite)
+      ? {text:requestText, rawText:text, attachments, references:siteReferences.slice()} : null;
+    if (!siteMessage) submitPrototypeRequest({
+      site, text:requestText, files:attachments.map(entry => entry.node.name), references:siteReferences,
+    });
     prompt.value = '';
+    if (siteReferences.length) siteComposer.clearReferences();
     clearSkillTags(prompt);
     clearLibraryFileCards(prompt);
     setPromptGuide('');
     autoResize();
     refreshSendState();
+    if (siteMessage) {
+      const task = siteConversationTask(site);
+      if (conversationPage.hidden || activeConversationTask !== task) {
+        setConversationOpen(true, task, {keepFilePreview:true});
+      }
+      deliverConversationMessage(siteMessage);
+      if (!fromExpandedSite) conversationPrompt.focus({preventScroll:true});
+    }
   }
 
   /* 点击主区空白处聚焦输入框 */
@@ -2820,8 +2740,8 @@ promptGuide = text;
       '即时配送站点健康度看板': ['stations', '站点监测'],
       '餐饮趋势报告': ['trends', '餐饮观察'],
       '外卖用户反馈洞察报告': ['feedback', '用户反馈'],
-      '城市美食节主视觉': ['festival', '城市美食节'],
-      '餐饮品牌秋季上新视觉': ['autumn', '秋日新味', 'ink'],
+      '城市美食节主视觉': ['festival', '城市<br>美食节', 'festival'],
+      '餐饮品牌秋季上新视觉': ['autumn', '秋日新味', 'autumn'],
       '季度工作总结汇报': ['summary', '季度回顾', 'ink'],
       '餐饮品牌市场拓展提案': ['expansion', '城市拓展', 'shade'],
       '餐饮订单高峰预测方案': ['forecast', '高峰预测'],
@@ -2938,8 +2858,21 @@ const fileDetailsTitle = document.getElementById('fileDetailsTitle');
 const fileDetailsContent = document.getElementById('fileDetailsContent');
   const fullscreenChat = document.getElementById('fullscreenChat');
   const fullscreenChatInput = document.getElementById('fullscreenChatInput');
+  const fullscreenSiteInput = document.getElementById('fullscreenSiteInput');
   const fullscreenChatSend = document.getElementById('fullscreenChatSend');
   const fullscreenChatAttach = document.getElementById('fullscreenChatAttach');
+  const fullscreenSiteSelections = document.getElementById('fullscreenSiteSelections');
+  const siteSelectionSlots = new Map();
+  let activeAddTrigger = null;
+  const fullscreenAnnotationCount = document.getElementById('fullscreenAnnotationCount');
+  const fullscreenAnnotationCountLabel = document.getElementById('fullscreenAnnotationCountLabel');
+  const annotationCountWrap = fullscreenAnnotationCount.parentElement;
+  const annotationSummary = annotationCountWrap.parentElement;
+  let annotationDraftOwner = null;
+  const annotationDetails = document.getElementById('fullscreenAnnotationDetails');
+  let composerAnnotations = [];
+  let annotationDetailsMarkup = '';
+  let fullscreenComposerOwner = null;
   const artifactShareDialog = document.getElementById('artifactShareDialog');
   const toolFolderPicker = document.getElementById('toolFolderPicker');
   const toolFolderBtn = document.getElementById('toolFolderBtn');
@@ -2947,7 +2880,10 @@ const fileDetailsContent = document.getElementById('fileDetailsContent');
   const toolFolderMenu = document.getElementById('toolFolderMenu');
 
   const CONVERSATION_TAB_ID = 'conversation';
+  const siteConversationTasks = new Map();
+  const websiteTabIcon = '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-2.5 2.5-3.8 5.5-3.8 9s1.3 6.5 3.8 9c2.5-2.5 3.8-5.5 3.8-9S14.5 5.5 12 3Z"/>';
   const WORKSPACE_META = {
+    nocode: { title: '编辑网站', icon: websiteTabIcon },
     subagent: { title: '子智能体', icon: '<g transform="scale(1.5)"><path d="M8 5.33333V2.66667H5.33333" stroke-width="1.12" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M4 5.33333H12C12.7364 5.33333 13.3333 5.93029 13.3333 6.66667V12C13.3333 12.7364 12.7364 13.3333 12 13.3333H4C3.26362 13.3333 2.66667 12.7364 2.66667 12V6.66667C2.66667 5.93029 3.26362 5.33333 4 5.33333Z" stroke-width="1.12" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M1.33333 9.33333H2.66667" stroke-width="1.12" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M13.3333 9.33333H14.6667" stroke-width="1.12" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M10 8.66667V10" stroke-width="1.12" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M6 8.66667V10" stroke-width="1.12" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></g>' },
     conversation: {
       title: '对话',
@@ -2963,7 +2899,7 @@ const fileDetailsContent = document.getElementById('fileDetailsContent');
     },
     browser: {
       title: '新标签页',
-      icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-2.5 2.5-3.8 5.5-3.8 9s1.3 6.5 3.8 9c2.5-2.5 3.8-5.5 3.8-9S14.5 5.5 12 3Z"/>',
+      icon: websiteTabIcon,
     },
     terminal: {
       title: '终端',
@@ -3006,14 +2942,155 @@ const fileDetailsContent = document.getElementById('fileDetailsContent');
   }
 
   let rightPanel = null;
+  function syncSiteComposer() {
+    if (!siteComposer) return;
+    const workspace = openWorkspaces.find(item => item.id === activeWorkspace);
+    if (rightPanel === 'tools' && workspace?.kind === 'nocode') {
+      if (workspace.site !== siteComposer.item) siteComposer.open(workspace.site);
+    } else if (siteComposer.item) {
+      artifactSelection?.cancelSite();
+      siteComposer.close();
+    }
+  }
 let workbenchExpanded = false;
 let fullscreenConversationActive = false;
 let openingFileWorkspace = false;
 
+  function siteWorkspaceForSidebar() {
+    if (rightPanel !== 'tools' || fullscreenConversationActive) return null;
+    return openWorkspaces.find(item => item.id === activeWorkspace && item.kind === 'nocode');
+  }
+
+  function sidebarCollapsedForWorkspace() {
+    return siteWorkspaceForSidebar()?.sidebarCollapsed ?? projectSidebarCollapsed;
+  }
+
+  function webAnnotationOwner(workspace) {
+    if (workspace?.kind === 'nocode') return workspace.pane.querySelector('.nocode-editor-screen:not(.is-empty)');
+    if (workspace?.node?.preview?.kind === 'html' && workspace.previewMode !== 'source' && workspace.previewMode !== 'history') return workspace.node;
+    if (workspace?.node?.preview?.kind === 'ppt') return workspace.node;
+    return null;
+  }
+
+  let annotationMarkerFrame = 0;
+  function syncAnnotationMarkers() {
+    if (annotationMarkerFrame) return;
+    annotationMarkerFrame = requestAnimationFrame(() => {
+      annotationMarkerFrame = 0;
+      updateAnnotationMarkers();
+    });
+  }
+
+  function updateAnnotationMarkers() {
+    const workspace = rightPanel === 'tools' && !fullscreenConversationActive &&
+      openWorkspaces.find(item => item.id === activeWorkspace);
+    let host, title, refs = [];
+    if (workspace?.kind === 'nocode' && workspace.site === siteComposer?.item) {
+      host = workspace.pane.querySelector('.nocode-editor-screen:not(.is-empty)');
+      refs = siteComposer.references;
+    } else if (workspace?.kind === 'file' && workspace.node?.preview?.kind === 'html') {
+      host = toolFilePreviewBody.querySelector('.reference-html');
+      title = toolFilePreviewTitle;
+      const drafts = artifactSelection?.entries(taskForArtifact(workspace.chain) || activeConversationTask) || [];
+      refs = drafts.filter(ref => ref.kind === 'html-title' || ref.kind === 'html-region');
+    } else if (workspace?.kind === 'file' && workspace.node?.preview?.kind === 'ppt') {
+      host = toolFilePreviewBody.querySelector('.reference-slide');
+      const drafts = artifactSelection?.entries(taskForArtifact(workspace.chain) || activeConversationTask) || [];
+      refs = drafts.filter(ref => ref.pptAnnotation && ref.node === workspace.node);
+    }
+    const editorId = artifactSelection?.updateEditorMarker(refs);
+    const entries = refs.map((ref, index) => ({ref, number:index + 1}))
+      .filter(({ref}) => ref.id !== editorId && (workspace.kind !== 'file' || ref.node === workspace.node) &&
+        (!ref.pptAnnotation || (ref.slideId ? ref.slideId === workspace.node.preview.deck[workspace.referenceSlide || 0]?.id : ref.slide === (workspace.referenceSlide || 0))));
+    annotationMarkers.update(host, entries, title);
+  }
+
+  function annotationTagContext() {
+    if (!artifactSelection || content.hidden) return null;
+    const fullscreen = !fullscreenChat.hidden;
+    const site = siteComposer?.item;
+    if (rightPanel === 'tools' && site && (fullscreen ? !fullscreenSiteInput.hidden : conversationPage.hidden && !content.classList.contains('wb-expanded'))) {
+      const cards = document.getElementById(fullscreen ? 'fullscreenSiteReferences' : 'homeSiteReferences');
+      return { composer: fullscreen ? fullscreenChat : card, references: siteComposer.references.filter(ref => ref.kind === 'site-region'), cards };
+    }
+    if (!fullscreen && (conversationPage.hidden || (content.classList.contains('wb-expanded') && !fullscreenConversationActive))) return null;
+    const task = fullscreen ? taskForArtifact(currentFileWorkspace()?.chain) || activeConversationTask : activeConversationTask;
+    const references = artifactSelection.entries(task).filter(isChatAnnotation);
+    const cards = document.getElementById(fullscreen ? 'fullscreenReferences' : 'conversationReferences');
+    return { composer: fullscreen ? fullscreenChat : cards.parentElement, references, cards };
+  }
+
+  function syncAnnotationTagMount(context) {
+    const composer = context?.composer || fullscreenChat;
+    const siteLabel = composer === card ? card.querySelector('.nocode-composer-label') : null;
+    const parent = siteLabel?.parentElement || composer;
+    const owner = context && (composer === fullscreenChat ? fullscreenComposerOwner : composer === card ? siteComposer.item.id : activeConversationTask);
+    if (owner !== annotationDraftOwner || annotationSummary.parentElement !== parent) hideAnnotationDetails();
+    annotationDraftOwner = owner;
+    if (annotationSummary.parentElement === parent) return;
+    if (siteLabel) siteLabel.after(annotationSummary);
+    else if (composer === fullscreenChat) composer.prepend(annotationSummary);
+    else composer.insertBefore(annotationSummary, context.cards);
+  }
+
+  function mountFullscreenSiteSelections(visible) {
+    if (visible === Boolean(siteSelectionSlots.size)) return;
+    if (visible) {
+      // Move the real controls so their remove and switch actions always edit the same draft.
+      for (const control of card.querySelectorAll('#homeGoalTag, #homeKnowledgeTags, #homeSkillTags, #homeFileCards, .expert-chip, #connectorTray, .composer-goal-summary')) {
+        const slot = document.createComment('composer selection');
+        control.before(slot);
+        siteSelectionSlots.set(control, slot);
+        if (control.matches('.expert-chip')) fullscreenChatAttach.after(control);
+        else fullscreenSiteSelections.append(control);
+      }
+    } else {
+      for (const [control, slot] of siteSelectionSlots) slot.replaceWith(control);
+      siteSelectionSlots.clear();
+      syncComposerTags(prompt);
+    }
+  }
+
   function syncFullscreenChat() {
+    syncAnnotationMarkers();
     const item = openWorkspaces.find((workspace) => workspace.id === activeWorkspace);
-    const visible = content.classList.contains('wb-expanded') && !fullscreenConversationActive && rightPanel === 'tools' && item?.kind === 'file' && Boolean(item.node);
-    fullscreenChat.hidden = !visible;
+    const expanded = rightPanel === 'tools' && content.classList.contains('wb-expanded') && !fullscreenConversationActive;
+    const site = expanded && item?.kind === 'nocode' ? item.site : null;
+    // A note staged in fullscreen belongs to this same site's composer after a resize.
+    if (rightPanel === 'tools' && !content.classList.contains('wb-expanded') && item?.kind === 'nocode' &&
+        !conversationPage.hidden && siteComposer?.item?.id === item.site.id && siteComposer.references.length) {
+      setConversationOpen(false);
+    }
+    fullscreenChat.hidden = !(site || (expanded && item?.kind === 'file' && item.node));
+    fullscreenChatInput.hidden = Boolean(site);
+    fullscreenSiteInput.hidden = !site;
+    mountFullscreenSiteSelections(Boolean(site));
+    if (site) {
+      fullscreenSiteInput.setAttribute('aria-label', '编辑网站：' + site.name);
+      fullscreenSiteInput.placeholder = homeGoalTag.hidden ? '针对当前网站提出修改要求' : prompt.placeholder;
+      if (fullscreenSiteInput.value !== prompt.value) fullscreenSiteInput.value = prompt.value;
+    }
+    const label = site ? '添加信息' : '引用当前文件';
+    fullscreenChatAttach.title = label;
+    fullscreenChatAttach.setAttribute('aria-label', label);
+    const owner = fullscreenChat.hidden ? null : site || item.node;
+    if (owner !== fullscreenComposerOwner) {
+      if (activeAddTrigger === fullscreenChatAttach) closeAddMenu();
+      fullscreenComposerOwner = owner;
+      hideAnnotationDetails();
+      if (owner && !site) artifactSelection?.renderDrafts();
+    }
+    if (site) {
+      fullscreenChatAttach.setAttribute('aria-haspopup', 'menu');
+      fullscreenChatAttach.setAttribute('aria-controls', 'composerAddMenu');
+      if (!fullscreenChatAttach.hasAttribute('aria-expanded')) fullscreenChatAttach.setAttribute('aria-expanded', 'false');
+    } else {
+      fullscreenChatAttach.removeAttribute('aria-haspopup');
+      fullscreenChatAttach.removeAttribute('aria-controls');
+      fullscreenChatAttach.removeAttribute('aria-expanded');
+    }
+    if (fullscreenChat.hidden) refreshAnnotationTag();
+    else refreshFullscreenInput();
   }
 
   let summaryRestoreFrame = 0;
@@ -3047,7 +3124,8 @@ let openingFileWorkspace = false;
 
   function syncWorkbenchWidth() {
     const item = openWorkspaces.find((workspace) => workspace.id === activeWorkspace);
-    content.classList.toggle('wb-file-workspace', rightPanel === 'tools' && ['file', 'browser', 'terminal', 'subagent'].includes(item?.kind) || rightPanel === 'landing' && fileTreeVisible);
+    content.classList.toggle('wb-file-workspace', rightPanel === 'tools' && ['file', 'browser', 'terminal', 'subagent', 'nocode'].includes(item?.kind) || rightPanel === 'landing' && fileTreeVisible);
+    content.classList.toggle('wb-site-editor', rightPanel === 'tools' && item?.kind === 'nocode');
     requestAnimationFrame(syncResizeLayout);
   }
 
@@ -3063,6 +3141,9 @@ let openingFileWorkspace = false;
   function desiredPanelWidth(width, sidebarWidth) {
     const root = getComputedStyle(document.documentElement);
     const key = panelWidthKey();
+    if (key === 'file' && content.classList.contains('wb-site-editor')) {
+      return preferredPanelWidths.file ?? Math.max(360, (width - sidebarWidth) / 2);
+    }
     return preferredPanelWidths[key] ?? (key === 'tree' ? parseFloat(root.getPropertyValue('--workbench-tree-only-w'))
       : key === 'landing' ? parseFloat(root.getPropertyValue('--workbench-landing-w'))
       : key === 'file' ? Math.min(parseFloat(root.getPropertyValue('--workbench-folder-w')), (width - sidebarWidth) * .62)
@@ -3085,11 +3166,13 @@ let openingFileWorkspace = false;
   // 窗口变宽后恢复分栏，不改写用户手动放大和拖拽的偏好。
   function syncAdaptiveLayout() {
     if (!adaptiveLayoutReady) return;
+    const collapsed = sidebarCollapsedForWorkspace();
+    if (win.classList.contains('collapsed') !== collapsed) renderSidebarCollapsed(collapsed);
     const width = win.clientWidth;
     const mainMin = Math.min(320, width);
     const root = getComputedStyle(document.documentElement);
     const sidebarRailWidth = parseFloat(root.getPropertyValue('--sidebar-rail-w'));
-    const sidebarDesired = win.classList.contains('collapsed') ? sidebarRailWidth
+    const sidebarDesired = collapsed ? sidebarRailWidth
       : Math.min(480, preferredSidebarWidth ?? parseFloat(root.getPropertyValue('--sidebar-w')));
     const panelOpen = content.classList.contains('wb-open');
     const panelDesired = panelOpen ? desiredPanelWidth(width, sidebarDesired) : 0;
@@ -3130,11 +3213,14 @@ let openingFileWorkspace = false;
     const availableRight = Math.max(0, width - sidebarDesired - mainMin);
     const rightCandidate = Math.min(panelDesired, availableRight);
     const leftCandidate = Math.min(sidebarDesired, Math.max(0, width - rightCandidate - mainMin));
+    const fullscreenSite = fullPanel && content.classList.contains('wb-site-editor') && !fullscreenConversationActive;
+    const expandedSidebarWidth = fullscreenSite ? sidebarRailWidth
+      : width - sidebarDesired >= (panelWidthKey() === 'file' ? 360 : 300) ? sidebarDesired : 0;
     const leftWidth = fullPanel
-      ? width - sidebarDesired >= (panelWidthKey() === 'file' ? 360 : 300) ? sidebarDesired : 0
+      ? expandedSidebarWidth
       : leftCandidate >= 188 ? leftCandidate : 0;
     const rightWidth = fullPanel ? Math.max(0, width - leftWidth) : rightCandidate;
-    if (sidebarResizePointer === null && !win.classList.contains('collapsed')) {
+    if (!fullscreenSite && sidebarResizePointer === null && !win.classList.contains('collapsed')) {
       win.style.setProperty('--user-sidebar-w', `${Math.round(leftWidth)}px`);
       sidebarResizer.setAttribute('aria-valuenow', String(Math.round(leftWidth)));
     }
@@ -3144,6 +3230,7 @@ let openingFileWorkspace = false;
     } else if (!panelOpen) content.style.removeProperty('--user-panel-w');
     const leftHidden = sidebarResizePointer === null && !win.classList.contains('collapsed') && leftWidth === 0;
     content.classList.remove('wb-auto-collapsed');
+    win.classList.toggle('site-rail-only', fullscreenSite);
     win.classList.toggle('sidebar-auto-collapsed', leftHidden);
     workbench.setAttribute('aria-hidden', String(!panelOpen));
     syncFileTreeToggle();
@@ -3308,6 +3395,7 @@ let openingFileWorkspace = false;
   });
 
   function setRightPanel(panel, { animateOpen = false } = {}) {
+    syncAnnotationMarkers();
     const next = panel || null;
     if (next !== 'tools') content.classList.remove('wb-scheduled-overlay');
     const opening = Boolean(next) && (!content.classList.contains('wb-open') || content.classList.contains('wb-auto-collapsed'));
@@ -3317,7 +3405,9 @@ let openingFileWorkspace = false;
       content.classList.remove('wb-panel-switch');
     }
     if (next === 'tools' && openWorkspaces.length === 0 && !workbenchExpanded) ensureDefaultFileWorkspace();
+    if (rightPanel === 'tools' && next !== 'tools') artifactSelection?.cancel();
     rightPanel = next;
+    syncSiteComposer();
     document.querySelectorAll('.artifact-version-tag').forEach(tag => tag.setAttribute('aria-expanded', String(next === 'tools' && currentFileWorkspace()?.previewMode === 'history')));
     syncScheduledPanelToggle();
     syncWorkbenchWidth();
@@ -3326,7 +3416,7 @@ let openingFileWorkspace = false;
     const open = Boolean(next);
     content.classList.toggle('wb-open', open);
     workbench.dataset.panel = next || '';
-    if (open && !workbenchExpanded && !win.classList.contains('collapsed')) {
+    if (open && !workbenchExpanded && !sidebarCollapsedForWorkspace()) {
       const root = getComputedStyle(document.documentElement);
       const sidebarWidth = Math.min(480, preferredSidebarWidth ?? parseFloat(root.getPropertyValue('--sidebar-w')));
       const panelMin = panelWidthKey() === 'tree' ? 180 : panelWidthKey() === 'file' ? 360 : 300;
@@ -3357,12 +3447,14 @@ let openingFileWorkspace = false;
 
   function setWorkbench(open) {
     if (!open) {
+      if (rightPanel === 'tools') artifactSelection?.cancel();
       scheduledPanelToggle.setAttribute('aria-expanded', 'false');
       scheduledPanelToggle.classList.remove('active');
       clearTimeout(panelSwitchTimer);
       rightPanel = null;
+      syncSiteComposer();
       document.querySelectorAll('.artifact-version-tag').forEach(tag => tag.setAttribute('aria-expanded', 'false'));
-      content.classList.remove('wb-open', 'wb-file-workspace', 'wb-expanded', 'wb-file-active', 'wb-conversation-active', 'wb-panel-switch', 'wb-scheduled-overlay');
+      content.classList.remove('wb-open', 'wb-file-workspace', 'wb-site-editor', 'wb-expanded', 'wb-file-active', 'wb-conversation-active', 'wb-panel-switch', 'wb-scheduled-overlay');
       if (conversationPage.parentNode !== conversationPageHome) conversationPageHome.insertBefore(conversationPage, conversationPageNextSibling);
       workbenchExpanded = false;
       fullscreenConversationActive = false;
@@ -3378,7 +3470,7 @@ let openingFileWorkspace = false;
       wbToggle.dataset.tooltip = '打开工具';
       wbToggle.setAttribute('aria-label', wbToggle.dataset.tooltip);
       syncFileTreeToggle();
-      fullscreenChat.hidden = true;
+      syncFullscreenChat();
       syncSummaryTriggerPosition();
       requestAnimationFrame(syncResizeLayout);
       return;
@@ -3411,18 +3503,20 @@ let openingFileWorkspace = false;
   }
 
   function activateWorkspace(id, saveCurrent = true) {
-    artifactSelection?.cancel();
     if (id === CONVERSATION_TAB_ID) {
       if (rightPanel !== 'tools' || !content.classList.contains('wb-expanded') || conversationPage.hidden) return;
+      artifactSelection?.cancel();
       saveActiveWorkspaceState();
       fullscreenConversationActive = true;
       content.classList.add('wb-conversation-active');
+      syncAdaptiveLayout();
       renderWorkspaceTabs();
       syncFullscreenChat();
       return;
     }
     const item = openWorkspaces.find((workspace) => workspace.id === id);
     if (!item) return;
+    if (item.kind !== 'file') artifactSelection?.resetForPreview(webAnnotationOwner(item));
     if (saveCurrent) saveActiveWorkspaceState();
     setFileActionsMenu(false);
     if (content.classList.contains('wb-scheduled-overlay')) {
@@ -3432,6 +3526,8 @@ let openingFileWorkspace = false;
     fullscreenConversationActive = false;
     content.classList.remove('wb-conversation-active');
     activeWorkspace = id;
+    if (item.kind === 'nocode' && !conversationPage.hidden && activeConversationTask?.dataset.nocodeSiteId !== item.site.id) setConversationOpen(false);
+    syncSiteComposer();
     document.querySelectorAll('.artifact-version-tag').forEach(tag => tag.setAttribute('aria-expanded', String(isArtifactHistoryOpen())));
     if (item.kind === 'terminal') fileTreeVisible = false;
     renderWorkspaceTabs();
@@ -3440,7 +3536,7 @@ let openingFileWorkspace = false;
     syncWorkbenchWidth();
     setWorkbenchExpanded(workbenchExpanded);
     wbPanes.forEach((pane) => pane.classList.toggle('active', pane.dataset.pane === item.kind));
-    workbench.querySelectorAll('.subagent-workspace-pane').forEach(pane => pane.classList.toggle('active', pane.dataset.workspaceId === id));
+    workbench.querySelectorAll('.wb-pane[data-workspace-id]').forEach(pane => pane.classList.toggle('active', pane.dataset.workspaceId === id));
     if (item.kind === 'browser') {
       urlInput.value = item.url || '';
       if (!saveCurrent || document.activeElement === workspaceAdd || document.activeElement?.closest('.workspace-create-menu')) {
@@ -3451,6 +3547,7 @@ let openingFileWorkspace = false;
     if (item.kind === 'terminal') renderProcessTerminal(item);
     syncFileTreeToggle();
     syncFullscreenChat();
+    if (item.kind === 'nocode') reopenSiteConversation(item.site);
   }
 
   function makeFileWorkspace(overrides = {}) {
@@ -3531,6 +3628,8 @@ let openingFileWorkspace = false;
     }
 
     const closingActiveWorkspace = activeWorkspace === id;
+    const restoreTabFocus = confirmed || (item.kind === 'nocode' && workspaceTabs.contains(document.activeElement));
+    item.dispose?.();
     item.pane?.remove();
     openWorkspaces.splice(index, 1);
 
@@ -3541,6 +3640,7 @@ let openingFileWorkspace = false;
       workbench.classList.remove('file-split', 'tree-revealed');
       workbench.classList.add('file-preview-only');
       setWorkbench(false);
+      if (restoreTabFocus && item.kind === 'nocode') document.getElementById('nocodePageNav').focus({ preventScroll: true });
       return;
     }
 
@@ -3551,7 +3651,7 @@ let openingFileWorkspace = false;
     } else {
       renderWorkspaceTabs();
     }
-    if (confirmed) workspaceTabs.querySelector(`[data-workspace-tab="${fullscreenConversationActive ? CONVERSATION_TAB_ID : activeWorkspace}"]`)?.focus();
+    if (restoreTabFocus) workspaceTabs.querySelector(`[data-workspace-tab="${fullscreenConversationActive ? CONVERSATION_TAB_ID : activeWorkspace}"]`)?.focus();
   }
 
   fileCloseCancel.addEventListener('click', () => dismissFileCloseDialog());
@@ -3595,25 +3695,238 @@ let openingFileWorkspace = false;
   }
 
   wbExpandToggle.addEventListener('click', () => setWorkbenchExpanded(!workbenchExpanded));
-  fullscreenChatInput.addEventListener('input', () => {
-    fullscreenChatInput.style.height = 'auto';
-    fullscreenChatInput.style.height = `${Math.min(fullscreenChatInput.scrollHeight, 112)}px`;
-    fullscreenChatSend.disabled = !fullscreenChatInput.value.trim() && !artifactSelection?.entries().length;
+  function activeFullscreenInput() {
+    return fullscreenSiteInput.hidden ? fullscreenChatInput : fullscreenSiteInput;
+  }
+  const annotationActions = [
+    ['edit', '编辑批注', '<image href="assets/figma-queue-edit.svg" width="24" height="24" filter="url(#artifact-action-icon-color)"/>'],
+    ['remove', '删除批注', '<image href="assets/figma-queue-delete.svg" width="24" height="24" filter="url(#artifact-action-icon-color)"/>'],
+  ].map(([action, label, glyph]) =>
+    `<button type="button" class="annotation-detail-action annotation-detail-${action}" data-detail-action="${action}" aria-label="${label}" title="${label}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${glyph}</svg></button>`
+  ).join('');
+  function annotationTargetLabel(ref) {
+    if (ref.pptAnnotation) return `${ref.label} ${ref.targetKind === 'text' ? '所选文字' : ref.targetKind ? '所选元素' : '选择区域'}`;
+    const nodeSelection = ref.kind === 'html-title' || ref.targetKind || ref.nodeName;
+    const tag = nodeSelection && (ref.nodeName || ref.markerAnchor?.tag);
+    return tag ? `<${tag}>` : nodeSelection ? ref.label || '所选节点' : '选择区域';
+  }
+  function renderAnnotationChanges(ref) {
+    const edits = ref.propertyEdits ?? Object.entries(ref.propertyChanges || {}).map(([property, change]) => ({property, ...change}));
+    return edits.map(({property, from, to}) =>
+      `<li>${esc(property)}: ${esc(String(from ?? '') || '（空）')} → ${esc(String(to ?? '') || '（空）')}</li>`
+    ).join('');
+  }
+  function renderAnnotationDetailContent(ref, targetMarkup) {
+    const changes = renderAnnotationChanges(ref);
+    return '<div class="annotation-detail-content">' + targetMarkup +
+      (changes ? `<ul class="annotation-detail-edits">${changes}</ul>` : '') +
+      (ref.comment ? `<p class="annotation-detail-note">${esc(ref.comment)}</p>` : '') +
+      '</div>';
+  }
+  function renderAnnotationDetails() {
+    const rows = composerAnnotations.map(ref => {
+      const target = `<button type="button" class="annotation-detail-target" data-detail-action="locate" title="回到批注位置">${esc(annotationTargetLabel(ref))}</button>`;
+      return `<li data-annotation-id="${esc(ref.id)}">${renderAnnotationDetailContent(ref, target)}<div class="annotation-detail-actions">${annotationActions}</div></li>`;
+    });
+    const markup = `<ol>${rows.join('')}</ol>`;
+    if (annotationDetailsMarkup !== markup) {
+      annotationDetails.innerHTML = markup;
+      annotationDetailsMarkup = markup;
+    }
+  }
+  function showAnnotationDetails() {
+    if (fullscreenAnnotationCount.hidden || !composerAnnotations.length) return;
+    renderAnnotationDetails();
+    annotationDetails.hidden = false;
+    fitAnnotationDetails();
+    fullscreenAnnotationCount.setAttribute('aria-expanded', 'true');
+    fullscreenAnnotationCount.setAttribute('aria-describedby', annotationDetails.id);
+  }
+  function fitAnnotationDetails() {
+    if (annotationDetails.hidden) return;
+    const composer = annotationTagContext()?.composer;
+    const anchor = annotationDetails.offsetParent;
+    if (!composer || !anchor) return;
+    const composerTop = composer.getBoundingClientRect().top;
+    const origin = anchor.getBoundingClientRect();
+    const tag = fullscreenAnnotationCount.getBoundingClientRect();
+    const inset = origin.top - composerTop;
+    if (composer === card) {
+      const tagLeft = tag.left - origin.left;
+      annotationCountWrap.style.setProperty('--annotation-count-inset', `${tagLeft}px`);
+    } else annotationCountWrap.style.removeProperty('--annotation-count-inset');
+    const room = composerTop - content.getBoundingClientRect().top;
+    annotationCountWrap.style.setProperty('--annotation-composer-inset', `${inset}px`);
+    annotationDetails.style.setProperty('--annotation-details-room', `${room}px`);
+  }
+  function hideAnnotationDetails() {
+    annotationDetails.hidden = true;
+    annotationCountWrap.classList.remove('is-pinned');
+    fullscreenAnnotationCount.setAttribute('aria-expanded', 'false');
+    fullscreenAnnotationCount.removeAttribute('aria-describedby');
+  }
+  function refreshAnnotationTag() {
+    const context = annotationTagContext();
+    syncAnnotationTagMount(context);
+    composerAnnotations = context?.references || [];
+    const count = composerAnnotations.length;
+    const label = count ? `${count}条批注` : '';
+    if (fullscreenAnnotationCountLabel.textContent !== label) fullscreenAnnotationCountLabel.textContent = label;
+    fullscreenAnnotationCount.hidden = !count;
+    if (!count) hideAnnotationDetails();
+    else if (!annotationDetails.hidden) renderAnnotationDetails();
+  }
+  function sizeFullscreenInput() {
+    if (fullscreenChat.hidden) return;
+    const input = activeFullscreenInput();
+    // A selected expert uses the footer even when the draft fits on one line.
+    fullscreenChat.classList.toggle('is-stacked', Boolean(fullscreenChat.querySelector(':scope > .expert-chip:not([hidden])')));
+    input.style.height = 'auto';
+    if (input.value && input.scrollHeight > input.clientHeight) {
+      fullscreenChat.classList.add('is-stacked');
+      input.style.height = input.scrollHeight + 'px';
+    }
+  }
+  function refreshFullscreenInput() {
+    const input = activeFullscreenInput();
+    const website = input === fullscreenSiteInput;
+    const file = website ? null : currentFileWorkspace();
+    refreshAnnotationTag();
+    sizeFullscreenInput();
+    fullscreenChatSend.disabled = website ? !canSubmitSiteDraft()
+      : !input.value.trim() && !artifactSelection?.entries(taskForArtifact(file?.chain) || activeConversationTask).length;
+  }
+  fullscreenAnnotationCount.addEventListener('click', () => {
+    if (annotationCountWrap.classList.toggle('is-pinned')) showAnnotationDetails();
+    else hideAnnotationDetails();
   });
-  fullscreenChatInput.addEventListener('keydown', (e) => {
+  function updateDraftAnnotation(ref, updated) {
+    const isSite = ref.kind === 'site-region';
+    const references = isSite ? siteComposer.references : artifactSelection.entries(ref.task);
+    const index = references.indexOf(ref);
+    if (index === -1) return false;
+    if (updated) Object.assign(ref, updated);
+    else references.splice(index, 1);
+    if (isSite) siteComposer.renderReferences();
+    else artifactSelection.renderDrafts();
+    return true;
+  }
+
+  function editDraftAnnotation(ref) {
+    let siteContext;
+    if (ref.kind === 'site-region') {
+      const site = siteComposer.item;
+      const pane = showSiteAnnotationPage(site);
+      siteContext = siteAnnotationContext(site, pane.querySelector('[data-tool="annotate"]'), pane.querySelector('.nocode-editor-screen'));
+    } else {
+      if (currentFileWorkspace()?.node !== ref.node || rightPanel !== 'tools' || fullscreenConversationActive) {
+        openArtifactPreview(ref.node, ref.chain);
+      }
+      const file = currentFileWorkspace();
+      if (file.previewMode !== 'rendered') {
+        file.previewMode = 'rendered';
+        renderToolFileWorkspace(file);
+      }
+    }
+    return artifactSelection.reopenAnnotation(ref, {
+      siteContext,
+      onSave:updateDraftAnnotation,
+      onDelete:original => updateDraftAnnotation(original, null),
+    });
+  }
+  annotationDetails.addEventListener('click', event => {
+    const action = event.target.closest('[data-detail-action]');
+    if (!action) return;
+    const row = action.closest('[data-annotation-id]');
+    const context = annotationTagContext();
+    const ref = context?.references.find(entry => entry.id === row.dataset.annotationId);
+    if (!ref) return;
+    const kind = action.dataset.detailAction;
+    if (kind === 'edit') {
+      hideAnnotationDetails();
+      editDraftAnnotation(ref);
+      return;
+    }
+    const attr = kind === 'remove' ? 'data-artifact-reference-remove' : 'data-artifact-reference';
+    const original = context?.cards?.querySelector(`[${attr}="${CSS.escape(ref.id)}"]`);
+    if (!original) return;
+    fullscreenAnnotationCount.focus({preventScroll:true});
+    original.click();
+    if (kind === 'locate') hideAnnotationDetails();
+    else if (fullscreenAnnotationCount.hidden) context.composer.querySelector('textarea:not([hidden])')?.focus({preventScroll:true});
+  });
+  annotationCountWrap.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'touch') showAnnotationDetails();
+  });
+  function trackDraftAnnotationPointer(event) {
+    if (annotationDetails.hidden || event.pointerType === 'touch' || annotationCountWrap.classList.contains('is-pinned') ||
+        fullscreenAnnotationCount.matches(':focus-visible') || annotationDetails.contains(document.activeElement)) return;
+    const next = event.type === 'pointerleave' ? event.relatedTarget : event.target;
+    if (next && annotationCountWrap.contains(next)) return;
+    const tag = fullscreenAnnotationCount.getBoundingClientRect();
+    const panel = annotationDetails.getBoundingClientRect();
+    // The pointer can travel sideways over the actual input before it turns up to an action.
+    if (next && event.clientY >= panel.bottom - 1 && event.clientY <= tag.bottom + 1 &&
+        event.clientX >= Math.min(tag.left, panel.left) && event.clientX <= Math.max(tag.right, panel.right)) return;
+    hideAnnotationDetails();
+  }
+  annotationCountWrap.addEventListener('pointerleave', trackDraftAnnotationPointer);
+  document.addEventListener('pointermove', trackDraftAnnotationPointer, {capture:true, passive:true});
+  document.documentElement.addEventListener('pointerleave', trackDraftAnnotationPointer);
+  annotationCountWrap.addEventListener('focusin', showAnnotationDetails);
+  annotationCountWrap.addEventListener('focusout', event => {
+    if (!annotationCountWrap.contains(event.relatedTarget)) hideAnnotationDetails();
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!annotationDetails.hidden && !annotationCountWrap.contains(event.target)) hideAnnotationDetails();
+  }, true);
+  const annotationDetailsResize = new ResizeObserver(fitAnnotationDetails);
+  annotationDetailsResize.observe(fullscreenChat);
+  annotationDetailsResize.observe(document.getElementById('composerCard'));
+  annotationDetailsResize.observe(document.getElementById('conversationComposer'));
+  annotationDetailsResize.observe(content);
+  for (const scroller of [annotationDetails, fullscreenSiteInput, fullscreenChatInput]) {
+    let scrollTimer;
+    scroller.addEventListener('scroll', () => {
+      scroller.classList.add('is-scrolling');
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => scroller.classList.remove('is-scrolling'), 180);
+    }, {passive:true});
+  }
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || annotationDetails.hidden || event.isComposing) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (annotationDetails.contains(document.activeElement)) fullscreenAnnotationCount.focus({preventScroll:true});
+    hideAnnotationDetails();
+  }, true);
+  fullscreenChatInput.addEventListener('input', refreshFullscreenInput);
+  fullscreenSiteInput.addEventListener('input', () => {
+    prompt.value = fullscreenSiteInput.value;
+    prompt.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  function sendFullscreenRequest() {
+    if (fullscreenSiteInput.hidden) return sendFullscreenFileRequest();
+    if (!canSubmitSiteDraft()) return;
+    submit();
+    fullscreenSiteInput.value = prompt.value;
+    refreshFullscreenInput();
+    if (!fullscreenChat.hidden && !fullscreenSiteInput.hidden) fullscreenSiteInput.focus({preventScroll:true});
+  }
+  fullscreenChat.addEventListener('keydown', (e) => {
+    if (e.target !== activeFullscreenInput()) return;
     if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
     e.preventDefault();
-    sendFullscreenFileRequest();
+    sendFullscreenRequest();
   });
-  fullscreenChatSend.addEventListener('click', sendFullscreenFileRequest);
-  fullscreenChatAttach.addEventListener('click', () => {
-    const node = currentFileWorkspace()?.node;
-    if (node) {
-      fullscreenChatInput.value = `${fullscreenChatInput.value.trimEnd()}${fullscreenChatInput.value ? ' ' : ''}@${node.name} `;
-      fullscreenChatInput.dispatchEvent(new Event('input', { bubbles: true }));
-      fullscreenChatInput.focus();
-    }
-  });
+  fullscreenChatSend.addEventListener('click', sendFullscreenRequest);
+  function referenceFullscreenFile() {
+    const file = currentFileWorkspace()?.node;
+    if (!file) return;
+    fullscreenChatInput.value = `${fullscreenChatInput.value.trimEnd()}${fullscreenChatInput.value ? ' ' : ''}@${file.name} `;
+    fullscreenChatInput.dispatchEvent(new Event('input', { bubbles: true }));
+    fullscreenChatInput.focus();
+  }
 summaryPopover.addEventListener('click', event => {
   const toggle = event.target.closest('.summary-section-toggle');
   if (!toggle) return;
@@ -3884,9 +4197,10 @@ renderToolFolderPicker();
 }
 
 /* 文件树右键菜单挂到 body，避免被目录面板的 overflow 裁切。 */
+const artifactShareIcon = toolFileShare.querySelector('.artifact-share-icon').outerHTML;
 const TREE_CONTEXT_ITEMS = [
 { act: 'modify', label: '对话修改', svg: '<path d="M4 18.5V21h2.5L18.9 8.6a2.1 2.1 0 0 0-3-3L3.5 18Z"/><path d="m13.8 7.7 3 3"/>' },
-{ act: 'share', label: '分享产物', svg: '<path d="M12 16V3m-4 4 4-4 4 4"/><path d="M4 13v5a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-5"/>' },
+{ act: 'share', label: '分享产物', icon: artifactShareIcon },
 { act: 'template', label: '存为模版', svg: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8m-8 4h8"/>' },
 { act: 'chat', label: '添加到对话', svg: '<path d="M12 3C7 3 3 6.8 3 11.5c0 1.5.42 2.92 1.15 4.15L3.57 19q-.27 1.55 1.16 1.13l3.97-.71c1.04.38 2.15.58 3.3.58 5 0 9-3.8 9-8.5S17 3 12 3Z"/><path d="M12 8.5v6M9 11.5h6"/>' },
 { act: 'copy-path', label: '复制路径', divider: true, svg: '<path d="M3 15.5V5.8A2.8 2.8 0 0 1 5.8 3h8.4A2.8 2.8 0 0 1 17 5.8V6M3 15.5A2.5 2.5 0 0 0 5.5 18H8"/><rect x="8" y="9" width="13" height="12" rx="3"/>' },
@@ -3901,7 +4215,8 @@ treeContextMenu.setAttribute('role', 'menu');
 treeContextMenu.hidden = true;
 treeContextMenu.innerHTML = TREE_CONTEXT_ITEMS.map((item) =>
 `<button class="row-menu-item" type="button" role="menuitem" data-tree-context-act="${item.act}"${item.divider ? ' data-divider' : ''}>` +
-`<svg viewBox="0 0 24 24" class="ic">${item.svg}</svg><span>${item.label}</span></button>`
+(item.icon || `<svg viewBox="0 0 24 24" class="ic">${item.svg}</svg>`) +
+`<span>${item.label}</span></button>`
 ).join('');
 document.body.appendChild(treeContextMenu);
 
@@ -3953,7 +4268,7 @@ console.warn('[CatPaw] 无法复制文件路径：', error);
 function appendFileToConversation(node) {
 const value = `@${node.name} `;
 let input = prompt;
-if (!fullscreenChat.hidden) input = fullscreenChatInput;
+if (!fullscreenChat.hidden) input = activeFullscreenInput();
 else if (!conversationPage.hidden) input = conversationPrompt;
 if (input === conversationPrompt) conversationFileMentions.add(value.trimEnd());
 input.value = `${input.value}${input.value && !/\s$/.test(input.value) ? ' ' : ''}${value}`;
@@ -3986,6 +4301,16 @@ const preview = node.preview;
 
   function currentFileWorkspace() {
     return openWorkspaces.find((workspace) => workspace.id === activeWorkspace && workspace.kind === 'file');
+  }
+
+  function savePreviewHtml(hit, preview) {
+    const doc = hit.textNode.ownerDocument;
+    if (doc !== hit.host.querySelector('iframe')?.contentDocument) return;
+    // Keep the surrounding document, including its doctype and comments.
+    const serializer = new XMLSerializer();
+    preview.html = Array.from(doc.childNodes, node =>
+      node === doc.documentElement ? node.outerHTML : serializer.serializeToString(node)
+    ).join('');
   }
 
   function supportsRenderedPreview(node) {
@@ -4054,7 +4379,7 @@ const preview = node.preview;
 
   function renderToolFileWorkspace(item) {
     if (!item || item.kind !== 'file') return;
-    artifactSelection?.cancel();
+    artifactSelection?.resetForPreview(webAnnotationOwner(item));
     const historyMode = item.previewMode === 'history';
     const treeVisible = fileTreeVisible;
     const canToggleMode = supportsRenderedPreview(item.node);
@@ -4069,7 +4394,7 @@ const preview = node.preview;
     const editing = canToggleMode && item.previewMode === 'source';
     toolFileHtmlCrop.hidden = editing || item.node?.preview?.kind !== 'html';
     toolFileModeToggle.hidden = historyMode || !canToggleMode || editing;
-    toolFileModeToggle.textContent = '编辑代码';
+    toolFileModeToggle.textContent = item.node?.preview?.kind === 'html' ? '编辑' : '编辑代码';
     toolFileEditSave.hidden = !editing;
     toolFileEditDiscard.hidden = !editing;
     toolFileEditSave.disabled = !editing;
@@ -4078,7 +4403,13 @@ const preview = node.preview;
     toolFileShare.hidden = editing || !isArtifactNode(item.node);
     setFileActionsMenu(false);
     activeFilePath = treeVisible ? item.path || null : null;
-    toolFilePreviewTitle.textContent = item.node ? item.node.name + (item.node.artifactVersion ? ` · 第 ${item.node.artifactVersion} 版` : '') : '选择文件';
+    const previewTitle = item.node ? item.node.name + (item.node.artifactVersion ? ` · 第 ${item.node.artifactVersion} 版` : '') : '选择文件';
+    if (item.node?.preview?.kind === 'html') {
+      // Keep edits to the annotated filename local to this rendered preview.
+      const label = document.createElement('span');
+      label.textContent = previewTitle;
+      toolFilePreviewTitle.replaceChildren(label);
+    } else toolFilePreviewTitle.textContent = previewTitle;
     const historyToggle = document.getElementById('toolFileHistoryToggle');
     historyToggle.hidden = item.node?.name !== '门店履约异常明细.xlsx';
     historyToggle.textContent = historyMode ? '返回文件预览' : '版本记录';
@@ -4100,6 +4431,7 @@ const preview = node.preview;
     }
     toolFilePreviewBody.scrollTop = 0;
     renderToolTree();
+    syncAnnotationMarkers();
   }
 
   function openFileWorkspace(node, chain, options) {
@@ -4165,18 +4497,29 @@ const preview = node.preview;
 
   window.openSubagentWorkspace = (button) => {
     const title = button.dataset.summaryAgent;
-    const owner = activeConversationTask;
-    let item = openWorkspaces.find(entry => entry.kind === 'subagent' && entry.owner === owner && entry.title === title);
+    const teamPath = button.dataset.etPath;
+    const teamKey = teamPath === undefined ? undefined : button.dataset.etRound + '/' + teamPath;
+    const mixedRound = [teamDemo.mixedReview,teamDemo.mixedProcessReview].find(round=>round.id === button.dataset.etRound);
+    const mixedReview = Boolean(mixedRound);
+    const owner = mixedReview ? (mixedRound === teamDemo.mixedProcessReview ? expertAgentProcessTask : expertAgentTask) : teamKey === undefined ? activeConversationTask : expertTeamTask;
+    let item = openWorkspaces.find(entry => entry.kind === 'subagent' && entry.owner === owner && entry.title === title && entry.teamKey === teamKey);
     if (!item) {
       openWorkspaces = openWorkspaces.filter(entry => !(entry.kind === 'file' && entry.implicit && !entry.node));
       const pane = document.createElement('section');
-      item = {id: `subagent-${++workspaceSeq}`, kind:'subagent', title, owner, pane};
+      item = {id: `subagent-${++workspaceSeq}`, kind:'subagent', title, owner, pane, teamKey};
       pane.className = 'wb-pane subagent-workspace-pane';
       pane.dataset.pane = 'subagent';
       pane.dataset.workspaceId = item.id;
       workbench.append(pane);
       openWorkspaces.push(item);
-      openSubagentConversation(button, pane, () => {
+      if (teamKey !== undefined) {
+        const round = mixedReview ? mixedRound : teamDemo.rounds[Number(button.dataset.etRound)];
+        pane.innerHTML = teamDemo.panel(round,teamPath,mixedReview || (round === teamFlow.round && teamFlow.phase === 2),renderMessageMeta);
+        pane.addEventListener('click', event => {
+          const child = event.target.closest('[data-et-path]');
+          if (child) window.openSubagentWorkspace(child);
+        });
+      } else openSubagentConversation(button, pane, () => {
         if (activeConversationTask !== owner) setConversationOpen(true, owner);
         if (workbenchExpanded) activateWorkspace(CONVERSATION_TAB_ID);
         else conversationPrompt.focus({preventScroll:true});
@@ -4202,36 +4545,65 @@ const preview = node.preview;
     });
   }
 
+  document.addEventListener('slt-open-report', event => {
+    const node = window.CatPawSanlitunFiles.find(file => file.name === event.detail.name);
+    if (!node) return;
+    const folder = FOLDERS.find(folder => folder.id === 'expert-team');
+    openArtifactPreview(node, [folder, node], {fromConversation:true});
+  });
+
   function taskForArtifact(chain) {
     const name = chain?.at(-1)?.name;
     return [...conversationExamples].find(([, example]) => example.folderId === chain?.[0]?.id && example.files.includes(name))?.[0] || null;
   }
 
+  function ensureArtifactConversation(task) {
+    if (!task || (!conversationPage.hidden && activeConversationTask === task)) return;
+    const item = currentFileWorkspace();
+    if (rightPanel === 'tools' && webAnnotationOwner(item)) {
+      setConversationOpen(true, task, { keepFilePreview: true });
+      return;
+    }
+    const expanded = workbenchExpanded;
+    const scrollTop = toolFilePreviewBody.scrollTop;
+    setConversationOpen(true, task);
+    if (item?.node) openArtifactPreview(item.node,item.chain);
+    if (expanded) setWorkbenchExpanded(true);
+    toolFilePreviewBody.scrollTop = scrollTop;
+  }
+
+  function stageFileAnnotation(ref, focus = true) {
+    if (!ref.task) {
+      window.alert('此文件尚未关联到任务对话，批注已保留。');
+      return false;
+    }
+    ensureArtifactConversation(ref.task);
+    artifactSelection.restoreDraft([ref], ref.task);
+    if (focus) (fullscreenChat.hidden ? conversationPrompt : fullscreenChatInput).focus({preventScroll:true});
+    return true;
+  }
+
   function sendFullscreenFileRequest() {
     const text = fullscreenChatInput.value.trim();
     const item = currentFileWorkspace();
-    const references = artifactSelection?.entries().slice() || [];
+    const task = taskForArtifact(item?.chain);
+    const references = artifactSelection?.entries(task || activeConversationTask).slice() || [];
     if ((!text && !references.length) || !item?.node) return;
-    const task = taskForArtifact(item.chain);
     if (!task) {
       window.alert('此文件尚未关联到示例任务，无法发送到任务对话。输入内容已保留。');
       return;
     }
-    const scrollPosition = toolFilePreviewBody.scrollTop;
     if (activeConversationTask !== task || conversationPage.hidden) {
-      setConversationOpen(true, task);
-      openArtifactPreview(item.node, item.chain);
-      setWorkbenchExpanded(true);
-      toolFilePreviewBody.scrollTop = scrollPosition;
+      setConversationOpen(true, task, {keepFilePreview:true});
     }
     const reference = `@${item.node.name}`;
     const message = { text: text.startsWith(reference) ? text.slice(reference.length).trim() : text,
       attachments: references.length ? [] : [{ node: item.node, chain: item.chain }], references };
     beginConversationTurn(message);
-    artifactSelection?.clear();
+    artifactSelection?.clear(task);
     fullscreenChatInput.value = '';
     fullscreenChatInput.dispatchEvent(new Event('input', { bubbles: true }));
-    fullscreenChatInput.focus();
+    fullscreenChatInput.focus({preventScroll:true});
   }
 
   function modifyArtifact(node, chain) {
@@ -4377,7 +4749,7 @@ const preview = node.preview;
   toolFileModeToggle.addEventListener('click', () => {
     const item = currentFileWorkspace();
     if (!item || !supportsRenderedPreview(item.node)) return;
-    item.sourceDraft = sourceForNode(item.node);
+    item.sourceDraft ??= sourceForNode(item.node);
     item.previewMode = 'source';
     renderToolFileWorkspace(item);
     toolFilePreviewBody.querySelector('.source-editor')?.focus();
@@ -5029,7 +5401,7 @@ const mainView = document.querySelector('.main');
   const conversationPlanBottomGap = 32; // Plus the composer's 8px top padding.
   function currentConversationAnchor() {
     const waitingCard = conversationThread.lastElementChild?.querySelector('[data-browser-reply]:has(.stage-thinking[data-browser-stage="asking"]) .browser-takeover-card');
-    return waitingCard || [...conversationThread.querySelectorAll('.conversation-stage-demo:not(.is-paused) > .stage-plan')].at(-1) || null;
+    return waitingCard || [...conversationThread.querySelectorAll('.conversation-stage-demo:not(.is-paused) > .stage-progress-footer:not([data-global-state="done"])')].at(-1) || null;
   }
   function conversationAnchorBoundary() {
     return conversationScroll.getBoundingClientRect().bottom - conversationPlanBottomGap;
@@ -5089,11 +5461,16 @@ const mainView = document.querySelector('.main');
       followConversationContent();
     });
   }
+  let lastConversationScrollTop = conversationScroll.scrollTop;
   conversationScroll.addEventListener('scroll', () => {
+    const top = conversationScroll.scrollTop;
+    const movedBack = top < lastConversationScrollTop - 1;
+    lastConversationScrollTop = top;
     if (revealingTakeoverCard) return;
     const plan = currentConversationAnchor();
     const atPlan = plan && Math.abs(plan.getBoundingClientRect().bottom - conversationAnchorBoundary()) <= 4;
-    conversationFollowLatest = Boolean(atPlan) || conversationScroll.scrollHeight - conversationScroll.scrollTop - conversationScroll.clientHeight <= 4;
+    if (atPlan || conversationScroll.scrollHeight - top - conversationScroll.clientHeight <= 4) conversationFollowLatest = true;
+    else if (movedBack) conversationFollowLatest = false;
   }, { passive:true });
   // Cancel following before the next streaming frame when the reader scrolls back.
   conversationScroll.addEventListener('wheel', event => {
@@ -5126,6 +5503,13 @@ const mainView = document.querySelector('.main');
   const artifactEditingTask = strategyScene
     ? document.getElementById('strategyArtifactEditingTask').content.firstElementChild.cloneNode(true)
     : null;
+  const expertAgentTask = document.getElementById('expertAgentTask');
+  const expertAgentProcessTask = document.getElementById('expertAgentProcessTask');
+  const expertTeamTask = document.getElementById('expertTeamTask');
+  const teamDemo = window.CatPawExpertTeam;
+  const teamRecommendation = document.getElementById('expertTeamRecommendation');
+  const teamFlow = {phase:1,round:null,picked:false,deadline:0,priorExpert:null,sentHTML:'',pausedAt:0,autoDeadline:0,autoRemaining:null};
+  let teamClock = null;
   const supplierComparisonTask = document.getElementById('supplierComparisonTask');
   // Shared by the standalone queue conversation and the slide intervention demo.
   const interventionTask = document.getElementById('interventionTask');
@@ -5147,22 +5531,31 @@ const mainView = document.querySelector('.main');
   // 回复结尾提示已停用：const backgroundProcessInlineTask = document.getElementById('backgroundProcessInlineTask');
   // 正文链接方案已停用：const backgroundProcessTextTask = document.getElementById('backgroundProcessTextTask');
   const conversationExamples = new Map([
-    ...[backgroundProcessTask].map(task => [task, {folderId:'default',files:[],turns:[{prompt:'先整理本周门店履约概况，把完整明细导出为文件，导出可以在后台继续。',reply:''}]}]),
-    [backgroundMixedTask,{folderId:'default',files:[],turns:[{prompt:'先汇总本周门店履约概况，让一个子智能体交叉核查明细，同时在后台导出完整文件。',reply:''}]}],
+    [expertAgentProcessTask, {folderId:'expert-team', files:[], turns:[{
+      prompt:'请专家和子智能体复核三里屯选址报告，同时在后台导出报告与数据明细。',
+      reply:'竞争格局专家和客群研究专家正在复核选址判断。子智能体同步核对竞品与图表数据，后台程序正在导出完整报告与明细。',
+    }]}],
+    [expertAgentTask, {folderId:expertAgentTask.closest('[data-folder]').dataset.folder, files:[], turns:[{
+      prompt:'请专家和子智能体一起复核三里屯选址报告，重点看周边竞品和周末到访客群。',
+      reply:'竞争格局专家和客群研究专家正在复核选址判断。竞品数据核对、图表核对两个子智能体同步检查统计范围和图表口径，供专家交叉验证。',
+    }]}],
+    [expertTeamTask, {folderId:expertTeamTask.closest('[data-folder]').dataset.folder, files:[], turns:[]}],
+    [backgroundProcessTask, {folderId:backgroundProcessTask.closest('[data-folder]').dataset.folder,files:[],turns:[{prompt:'先整理本周门店履约概况，把完整明细导出为文件，导出可以在后台继续。',reply:''}]}],
+    [backgroundMixedTask, {folderId:backgroundMixedTask.closest('[data-folder]').dataset.folder,files:[],turns:[{prompt:'先汇总本周门店履约概况，让一个子智能体交叉核查明细，同时在后台导出完整文件。',reply:''}]}],
     // 回复结尾提示已停用：[backgroundAgentInlineTask,{folderId:'default',files:[],turns:[{prompt:'先汇总本周门店履约情况，明细的交叉核查交给子智能体在后台继续。',reply:''}]}],
-    [backgroundAgentTask,{folderId:'default',files:[],turns:[{prompt:'先汇总本周门店履约情况，明细的交叉核查交给子智能体在后台继续。',reply:''}]}],
-    ...[...browserTasks].map(task=>[task,{folderId:'default',files:[],turns:[
+    [backgroundAgentTask, {folderId:backgroundAgentTask.closest('[data-folder]').dataset.folder,files:[],turns:[{prompt:'先汇总本周门店履约情况，明细的交叉核查交给子智能体在后台继续。',reply:''}]}],
+    ...[...browserTasks].map(task=>[task,{folderId:task.closest('[data-folder]')?.dataset.folder || 'default',files:[],turns:[
       {minutesAgo:38,prompt:'我在准备周末的到店提醒，需要跟门店确认哪些信息？',reply:'先确认门店名称和周六、周日各自的营业时间。如果有临时调整，再把调整日期写进提醒。'},
       {minutesAgo:24,prompt:'这次只看湖滨店，两天的时间分开核对。',reply:'好的，我会分别核对湖滨店周六和周日的记录。两天一致时，提醒里可以合并写成一句话。'},
       {minutesAgo:12,prompt:'营业时间以门店管理后台为准。',reply:'明白，以后台的门店详情为准；如果周末有单独排班，就采用当天的排班时间。'},
-      {prompt:'打开门店管理后台，帮我查一下湖滨店周末的营业时间。',reply:''}]}]),
+      {minutesAgo:6,prompt:'打开门店管理后台，帮我查一下湖滨店周末的营业时间。',reply:''}]}]),
     ...extraRecoveryCases.map(({task,prompt})=>[task,{folderId:task.closest('[data-folder]')?.dataset.folder || 'default',files:[],turns:[{prompt,reply:''}]}]),
-    ...[...widgetCases].map(([task, item]) => [task, {folderId:'default', files:[], turns:[{prompt:item.prompt, reply:''}]}]),
-    [retryRecoveryTask,{folderId:'default',files:[],turns:[{prompt:'对照供应商交付记录，帮我梳理供应链风险和应对预案。',reply:''}]}],
-    [failureRecoveryTask,{folderId:'default',files:[],turns:[{prompt:'把季度经营复盘材料做成一段视频，介绍经营概况、区域差异和后续行动。',reply:''}]}],
+    ...[...widgetCases].map(([task, item]) => [task, {folderId:task.closest('[data-folder]').dataset.folder, files:[], turns:[{prompt:item.prompt, reply:''}]}]),
+    [retryRecoveryTask,{folderId:retryRecoveryTask.closest('[data-folder]').dataset.folder,files:[],turns:[{prompt:'对照供应商交付记录，帮我梳理供应链风险和应对预案。',reply:''}]}],
+    [failureRecoveryTask,{folderId:failureRecoveryTask.closest('[data-folder]').dataset.folder,files:[],turns:[{prompt:'把季度经营复盘材料做成一段视频，介绍经营概况、区域差异和后续行动。',reply:''}]}],
     [recoveryTask, {
-      folderId:'default',files:[],
-      turns:[{prompt:'我们店准备下周上线一份双人套餐，帮我整理套餐搭配和上架文案。先问清楚我的需求，再准备方案。',reply:''}],
+      folderId:recoveryTask.closest('[data-folder]').dataset.folder,files:[],
+      turns:[{prompt:window.CatPawClarificationDemo.prompt,reply:''}],
     }],
     [interventionTask, {
       folderId:'default',files:[],
@@ -5299,7 +5692,7 @@ const mainView = document.querySelector('.main');
       '门店履约分析.docx', '履约异常趋势.png', '门店履约异常明细.xlsx',
       ...scheduledRuns.map(run => run.artifactNode.name),
     ],
-    showArtifactActions: true,
+    showArtifactOpenButton: true,
   });
   const checklistFiles = [
     ["开店交接", "接过钥匙后核对交接本，把昨晚未处理的事项圈出来。"],
@@ -5340,9 +5733,9 @@ const mainView = document.querySelector('.main');
   const createdScheduledTasks = new Map();
   // 总览页的示例任务沿用现有定时任务数据结构，因此卡片、侧栏和对话指向同一任务。
   const scheduledPageSeedSpecs = [
-    { name:'整理门店异常跟进日报', schedule:'工作日 19:00', description:'整理今天的工作日志、对话和产物，汇总已完成事项与明日待办，生成简洁的工作日报。', reply:'今天的工作日报已生成：已整理门店履约数据与异常跟进记录，明日继续核对晚高峰订单。', state:'running', runDate:'10月21日 19:00' },
-    { name:'提醒今日会议与待办', schedule:'每日 08:30', description:'每天早上汇总今日日程、临近截止的任务和需要提前准备的资料，给出一份简短提醒。', reply:'今日日程已整理：优先处理门店履约复盘、供应商报价确认与下午的项目沟通。', runDate:'10月22日 08:30' },
-    { name:'汇总供应链项目进展', schedule:'每周一 10:00', description:'每周汇总各项目的完成进度、阻塞问题与下一步行动，列出需要我确认的事项。', reply:'本周项目进展已整理：门店履约复盘进入核验阶段，供应链预案待评审。', state:'warning', runDate:'10月19日 10:00' },
+    { name:'整理门店异常跟进日报', schedule:'工作日 19:00', description:'整理今天的工作日志、对话和产物，汇总已完成事项与明日待办，生成简洁的工作日报。', reply:'今天的工作日报已生成：已整理门店履约数据与异常跟进记录，明日继续核对晚高峰订单。', state:'running', runDate:'10月21日 19:00', sentAt:'2026-10-21T19:00:00+08:00' },
+    { name:'提醒今日会议与待办', schedule:'每日 08:30', description:'每天早上汇总今日日程、临近截止的任务和需要提前准备的资料，给出一份简短提醒。', reply:'今日日程已整理：优先处理门店履约复盘、供应商报价确认与下午的项目沟通。', runDate:'10月22日 08:30', sentAt:'2026-10-22T08:30:00+08:00' },
+    { name:'汇总供应链项目进展', schedule:'每周一 10:00', description:'每周汇总各项目的完成进度、阻塞问题与下一步行动，列出需要我确认的事项。', reply:'本周项目进展已整理：门店履约复盘进入核验阶段，供应链预案待评审。', state:'warning', runDate:'10月19日 10:00', sentAt:'2026-10-19T10:00:00+08:00' },
     { name:'提醒核对上月经营数据', schedule:'每月 1 日 09:00', description:'每月提醒我核对上月经营数据、待完成事项和本月关键节点。', reply:'月度经营提醒已准备，待启用后按月运行。', paused:true },
   ];
   scheduledPageSeedSpecs.forEach((spec) => {
@@ -5362,7 +5755,7 @@ const mainView = document.querySelector('.main');
     });
     scheduledRunTasks.add(task);
     conversationExamples.set(task, {
-      folderId:'default', turns:[{ prompt:spec.description, reply:spec.reply }], files:[],
+      folderId:'default', turns:[{ prompt:spec.description, reply:spec.reply, sentAt:spec.sentAt }], files:[],
     });
   });
   const weeklyReportPrompt = '请以本周一至周日为统计周期，汇总与门店经营、履约、供应商协作相关的任务、对话和产物，生成工作周报。先按项目列出已完成事项、关键进展和结果，注明数据口径与来源；再整理未完成事项、异常订单、延期原因和责任人，区分已解决、待跟进与需要我确认的项目。对同比或环比变化给出解释，不要凭空补全缺失数据。提出下周三项优先行动，写明完成时间、依赖条件和风险应对。附上一页摘要，将明细整理为可查看的表格，保持表达简洁。';
@@ -5861,7 +6254,7 @@ const mainView = document.querySelector('.main');
       const config = { name, description, schedule, cadence, interval, folderId: scheduledProjectSelect.value, ...deliveryConfig };
       createdScheduledTasks.set(task, config);
       scheduledRunTasks.add(task);
-      conversationExamples.set(task, { folderId: config.folderId, turns: [{ prompt: description, reply: '定时任务已创建。首次运行后，结果会显示在这条对话中。' }], files: [] });
+      conversationExamples.set(task, { folderId: config.folderId, turns: [{ sentAt:new Date().toISOString(), prompt: description, reply: '定时任务已创建。首次运行后，结果会显示在这条对话中。' }], files: [] });
       task.addEventListener('click', e => {
         if (e.target.closest('.row-acts, .row-act')) return;
         e.preventDefault();
@@ -5919,6 +6312,35 @@ const mainView = document.querySelector('.main');
   });
   // 示例轮次跨越数天；真实发送的时间在进入对话时记录，而不是入队时记录。
   const demoTurnMinutesAgo = [4320, 4260, 2880, 2820, 1440, 1380, 360, 180, 40, 4];
+  const historyAnchor = new Date();
+  function pastWorkdayTime(daysAgo, hour, minute) {
+    const date = new Date(historyAnchor);
+    date.setDate(date.getDate() - daysAgo);
+    date.setHours(hour, minute, 0, 0);
+    return date.getTime();
+  }
+  // Seed the undated examples once. Relative sidebar times and recorded messages take precedence.
+  const sampleHistory = new Map([
+    ['storeChecklistsTask', pastWorkdayTime(1, 16, 25)],
+    ['batchArtifactsTask', pastWorkdayTime(2, 14, 40)],
+    ['backgroundAgentTask', pastWorkdayTime(1, 10, 18)],
+    ['backgroundProcessTask', pastWorkdayTime(3, 17, 12)],
+    ['backgroundMixedTask', pastWorkdayTime(4, 15, 32)],
+    ['interventionTask', pastWorkdayTime(2, 11, 7)],
+    ['widgetCase-compare', pastWorkdayTime(3, 9, 45)],
+    ['widgetCase-budget', pastWorkdayTime(5, 14, 20)],
+    ['widgetCase-diagnose', pastWorkdayTime(6, 10, 35)],
+    ['recoveryTask', pastWorkdayTime(2, 16, 50)],
+    ['systemRecoveryTask', pastWorkdayTime(7, 11, 15)],
+  ]);
+  function initialConversationTime(task, turn, index) {
+    if (turn?.sentAt) return Date.parse(turn.sentAt);
+    const minutesAgo = turn?.minutesAgo ?? (task === conversationTask ? demoTurnMinutesAgo[index] : null);
+    if (minutesAgo != null) return historyAnchor.getTime() - minutesAgo * 60000;
+    const age = task.querySelector('.task-time')?.textContent.trim().match(/^(\d+)([mhd])$/);
+    if (age) return historyAnchor.getTime() - Number(age[1]) * ({m: 1, h: 60, d: 1440}[age[2]]) * 60000;
+    return sampleHistory.get(task.id) || 0;
+  }
   const conversationThreads = new Map();
   const conversationComposerDrafts = new Map();
   const startedConversationDemos = new Set();
@@ -6096,9 +6518,7 @@ const mainView = document.querySelector('.main');
     conversationSend.disabled=action==='send'&&(!hasMessage||(!conversationGoalTag.hidden&&!conversationPrompt.value.trim()));
     conversationSend.classList.toggle('is-pause',action==='pause');
     const icon=conversationSend.querySelector('.ic');
-    const iconMarkup=action==='pause'
-      ?'<rect x="4.5" y="5" width="5.5" height="14" rx="1.4"/><rect x="14" y="5" width="5.5" height="14" rx="1.4"/>'
-      :action==='continue'
+    const iconMarkup=action==='continue'
         ?'<path d="M7 5.5a1 1 0 0 1 1.5-.85l10.4 6.4a1.1 1.1 0 0 1 0 1.9l-10.4 6.4A1 1 0 0 1 7 18.5Z"/>'
         :'<path d="m5.5 11.5 6.5-6.5 6.5 6.5M12 5v14"/>';
     if(icon.innerHTML!==iconMarkup)icon.innerHTML=iconMarkup;
@@ -6129,7 +6549,7 @@ const mainView = document.querySelector('.main');
   function updateConversationTaskTitle(task) {
     const name = task.querySelector('.task-name')?.textContent.trim() || '当前任务';
     const scheduledRun = scheduledRuns.find(run => run.task === task);
-    conversationTaskTitle.textContent = scheduledRun ? `${name} · ${scheduledRun.date}` : name;
+    conversationTaskTitle.textContent = scheduledRun ? `${name} ${scheduledRun.date}` : name;
   }
   const conversationTaskMore = document.getElementById('conversationTaskMore');
   const conversationTaskFeedback = document.getElementById('conversationTaskFeedback');
@@ -6159,7 +6579,7 @@ const mainView = document.querySelector('.main');
     },
     {
       stage: 'work', planCompleted: 0, globalState: 'reading',
-      progress: '我会先读三份资料，再核对订单口径和时间字段。趋势图用来定位异常集中的时段，明细表用来核对具体订单，分析文档则提供已有的原因判断和处理建议。我会把三份资料里的门店、日期和统计范围对齐，避免把不同口径的数据直接放在一起比较。\n\n读取明细时，我会重点检查订单 ID，以及接单、到店、出餐和交接时间。重复记录需要先去重；缺失时间戳、时间先后顺序异常的订单会单独保留，暂时不据此判断是哪一方造成了延误。如果截图中的峰值与明细统计不一致，也会标出差异，留待进一步核实。\n\n完成这些检查后，再按超时时长、受影响订单数和重复发生情况比较优先级。最终建议会区分门店可以直接执行的动作，以及需要联系配送侧或补充记录后才能确认的事项，让每条跟进建议都能对应回原始资料。',
+      progress: '我会先读三份资料，再核对订单口径和时间字段。',
       tool: '读取文件', toolIcon: 'file', technical: '打开趋势图、门店履约异常明细.xlsx 和门店履约分析.docx，检查订单 ID、门店及时间字段。',
       detail: '正在读取三份资料并检查可用字段',
       call: { name: 'read_file', input: { files: ['趋势图.png', '门店履约异常明细.xlsx', '门店履约分析.docx'] } },
@@ -6175,7 +6595,7 @@ const mainView = document.querySelector('.main');
     },
     {
       stage: 'work', planCompleted: 1, globalState: 'analyzing',
-      progress: '资料和统计口径已核对。接下来按门店汇总异常，看看哪些需要优先跟进。',
+      progress: '先按门店汇总异常订单。',
       tool: '汇总门店数据', toolIcon: 'table',
       detail: '正在统计各门店的异常订单数',
       call: { name: 'python', input: { code: 'store_counts = df.groupby("门店")["订单 ID"].nunique()' } },
@@ -6183,7 +6603,7 @@ const mainView = document.querySelector('.main');
     },
     {
       stage: 'work', planCompleted: 1, globalState: 'analyzing',
-      progress: '正在比较超时时长、影响订单数和重复发生情况，筛选需要优先跟进的异常。',
+      progress: '按超时时长、订单数和发生频次排优先级。',
       tool: '数据分析', toolIcon: 'chart', technical: '按超时时长、影响订单数和重复发生次数比较异常；缺失时间戳记录单独保留。',
       detail: '正在比较异常持续时间、影响范围和重复发生情况',
       call: { name: 'python', input: { code: 'priority = df.sort_values(\n    ["超时时长", "影响订单数", "重复发生次数"],\n    ascending=False\n).head(5)' } },
@@ -6191,7 +6611,7 @@ const mainView = document.querySelector('.main');
     },
     {
       stage: 'work', planCompleted: 1, globalState: 'checking',
-      progress: '正在对照筛选结果与分析文档的结论，检查优先级是否有遗漏或矛盾。',
+      progress: '再对照分析文档，检查有无遗漏。',
       tool: '读取文档', toolIcon: 'document', technical: '读取门店履约分析.docx 的结论段，逐项对照异常明细中的门店、时段与订单数量。',
       detail: '正在把筛选结果与分析文档交叉核对',
       call: { name: 'read_file', input: { path: '门店履约分析.docx', section: '结论与建议' } },
@@ -6199,11 +6619,11 @@ const mainView = document.querySelector('.main');
     },
     {
       stage: 'checkpoint', planCompleted: 2, globalState: 'summarizing',
-      summary: '已筛出需要优先跟进的 5 条异常，并与分析文档交叉核对。接下来整理门店侧的处理顺序和待确认事项。',
+      summary: '已筛出 5 条优先异常。',
     },
     {
       stage: 'work', planCompleted: 2, globalState: 'generating',
-      progress: '正在整理优先异常的跟进顺序，并标注仍需人工确认的事项。',
+      progress: '我会列出处理顺序，标明哪些事项需要人工确认。',
       tool: '整理结果', toolIcon: 'list', technical: '汇总优先跟进的 5 条异常，列出门店侧处理顺序和待确认的责任归属。',
       detail: '正在整理 5 条优先异常和处理建议',
       call: { name: 'python', input: { code: 'recommendations = priority.copy()\nrecommendations["责任归属"] = "待人工确认"\nrecommendations.to_excel("门店履约异常明细.xlsx", index=False)' } },
@@ -6211,7 +6631,7 @@ const mainView = document.querySelector('.main');
     },
     {
       stage: 'work', planCompleted: 2, globalState: 'checking',
-      progress: '正在逐项复核建议与原始记录的对应关系，避免把推测写成结论。',
+      progress: '逐条核对建议对应的订单记录。',
       tool: '结果检查', toolIcon: 'check', technical: '检查每条建议与异常明细的对应关系；保留待确认责任方和缺失时间戳。',
       detail: '正在复核建议与原始记录的对应关系',
       call: { name: 'python', input: { code: 'assert recommendations["订单 ID"].isin(df["订单 ID"]).all()\nassert recommendations["责任归属"].eq("待人工确认").all()\nassert len(recommendations) == 5' } },
@@ -6219,7 +6639,7 @@ const mainView = document.querySelector('.main');
     },
     {
       stage: 'checkpoint', planCompleted: 3, globalState: 'generating',
-      summary: '5 条优先异常的跟进建议已整理并复核，缺失时间戳与责任归属已标注为待确认。接下来汇总结果，交付异常明细。',
+      summary: '5 条建议已复核，缺失时间和责任归属已标为待确认。',
     },
     {
       stage: 'done', planCompleted: 3, globalState: 'done',
@@ -6560,12 +6980,11 @@ const mainView = document.querySelector('.main');
       <p class="stage-version-status" role="status" aria-live="polite"></p>
     </section>`;
   }
-  function renderStageResultSummary(htmlOnly) {
-    const rows = [
+  function renderStageResultSummary(htmlOnly, rows = [
       ['已完成', '核对资料与统计口径，整理出 5 条优先跟进异常。'],
       ['交付内容', htmlOnly ? 'HTML 看板，包含异常分布、处理优先级与跟进建议。' : '异常明细表，包含异常记录、处理顺序与跟进建议。'],
       ['待确认', '缺失的时间戳与责任归属已单列，需人工核实。']
-    ];
+    ]) {
     return `<div class="stage-result-summary-wrap"><table class="stage-result-summary-table" aria-label="生成结果总结"><thead><tr><th scope="col">总结项</th><th scope="col">内容</th></tr></thead><tbody>${rows.map(([label, body]) => `<tr><th scope="row">${esc(label)}</th><td>${esc(body)}</td></tr>`).join('')}</tbody></table></div>`;
   }
   function renderStageResult(frame) {
@@ -6592,15 +7011,21 @@ const mainView = document.querySelector('.main');
   }
 
   // A todo task owns a stable sequence of analysis and tool entries until the next task begins.
-  function renderStageTaskGroup(frames, frameIndex, development) {
+  function renderStageTaskGroup(frames, frameIndex, development, accumulate = false) {
     const frame = frames[frameIndex];
     let start = frameIndex;
+    if (accumulate) start = 1;
     while (start > 1 && frames[start-1].stage === 'work' && frames[start-1].planCompleted === frame.planCompleted) start--;
     const analysis = [];
     const entries = [];
     let delegationIndex = null;
     for (let index=start; index<=frameIndex; index++) {
       const event = frames[index];
+      if (event.stage === 'checkpoint') {
+        entries.push(`<section class="stage-task-step stage-checkpoint" data-stage-entry="${index}"><p>${esc(event.summary)}</p></section>`);
+        continue;
+      }
+      if (event.stage !== 'work') continue;
       const progress = event.progress || '';
       const repeated = analysis.some(previous => previous === progress || previous.startsWith(progress));
       if (progress && !repeated) analysis.push(progress);
@@ -6610,8 +7035,13 @@ const mainView = document.querySelector('.main');
         ? renderStageToolCall(event, development, index < frameIndex).replace('class="stage-tool-call"', `class="stage-tool-call" data-stage-tool-index="${index}"`)
         : '';
       entries.push(`<div class="stage-task-step" data-stage-entry="${index}">${progress && !repeated ? `<p>${esc(progress)}</p>` : ''}${tool}</div>`);
+      if (accumulate && delegated && index === Math.min(frameIndex, 5)) {
+        entries.push(renderStageDelegations(index, frameIndex > 5));
+        delegationIndex = null;
+      }
     }
-    return `<section class="stage-current" data-task-group="${frame.planCompleted}" role="status" aria-live="polite" aria-atomic="false">${entries.join('')}${delegationIndex !== null ? renderStageDelegations(delegationIndex) : ''}</section>`;
+
+    return `<section class="stage-current" data-task-group="${accumulate ? 'round' : frame.planCompleted}" role="status" aria-live="polite" aria-atomic="false">${entries.join('')}${delegationIndex !== null ? renderStageDelegations(delegationIndex) : ''}</section>`;
   }
 
   function renderConversationStageBody(frameIndex, planOpen = frameIndex === 0, newCompletedIndex = -1, thinkingOpen = false, visibleFrames = null, scenario = null) {
@@ -6628,16 +7058,17 @@ const mainView = document.querySelector('.main');
       .filter(event => event.stage === 'checkpoint')
       .map(event => `<section class="stage-checkpoint" data-completed-group="${event.planCompleted}" aria-label="${esc(planSteps[event.planCompleted - 1].title)}的阶段总结"><p>${esc(event.summary)}</p></section>`).join('');
     const completedMarkup = completedEvents.length || done
-      ? `<div class="stage-thinking-details" id="stageThinkingDetails"${thinkingOpen ? '' : ' inert'}><div class="stage-thinking-details-inner">${done ? planMarkup + checkpointMarkup : ''}<section class="stage-completed" aria-label="已完成的过程"><ol>${completedItems}</ol></section></div></div>`
+      ? `<div class="stage-thinking-details" id="stageThinkingDetails"${thinkingOpen ? '' : ' inert'}><div class="stage-thinking-details-inner">${done ? checkpointMarkup : ''}<section class="stage-completed" aria-label="已完成的过程"><ol>${completedItems}</ol></section></div></div>`
       : '';
     const delegationStage = !scenario && !visibleFrames && (frameIndex === 4 || frameIndex === 5);
-    const currentMarkup = frame.stage !== 'work' ? '' : !scenario && !visibleFrames ? renderStageTaskGroup(frames, frameIndex, development) : `<section class="stage-current" role="status" aria-live="polite" aria-atomic="true"><p>${esc(frame.progress)}</p>${delegationStage ? renderStageDelegations(frameIndex) : ''}${!delegationStage || development ? renderStageToolCall(frame, development) : ''}</section>`;
+    const accumulate = !scenario && !visibleFrames && !strategyScene;
+    const currentMarkup = accumulate && !before ? renderStageTaskGroup(frames, frameIndex, development, true) : frame.stage !== 'work' ? '' : !scenario && !visibleFrames ? renderStageTaskGroup(frames, frameIndex, development) : `<section class="stage-current" role="status" aria-live="polite" aria-atomic="true"><p>${esc(frame.progress)}</p>${delegationStage ? renderStageDelegations(frameIndex) : ''}${!delegationStage || development ? renderStageToolCall(frame, development) : ''}</section>`;
     const resultMarkup = done && !scenario ? renderStageResult(frame) : '';
     const thinkingStatus = `<span class="global-status-paw" aria-hidden="true"></span><strong class="stage-global-label" role="status" aria-live="polite" aria-atomic="true">${esc(conversationGlobalStates[frame.globalState])}</strong><span class="stage-elapsed" aria-label="任务累计用时">${scenario ? formatStageElapsed(scenario.elapsed) : "0秒"}</span>`;
-    const thinkingMarkup = `<div class="stage-thinking" data-global-state="${esc(frame.globalState)}">${completedEvents.length
+    const thinkingMarkup = `<div class="stage-thinking stage-progress-footer" data-global-state="${esc(frame.globalState)}">${completedEvents.length
       ? `<button class="stage-thinking-status stage-thinking-toggle" type="button" aria-expanded="${thinkingOpen}" aria-controls="stageThinkingDetails">${thinkingStatus}<svg viewBox="0 0 24 24" class="ic stage-thinking-chevron" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`
-      : `<div class="stage-thinking-status">${thinkingStatus}</div>`}${completedMarkup}</div>`;
-    return thinkingMarkup + (before ? `<article class="md conversation-reply stage-acknowledgement"><p>${renderStageAcknowledgement(frame.acknowledgement)}</p></article>` : '') + (done ? '' : checkpointMarkup) + currentMarkup + (done ? '' : planMarkup) + resultMarkup;
+      : `<div class="stage-thinking-status">${thinkingStatus}</div>`}${planMarkup}${completedMarkup}</div>`;
+    return (before || accumulate ? `<article class="md conversation-reply stage-acknowledgement"><p>${renderStageAcknowledgement(frames[0].acknowledgement)}</p></article>` : '') + (done || accumulate ? '' : checkpointMarkup) + currentMarkup + resultMarkup + thinkingMarkup;
   }
 
   const clarificationPlan = ['确认套餐上线要求', '整理双人套餐搭配', '撰写上架文案并复核'];
@@ -6649,14 +7080,13 @@ const mainView = document.querySelector('.main');
       {stage:'work',globalState:'generating',planCompleted:2,progress:'套餐搭配建议已整理，接下来撰写上架文案，并标出需要你核对的条件。',tool:'撰写上架文案',detail:'撰写上架文案并复核待确认项',toolIcon:'document',call:{name:'draft_listing_copy',input:values},completed:'已整理上架文案草稿与待确认项'},
       {stage:'done',globalState:'done',planCompleted:3}
     ];
-    const body = renderConversationStageBody(frameIndex, state.planOpen, -1, frameIndex===3&&state.planOpen ? true : state.thinkingOpen, null,
-      {frames,planSteps:clarificationPlan.map(title=>({title})),elapsed:Math.floor((Date.now()-state.startedAt)/1000)});
-    if(frameIndex!==3)return body;
-    return body + `<div class="stage-result"><section class="stage-summary"><p>已按确认的要求整理套餐搭配建议和上架文案草稿。${answers[1]&&answers[2]?'发布前请核对菜品份量、最终售价和使用规则。':'尚未补充的菜品或售价保留待确认。'}</p></section>
+    const result = frameIndex === 3 ? `<div class="stage-result"><section class="stage-summary"><p>已按确认的要求整理套餐搭配建议和上架文案草稿。${answers[1]&&answers[2]?'发布前请核对菜品份量、最终售价和使用规则。':'尚未补充的菜品或售价保留待确认。'}</p></section>
       <article class="md conversation-reply clarify-result"><h3>套餐搭配建议</h3><ul><li>经营目标：${esc(values.goal)}</li><li>可用菜品与限制：${esc(values.dishes)}</li><li>套餐售价：${esc(values.price)}</li></ul>
       <p>${answers[1]?'以你提供的菜品为范围，核对是否足够两人分享，并明确饮品、小食与主菜的份量。':'建议按双人主菜、分享小食与饮品组织搭配；具体菜品和份量需要补充后确定。'}</p>
       <h3>上架文案草稿</h3><p>双人共享，好好吃一餐。${answers[1]?'搭配范围：'+esc(answers[1])+'。':'具体菜品待确认。'}${answers[2]?'售价参考：'+esc(answers[2])+'，最终上架价格待核对。':'售价待确认。'}</p>
-      <p>以上为待核对草稿，本次确认不会直接发布套餐。</p></article></div>`;
+      <p>以上为待核对草稿，本次确认不会直接发布套餐。</p></article></div>` : '';
+    return result + renderConversationStageBody(frameIndex, state.planOpen, -1, state.thinkingOpen, null,
+      {frames,planSteps:clarificationPlan.map(title=>({title})),elapsed:Math.floor((Date.now()-state.startedAt)/1000)});
   }
 
   function renderWidgetStage(root, phase, description) {
@@ -6808,7 +7238,7 @@ const mainView = document.querySelector('.main');
     panel.classList.remove('is-measuring-stage');
     if (sameTaskGroup) {
       for (const entry of current.querySelectorAll(':scope > .stage-task-step')) {
-        if (!previousTaskEntries.has(entry)) stepMotion.enter(entry.querySelector(':scope > p'), entry.querySelector(':scope > .stage-tool-call'));
+        if (!previousTaskEntries.has(entry)) stepMotion.enter(entry.querySelector(':scope > p'), null);
       }
       if (delegationEntering) delegation.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:300,easing});
       if (Math.abs(newHeight-oldHeight)>1) panel.stageLayoutAnimation=panel.animate([{height:`${oldHeight}px`,overflow:'clip'},{height:`${newHeight}px`,overflow:'clip'}],{duration,easing});
@@ -6850,7 +7280,6 @@ const mainView = document.querySelector('.main');
   function updateConversationStage(panel, frameIndex, planOpen = frameIndex === 0, thinkingOpen = panel.querySelector('.stage-thinking-toggle')?.getAttribute('aria-expanded') === 'true') {
     if(panel.dataset.pausedAt)return;
     if (panel.dataset.planExpanded !== undefined) planOpen = panel.dataset.planExpanded === 'true';
-    if (planOpen && panel.dataset.planExpanded === 'true' && conversationStageFrames[frameIndex].stage === 'done') thinkingOpen = true;
     const openToolCalls = [...panel.querySelectorAll('.stage-completed-call[open]')].map(item => item.dataset.stageCompletedCall);
     const openDelegations = [...panel.querySelectorAll('.stage-delegation-node details[open]')].map(item => item.dataset.delegationIndex);
     const openTaskTools = [...panel.querySelectorAll('.stage-tool-call[data-stage-tool-index][open]')].map(item => item.dataset.stageToolIndex);
@@ -6879,6 +7308,7 @@ const mainView = document.querySelector('.main');
     panel.classList.toggle('is-result-exiting', false);
     panel.classList.toggle('is-task-exiting', false);
     replaceStageContent(panel, renderConversationStageBody(frameIndex, planOpen, nextEvents > previousEvents ? nextEvents - 1 : -1, thinkingOpen), frameIndex > 0);
+    if (panel.dataset.acknowledgement) panel.querySelector('.stage-acknowledgement p').textContent = panel.dataset.acknowledgement;
     openDelegations.forEach(index => { const item = panel.querySelector(`.stage-delegation-node details[data-delegation-index="${index}"]`); if (item) item.open = true; });
     openTaskTools.forEach(index => { const item = panel.querySelector(`.stage-tool-call[data-stage-tool-index="${index}"]`); if (item) item.open = true; });
     openToolCalls.forEach(index => { const item = panel.querySelector(`.stage-completed-call[data-stage-completed-call="${index}"]`); if (item) item.open = true; });
@@ -6887,7 +7317,8 @@ const mainView = document.querySelector('.main');
     if (conversationStageFrames[frameIndex].stage === 'done') renderConversationTurnNav();
     scheduleStageAutoAdvance(panel);
     if (followLatest) requestAnimationFrame(() => {
-      if (panel.isConnected && Number(panel.dataset.stageFrame) === frameIndex && activeConversationTask === conversationTask && conversationScroll.scrollHeight > previousScrollHeight) {
+      if (panel.isConnected && Number(panel.dataset.stageFrame) === frameIndex && activeConversationTask === conversationTask &&
+          (conversationScroll.scrollHeight > previousScrollHeight || currentConversationAnchor()?.getBoundingClientRect().bottom > conversationAnchorBoundary())) {
         followConversationContent();
       }
     });
@@ -6897,6 +7328,10 @@ const mainView = document.querySelector('.main');
     if(panel.dataset.pausedAt)return;
     clearTimeout(stageAutoTimer);
     if (stageAdvanceTimer) return;
+    if (panel.classList?.contains?.('conversation-stage-demo') && !strategyScene) {
+      updateConversationStage(panel, next);
+      return;
+    }
     if (!immediate && Number(panel.dataset.stageFrame) === 0 && next === 1 && !reducedMotion.matches) {
       preserveConversationScrollRange();
       // Fade the introduction without shrinking the layout before the next content arrives.
@@ -6973,20 +7408,81 @@ const mainView = document.querySelector('.main');
   }
 
   const stageDemoControls = document.getElementById('stageDemoControls');
+  const stageDemoToggle = document.getElementById('stageDemoToggle');
+  stageDemoToggle.addEventListener('click',()=>{
+    const collapsed = stageDemoControls.classList.toggle('is-collapsed');
+    document.getElementById('stageDemoBody').hidden = collapsed;
+    document.getElementById('stageDemoTitle').hidden = collapsed;
+    stageDemoToggle.setAttribute('aria-expanded',String(!collapsed));
+    const label = collapsed ? '展开交互演示' : '收起交互演示';
+    stageDemoToggle.setAttribute('aria-label',label);
+    stageDemoToggle.title = label;
+    stageDemoToggle.querySelector('.stage-demo-minimize-icon').hidden = collapsed;
+    stageDemoToggle.querySelector('.stage-demo-expand-icon').hidden = !collapsed;
+  });
   const stageDemoAdvance = document.getElementById('stageDemoAdvance');
   const stageDemoPrevious = document.getElementById('stageDemoPrevious');
+  const advanceText = stageDemoAdvance.querySelector('.stage-demo-action-text');
+  const pauseControl = stageDemoControls.querySelector('[data-team-pause]');
+  const teamDemoStep = document.getElementById('teamDemoStep');
+  const lineMotion = window.CatPawLineMotion;
+  const teamMotionControls = document.getElementById('teamMotionControls');
+  teamMotionControls.innerHTML = '<button type="button" data-slt-replay>重播文字</button>';
+  pauseControl.addEventListener('click',()=>{
+    setTeamPaused(!teamFlow.pausedAt);
+  });
+  function replayTeamMotion() {
+    const round = teamFlow.round;
+    if (!teamIsVisible() || !round || teamFlow.phase < 2) return;
+    const turn = conversationThread.querySelector(`[data-et-turn="${round.id}"]`);
+    if (!turn) return;
+    if (round.followupTurn) return;
+    const content = turn.querySelector('.assistant-content');
+    const replayPhase = Math.min(teamFlow.phase,3);
+    delete content.dataset.etPhase;
+    setTeamPhase(replayPhase,Boolean(round.recruit));
+    conversationFollowLatest = true;
+    followConversationContent();
+  }
+  teamMotionControls.querySelector('[data-slt-replay]').addEventListener('click',replayTeamMotion);
   function syncStageDemoControls() {
     syncStageClock();
+    teamMotionControls.hidden = !teamIsVisible();
+    const teamPaused = Boolean(teamFlow.pausedAt);
+    pauseControl.hidden = teamDemoStep.hidden = teamMotionControls.hidden;
+    pauseControl.title = teamPaused ? '继续演示' : '暂停演示';
+    pauseControl.setAttribute('aria-label',pauseControl.title);
+    pauseControl.children[0].toggleAttribute('hidden',teamPaused);
+    pauseControl.children[1].toggleAttribute('hidden',!teamPaused);
+    pauseControl.disabled = teamFlow.phase === 4;
+    teamMotionControls.querySelector('[data-slt-replay]').disabled = !teamIsVisible() || teamFlow.phase < 2 || teamFlow.round?.followupTurn || teamPaused;
+    stageDemoControls.classList.toggle('et-stepper',teamIsVisible());
     const panel = conversationThread.querySelector('.conversation-stage-demo');
     syncAgentTransmissionPaths(panel);
     if(panel?.dataset.pausedAt)applyStagePausedView(panel,true);
     syncInterventionComposer();
+    if (teamIsVisible()) {
+      const phase = teamFlow.phase;
+      stageDemoControls.hidden = false;
+      stageDemoPrevious.disabled = phase === 1 || teamPaused;
+      stageDemoAdvance.disabled = teamPaused;
+      const phaseLabels = ['招募专家','执行任务','生成总结','回复完成'];
+      teamDemoStep.querySelector('[data-demo-description]').textContent = phaseLabels[phase-1];
+      teamDemoStep.querySelector('[data-demo-count]').textContent = `${phase}/${phaseLabels.length}`;
+      stageDemoAdvance.title = ['招募专家团','查看总结','查看完整回复','重播演示'][phase-1];
+      stageDemoAdvance.setAttribute('aria-label',stageDemoAdvance.title);
+      stageDemoAdvance.children[0].toggleAttribute('hidden',phase === 4);
+      stageDemoAdvance.children[1].toggleAttribute('hidden',phase !== 4);
+      return;
+    }
+    stageDemoAdvance.removeAttribute('aria-label');
+    stageDemoAdvance.title = '切换预置进展，仅用于交互演示';
     if (!conversationPage.hidden && browserTasks.has(activeConversationTask)) {
       const progress=browserControlDemo.progress;
       stageDemoControls.hidden=false;
       stageDemoPrevious.disabled=progress.first;
       stageDemoAdvance.disabled=false;
-      stageDemoAdvance.textContent=progress.label;
+      advanceText.textContent=progress.label;
       return;
     }
     stageDemoControls.hidden = conversationPage.hidden || activeConversationTask !== conversationTask || !panel || panel.classList.contains('is-entering');
@@ -6999,7 +7495,7 @@ const mainView = document.querySelector('.main');
     const agentActions = {3:'调取子智能体→',4:'子智能体汇总 →',5:'查看 Agent 结果 →',6:'整理处理建议 →'};
     const action = index === 0 ? '开始工作 →' : done ? '重播演示 ↺' : agentActions[index]
       || (index === conversationStageFrames.length - 2 ? '查看结果 →' : conversationStageFrames[index].stage === 'checkpoint' ? '继续下一阶段 →' : '演示下一步 →');
-    stageDemoAdvance.textContent = `${phase}/4 · ${action}`;
+    advanceText.textContent = `${phase}/4 · ${action}`;
   }
 
   function applyStagePausedView(panel,paused){
@@ -7054,11 +7550,13 @@ const mainView = document.querySelector('.main');
   }
 
   stageDemoPrevious.addEventListener('click', () => {
+    if (teamIsVisible()) return stepTeamTurn(-1);
     if(browserTasks.has(activeConversationTask))return browserControlDemo.step(-1);
     if (activeConversationTask !== conversationTask) return;
     previousConversationStage(conversationThread.querySelector('.conversation-stage-demo'));
   });
   stageDemoAdvance.addEventListener('click', () => {
+    if (teamIsVisible()) return stepTeamTurn(1);
     if(browserTasks.has(activeConversationTask)){
       browserControlDemo.step(1);
       const anchor=currentConversationAnchor();
@@ -7381,7 +7879,7 @@ const mainView = document.querySelector('.main');
     },
     share: {
       label: '分享',
-      icon: '<img class="ic conversation-artifact-share-icon" src="assets/artifact-share-figma.svg" alt="">',
+      icon: artifactShareIcon,
       run: shareArtifact,
     },
   };
@@ -7393,7 +7891,9 @@ const mainView = document.querySelector('.main');
       const folder = FOLDERS.find(entry => entry.id === (example?.folderId || 'default'));
       const node = example?.fileNodes?.find(file => file.name === name) || folder?.files.find(file => file.name === name);
       const size = formatArtifactSize(node?.sizeBytes ?? conversationArtifactBlob(node)?.size);
-      const metadata = size ? `<small class="conversation-artifact-meta"><span>${size}</span><span aria-hidden="true">打开</span></small>` : '';
+      const metadata = size && (example?.showArtifactOpenButton
+        ? `<small>${size}</small>`
+        : `<small class="conversation-artifact-meta"><span>${size}</span><span aria-hidden="true">打开</span></small>`);
       if (revision && Number.isInteger(revision.version)) {
         renderConversationArtifact.versionSequence = (renderConversationArtifact.versionSequence || 0) + 1;
         const tipId = `artifact-version-summary-${renderConversationArtifact.versionSequence}`;
@@ -7404,9 +7904,9 @@ const mainView = document.querySelector('.main');
       }
       const more = `<button class="conversation-artifact-more" type="button" aria-label="${esc(name)}的更多操作" aria-haspopup="menu" aria-expanded="false" aria-controls="conversationArtifactMenu">` +
         `<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></g></svg></button>`;
-      const actions = example?.showArtifactActions
-        ? `<div class="conversation-artifact-actions">${Object.entries(artifactQuickActions).map(([action, { label, icon }]) =>
-          `<button class="conversation-artifact-quick-action" type="button" data-artifact-quick-action="${action}" title="${label}" aria-label="${label}：${esc(name)}">${icon}</button>`).join('')}</div>`
+      const actions = example?.showArtifactOpenButton
+        ? `<button class="ds-button ghost compact icon-only" type="button" data-artifact-download aria-label="下载：${esc(name)}" title="下载">${artifactQuickActions.download.icon}</button>` +
+          `<button class="ds-button compact conversation-artifact-open-action" type="button" data-artifact-open aria-label="打开：${esc(name)}">打开</button>`
         : more;
       return `<div class="conversation-artifact" data-artifact-index="${index}">` +
         `<button class="conversation-artifact-open" type="button" data-artifact-open aria-label="打开产物：${esc(name)}">` +
@@ -7511,6 +8011,7 @@ const mainView = document.querySelector('.main');
 
   const messageAttachments = new Map();
   let nextMessageAttachmentId = 0;
+  let nextSentAnnotationId = 0;
   const localAttachmentUrls = new Set();
   window.addEventListener('pagehide', () => localAttachmentUrls.forEach(url => URL.revokeObjectURL(url)));
 
@@ -7536,10 +8037,36 @@ const mainView = document.querySelector('.main');
     return `<button class="conversation-sent-file" type="button" data-message-attachment="${id}" aria-label="预览文件：${nameAttr}" title="预览文件：${nameAttr}"><img src="assets/artifact-${icon}.svg" alt="" aria-hidden="true"><span class="conversation-sent-file-copy"><strong>${name}</strong><small>${entry.localFile ? '本地文件' : '资料库文件'} · 点击预览</small></span><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`;
   }
 
+  function renderSentAnnotations(text, annotations, isGoal) {
+    const prose = text?.trim() || '';
+    const panelId = `sent-annotation-panel-${++nextSentAnnotationId}`;
+    const images = annotations.map((ref, index) => {
+      if (!ref.image) return '';
+      return `<img src="${esc(ref.image).replace(/"/g, '&quot;')}" alt="第${index + 1}条批注截图">`;
+    }).join('');
+    const rows = annotations.map(ref => {
+      const context = esc(annotationTargetLabel(ref));
+      const target = ref.id && ref.kind !== 'site-region'
+        ? `<button type="button" class="annotation-detail-target" data-artifact-reference="${esc(ref.id).replace(/"/g, '&quot;')}" title="回到批注位置">${context}</button>`
+        : `<span class="annotation-detail-target">${context}</span>`;
+      return `<li>${renderAnnotationDetailContent(ref, target)}</li>`;
+    }).join('');
+    const icon = fullscreenAnnotationCount.querySelector('svg').outerHTML;
+    return (images ? `<div class="sent-annotation-images">${images}</div>` : '') +
+      '<div class="message-bubble sent-annotation-bubble">' +
+      `<div class="sent-annotation-details"><button type="button" class="sent-annotation-count" popovertarget="${panelId}" aria-controls="${panelId}">${icon}${annotations.length}条批注</button>` +
+      `<div id="${panelId}" class="sent-annotation-panel" popover="auto" role="region" aria-label="批注详情"><ol>${rows}</ol></div></div>` +
+      (prose || isGoal ? `<p class="sent-annotation-prose">${isGoal ? conversationGoalLabel : ''}${esc(prose)}</p>` : '') +
+      '</div>';
+  }
+
   function renderUserMessage(text, attachments = [], isGoal = false, references = []) {
-    const bubble = text ? `<div class="message-bubble">${isGoal ? conversationGoalLabel : ''}${esc(text)}</div>` : '';
+    const annotations = references.filter(isChatAnnotation);
+    const otherReferences = annotations.length ? references.filter(ref => !isChatAnnotation(ref)) : references;
+    const messageContent = annotations.length ? renderSentAnnotations(text, annotations, isGoal)
+      : text ? `<div class="message-bubble">${isGoal ? conversationGoalLabel : ''}${esc(text)}</div>` : '';
     const cards = attachments.length ? `<div class="conversation-sent-attachments">${attachments.map(renderSentAttachment).join('')}</div>` : '';
-    return `<div class="conversation-message user-message"><div class="conversation-message-body">${artifactSelection?.renderSent(references) || ''}${bubble}${cards}${renderMessageMeta('user')}</div></div>`;
+    return `<div class="conversation-message user-message"><div class="conversation-message-body">${artifactSelection?.renderSent(otherReferences) || ''}${messageContent}${cards}${renderMessageMeta('user')}</div></div>`;
   }
 
   function formatConversationTurnTime(date, now = new Date()) {
@@ -7561,12 +8088,135 @@ const mainView = document.querySelector('.main');
       time.textContent = formatConversationTurnTime(new Date(time.dateTime));
     });
   }
+
+  let sentAnnotationPanel = null;
+  let sentAnnotationPinned = false;
+  let sentAnnotationFrame = 0;
+  let sentAnnotationScrollTimer;
+  const sentAnnotationResize = new ResizeObserver(scheduleSentAnnotationPosition);
+
+  function closeSentAnnotation() {
+    const panel = sentAnnotationPanel;
+    sentAnnotationPanel = null;
+    sentAnnotationPinned = false;
+    sentAnnotationResize.disconnect();
+    clearTimeout(sentAnnotationScrollTimer);
+    cancelAnimationFrame(sentAnnotationFrame);
+    sentAnnotationFrame = 0;
+    panel?.classList.remove('is-scrolling');
+    if (panel?.matches(':popover-open')) panel.hidePopover();
+  }
+  function scheduleSentAnnotationPosition() {
+    if (!sentAnnotationPanel || sentAnnotationFrame) return;
+    sentAnnotationFrame = requestAnimationFrame(() => {
+      sentAnnotationFrame = 0;
+      positionSentAnnotation();
+    });
+  }
+  function positionSentAnnotation() {
+    const panel = sentAnnotationPanel;
+    if (!panel?.isConnected || !panel.matches(':popover-open')) return closeSentAnnotation();
+    const trigger = panel.previousElementSibling;
+    const anchor = trigger.getBoundingClientRect();
+    const bubble = trigger.closest('.message-bubble').getBoundingClientRect();
+    const scroll = conversationScroll.getBoundingClientRect();
+    const left = Math.max(0,scroll.left) + 4, right = Math.min(innerWidth,scroll.right) - 4;
+    const top = Math.max(0,scroll.top) + 4, bottom = Math.min(innerHeight,scroll.bottom) - 4;
+    if (!anchor.width || anchor.bottom <= top || anchor.top >= bottom || right <= left) return closeSentAnnotation();
+    let above = bubble.top - 4, below = bubble.bottom + 4;
+    // A tall message can fill the entire chat. Its visible tag can still anchor the panel.
+    if (Math.max(above - top, bottom - below) < 32) { above = anchor.top - 4; below = anchor.bottom + 4; }
+    const roomAbove = above - top, roomBelow = bottom - below;
+    panel.style.maxWidth = (right - left) + 'px';
+    panel.style.setProperty('--sent-annotation-room', Math.max(1,roomAbove,roomBelow) + 'px');
+    const size = panel.getBoundingClientRect();
+    const useAbove = roomAbove >= size.height || roomAbove >= roomBelow;
+    panel.style.left = Math.max(left,Math.min(anchor.left,right - size.width)) + 'px';
+    panel.style.top = (useAbove ? above - size.height : below) + 'px';
+  }
+  function openSentAnnotation(trigger, pin = false) {
+    const panel = trigger.nextElementSibling;
+    if (!panel?.matches('.sent-annotation-panel')) return;
+    if (sentAnnotationPanel !== panel || !panel.matches(':popover-open')) {
+      closeSentAnnotation();
+      sentAnnotationPanel = panel;
+      panel.showPopover({source:trigger});
+      sentAnnotationResize.observe(conversationScroll);
+      sentAnnotationResize.observe(conversationThread);
+      sentAnnotationResize.observe(trigger.closest('.message-bubble'));
+      sentAnnotationResize.observe(panel);
+    }
+    if (pin) sentAnnotationPinned = true;
+    positionSentAnnotation();
+  }
+
+  conversationThread.addEventListener('pointerover', event => {
+    if (event.pointerType === 'touch' || event.buttons || sentAnnotationPinned) return;
+    const trigger = event.target.closest('.sent-annotation-count');
+    if (trigger && !trigger.contains(event.relatedTarget)) openSentAnnotation(trigger);
+  });
+  conversationThread.addEventListener('focusin', event => {
+    const trigger = event.target.closest('.sent-annotation-count');
+    if (trigger?.matches(':focus-visible')) openSentAnnotation(trigger);
+  });
+  conversationThread.addEventListener('focusout', event => {
+    const wrap = sentAnnotationPanel?.parentElement;
+    if (wrap?.contains(event.target) && !wrap.contains(event.relatedTarget) &&
+        (event.relatedTarget || !sentAnnotationPanel.matches(':hover'))) closeSentAnnotation();
+  });
+  conversationThread.addEventListener('click', event => {
+    if (event.target.closest('.sent-annotation-panel [data-artifact-reference]')) closeSentAnnotation();
+    const trigger = event.target.closest('.sent-annotation-count');
+    if (!trigger) return;
+    event.preventDefault(); // Handle pinning even when hover already opened the native popover.
+    if (sentAnnotationPanel === trigger.nextElementSibling && sentAnnotationPinned) closeSentAnnotation();
+    else openSentAnnotation(trigger,true);
+  });
+  conversationThread.addEventListener('toggle', event => {
+    if (event.target === sentAnnotationPanel && !event.target.matches(':popover-open')) closeSentAnnotation();
+  }, true);
+  document.addEventListener('pointermove', event => {
+    const panel = sentAnnotationPanel;
+    if (!panel || sentAnnotationPinned || event.pointerType === 'touch') return;
+    const trigger = panel.previousElementSibling;
+    if (panel.contains(event.target) || trigger.contains(event.target) ||
+        panel.contains(document.activeElement) || trigger.matches(':focus-visible')) return;
+    const tag = trigger.getBoundingClientRect(), box = panel.getBoundingClientRect();
+    const inGap = (event.clientY >= box.bottom - 1 && event.clientY <= tag.top + 1) ||
+      (event.clientY >= tag.bottom - 1 && event.clientY <= box.top + 1);
+    if (inGap && event.clientX >= Math.min(tag.left,box.left) && event.clientX <= Math.max(tag.right,box.right)) return;
+    closeSentAnnotation();
+  }, {passive:true});
+  document.addEventListener('keydown', event => {
+    if (event.isComposing) return;
+    if (event.key === 'ArrowDown' && event.target.matches?.('.sent-annotation-count')) {
+      event.preventDefault();
+      openSentAnnotation(event.target);
+      if (!sentAnnotationPanel) return;
+      sentAnnotationPanel.tabIndex = -1;
+      (sentAnnotationPanel.querySelector('button') || sentAnnotationPanel).focus({preventScroll:true});
+    } else if (event.key === 'Escape' && sentAnnotationPanel) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (sentAnnotationPanel.contains(document.activeElement)) sentAnnotationPanel.previousElementSibling.focus({preventScroll:true});
+      closeSentAnnotation();
+    }
+  }, true);
+  document.addEventListener('scroll', event => {
+    if (!sentAnnotationPanel) return;
+    if (event.target !== sentAnnotationPanel) {scheduleSentAnnotationPosition();return;}
+    const panel = sentAnnotationPanel;
+    panel.classList.add('is-scrolling');
+    clearTimeout(sentAnnotationScrollTimer);
+    sentAnnotationScrollTimer = setTimeout(() => panel.classList.remove('is-scrolling'),180);
+  }, {capture:true,passive:true});
+  window.addEventListener('resize', scheduleSentAnnotationPosition);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) refreshConversationTurnTimes();
   });
 
   function conversationTurns() {
-    return Array.from(conversationThread.querySelectorAll('.user-message'));
+    return Array.from(conversationThread.querySelectorAll('.user-message')).filter(node=>!node.closest('[data-et-turn][hidden]'));
   }
 
   function updateConversationTurnNav(previewIndex = -1) {
@@ -7595,7 +8245,7 @@ const mainView = document.querySelector('.main');
     const turns = conversationTurns();
     conversationTurnNav.hidden = turns.length < 2;
     conversationTurnNav.innerHTML = turns.length < 2 ? '' : turns.map((turn, index) => {
-      const question = turn.querySelector('.message-bubble')?.textContent.trim() || turn.querySelector('.artifact-reference-comment')?.textContent.trim() || turn.querySelector('.artifact-reference-copy strong')?.textContent.trim() || turn.querySelector('[data-message-attachment]')?.getAttribute('aria-label') || '对话';
+      const question = (turn.querySelector('.sent-annotation-prose') || turn.querySelector('.sent-annotation-count') || turn.querySelector('.message-bubble'))?.textContent.trim() || turn.querySelector('.artifact-reference-comment')?.textContent.trim() || turn.querySelector('.artifact-reference-copy strong')?.textContent.trim() || turn.querySelector('[data-message-attachment]')?.getAttribute('aria-label') || '对话';
       const response = turn.nextElementSibling?.querySelector('.assistant-content');
       const answer = (response?.querySelector('.stage-summary') || response?.querySelector('.conversation-reply') || response)?.textContent.trim() || '';
       const artifactPreviews = [...(response?.querySelectorAll('.conversation-artifact') || [])].map(card => {
@@ -7607,7 +8257,7 @@ const mainView = document.querySelector('.main');
         return `<span class="conversation-turn-artifact"><img src="assets/artifact-${icon}.svg" alt="" width="28" height="28"><span class="conversation-turn-artifact-name">${esc(name)}</span><span class="conversation-turn-artifact-version">第 ${esc(version)} 版</span></span>`;
       }).filter(Boolean);
       const artifacts = artifactPreviews[0] || '';
-      return `<button class="conversation-turn" type="button" data-turn-index="${index}" aria-label="跳转到第 ${index + 1} 轮：${esc(question)}">` +
+      return `<button class="conversation-turn" type="button" data-turn-index="${index}" aria-label="跳转到第 ${index + 1} 轮：${esc(question).replace(/"/g, '&quot;')}">` +
         `<span class="conversation-turn-preview${artifacts ? ' has-artifacts' : ''}" aria-hidden="true"><strong>${esc(question)}</strong>${answer ? `<span class="conversation-turn-answer">${esc(answer.slice(0, 90))}${answer.length > 90 ? '…' : ''}</span>` : ''}${artifacts ? `<span class="conversation-turn-artifacts">${artifacts}${artifactPreviews.length > 1 ? `<span class="conversation-turn-artifact-count">+${artifactPreviews.length - 1}</span>` : ''}</span>` : ''}</span></button>`;
     }).join('');
     updateConversationTurnNav();
@@ -7648,12 +8298,19 @@ const mainView = document.querySelector('.main');
   const messageLikeIcon = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4.3 10h4.9l3.1-5.9a1.6 1.6 0 0 1 3 1v3.4h3.5a2.1 2.1 0 0 1 2 2.6l-1.6 7a2.5 2.5 0 0 1-2.4 1.9H4.3A1.3 1.3 0 0 1 3 18.7v-7.4A1.3 1.3 0 0 1 4.3 10ZM7 10v10"/></svg>';
   const messageDislikeIcon = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><g transform="rotate(180 12 12)"><path d="M4.3 10h4.9l3.1-5.9a1.6 1.6 0 0 1 3 1v3.4h3.5a2.1 2.1 0 0 1 2 2.6l-1.6 7a2.5 2.5 0 0 1-2.4 1.9H4.3A1.3 1.3 0 0 1 3 18.7v-7.4A1.3 1.3 0 0 1 4.3 10ZM7 10v10"/></g></svg>';
 
-  function renderMessageMeta(role, date = new Date()) {
+  function mixedWorkPoints(round) {
+    const participants = round.root.children;
+    const billed = participants.filter(node => node.kind !== 'process' &&
+      !participants.some(parent => parent.children?.includes(node)));
+    return teamDemo.roundPoints({id:round.id,root:{...round.root,children:billed,sourceChildren:participants}}, {openAgentDetails:true,placement:'below'});
+  }
+
+  function renderMessageMeta(role, date = new Date(), extra = '') {
     const buttons = `<button type="button" data-message-action="copy" title="复制" aria-label="复制${role === 'user' ? '消息' : '回复'}">${messageCopyIcon}</button>` +
       (role === 'assistant' ? `<button type="button" data-message-action="like" title="赞" aria-label="赞" aria-pressed="false">${messageLikeIcon}</button>` +
       `<button type="button" data-message-action="dislike" title="踩" aria-label="踩" aria-pressed="false">${messageDislikeIcon}</button>` : '');
-    const time = role === 'assistant' ? `<time class="conversation-reply-time" datetime="${date.toISOString()}" title="${date.toLocaleString('zh-CN')}">${formatConversationTurnTime(date)}</time>` : '';
-    return `<div class="conversation-message-meta">${buttons}${time}</div>`;
+    const time = role === 'assistant' && date ? `<time class="conversation-reply-time" datetime="${date.toISOString()}" title="${date.toLocaleString('zh-CN')}">${formatConversationTurnTime(date)}</time>` : '';
+    return `<div class="conversation-message-meta">${buttons}${time}${extra}</div>`;
   }
 
   conversationThread.addEventListener('click', event => {
@@ -7663,14 +8320,17 @@ const mainView = document.querySelector('.main');
     if (entry) openArtifactPreview(entry.node, entry.chain);
   });
 
-  conversationThread.addEventListener('click', async (event) => {
+  document.addEventListener('click', async (event) => {
     const button = event.target.closest('[data-message-action]');
-    if (!button || !conversationThread.contains(button)) return;
+    if (!button || !(conversationThread.contains(button) || button.closest('.et-panel'))) return;
     const message = button.closest('.conversation-message');
     if (button.dataset.messageAction === 'copy') {
       const content = message.matches('.user-message') ? message.querySelector('.message-bubble') : message.querySelector('.assistant-content');
+      const bubbleText = content?.matches('.sent-annotation-bubble') ? content.querySelector('.sent-annotation-prose') || content.querySelector('.sent-annotation-count') : content;
       const text = message.matches('.user-message')
-        ? [content ? Array.from(content.childNodes).filter(node => !node.classList?.contains('conversation-message-goal-label')).map(node => node.textContent).join('').trim() : '',
+        ? [bubbleText ? Array.from(bubbleText.childNodes).filter(node => !node.classList?.contains('conversation-message-goal-label')).map(node => node.textContent).join('').trim() : '',
+          ...Array.from(message.querySelectorAll('.sent-annotation-panel .annotation-detail-note'), note => note.textContent)
+            .filter(note => !bubbleText?.matches('.sent-annotation-prose') || note !== bubbleText.textContent),
           ...Array.from(message.querySelectorAll('[data-message-attachment]'), card => messageAttachments.get(card.dataset.messageAttachment)?.node.name).filter(Boolean),
           ...Array.from(message.querySelectorAll('.artifact-sent-references .artifact-reference-copy'), card => card.innerText.trim())].filter(Boolean).join('\n')
         : Array.from(content.children).filter(node => !node.matches('.conversation-message-meta, .conversation-artifacts, .conversation-subagents, .conversation-progress, .conversation-activity')).map(node => node.innerText.trim()).filter(Boolean).join('\n\n');
@@ -7756,7 +8416,7 @@ const mainView = document.querySelector('.main');
   for (let i = 5; i < 50; i++) {
     const [title, detail] = backgroundAgentBaseItems[i % 5];
     const batch = Math.floor(i / 5) + 1;
-    backgroundAgentItems.push([`${title} · 门店组${batch}`, `门店组${batch}：${detail}`]);
+    backgroundAgentItems.push([`${title} 门店组${batch}`, `门店组${batch}：${detail}`]);
   }
   const backgroundProcessItems = [
     ['导出门店履约明细', '导出门店履约明细.py'],
@@ -7796,7 +8456,7 @@ const mainView = document.querySelector('.main');
       ? '各位区域负责人，本周门店履约概况已整理完成，请先关注异常较集中的门店和时段。完整明细稍后补充，请提前核对缺失记录，并准备需要跟进的问题。'
       : '各位店长，请补齐本周异常订单的接单、到店、出餐和交接时间。无法确认的字段请注明原因，暂不判断责任归属，便于后续统一核查和跟进。';
     return renderConversationTurnTime(sentAt) + renderUserMessage(prompt) +
-      `<div class="conversation-message assistant-message"><div class="assistant-content">${workCompleted ? '' : '<div class="stage-thinking" data-global-state="done"><div class="stage-thinking-status"><span class="global-status-paw" aria-hidden="true"></span><strong>已完成</strong></div></div>'}<article class="md conversation-reply"><p>可以，下面这段可以直接使用：</p><p>${reply}</p></article></div></div>`;
+      `<div class="conversation-message assistant-message"><div class="assistant-content"><article class="md conversation-reply"><p>可以，下面这段可以直接使用：</p><p>${reply}</p></article>${workCompleted ? '' : '<div class="stage-thinking" data-global-state="done"><div class="stage-thinking-status"><span class="global-status-paw" aria-hidden="true"></span><strong>已完成</strong></div></div>'}</div></div>`;
   }
   function wireBackgroundDisclosure(disclosure, aggregate, popup) {
     let collapseTimer;
@@ -7841,9 +8501,194 @@ const mainView = document.querySelector('.main');
       if (!disclosure.contains(event.target)) disclosure.dispatchEvent(new Event('background-close'));
     });
   });
+  function mountWorkDisclosure(group,task,{kind,inline=false,partial=false,workCompleted=false,allStopped=false}) {
+    const process = kind === 'process';
+    const mixed = kind === 'mixed';
+    const allWorkTypes = kind === 'expert-agent-process';
+    const mixedExperts = kind === 'expert-agent' || allWorkTypes;
+    const expert = kind === 'expert' || mixedExperts;
+    const visibleCount = group.children.length;
+    const runningSources = [...group.children].filter(source => source.dataset.agentStatus === '执行中');
+    const runningCount = runningSources.length;
+    const aggregate = group.firstElementChild.cloneNode(true);
+    aggregate.hidden = false;
+    for (const key of Object.keys(aggregate.dataset)) delete aggregate.dataset[key];
+    aggregate.dataset.backgroundKind = kind;
+    aggregate.classList.toggle('is-terminated',allStopped);
+    if (!process) {
+      const stack = document.createElement('span');
+      stack.className = 'background-avatar-stack';
+      stack.setAttribute('aria-hidden', 'true');
+      for (const source of (partial ? runningSources : [...group.children]).slice(0, 4)) {
+        const icon = source.querySelector('.background-running-icon').cloneNode(true);
+        const layer = document.createElement('span');
+        layer.className = 'background-avatar-layer';
+        layer.append(icon);
+        stack.append(layer);
+      }
+      if ((partial ? runningCount : visibleCount) > 4) {
+        const more = document.createElement('span');
+        more.className = 'background-avatar-layer';
+        more.innerHTML = '<svg class="background-running-icon background-process-avatar background-more-avatar" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>';
+        stack.append(more);
+      }
+      aggregate.querySelector('.background-running-icon').replaceWith(stack);
+    }
+    const expertCount = runningSources.filter(source=>source.dataset.backgroundKind === 'expert').length;
+    const aggregateLabel = allWorkTypes ? '专家、子智能体和后台程序 工作中' : kind === 'expert-agent' ? `${expertCount} 个专家和 ${runningCount-expertCount} 个子智能体 工作中` : process && !workCompleted && !allStopped && !inline ? `${visibleCount}个后台进程 运行中` : mixed ? '3个子智能体和1个后台进程 运行中' : `${partial ? runningCount : visibleCount}${process ? '个后台进程' : expert ? ' 个专家' : '个子智能体'}${inline ? '' : allStopped ? ' 已终止' : workCompleted ? ' 运行完成' : expert ? ' 工作中' : ' 运行中'}`;
+    const aggregateCopy = aggregateLabel + (process || mixed ? '，后台进程不消耗积分' : '');
+    aggregate.querySelector('.background-running-label').innerHTML = esc(aggregateCopy).replace('，后台进程不消耗积分', '<span class="background-credit-note">，后台进程不消耗积分</span>').replace(/(?:运行中|工作中).*$/, '<span class="background-current-action">$&</span>');
+    const aggregateState = aggregate.querySelector('.background-artifact-state');
+    if (aggregateState) aggregateState.textContent = allStopped ? '已终止' : workCompleted ? '运行完成' : '后台运行中';
+    const disclosure = document.createElement('div');
+    disclosure.className = 'background-agent-disclosure';
+    const popup = document.createElement('div');
+    popup.id = expert ? 'expertProgressChoices' : process ? 'backgroundProcessChoices' : 'backgroundAgentChoices';
+    popup.className = 'background-agent-choices';
+    popup.setAttribute('aria-label', allWorkTypes ? '工作中的专家、子智能体和后台程序' : kind === 'expert-agent' ? '工作中的专家和子智能体' : expert ? '执行中的专家' : mixed ? '后台运行的子智能体与进程' : process ? '后台运行的进程' : '后台运行的子智能体');
+    popup.inert = true;
+    aggregate.setAttribute('aria-controls', popup.id);
+    aggregate.setAttribute('aria-expanded', 'false');
+    aggregate.querySelector('.background-running-arrow').innerHTML = '<img class="background-disclosure-chevron" src="assets/chevron-down-figma.svg" width="24" height="24" alt="" aria-hidden="true">';
+    const progressSections = new Map();
+    if (mixedExperts) {
+      const sections = [['expert','专家'],['agent','子智能体']];
+      if (allWorkTypes) sections.push(['process','后台程序']);
+      for (const [type, title] of sections) {
+        const section = document.createElement('details');
+        section.className = 'background-progress-section';
+        section.open = true;
+        section.innerHTML = `<summary>${title}<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><div class="background-progress-section-rows"></div>`;
+        section.addEventListener('toggle', () => {
+          disclosure.style.setProperty('--capsule-list-height', `${Math.min(popup.scrollHeight, 264)}px`);
+          syncScrollThumb();
+        });
+        progressSections.set(type, section.querySelector('.background-progress-section-rows'));
+        popup.append(section);
+      }
+    }
+    let progressRowIndex = 0;
+    for (const source of [...group.children]) {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'background-agent-choice';
+      const icon = source.querySelector('.background-running-icon').outerHTML;
+      row.innerHTML = icon +
+        '<span class="background-agent-choice-name"><span class="background-agent-choice-title">' + esc(source.dataset.summaryAgent) + '</span>' +
+        (source.dataset.backgroundKind !== 'process' ? '<span class="background-agent-choice-detail" title="' + esc(source.dataset.agentDetail) + '">' + esc(source.dataset.agentDetail) + '</span>' : '') + '</span>' +
+        '<span class="background-agent-choice-status"><small' + (source.dataset.agentStatus === '执行中' ? ' class="is-running"' : '') + '>' + (source.dataset.agentStatus === '执行中' ? '运行中' : source.dataset.agentStatus) + '</small><img class="background-agent-choice-arrow" src="assets/arrow-up-right-figma.svg" alt="" aria-hidden="true" width="18" height="18"></span>';
+      if (source.dataset.backgroundKind !== 'process' && source.dataset.agentStatus === '执行中') {
+        const title = source.dataset.summaryAgent;
+        if (!backgroundAgentProgress.has(task)) backgroundAgentProgress.set(task, new Map());
+        const progress = backgroundAgentProgress.get(task);
+        if (!progress.has(title)) progress.set(title, [36,52,28,12,8][progressRowIndex] ?? 8);
+        const number = row.querySelector('.background-agent-choice-status small');
+        number.className = 'background-agent-progress';
+        number.dataset.progressTitle = title;
+        updateBackgroundAgentProgress(number, progress.get(title), false);
+      }
+      const detailNode = row.querySelector('.background-agent-choice-detail');
+      if (detailNode && source.dataset.agentStatus === '执行中') {
+        const steps = {
+          '交叉核查门店履约明细':['正在比对订单明细与门店记录','正在检查缺失时间戳','正在核对异常归属'],
+          '核对超时时长':['正在核对到店时间戳','正在比对出餐时间','正在整理持续时间最长的异常'],
+          '评估影响范围':['正在统计受影响订单','正在比较各门店履约差异','正在汇总异常影响范围'],
+          '复核分析结论':['正在比对分析结论与原始记录','正在核查结论依据','正在整理待确认事项'],
+          '整理跟进建议':['正在汇总优先处理事项','正在整理门店跟进建议','正在检查建议可执行性']
+        }[source.dataset.summaryAgent];
+        if (steps) { detailNode.dataset.steps = JSON.stringify(steps); detailNode.dataset.stepIndex = '-1'; }
+      }
+      row.addEventListener('click', () => {setExpanded(false); source.click();});
+      (progressSections.get(source.dataset.backgroundKind) || popup).append(row);
+      progressRowIndex++;
+    }
+    const setExpanded = wireBackgroundDisclosure(disclosure, aggregate, popup);
+    disclosure.append(aggregate, popup);
+    if (task===backgroundAgentTask && document.documentElement.classList.contains('strategy-four-agents')) setExpanded(true);
+    // Overlay scrollbar: never subtract width from the rows or hover surface.
+    const scrollThumb = document.createElement('span');
+    scrollThumb.className = 'background-list-scroll-thumb';
+    scrollThumb.setAttribute('aria-hidden', 'true');
+    disclosure.append(scrollThumb);
+    const syncScrollThumb = () => {
+      const height = popup.clientHeight;
+      const range = popup.scrollHeight - height;
+      scrollThumb.hidden = range <= 1;
+      const track = Math.max(0, height - 20);
+      const size = Math.min(track, Math.max(28, track * height / popup.scrollHeight));
+      scrollThumb.style.height = `${size}px`;
+      scrollThumb.style.bottom = `${44 + height - 10 - size - (range > 0 ? popup.scrollTop / range * (track - size) : 0)}px`;
+    };
+    popup.addEventListener('scroll', syncScrollThumb, {passive:true});
+    let scrollDrag = null;
+    scrollThumb.addEventListener('pointerdown', event => {
+      event.preventDefault();event.stopPropagation();
+      scrollDrag = {y:event.clientY, top:popup.scrollTop};
+      scrollThumb.setPointerCapture(event.pointerId);
+    });
+    scrollThumb.addEventListener('pointermove', event => {
+      if (!scrollDrag) return;
+      const travel = popup.clientHeight - 20 - scrollThumb.offsetHeight;
+      if (travel > 0) popup.scrollTop = scrollDrag.top + (event.clientY - scrollDrag.y) * (popup.scrollHeight - popup.clientHeight) / travel;
+    });
+    scrollThumb.addEventListener('lostpointercapture', () => {scrollDrag = null;});
+    scrollThumb.addEventListener('click', event => event.stopPropagation());
+
+    group.append(disclosure);
+    requestAnimationFrame(() => {
+      if (!disclosure.isConnected) return;
+      if (!inline) {
+        disclosure.classList.add('is-measuring-capsule');
+        disclosure.style.setProperty('--capsule-closed-width', `${Math.ceil(aggregate.getBoundingClientRect().width)}px`);
+        disclosure.classList.remove('is-measuring-capsule');
+      }
+      disclosure.style.setProperty('--capsule-list-height', `${Math.min(popup.scrollHeight, 264)}px`);
+      syncScrollThumb();
+      if (mixedExperts) setExpanded(true);
+    });
+  }
+
+  function startWorkProgress(group,task,paused = () => false) {
+    const stepAreaVisible = () => !group.hidden && !!group.querySelector('.background-agent-disclosure.is-open:not(.is-closing)');
+    clearInterval(backgroundTaskStepTimer);
+    backgroundTaskStepTimer = setInterval(() => {
+      if (!group.isConnected) { clearInterval(backgroundTaskStepTimer); return; }
+      if (document.hidden || paused() || !stepAreaVisible()) return;
+      group.querySelectorAll('.background-agent-progress').forEach((node, index) => {
+        const progress = backgroundAgentProgress.get(task);
+        const next = Math.min(95, Number(node.dataset.progress) + ([3,5,4,2][index] ?? 2));
+        progress.set(node.dataset.progressTitle, next);
+        updateBackgroundAgentProgress(node, next);
+      });
+      group.querySelectorAll('.background-agent-choice-detail[data-steps], .background-current-action[data-steps]').forEach(async (node, rowIndex) => {
+        if (node.dataset.animating) return;
+        node.dataset.animating = 'true';
+        const staggerDelay = [0, 0, 540, 780][rowIndex] ?? 780;
+        if (staggerDelay) await new Promise(resolve => setTimeout(resolve, staggerDelay));
+        if (!node.isConnected || document.hidden || reducedMotion.matches || !stepAreaVisible()) {
+          delete node.dataset.animating;
+          return;
+        }
+        const motion = stepMotion.exit(null, node, false, true);
+        if (motion) await motion.finished;
+        motion?.cancel();
+        if (!node.isConnected) return;
+        if (!stepAreaVisible()) { delete node.dataset.animating; return; }
+        const steps = JSON.parse(node.dataset.steps);
+        const index = (Number(node.dataset.stepIndex) + 1) % steps.length;
+        node.dataset.stepIndex = String(index);
+        node.textContent = steps[index];
+        node.title = steps[index];
+        stepMotion.enter(null, node, true);
+        delete node.dataset.animating;
+      });
+    }, 3600);
+  }
+
   function syncBackgroundAgentDemo(open, task) {
     clearInterval(backgroundTaskStepTimer);
     clearTimeout(backgroundAgentTimer);
+    document.getElementById('expertWorkGroup')?.remove();
     document.getElementById('backgroundAgentQueue')?.remove();
     document.getElementById('backgroundCountSwitch')?.remove();
     document.getElementById('backgroundWorkGroup')?.remove();
@@ -7960,162 +8805,9 @@ const mainView = document.querySelector('.main');
         capsule.hidden = hasDisclosure;
         group.append(capsule);
         }
-        if (hasDisclosure) {
-          const runningSources = [...group.children].filter(source => source.dataset.agentStatus === '执行中');
-          const runningCount = runningSources.length;
-          const aggregate = group.firstElementChild.cloneNode(true);
-          aggregate.hidden = false;
-          for (const key of Object.keys(aggregate.dataset)) delete aggregate.dataset[key];
-          aggregate.dataset.backgroundKind = process ? 'process' : mixed ? 'mixed' : 'agent';
-          aggregate.classList.toggle('is-terminated',allStopped);
-          if (!process) {
-            const stack = document.createElement('span');
-            stack.className = 'background-avatar-stack';
-            stack.setAttribute('aria-hidden', 'true');
-            for (const source of (partial ? runningSources : [...group.children]).slice(0, 4)) {
-              const icon = source.querySelector('.background-running-icon').cloneNode(true);
-              const layer = document.createElement('span');
-              layer.className = 'background-avatar-layer';
-              layer.append(icon);
-              stack.append(layer);
-            }
-            if ((partial ? runningCount : visibleCount) > 4) {
-              const more = document.createElement('span');
-              more.className = 'background-avatar-layer';
-              more.innerHTML = '<svg class="background-running-icon background-process-avatar background-more-avatar" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg>';
-              stack.append(more);
-            }
-            aggregate.querySelector('.background-running-icon').replaceWith(stack);
-          }
-          const aggregateLabel = process && !workCompleted && !allStopped && !inline ? `${visibleCount}个后台进程 运行中` : mixed ? '3个子智能体和1个后台进程 运行中' : `${partial ? runningCount : visibleCount}个${process ? '后台进程' : '子智能体'}${inline ? '' : allStopped ? ' 已终止' : workCompleted ? ' 运行完成' : ' 运行中'}`;
-          const aggregateCopy = aggregateLabel + (process || mixed ? '，后台进程不消耗积分' : '');
-          aggregate.querySelector('.background-running-label').innerHTML = esc(aggregateCopy).replace('，后台进程不消耗积分', '<span class="background-credit-note">，后台进程不消耗积分</span>').replace(/运行中(.*)$/, '<span class="background-current-action">运行中$1</span>');
-          const aggregateState = aggregate.querySelector('.background-artifact-state');
-          if (aggregateState) aggregateState.textContent = allStopped ? '已终止' : workCompleted ? '运行完成' : '后台运行中';
-          {
-            const disclosure = document.createElement('div');
-            disclosure.className = 'background-agent-disclosure';
-            const popup = document.createElement('div');
-            popup.id = process ? 'backgroundProcessChoices' : 'backgroundAgentChoices';
-            popup.className = 'background-agent-choices';
-            popup.setAttribute('aria-label', mixed ? '后台运行的子智能体与进程' : process ? '后台运行的进程' : '后台运行的子智能体');
-            popup.inert = true;
-            aggregate.setAttribute('aria-controls', popup.id);
-            aggregate.setAttribute('aria-expanded', 'false');
-            aggregate.querySelector('.background-running-arrow').innerHTML = '<img class="background-disclosure-chevron" src="assets/chevron-down-figma.svg" width="24" height="24" alt="" aria-hidden="true">';
-            for (const source of [...group.children]) {
-              const row = document.createElement('button');
-              row.type = 'button';
-              row.className = 'background-agent-choice';
-              const icon = source.querySelector('.background-running-icon').outerHTML;
-              row.innerHTML = icon +
-                '<span class="background-agent-choice-name"><span class="background-agent-choice-title">' + esc(source.dataset.summaryAgent) + '</span>' +
-                (source.dataset.backgroundKind === 'agent' ? '<span class="background-agent-choice-detail" title="' + esc(source.dataset.agentDetail) + '">' + esc(source.dataset.agentDetail) + '</span>' : '') + '</span>' +
-                '<span class="background-agent-choice-status"><small' + (source.dataset.agentStatus === '执行中' ? ' class="is-running"' : '') + '>' + (source.dataset.agentStatus === '执行中' ? '运行中' : source.dataset.agentStatus) + '</small><img class="background-agent-choice-arrow" src="assets/arrow-up-right-figma.svg" alt="" aria-hidden="true" width="18" height="18"></span>';
-              if (source.dataset.backgroundKind === 'agent' && source.dataset.agentStatus === '执行中') {
-                const title = source.dataset.summaryAgent;
-                if (!backgroundAgentProgress.has(task)) backgroundAgentProgress.set(task, new Map());
-                const progress = backgroundAgentProgress.get(task);
-                if (!progress.has(title)) progress.set(title, [36,52,28,12,8][popup.children.length] ?? 8);
-                const number = row.querySelector('.background-agent-choice-status small');
-                number.className = 'background-agent-progress';
-                number.dataset.progressTitle = title;
-                updateBackgroundAgentProgress(number, progress.get(title), false);
-              }
-              const detailNode = row.querySelector('.background-agent-choice-detail');
-              if (detailNode && source.dataset.agentStatus === '执行中') {
-                const steps = {
-                  '交叉核查门店履约明细':['正在比对订单明细与门店记录','正在检查缺失时间戳','正在核对异常归属'],
-                  '核对超时时长':['正在核对到店时间戳','正在比对出餐时间','正在整理持续时间最长的异常'],
-                  '评估影响范围':['正在统计受影响订单','正在比较各门店履约差异','正在汇总异常影响范围'],
-                  '复核分析结论':['正在比对分析结论与原始记录','正在核查结论依据','正在整理待确认事项'],
-                  '整理跟进建议':['正在汇总优先处理事项','正在整理门店跟进建议','正在检查建议可执行性']
-                }[source.dataset.summaryAgent];
-                if (steps) { detailNode.dataset.steps = JSON.stringify(steps); detailNode.dataset.stepIndex = '-1'; }
-              }
-              row.addEventListener('click', () => {setExpanded(false); source.click();});
-              popup.append(row);
-            }
-            const setExpanded = wireBackgroundDisclosure(disclosure, aggregate, popup);
-            disclosure.append(aggregate, popup);
-            if (task===backgroundAgentTask && document.documentElement.classList.contains('strategy-four-agents')) setExpanded(true);
-            // Overlay scrollbar: never subtract width from the rows or hover surface.
-            const scrollThumb = document.createElement('span');
-            scrollThumb.className = 'background-list-scroll-thumb';
-            scrollThumb.setAttribute('aria-hidden', 'true');
-            disclosure.append(scrollThumb);
-            const syncScrollThumb = () => {
-              const height = popup.clientHeight;
-              const range = popup.scrollHeight - height;
-              scrollThumb.hidden = range <= 1;
-              const track = Math.max(0, height - 20);
-              const size = Math.min(track, Math.max(28, track * height / popup.scrollHeight));
-              scrollThumb.style.height = `${size}px`;
-              scrollThumb.style.bottom = `${44 + height - 10 - size - (range > 0 ? popup.scrollTop / range * (track - size) : 0)}px`;
-            };
-            popup.addEventListener('scroll', syncScrollThumb, {passive:true});
-            let scrollDrag = null;
-            scrollThumb.addEventListener('pointerdown', event => {
-              event.preventDefault();event.stopPropagation();
-              scrollDrag = {y:event.clientY, top:popup.scrollTop};
-              scrollThumb.setPointerCapture(event.pointerId);
-            });
-            scrollThumb.addEventListener('pointermove', event => {
-              if (!scrollDrag) return;
-              const travel = popup.clientHeight - 20 - scrollThumb.offsetHeight;
-              if (travel > 0) popup.scrollTop = scrollDrag.top + (event.clientY - scrollDrag.y) * (popup.scrollHeight - popup.clientHeight) / travel;
-            });
-            scrollThumb.addEventListener('lostpointercapture', () => {scrollDrag = null;});
-            scrollThumb.addEventListener('click', event => event.stopPropagation());
-
-            group.append(disclosure);
-            requestAnimationFrame(() => {
-              if (!disclosure.isConnected) return;
-              if (!inline) {
-                disclosure.classList.add('is-measuring-capsule');
-                disclosure.style.setProperty('--capsule-closed-width', `${Math.ceil(aggregate.getBoundingClientRect().width)}px`);
-                disclosure.classList.remove('is-measuring-capsule');
-              }
-              disclosure.style.setProperty('--capsule-list-height', `${Math.min(popup.scrollHeight, 264)}px`);
-              syncScrollThumb();
-            });
-          }
-        }
+        if (hasDisclosure) mountWorkDisclosure(group,task,{kind:process ? 'process' : mixed ? 'mixed' : 'agent',inline,partial,workCompleted,allStopped});
         (inline ? content : conversationPage.querySelector('.conversation-composer-wrap')).append(group);
-        const stepAreaVisible = () => !group.hidden && (!hasDisclosure || !!group.querySelector('.background-agent-disclosure.is-open:not(.is-closing)'));
-        clearInterval(backgroundTaskStepTimer);
-        if (hasDisclosure && !workCompleted) backgroundTaskStepTimer = setInterval(() => {
-          if (!group.isConnected) { clearInterval(backgroundTaskStepTimer); return; }
-          if (document.hidden || !stepAreaVisible()) return;
-          group.querySelectorAll('.background-agent-progress').forEach((node, index) => {
-            const progress = backgroundAgentProgress.get(task);
-            const next = Math.min(95, Number(node.dataset.progress) + ([3,5,4,2][index] ?? 2));
-            progress.set(node.dataset.progressTitle, next);
-            updateBackgroundAgentProgress(node, next);
-          });
-          group.querySelectorAll('.background-agent-choice-detail[data-steps], .background-current-action[data-steps]').forEach(async (node, rowIndex) => {
-            if (node.dataset.animating) return;
-            node.dataset.animating = 'true';
-            const staggerDelay = [0, 0, 540, 780][rowIndex] ?? 780;
-            if (staggerDelay) await new Promise(resolve => setTimeout(resolve, staggerDelay));
-            if (!node.isConnected || document.hidden || reducedMotion.matches || !stepAreaVisible()) {
-              delete node.dataset.animating;
-              return;
-            }
-            const motion = stepMotion.exit(null, node, false, true);
-            if (motion) await motion.finished;
-            motion?.cancel();
-            if (!node.isConnected) return;
-            if (!stepAreaVisible()) { delete node.dataset.animating; return; }
-            const steps = JSON.parse(node.dataset.steps);
-            const index = (Number(node.dataset.stepIndex) + 1) % steps.length;
-            node.dataset.stepIndex = String(index);
-            node.textContent = steps[index];
-            node.title = steps[index];
-            stepMotion.enter(null, node, true);
-            delete node.dataset.animating;
-          });
-        }, 3600);
+        if (hasDisclosure && !workCompleted) startWorkProgress(group,task);
 
         if (inline && !textLink) {
           const comparison = document.createElement('div');
@@ -8145,6 +8837,7 @@ const mainView = document.querySelector('.main');
 
 
       }
+      content.append(content.querySelector('.stage-thinking'));
       if (followupAt) {
         content.querySelector('.stage-thinking')?.remove();
         const followup = document.createElement('div');
@@ -8163,9 +8856,10 @@ const mainView = document.querySelector('.main');
           : (count === 1 ? '后台交叉核查已完成，我把核查结果整理好了。' : '4 个子智能体都已完成核查，我已汇总超时时长、影响范围与复核结论。');
         turn.innerHTML = renderConversationTurnTime(backgroundDemoCompleted.get(task)) +
           `<div class="conversation-message assistant-message"><div class="assistant-content">
-            <div class="stage-thinking" data-global-state="done"><div class="stage-thinking-status"><span class="global-status-paw" aria-hidden="true"></span><strong>已完成</strong></div></div>
+
             <article class="md conversation-reply"><p>${summary}</p><p>${process ? '文件包含各门店、时段的订单量、超时情况与行动跟踪，方便继续查看和跟进。' : '重点关注晚高峰的超时订单与运力匹配；需要人工确认的记录与后续行动已保留在明细中。'}</p></article>
             <div class="conversation-artifacts${names.length === 1 ? ' is-single' : ''}">${renderArtifactCardList(names.map((name, index) => renderConversationArtifact(name, index).replace('data-artifact-index=', `data-background-artifact-name="${esc(name)}" data-artifact-index=`)))}</div>
+            <div class="stage-thinking" data-global-state="done"><div class="stage-thinking-status"><span class="global-status-paw" aria-hidden="true"></span><strong>已完成</strong></div></div>
           </div></div>`;
         conversationThread.append(turn);
       }
@@ -8178,7 +8872,44 @@ const mainView = document.querySelector('.main');
   function awaitingDemoPrompt(task) {
     return task === conversationTask && !startedConversationDemos.has(task);
   }
-  function setConversationOpen(open, task = activeConversationTask || conversationTask) {
+  const panelBack = document.getElementById('panelBack');
+  const panelForward = document.getElementById('panelForward');
+  const panelHistory = [{scheduled:false, task:null}];
+  let panelIndex = 0;
+  let restoringPanel = false;
+  function syncPanelHistory(task) {
+    const current = panelHistory[panelIndex];
+    if (!restoringPanel && (current.task !== task || current.scheduled !== scheduledPageMode)) {
+      panelHistory.splice(panelIndex + 1, Infinity, {scheduled:scheduledPageMode, task});
+      panelIndex++;
+    }
+    panelBack.disabled = panelIndex === 0;
+    panelForward.disabled = panelIndex === panelHistory.length - 1;
+  }
+  function revisitPanel(offset) {
+    const entry = panelHistory[panelIndex + offset];
+    if (!entry) return;
+    panelIndex += offset;
+    restoringPanel = true;
+    try {
+      if (scheduledPageMode !== entry.scheduled) setScheduledPageMode(entry.scheduled);
+      setConversationOpen(Boolean(entry.task), entry.task);
+    } finally {
+      restoringPanel = false;
+    }
+  }
+  panelBack.addEventListener('click', () => revisitPanel(-1));
+  panelForward.addEventListener('click', () => revisitPanel(1));
+  function setConversationOpen(open, task = activeConversationTask || conversationTask, { keepFilePreview = false } = {}) {
+    if (!open || activeConversationTask !== task) {
+      lineMotion.finish();
+      if (activeConversationTask === expertTeamTask && teamFlow.phase===2) {
+        conversationThread.querySelector('.assistant-content[data-et-phase="2"]')?.removeAttribute('data-et-phase');
+      } else if (activeConversationTask === expertTeamTask && teamFlow.phase===3) {
+        teamFlow.phase = 4;
+        teamFlow.round.complete = true;
+      }
+    }
     closeSubagentConversation();
     if (open && scheduledRunTasks.has(task)) showScheduledTaskDetails(task);
     closeAccessMenus();
@@ -8202,17 +8933,20 @@ const mainView = document.querySelector('.main');
       if (conversationThreads.has(task)) {
         conversationThread.innerHTML = conversationThreads.get(task);
       } else {
-        const allTurns = example.turns || [{ prompt: example.prompt, reply: example.reply }];
+        const allTurns = example.turns || [example];
         const turns = awaitingDemoPrompt(task) ? allTurns.slice(0, -1) : allTurns;
-        const openedAt = new Date();
-        conversationThread.innerHTML = turns.map(({ prompt, reply, isGoal, attachments = [], sentAt }, index) =>
-          renderConversationTurnTime(sentAt ? new Date(sentAt) : new Date(openedAt.getTime() - (allTurns[index].minutesAgo ?? (task === conversationTask ? (demoTurnMinutesAgo[index] ?? 4) : 45)) * 60000)) +
+        conversationThread.innerHTML = turns.map((turn, index) => {
+          const { prompt, reply, isGoal, attachments = [] } = turn;
+          const mixedRound = task === expertAgentTask ? teamDemo.mixedReview : task === expertAgentProcessTask ? teamDemo.mixedProcessReview : null;
+          const timestamp = initialConversationTime(task, turn, index);
+          const date = timestamp ? new Date(timestamp) : mixedRound ? new Date(historyAnchor) : null;
+          return (date ? renderConversationTurnTime(date) : '') +
           renderUserMessage(prompt, attachments.map(name => {
             const folder = FOLDERS.find(entry => entry.id === example.folderId);
             const node = folder?.files.find(file => file.name === name);
             return node ? { node, chain: [folder, node] } : null;
           }).filter(Boolean), isGoal) +
-          `<div class="conversation-message assistant-message"><div class="assistant-content">${reply ? `<article class="md conversation-reply">${renderMarkdown(reply)}</article>` : ''}` +
+          `<div class="conversation-message assistant-message${mixedRound ? ' et-turn' : ''}"><div class="assistant-content">${reply ? `<article class="md conversation-reply">${renderMarkdown(reply)}</article>` : ''}` +
           (browserTasks.has(task) && index === turns.length - 1 ? browserControlDemo.initial(!reducedMotion.matches) : '') +
           (task === supplierComparisonTask && index === 0 ? supplierDemo.initial() : '') +
           (widgetCases.has(task) && index === 0 ? window.CatPawWidgetCases.renderReply(widgetCases.get(task).id) : '') +
@@ -8221,9 +8955,9 @@ const mainView = document.querySelector('.main');
           (task === conversationTask ? renderEarlierTurnArtifacts(index) : '') +
           (!(task === conversationTask && hasVersionDemoHistory()) && example.files.length && index === (task === conversationTask ? allTurns.length - 2 : turns.length - 1) ? '<div class="conversation-artifacts" id="conversationArtifacts" aria-label="对话产物"></div>' : '') +
           (task === conversationTask && startedConversationDemos.has(task) && index === turns.length - 1 ? renderConversationStage() : '') +
-          (reply ? renderMessageMeta('assistant', sentAt ? new Date(sentAt) : new Date(openedAt.getTime() - (allTurns[index].minutesAgo ?? (task === conversationTask ? (demoTurnMinutesAgo[index] ?? 4) : 45)) * 60000)) : '') +
-          '</div></div>'
-        ).join('');
+          (reply ? renderMessageMeta('assistant', date, mixedRound ? mixedWorkPoints(mixedRound) : '') : '') +
+          '</div></div>';
+        }).join('');
       }
       if (task === conversationTask) {
         const stage = conversationThread.querySelector('.conversation-stage-demo');
@@ -8232,9 +8966,9 @@ const mainView = document.querySelector('.main');
           const frameIndex = Number(stage.dataset.stageFrame);
           const planToggle = stage.querySelector('.stage-plan-toggle');
           const planOpen = stage.dataset.planExpanded !== undefined ? stage.dataset.planExpanded === 'true' : planToggle ? planToggle.getAttribute('aria-expanded') === 'true' : frameIndex === 0;
-          const thinkingOpen = stage.querySelector('.stage-thinking-toggle')?.getAttribute('aria-expanded') === 'true' || (stage.dataset.planExpanded === 'true' && conversationStageFrames[frameIndex].stage === 'done');
+          const thinkingOpen = stage.querySelector('.stage-thinking-toggle')?.getAttribute('aria-expanded') === 'true';
           stage.innerHTML = renderConversationStageBody(frameIndex, planOpen, -1, thinkingOpen);
-          if(stage.dataset.acknowledgement&&frameIndex===0)stage.querySelector('.stage-acknowledgement p').textContent=stage.dataset.acknowledgement;
+          if(stage.dataset.acknowledgement&&stage.querySelector('.stage-acknowledgement p'))stage.querySelector('.stage-acknowledgement p').textContent=stage.dataset.acknowledgement;
         }
       }
       refreshConversationTurnTimes();
@@ -8242,12 +8976,19 @@ const mainView = document.querySelector('.main');
       const folder = FOLDERS.find((entry) => entry.id === example.folderId);
       if (folder) selectFolder(folder.id);
     }
-    artifactSelection?.taskChanged();
+    const workspace = rightPanel === 'tools' && !fullscreenConversationActive && openWorkspaces.find(item => item.id === activeWorkspace);
+    artifactSelection?.taskChanged(webAnnotationOwner(workspace));
     mainView.classList.toggle('conversation-open', open);
     conversationPage.hidden = !open;
+    syncSiteComposer();
     syncBackgroundAgentDemo(open, task);
     window.CatPawWidgetCases?.syncControls();
-    syncExpertForContext();
+    if (open && task === expertTeamTask && !teamFlow.round) {
+      startTeamTurn(teamDemo.prompt, [], []);
+    } else {
+      paintTeamTurn();
+    }
+    updateExpertTriggers();
     browserQueues.forEach((queue,key)=>queue.activate(open && key===task));
     queueDemo.activate(open && task === interventionTask);
     if (open && task === interventionTask && !new URLSearchParams(location.search).has('strategyScene') && !task.dataset.queueSeeded) {
@@ -8287,7 +9028,11 @@ const mainView = document.querySelector('.main');
         if (scheduledPageTasks[Number(row.dataset.scheduledPageIndex)] === canonicalTask) row.setAttribute('aria-current', 'page');
       });
     }
-    if (open) updateConversationTaskTitle(task);
+    syncPanelHistory(open ? task : null);
+    if (open) {
+      updateConversationTaskTitle(task);
+      conversationTaskMore.style.display = task.dataset.libraryConversation === 'true' || task.dataset.nocodeSiteId ? 'none' : '';
+    }
     if (content.classList.contains('wb-expanded')) renderWorkspaceTabs();
     if (!summaryPopover.hidden || isScheduledPanelOpen()) renderSummaryContents();
     if (open) {
@@ -8296,7 +9041,8 @@ const mainView = document.querySelector('.main');
       const keepScheduledPanel = scheduledRunTasks.has(task) &&
         (rightPanel === 'scheduled' && !content.classList.contains('wb-expanded') ||
           rightPanel === 'tools' && content.classList.contains('wb-scheduled-overlay'));
-      if (!keepScheduledPanel) setWorkbench(false);
+      if (keepFilePreview) syncAdaptiveLayout();
+      else if (!keepScheduledPanel) setWorkbench(false);
       // Measure the composer after the conversation and its final layout are visible.
       syncComposerTags(conversationPrompt);
       resizeConversationPrompt();
@@ -8306,6 +9052,7 @@ const mainView = document.querySelector('.main');
         updateConversationTurnNav();
       });
     }
+    refreshAnnotationTag();
   }
 
   const scheduledPage = document.getElementById('scheduledPage');
@@ -8322,7 +9069,6 @@ const mainView = document.querySelector('.main');
     { name:'月度经营提醒', description:'按月提醒关键经营节点。', prompt:'每月提醒我核对上月经营数据、待完成事项和本月关键节点。', repeat:'每月', time:'09:00' },
     { name:'每周资料整理', description:'整理一周新增资料和产物。', prompt:'每周整理新增资料和工作产物，按项目归档并标出需要复核的内容。', repeat:'每周', time:'17:00' },
   ];
-  const scheduledTemplateIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8l4 4V21H6a2 2 0 0 1-2-2V4.5a2 2 0 0 1 2-2Z"/><path d="M14 2.5v4h4M8 12h8M8 16h6"/></svg>';
   const scheduledPageMenu = document.createElement('div');
   scheduledPageMenu.className = 'scheduled-page-action-menu';
   scheduledPageMenu.setAttribute('role', 'menu');
@@ -8339,7 +9085,7 @@ const mainView = document.querySelector('.main');
   }
   function renderScheduledTemplates() {
     scheduledTemplateGrid.innerHTML = scheduledPageTemplates.map((item, index) =>
-      `<button class="scheduled-template-card" type="button" data-scheduled-template="${index}"><span class="scheduled-template-icon">${scheduledTemplateIcon}</span><span class="scheduled-template-copy"><strong>${esc(item.name)}</strong><small>${esc(item.description)}</small></span></button>`
+      `<button class="scheduled-template-card" type="button" data-scheduled-template="${index}"><span class="scheduled-template-copy"><strong>${esc(item.name)}</strong><small>${esc(item.description)}</small></span></button>`
     ).join('');
   }
   function renderScheduledOverview() {
@@ -8365,7 +9111,6 @@ const mainView = document.querySelector('.main');
   function setScheduledPageMode(enabled) {
     scheduledPageMode = enabled;
     win.classList.toggle('scheduled-view', enabled);
-    document.querySelector('.project-title').textContent = enabled ? '定时任务' : '我的项目';
     document.querySelector('.sidebar-pinned').hidden = enabled;
     document.querySelector('.sidebar-scroll').hidden = enabled;
     scheduledSidebarPinned.hidden = !enabled;
@@ -8374,9 +9119,9 @@ const mainView = document.querySelector('.main');
     else document.getElementById('scheduledPageNav').removeAttribute('aria-current');
     if (enabled) {
       renderScheduledOverview();
-      if (win.classList.contains('collapsed')) setCollapsed(false);
       setConversationOpen(false);
       setRightPanel(null);
+      if (win.classList.contains('collapsed')) setCollapsed(false);
       scheduledSidebarScroll.scrollTop = 0;
     } else {
       scheduledPage.hidden = true;
@@ -8454,6 +9199,14 @@ const mainView = document.querySelector('.main');
   renderScheduledTemplates();
   renderScheduledOverview();
   conversationThread.addEventListener('click', event => {
+    if (event.target.closest('.et-turn :is(.et-recruited,.slt-record,.slt-history) > summary')) conversationFollowLatest = false;
+    const button = event.target.closest('[data-et-path]');
+    if (button) {
+      if (button.matches('.et-cost-link')) event.preventDefault();
+      openSubagentConversation(button);
+    }
+  });
+  conversationThread.addEventListener('click', event => {
     const button = event.target.closest('.stage-agent-open');
     if (button) openSubagentConversation(button);
   });
@@ -8502,11 +9255,249 @@ conversationPrompt.style.height = `${Math.min(conversationPrompt.scrollHeight, 1
     syncInterventionComposer();
 }
 
+  function teamIsVisible() {
+    return activeConversationTask === expertTeamTask && !conversationPage.hidden;
+  }
+  function syncExpertProgress(round,phase) {
+    const previous = document.getElementById('expertWorkGroup');
+    const mixedReview = round === teamDemo.mixedReview || round === teamDemo.mixedProcessReview;
+    const running = mixedReview || (phase === 2 && round?.recruit && teamIsVisible());
+    if (previous && running && previous.dataset.round === String(round.id)) return;
+    if (previous) {
+      clearInterval(backgroundTaskStepTimer);
+      if (previous.contains(document.activeElement)) conversationPrompt.focus({preventScroll:true});
+      previous.remove();
+    }
+    if (!running) return;
+    const group = document.createElement('div');
+    group.id = 'expertWorkGroup';
+    group.className = 'background-work-group';
+    group.dataset.round = round.id;
+    round.root.children.forEach((node,index) => {
+      if (!mixedReview && node.kind !== (round.team ? 'member' : 'expert')) return;
+      const source = document.createElement('button');
+      source.type = 'button';
+      source.hidden = true;
+      source.className = 'background-agent-capsule';
+      const agent = node.kind === 'agent';
+      const process = node.kind === 'process';
+      Object.assign(source.dataset,{backgroundKind:process ? 'process' : agent ? 'agent' : 'expert',summaryAgent:node.name,agentDetail:node.task,agentStatus:'执行中'});
+      if (!agent && !process) Object.assign(source.dataset,{etRound:round.id,etPath:index});
+      if (process) source.dataset.backgroundTitle = node.name;
+      const portrait = agent ? `assets/subagent-soft-geometric/${node.avatar}.svg` : node.portrait || round.recruit?.image;
+      source.innerHTML = `<img class="background-running-icon background-subagent-avatar" src="${esc(portrait)}" alt="" width="24" height="24"><span class="background-running-label"></span><span class="background-running-arrow" aria-hidden="true"></span>`;
+      if (process) source.querySelector('.background-running-icon').outerHTML = '<svg class="background-running-icon background-process-avatar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></svg>';
+      source.addEventListener('click',()=>process ? window.openBackgroundProcessWorkspace(source) : openSubagentConversation(source));
+      group.append(source);
+    });
+    if (!group.childElementCount) return;
+    mountWorkDisclosure(group,round,{kind:round === teamDemo.mixedProcessReview ? 'expert-agent-process' : mixedReview ? 'expert-agent' : 'expert'});
+    conversationComposer.closest('.conversation-composer-wrap').append(group);
+    startWorkProgress(group,round,()=>!mixedReview && Boolean(teamFlow.pausedAt));
+  }
+  function teamAnswer(round,phase) {
+    if (phase === 1) return '<article class="md conversation-reply"><p>我会先定位三里屯太古里，再分析周边竞争和到访客群。要让商圈选址专家团一起复核吗？</p></article>';
+    const soloReview = round.recruit?.kind === 'expert';
+    const expert = soloReview && round.root.children[0];
+    const tool = round.recruit ? `<details class="stage-tool-call et-recruited"><summary>
+      <span class="et-recruitment-icon" aria-hidden="true"><img src="assets/composer-expert-brain-figma.svg" width="21.5" height="21.5" alt=""></span><span class="stage-tool-description">已招募${round.recruit.name}</span><svg class="ic stage-call-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary><div class="stage-call-details" role="group" aria-label="${soloReview ? '专家分析' : '参与本轮的成员'}">${soloReview ? esc(phase===2 ? expert.task : expert.result) : teamDemo.members(round,phase===2)}</div></details>` : '';
+    const report = window.CatPawSanlitun;
+    let execution;
+    if (round.followupTurn) {
+      const rows = `<p>我会按竞争强度、客群需求和铺位成本整理实地核验清单。</p>${tool}`;
+      execution = phase === 2 ? `<div class="slt-reply slt-log">${rows}</div>` : report.processedHistory(rows);
+    } else {
+      execution = phase === 2 ? report.liveExecution(tool,soloReview) : report.execution(tool,soloReview);
+    }
+    const progress = phase === 2 && round.followupTurn ? '<div class="stage-thinking" data-global-state="reading"><div class="stage-thinking-status"><span class="global-status-paw" aria-hidden="true"></span><strong class="stage-global-label">正在核对选址数据</strong></div></div>' : '';
+    const result = phase < 3 ? '' : round.followupTurn ? `<div class="stage-result"><section class="stage-summary" aria-label="工作总结"><p>${esc(round.result)}</p>${renderStageResultSummary(false,round.summary)}</section></div>` : window.CatPawSanlitun.delivery();
+    const meta = phase >= 3 ? renderMessageMeta('assistant',round.at,teamDemo.roundPoints(round,{openAgentDetails:true})) : '';
+    return `<div class="et-stage">${execution}${progress}${result}</div>${meta}`;
+  }
+  async function streamTeamWork(content,round) {
+    clearTimeout(teamClock);
+    teamFlow.autoDeadline = 0;
+    teamFlow.autoRemaining = null;
+    const playback = lineMotion.play(lineMotion.replyItems(content));
+    if (teamFlow.pausedAt) lineMotion.pause();
+    const finished = await playback;
+    if (finished && teamIsVisible() && teamFlow.phase===2 && teamFlow.round===round) {
+      scheduleTeamSummary(600);
+    }
+  }
+  function paintTeamTurn() {
+    const {round,phase} = teamFlow;
+    const visible = teamIsVisible();
+    const progressRound = conversationPage.hidden ? round : activeConversationTask === expertAgentProcessTask ? teamDemo.mixedProcessReview : activeConversationTask === expertAgentTask ? teamDemo.mixedReview : round;
+    syncExpertProgress(progressRound,phase);
+    const asking = visible && phase === 1;
+    teamRecommendation.hidden = !asking;
+    conversationComposer.closest('.conversation-composer-wrap').classList.toggle('et-asking',asking);
+    if (phase === 1) expertTeamTask.dataset.state = 'await';
+    else delete expertTeamTask.dataset.state;
+    expertTeamTask.querySelector('.task-state').innerHTML = phase === 1 ? '<em class="tag-await">待确认</em>' : '';
+    if (!visible) return;
+    if (asking) {
+      teamRecommendation.innerHTML = teamDemo.question();
+      updateTeamCountdown();
+    }
+    if (round) {
+      let turn = conversationThread.querySelector(`[data-et-turn="${round.id}"]`);
+      if (!turn) {
+        turn = document.createElement('div');
+        turn.className = 'et-turn';
+        turn.dataset.etTurn = round.id;
+        turn.innerHTML = renderConversationTurnTime(round.at) + teamFlow.sentHTML + '<div class="conversation-message assistant-message"><div class="assistant-content"></div></div>';
+        conversationThread.append(turn);
+      }
+      if (turn) {
+        const body = turn.querySelector('.conversation-message-body');
+        body.querySelector('.et-sent-team')?.remove();
+        if (phase >= 2 && round.recruit) body.insertAdjacentHTML('afterbegin',`<span class="et-sent-team">${teamDemo.avatar(round.recruit)}${round.recruit.name}</span>`);
+        const content = turn.querySelector('.assistant-content');
+        // Settling the existing reply preserves focus and expanded records.
+        if (phase === 4 && content.dataset.etPhase === '3') content.dataset.etPhase = '4';
+        if (content.dataset.etPhase !== String(phase)) {
+          lineMotion.finish();
+          const disclosure = content.querySelector('.et-recruited');
+          const wasOpen = disclosure?.open;
+          const focusedRecord = content.contains(document.activeElement) && document.activeElement.closest('details');
+          content.innerHTML = teamAnswer(round,phase);
+          const nextDisclosure = content.querySelector('.et-recruited');
+          if (nextDisclosure && wasOpen) nextDisclosure.open = true;
+          if (focusedRecord) {
+            const header = content.querySelector('.slt-history > summary') || nextDisclosure?.firstElementChild;
+            header?.focus({preventScroll:true});
+          }
+          content.dataset.etPhase = phase;
+          if (!round.followupTurn && phase === 2) streamTeamWork(content,round);
+          if (phase === 3) {
+            const items = content.querySelectorAll('.slt-body > p, .slt-artifacts, .stage-summary > *, .conversation-message-meta');
+            const playback = lineMotion.play(items);
+            if (teamFlow.pausedAt) lineMotion.pause();
+            playback.then(finished=>{
+              if (finished && teamIsVisible() && teamFlow.round===round && teamFlow.phase===3) setTeamPhase(4);
+            });
+          }
+        }
+      }
+    }
+    renderConversationTurnNav();
+    syncStageDemoControls();
+  }
+  function updateTeamCountdown() {
+    const label = teamRecommendation.querySelector('[data-et-seconds]');
+    if (label) label.textContent = Math.max(0,Math.ceil((teamFlow.deadline-(teamFlow.pausedAt || Date.now()))/1000)) + ' 秒后自动跳过';
+  }
+  function scheduleTeamSummary(delay) {
+    teamFlow.autoDeadline = Date.now() + delay;
+    teamFlow.autoRemaining = null;
+    teamClock = setTimeout(()=>setTeamPhase(3),delay);
+  }
+  function setTeamPaused(paused) {
+    if (!teamIsVisible() || teamFlow.phase === 4 || paused === Boolean(teamFlow.pausedAt)) return;
+    if (paused) {
+      teamFlow.pausedAt = Date.now();
+      if (teamFlow.autoDeadline) {
+        teamFlow.autoRemaining = Math.max(0,teamFlow.autoDeadline-Date.now());
+        teamFlow.autoDeadline = 0;
+        clearTimeout(teamClock);
+      }
+      lineMotion.pause();
+    } else {
+      if (teamFlow.phase === 1) teamFlow.deadline += Date.now()-teamFlow.pausedAt;
+      teamFlow.pausedAt = 0;
+      if (teamFlow.autoRemaining !== null) scheduleTeamSummary(teamFlow.autoRemaining);
+      lineMotion.resume();
+    }
+    if (teamFlow.phase === 1) updateTeamCountdown();
+    syncStageDemoControls();
+  }
+  function setTeamPhase(phase,useTeam=true) {
+    lineMotion.finish();
+    clearInterval(teamClock);
+    teamFlow.pausedAt = 0;
+    teamFlow.autoDeadline = 0;
+    teamFlow.autoRemaining = null;
+    const {round} = teamFlow;
+    teamFlow.phase = phase;
+    if (round) round.complete = phase === 4;
+    if (phase === 1) {
+      teamFlow.picked = false;
+      if (teamFlow.priorExpert) expertSelections.set(expertTeamTask,teamFlow.priorExpert);
+      else expertSelections.delete(expertTeamTask);
+      teamFlow.deadline = Date.now()+20000;
+      teamClock = setInterval(()=>{
+        if (teamFlow.pausedAt) return;
+        if (Date.now() >= teamFlow.deadline) setTeamPhase(2,false);
+        else updateTeamCountdown();
+      },250);
+    }
+    if (phase === 2) {
+      backgroundAgentProgress.delete(round);
+      teamDemo.configureRound(round,useTeam,teamFlow.priorExpert,teamFlow.picked || teamFlow.priorExpert);
+      if (round.recruit) expertSelections.set(expertTeamTask,round.recruit.name);
+      if (round.followupTurn) scheduleTeamSummary(4500);
+    }
+    updateExpertTriggers();
+    if (phase >= 2) {
+      for (const item of openWorkspaces) {
+        if (!item.teamKey?.startsWith(round.id + '/')) continue;
+        const path = item.teamKey.split('/')[1];
+        const node = path.split('.').reduce((parent,index)=>parent?.children?.[index],round.root);
+        if (node?.name === item.title) item.pane.innerHTML = teamDemo.panel(round,path,phase === 2,renderMessageMeta);
+      }
+    }
+    paintTeamTurn();
+    if (teamIsVisible() && (phase < 3 || conversationFollowLatest)) {
+      requestAnimationFrame(()=>{conversationScroll.scrollTop=conversationScroll.scrollHeight;});
+    }
+  }
+  function startTeamTurn(text,attachments,references) {
+    const followup = teamDemo.rounds.some(round=>round.complete);
+    const round = teamDemo.createRound(text,followup);
+    teamFlow.round = round;
+    teamFlow.sentHTML = renderUserMessage(text,attachments,false,references);
+    teamFlow.priorExpert = expertSelections.get(expertTeamTask);
+    teamFlow.picked = false;
+    setTeamPhase(teamDemo.findChoice(teamFlow.priorExpert) ? 2 : 1);
+  }
+  function stepTeamTurn(direction) {
+    const phase = teamFlow.phase;
+    if (direction < 0) {
+      if (phase > 1) setTeamPhase(phase-1,Boolean(teamFlow.round.recruit));
+    } else if (phase === 4) setTeamPhase(1);
+    else setTeamPhase(phase+1);
+  }
+  teamRecommendation.addEventListener('click',event=>{
+    if (teamFlow.phase !== 1) return;
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.hasAttribute('data-et-pick')) {
+      teamFlow.picked = button.dataset.etPick;
+      setTeamPhase(2);
+    } else if (button.matches('[data-et-skip],[data-et-close]')) {
+      setTeamPhase(2,false);
+    } else {
+      return;
+    }
+    if (event.detail === 0 || button.hasAttribute('data-et-close')) {
+      conversationPrompt.focus({preventScroll:true});
+    }
+  });
+
 function beginConversationTurn(message) {
   const text = typeof message === 'string' ? message : message.text;
   const attachments = typeof message === 'string' ? [] : message.attachments || [];
   const references = typeof message === 'string' ? [] : message.references || [];
-  if (activeConversationTask === supplierComparisonTask) {
+  const annotationCount = references.filter(isChatAnnotation).length;
+  if (!annotationCount && activeConversationTask === expertTeamTask && /三里屯|商圈|客群|选址|核验|竞品|租金|实地/.test(text)) {
+    if (teamFlow.phase === 2 || teamFlow.phase === 3) setTeamPhase(4);
+    startTeamTurn(text,attachments,references);
+    return;
+  }
+  if (!annotationCount && activeConversationTask === supplierComparisonTask) {
     conversationThread.insertAdjacentHTML('beforeend', renderConversationTurnTime(new Date()) + renderUserMessage(text, attachments, false, references) +
       `<div class="conversation-message assistant-message"><div class="assistant-content">${supplierDemo.replyToText(text)}${renderMessageMeta('assistant')}</div></div>`);
     conversationThreads.set(supplierComparisonTask, conversationThread.innerHTML);
@@ -8515,12 +9506,14 @@ function beginConversationTurn(message) {
     requestAnimationFrame(() => { conversationScroll.scrollTop = conversationScroll.scrollHeight; });
     return;
   }
-  const receipt = references.length
+  const receipt = annotationCount
+    ? (annotationCount === 1 ? '收到，我会按截图里标出的位置调整。' : `收到这 ${annotationCount} 条批注了，我会对照截图逐处调整。`)
+    : references.length
     ? `已收到针对「${references.map(ref => `${ref.fileName} · ${ref.label}`).join('」、「')}」的修改意见。当前为交互演示，尚未连接生成服务，产物内容没有改变。`
     : '已记录消息。当前原型未连接生成服务，文件内容没有更新；可继续查看原产物或补充要求。';
   conversationThread.insertAdjacentHTML('beforeend',
-    renderConversationTurnTime(new Date()) + renderUserMessage(text, attachments, false, references) +
-    `<div class="conversation-message assistant-message"><div class="assistant-content"><p class="conversation-prototype-receipt">${esc(receipt)}</p>${renderMessageMeta('assistant')}</div></div>`);
+    renderConversationTurnTime(new Date()) + renderUserMessage(annotationCount ? message.rawText ?? text : text, attachments, false, references) +
+    `<div class="conversation-message assistant-message"><div class="assistant-content"><p class="${annotationCount ? 'conversation-reply' : 'conversation-prototype-receipt'}">${esc(receipt)}</p>${renderMessageMeta('assistant')}</div></div>`);
   moveConversationProgressToLatestTurn();
   renderConversationTurnNav();
   requestAnimationFrame(() => { conversationScroll.scrollTop = conversationScroll.scrollHeight; });
@@ -8568,7 +9561,8 @@ function beginConversationTurn(message) {
   function sendConversationMessage() {
   const text = conversationPrompt.value.trim();
   const files = selectedLibraryFiles.get(conversationPrompt);
-    if (!text && !files.length && !selectedSkills.get(conversationPrompt).length && !conversationPrompt.knowledgeBases?.length && !artifactSelection?.entries().length) return;
+    const references = [...(artifactSelection?.entries() || [])];
+    if (!text && !files.length && !selectedSkills.get(conversationPrompt).length && !conversationPrompt.knowledgeBases?.length && !references.length) return;
   if (!conversationGoalTag.hidden) {
     if (!text) return;
     updateGoal(conversationPrompt, text);
@@ -8588,38 +9582,50 @@ function beginConversationTurn(message) {
       text: [text, ...(conversationPrompt.knowledgeBases || []).map(name => `知识库:${name}`), ...selectedSkills.get(conversationPrompt).map(name => `skill:${name}`), ...[...selectedConnectors.get(conversationPrompt)].map(name => `MCP:${name}`)].filter(Boolean).join(' '),
       rawText:text,knowledge:[...(conversationPrompt.knowledgeBases || [])],knowledgeMode:conversationPrompt.knowledgeMode,skills:[...selectedSkills.get(conversationPrompt)],connectors:[...selectedConnectors.get(conversationPrompt)],
       attachments: [...files],
-      references: artifactSelection?.entries().slice() || [],
+      references,
     };
-  if (activeConversationTask === conversationTask && resumeConversationStageWithMessage(message)) {
-    showConversationFeedback('已按补充要求继续');
-  } else if (activeConversationTask === interventionTask && queueDemo.resume(message)) {
-    showConversationFeedback('已按补充要求继续');
-  } else if (activeConversationTask === interventionTask && queueDemo.enqueue(message)) {
-    showConversationFeedback('已加入待发送队列');
-  } else if (browserTasks.has(activeConversationTask) && browserControlDemo.acceptsQueuedMessages && browserQueues.get(activeConversationTask).enqueue(message)) {
-    showConversationFeedback('已加入待发送队列');
-  } else if (awaitingDemoPrompt(activeConversationTask)) {
-    startedConversationDemos.add(activeConversationTask);
-    conversationThread.insertAdjacentHTML('beforeend',
-      renderConversationTurnTime(new Date()) + renderUserMessage(message.text, message.attachments, false, message.references) +
-      `<div class="conversation-message assistant-message"><div class="assistant-content">${renderConversationStage(!reducedMotion.matches)}</div></div>`);
-    renderConversationTurnNav();
-    syncStageDemoControls();
-    if (reducedMotion.matches) scheduleStageAutoAdvance(conversationThread.querySelector('.conversation-stage-demo'));
-    requestAnimationFrame(() => {
-      const sentMessage = Array.from(conversationThread.querySelectorAll('.user-message')).at(-1);
-      if (!sentMessage) return;
-      conversationScroll.scrollTop += sentMessage.getBoundingClientRect().top - conversationScroll.getBoundingClientRect().top - 12;
-    });
-  } else {
-    beginConversationTurn(message);
-  }
+    deliverConversationMessage(message);
     conversationPrompt.value = '';
     artifactSelection?.clear();
     clearSkillTags(conversationPrompt);
     clearLibraryFileCards(conversationPrompt);
-  resizeConversationPrompt();
-}
+    resizeConversationPrompt();
+  }
+
+  function isChatAnnotation(ref) {
+    return ref.kind === 'site-region' || ref.kind === 'html-region' || ref.kind === 'html-title' || Boolean(ref.pptAnnotation);
+  }
+
+  function deliverConversationMessage(message) {
+    if (message.references?.some(isChatAnnotation)) {
+      beginConversationTurn(message);
+    } else if (activeConversationTask === conversationTask && resumeConversationStageWithMessage(message)) {
+      showConversationFeedback('已按补充要求继续');
+    } else if (activeConversationTask === interventionTask && queueDemo.resume(message)) {
+      showConversationFeedback('已按补充要求继续');
+    } else if (activeConversationTask === interventionTask && queueDemo.enqueue(message)) {
+      showConversationFeedback('已加入待发送队列');
+    } else if (browserTasks.has(activeConversationTask) && browserControlDemo.acceptsQueuedMessages && browserQueues.get(activeConversationTask).enqueue(message)) {
+      showConversationFeedback('已加入待发送队列');
+    } else if (awaitingDemoPrompt(activeConversationTask)) {
+      startedConversationDemos.add(activeConversationTask);
+      conversationThread.insertAdjacentHTML('beforeend',
+        renderConversationTurnTime(new Date()) + renderUserMessage(message.text, message.attachments, false, message.references) +
+        `<div class="conversation-message assistant-message"><div class="assistant-content">${renderConversationStage(!reducedMotion.matches)}</div></div>`);
+      renderConversationTurnNav();
+      syncStageDemoControls();
+      if (reducedMotion.matches) scheduleStageAutoAdvance(conversationThread.querySelector('.conversation-stage-demo'));
+      requestAnimationFrame(() => {
+        const sentMessage = Array.from(conversationThread.querySelectorAll('.user-message')).at(-1);
+        if (!sentMessage) return;
+        conversationScroll.scrollTop += sentMessage.getBoundingClientRect().top - conversationScroll.getBoundingClientRect().top - 12;
+        lastConversationScrollTop = conversationScroll.scrollTop;
+        conversationFollowLatest = true;
+      });
+    } else {
+      beginConversationTurn(message);
+    }
+  }
 
   conversationExamples.forEach((example, task) => {
     task.addEventListener('click', (e) => {
@@ -8643,6 +9649,7 @@ function beginConversationTurn(message) {
   });
   function returnHome(event) {
     event.preventDefault();
+    if (siteComposer?.item) setWorkbench(false);
     setScheduledPageMode(false);
     setConversationOpen(false);
   }
@@ -8659,6 +9666,7 @@ function beginConversationTurn(message) {
   });
   newTaskNav.addEventListener('click', (e) => {
     e.preventDefault();
+    if (siteComposer?.item) setWorkbench(false);
     if (addMenuPage === 'knowledge') closeAddMenu();
     clearKnowledgeSelection(prompt);
     clearKnowledgeSelection(conversationPrompt);
@@ -8833,19 +9841,6 @@ function beginConversationTurn(message) {
   }
 
   conversationThread.addEventListener('click', (event) => {
-    const quickAction = event.target.closest('[data-artifact-quick-action]');
-    if (quickAction) {
-      const card = quickAction.closest('.conversation-artifact');
-      const target = conversationArtifactTarget(card);
-      const name = conversationExamples.get(activeConversationTask)?.files[Number(card.dataset.artifactIndex)];
-      // Some cards list an output name without a source file in the demo.
-      const node = target?.node || (name && { name, type: name.split('.').at(-1) });
-      if (node) {
-        closeConversationArtifactMenu();
-        artifactQuickActions[quickAction.dataset.artifactQuickAction].run(node);
-      }
-      return;
-    }
     const more = event.target.closest('.conversation-artifact-more');
     if (more && conversationThread.contains(more)) {
       event.stopPropagation();
@@ -8864,6 +9859,12 @@ function beginConversationTurn(message) {
       positionConversationArtifactMenu();
       requestAnimationFrame(() => conversationArtifactMenu.classList.add('open'));
       conversationArtifactMenu.querySelector('[role="menuitem"]')?.focus({ preventScroll: true });
+      return;
+    }
+    const download = event.target.closest('[data-artifact-download]');
+    if (download) {
+      const target = conversationArtifactTarget(download.closest('.conversation-artifact'));
+      if (target) downloadConversationArtifact(target.node);
       return;
     }
     const button = event.target.closest('[data-artifact-open]');
@@ -9015,7 +10016,6 @@ function beginConversationTurn(message) {
   quickAddOverflowMenu.hidden = true;
   document.body.appendChild(quickAddOverflowMenu);
   let activeQuickAddOverflowTrigger = null;
-  let activeAddTrigger = null;
   let directAddTrigger = null;
   let addMenuPage = 'root';
   let addSubmenuTimer;
@@ -9024,7 +10024,7 @@ function beginConversationTurn(message) {
   const installedAddItems = {
     knowledge: ['产品知识库', '项目知识库', '团队知识库', '门店运营知识库', '客户服务知识库', '数据分析知识库', '技术研发知识库', '培训与入职知识库'],
     skill: [],
-    expert: ['数据开发', '产品顾问', '数据分析师', '前端工程师'],
+    expert: ['数据开发', '产品顾问', '数据分析师', '前端工程师', ...teamDemo.choices.map(choice=>choice.name)],
     mcp: ['日历连接器', '文件系统连接器', '浏览器连接器'],
   };
   const legacySkillNames = {
@@ -9052,7 +10052,7 @@ function beginConversationTurn(message) {
     [prompt, document.getElementById('homeKnowledgeTags')],
     [conversationPrompt, document.getElementById('conversationKnowledgeTags')],
   ]);
-  const knowledgeTagIcon = prompt.closest('.composer').querySelector('[data-quick-add="knowledge"] svg').outerHTML;
+  const knowledgeTagIcon = prompt.closest('.composer').querySelector('[data-quick-add="knowledge"] .ic').outerHTML;
   knowledgeTagContainers.forEach((_, input) => { input.knowledgeBases = []; input.knowledgeMode = 'off'; });
   function setKnowledgeSelection(input, mode, names = []) {
     input.knowledgeMode = mode;
@@ -9115,7 +10115,7 @@ function beginConversationTurn(message) {
     if (addMenuPage === 'knowledge') closeAddMenu();
     removeSpecifiedKnowledge(input, Number(button.dataset.knowledgeRemove));
     input.dispatchEvent(new Event('input', { bubbles:true }));
-    input.focus();
+    focusAddInput(input);
   }));
   const skillTagIcon = '<svg viewBox="0 0 24 24" class="ic composer-skill-icon" aria-hidden="true"><rect x="3" y="3.5" width="18" height="17" rx="5.5"/><path d="M7.6 8v8M11.6 8v8M15.6 8l1.6 8"/></svg>';
   const skillTagClearIcon = '<svg viewBox="0 0 24 24" class="ic composer-skill-clear-icon" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5m0-11-11 11"/></svg>';
@@ -9126,6 +10126,11 @@ function beginConversationTurn(message) {
     input.parentElement.classList.toggle('has-wrapped-tags', wrapped);
     input.parentElement.style.setProperty('--composer-tags-indent', width && !wrapped ? `${width + 4}px` : '0px');
   }
+  const siteTagsResize = new ResizeObserver(() => {
+    if (card.classList.contains('nocode-composer-active')) syncComposerTags(prompt);
+  });
+  siteTagsResize.observe(prompt);
+  siteTagsResize.observe(prompt.parentElement.querySelector('.composer-inline-tags'));
   function renderSkillTags(input) {
     const container = skillTagContainers.get(input);
     const skills = selectedSkills.get(input);
@@ -9162,7 +10167,7 @@ function beginConversationTurn(message) {
     selectedSkills.get(input).splice(Number(button.dataset.skillRemove), 1);
     renderSkillTags(input);
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    input.focus();
+    focusAddInput(input);
   }));
   const connectorTrays = new Map([
     [prompt, document.getElementById('connectorTray')],
@@ -9190,6 +10195,7 @@ function beginConversationTurn(message) {
   };
   const expertDescriptions = {
     '数据开发': '搭建数据流程，处理复杂数据任务',
+    [teamDemo.name]: '专家团负责复核商圈竞争格局与到访客群',
     '产品顾问': '梳理用户需求，完善产品方案',
     '数据分析师': '洞察数据变化，提炼业务结论',
     '前端工程师': '实现页面交互，优化使用体验',
@@ -9201,6 +10207,8 @@ function beginConversationTurn(message) {
     return `<span class="expert-option-copy"><strong>${esc(name)}</strong><small title="${esc(expertDescriptions[name] || '协助完成专业任务')}">${esc(expertDescriptions[name] || '协助完成专业任务')}</small></span>`;
   }
   function expertAvatar(name, rounded = false) {
+    const teamChoice = teamDemo.findChoice(name);
+    if (teamChoice) return `<img class="expert-avatar expert-avatar-rounded" src="${teamChoice.image}" alt="">`;
     const palette = expertLooks[name] || expertLooks['数据开发'];
     return `<svg class="expert-avatar${rounded ? ' expert-avatar-rounded' : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${rounded ? `<rect width="24" height="24" rx="6" fill="var(--expert-${palette}-background)"/>` : `<circle cx="12" cy="12" r="12" fill="var(--expert-${palette}-background)"/>`}<path d="M4.2 24V12.3c0-3.4 1-6.5 2.8-8.9l2 3.4a8.5 8.5 0 0 1 6.4-.5l1.3-2.9c2 2.8 3.3 5.6 3.3 8.9 0 3.2-1.2 5.3-3.2 6.1-.5.2-.6.5-.6 1V24Z" fill="var(--expert-${palette}-face)"/><circle cx="10.6" cy="11.7" r="1" fill="var(--expert-${palette}-accent)"/><circle cx="15.8" cy="11.4" r="1" fill="var(--expert-${palette}-accent)"/></svg>`;
   }
@@ -9223,8 +10231,10 @@ function beginConversationTurn(message) {
   }
   const expertTriggers = [...document.querySelectorAll('.chip-agent')];
   const expertSelections = new Map();
-  let selectedExpert = null;
   let activeExpertTrigger = null;
+  function expertContext(trigger) {
+    return trigger?.closest('.conversation-page') ? activeConversationTask : null;
+  }
   function syncQuickAddButtons() {
     quickAddButtons.forEach(button => {
       const input = button.closest('.conversation-page') ? conversationPrompt : prompt;
@@ -9247,6 +10257,7 @@ function beginConversationTurn(message) {
   expertMenu.hidden = true;
   document.body.appendChild(expertMenu);
   function expertSwitchOptions(query = '') {
+    const selectedExpert = expertSelections.get(expertContext(activeExpertTrigger));
     const search = query.trim().toLocaleLowerCase();
     const items = installedAddItems.expert.map((name,index) => ({name,index})).filter(({name}) => `${name} ${expertDescriptions[name] || ''}`.toLocaleLowerCase().includes(search));
     return items.length ? items.map(({name,index}) => `<button class="expert-switch-item" type="button" role="menuitemradio" aria-checked="${name === selectedExpert}" data-expert-index="${index}">${expertAvatar(name, true)}${expertOptionCopy(name)}${name === selectedExpert ? '<span class="expert-selected-label">已选</span>' : ''}</button>`).join('') : '<p class="composer-add-empty" role="status">没有匹配的专家</p>';
@@ -9256,6 +10267,7 @@ function beginConversationTurn(message) {
   }
   function updateExpertTriggers() {
     expertTriggers.forEach(trigger => {
+      const selectedExpert = expertSelections.get(expertContext(trigger));
       const chip = trigger.closest('.expert-chip');
       trigger.querySelector('.avatar').innerHTML = selectedExpert ? expertAvatar(selectedExpert, true) : '';
       trigger.querySelector('.expert-name').textContent = selectedExpert || '选择专家';
@@ -9265,14 +10277,10 @@ function beginConversationTurn(message) {
       chip.querySelector('.expert-clear').disabled = !selectedExpert;
     });
     syncQuickAddButtons();
+    if (!fullscreenSiteInput.hidden) sizeFullscreenInput();
   }
-  function syncExpertForContext() {
-    selectedExpert = expertSelections.get(conversationPage.hidden ? null : activeConversationTask) || null;
-    updateExpertTriggers();
-  }
-  function selectExpert(name) {
-    selectedExpert = name;
-    const context = conversationPage.hidden ? null : activeConversationTask;
+  function selectExpert(name, trigger) {
+    const context = expertContext(trigger);
     if (name) expertSelections.set(context, name);
     else expertSelections.delete(context);
     updateExpertTriggers();
@@ -9294,8 +10302,8 @@ function beginConversationTurn(message) {
   updateExpertTriggers();
   document.querySelectorAll('.expert-clear').forEach(button => button.addEventListener('click', event => {
     event.stopPropagation();
-    const addTrigger = button.closest('.conversation-composer-actions, .composer-row')?.querySelector('.composer-add-trigger');
-    selectExpert(null);
+    const addTrigger = button.closest('.conversation-composer-actions, .composer-row, .fullscreen-chat')?.querySelector('.composer-add-trigger');
+    selectExpert(null, button);
     closeExpertMenu();
     addTrigger?.focus();
   }));
@@ -9324,7 +10332,7 @@ function beginConversationTurn(message) {
     if (event.target.closest('[data-expert-market]')) { closeExpertMenu(); openAddDialog('expert'); return; }
     const option = event.target.closest('[data-expert-index]');
     if (!option) return;
-    selectExpert(installedAddItems.expert[Number(option.dataset.expertIndex)]);
+    selectExpert(installedAddItems.expert[Number(option.dataset.expertIndex)], activeExpertTrigger);
     closeExpertMenu(true);
   });
   document.addEventListener('click', event => {
@@ -9431,7 +10439,7 @@ function beginConversationTurn(message) {
     selectedConnectors.get(input).delete(token.dataset.connectorName);
     renderConnectorTray(input);
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    input.focus();
+    focusAddInput(input);
     if (activeAddTrigger && addTarget() === input && addMenuPage === 'mcp' && !addSubmenu.hidden) {
       renderAddList(addSubmenu.querySelector('.composer-add-input')?.value.trim() || '');
     }
@@ -9443,6 +10451,10 @@ function beginConversationTurn(message) {
   function addTarget() {
     return activeAddTrigger?.closest('.conversation-page') ? conversationPrompt : prompt;
   }
+  function focusAddInput(input) {
+    const visible = input === prompt && !fullscreenChat.hidden && !fullscreenSiteInput.hidden ? fullscreenSiteInput : input;
+    visible.focus({preventScroll:true});
+  }
   function appendAddReference(label) {
     const input = addTarget();
     if (!input) return;
@@ -9450,7 +10462,7 @@ function beginConversationTurn(message) {
     else input.value += `${input.value && !/\s$/.test(input.value) ? ' ' : ''}@${label} `;
     input.dispatchEvent(new Event('input', { bubbles: true }));
     closeAddMenu();
-    input.focus();
+    focusAddInput(input);
   }
   function renderLibraryFileCards(input) {
     const container = libraryFileCards.get(input);
@@ -9461,8 +10473,10 @@ function beginConversationTurn(message) {
       prepareLocalImage(entry);
       const extension = node.name.split('.').pop().toLowerCase();
       const icon = artifactIconByExtension[extension] || 'doc';
-      const preview = `<img src="assets/artifact-${icon}.svg" alt="">`;
-      return `<div class="composer-file-card" title="${esc(node.name).replace(/"/g, '&quot;')}"><span class="composer-file-preview" aria-hidden="true">${preview}</span><span class="composer-file-name">${esc(node.name)}</span><button class="composer-file-remove" type="button" data-library-file-remove="${index}" aria-label="移除文件：${esc(node.name).replace(/"/g, '&quot;')}" title="移除文件"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5m0-11-11 11"/></svg></button></div>`;
+      const folder = node.kind === 'folder';
+      const preview = `<img src="${folder ? 'assets/library-page/folder.svg' : `assets/artifact-${icon}.svg`}" alt="">`;
+      const removeLabel = folder ? '移除文件夹' : '移除文件';
+      return `<div class="composer-file-card" title="${esc(node.name).replace(/"/g, '&quot;')}"><span class="composer-file-preview" aria-hidden="true">${preview}</span><span class="composer-file-name">${esc(node.name)}</span><button class="composer-file-remove" type="button" data-library-file-remove="${index}" aria-label="${removeLabel}：${esc(node.name).replace(/"/g, '&quot;')}" title="${removeLabel}"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5m0-11-11 11"/></svg></button></div>`;
     }).join('');
   }
   libraryFileCards.forEach((container, input) => container.addEventListener('click', event => {
@@ -9471,17 +10485,16 @@ function beginConversationTurn(message) {
     selectedLibraryFiles.get(input).splice(Number(remove.dataset.libraryFileRemove), 1);
     renderLibraryFileCards(input);
     input.dispatchEvent(new Event('input', { bubbles: true }));
-    input.focus();
+    focusAddInput(input);
   }));
-  function attachLibraryFile(entry) {
-    const input = addTarget();
+  function attachLibraryFile(entry, input = addTarget()) {
     if (!input || !entry) return;
     const entries = selectedLibraryFiles.get(input);
     if (!entries.some(item => item.node === entry.node)) entries.push(entry);
     renderLibraryFileCards(input);
     input.dispatchEvent(new Event('input', { bubbles: true }));
     closeAddMenu();
-    input.focus();
+    focusAddInput(input);
   }
   function clearLibraryFileCards(input) {
     selectedLibraryFiles.get(input).length = 0;
@@ -9519,6 +10532,7 @@ function beginConversationTurn(message) {
     const choices = directAddTrigger
       ? [...new Set([...installedAddItems[kind], ...galleryExamples[kind]])]
       : installedAddItems[kind];
+    const selectedExpert = expertSelections.get(expertContext(activeAddTrigger));
     const items = choices.filter(name => name.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
     list.innerHTML = items.length
       ? items.map((name, index) => `<button class="composer-add-item${kind === 'mcp' ? ' composer-connector-item' : ''}${kind === 'mcp' && activeConnectors().has(name) ? ' is-selected' : ''}" type="button" data-add-installed="${index}"${kind === 'mcp' ? ` role="switch" aria-checked="${activeConnectors().has(name)}"` : kind === 'expert' ? ` aria-pressed="${name === selectedExpert}"` : ''}>${kind === 'expert' ? expertAvatar(name, true) : kind === 'mcp' ? connectorAvatar(name) : addIcon(kind)}${kind === 'expert' ? expertOptionCopy(name) : `<span>${esc(name)}</span>`}${kind === 'expert' && name === selectedExpert ? '<span class="expert-selected-label">已选</span>' : ''}${kind === 'mcp' ? '<span class="composer-connector-switch" aria-hidden="true"><span class="composer-connector-switch-thumb"></span></span>' : ''}</button>`).join('')
@@ -9669,17 +10683,18 @@ function beginConversationTurn(message) {
   function placeComposerAddPanel(panel) {
     const bounds = win.getBoundingClientRect();
     const wrap = activeAddTrigger.closest('.conversation-composer-wrap');
-    const composer = activeAddTrigger.closest('.conversation-composer') || activeAddTrigger.closest('.composer-card');
+    const composer = activeAddTrigger.closest('.conversation-composer, .composer-card, .fullscreen-chat');
+    const opensAbove = Boolean(wrap) || composer === fullscreenChat;
     const anchor = (composer || activeAddTrigger).getBoundingClientRect();
     // Anchor to the input itself, allowing the menu to overlay queued messages.
     const panelGap = addMenuPage === 'knowledge' ? 4 : 8;
     const bottom = anchor.top - panelGap;
-    const availableHeight = wrap ? bottom - bounds.top - 8 : bounds.bottom - anchor.bottom - panelGap - 8;
+    const availableHeight = opensAbove ? bottom - bounds.top - 8 : bounds.bottom - anchor.bottom - panelGap - 8;
     panel.style.width = `${anchor.width}px`;
     panel.style.maxHeight = `${Math.max(40, Math.min(390, availableHeight))}px`;
     const height = panel.getBoundingClientRect().height;
     panel.style.left = `${anchor.left}px`;
-    panel.style.top = `${wrap ? Math.max(bounds.top + 8, bottom - height) : anchor.bottom + panelGap}px`;
+    panel.style.top = `${opensAbove ? Math.max(bounds.top + 8, bottom - height) : anchor.bottom + panelGap}px`;
     document.body.classList.toggle('composer-add-panel-open', Boolean(wrap));
   }
   function placeAddMenu() {
@@ -9688,6 +10703,7 @@ function beginConversationTurn(message) {
     if (!addMenu.hidden) placeComposerAddPanel(addMenu);
   }
   function knowledgeToolbarAnchor(tagTrigger) {
+    if (fullscreenChat.contains(tagTrigger)) return fullscreenChatAttach;
     const composer = tagTrigger.closest('.conversation-composer, .composer');
     const buttons = composer.querySelectorAll('.composer-quick-add-trigger[data-quick-add="knowledge"], .composer-quick-add-overflow-trigger');
     return [...buttons].find(button => button.getClientRects().length) || activeAddTrigger;
@@ -9722,9 +10738,13 @@ function beginConversationTurn(message) {
     addSubmenu.style.top = `${Math.max(bounds.top + 8, Math.min(parent.top, bounds.bottom - height - 8))}px`;
   }
   addTriggers.forEach(trigger => {
-    trigger.setAttribute('aria-controls', addMenu.id);
+    if (trigger !== fullscreenChatAttach) trigger.setAttribute('aria-controls', addMenu.id);
     trigger.addEventListener('click', event => {
       event.stopPropagation();
+      if (trigger === fullscreenChatAttach && fullscreenSiteInput.hidden) {
+        referenceFullscreenFile();
+        return;
+      }
       if (activeAddTrigger === trigger && (!addMenu.hidden || !addSubmenu.hidden)) { closeAddMenu(); return; }
       closeAddMenu();
       activeAddTrigger = trigger;
@@ -9755,7 +10775,7 @@ function beginConversationTurn(message) {
   function openDirectQuickAdd(button, anchor = button) {
     if (directAddTrigger === anchor && addMenuPage === button.dataset.quickAdd && !addSubmenu.hidden) { closeAddMenu(); return; }
     closeAddMenu();
-    activeAddTrigger = anchor.closest('.conversation-composer, .composer')?.querySelector('.composer-add-trigger');
+    activeAddTrigger = anchor.closest('.conversation-composer, .composer, .fullscreen-chat')?.querySelector('.composer-add-trigger');
     directAddTrigger = anchor;
     anchor.setAttribute('aria-expanded', 'true');
     addMenuPage = button.dataset.quickAdd;
@@ -9855,7 +10875,7 @@ function beginConversationTurn(message) {
       specifyKnowledge(input, knowledgeOption.dataset.knowledgeName);
       closeAddMenu();
       input.dispatchEvent(new Event('input', { bubbles: true }));
-      input.focus({preventScroll:true});
+      focusAddInput(input);
       return;
     }
     const libraryButton = event.target.closest('[data-add-library]');
@@ -9870,8 +10890,10 @@ function beginConversationTurn(message) {
       if (name && !installedAddItems[addMenuPage].includes(name)) installedAddItems[addMenuPage].push(name);
       if (name && addMenuPage === 'mcp') toggleConnector(installedButton, addSubmenu);
       else if (name && addMenuPage === 'expert') {
-        selectExpert(name);
+        const fullscreenSite = activeAddTrigger === fullscreenChatAttach;
+        selectExpert(name, activeAddTrigger);
         closeAddMenu();
+        if (fullscreenSite) focusAddInput(prompt);
       } else if (name) appendAddReference(`skill:${name}`);
       return;
     }
@@ -9907,7 +10929,7 @@ function beginConversationTurn(message) {
       }
       input.dispatchEvent(new Event('input', { bubbles: true }));
       closeAddMenu();
-      input.focus();
+      focusAddInput(input);
     }
     addFileInput.value = '';
   });
@@ -9947,12 +10969,21 @@ function beginConversationTurn(message) {
     }
   }));
   document.addEventListener('click', event => {
+    if (event.target === addFileInput) return;
     if ((!addMenu.hidden || !addSubmenu.hidden) && !addMenu.contains(event.target) && !addSubmenu.contains(event.target) && !quickAddOverflowMenu.contains(event.target) && !event.target.closest('.composer-add-trigger, .composer-quick-add-trigger, .composer-quick-add-overflow-trigger')) closeAddMenu();
   });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && (!addMenu.hidden || !addSubmenu.hidden)) closeAddMenu(true);
   });
   window.addEventListener('resize', placeAddMenu);
+  let fullscreenComposerWidth = 0;
+  new ResizeObserver(([entry]) => {
+    if (entry.contentRect.width !== fullscreenComposerWidth) {
+      fullscreenComposerWidth = entry.contentRect.width;
+      sizeFullscreenInput();
+    }
+    if (activeAddTrigger === fullscreenChatAttach) placeAddMenu();
+  }).observe(fullscreenChat);
   window.addEventListener('scroll', placeAddMenu, true);
 
   /* 首页与对话输入框共用的 / 快捷菜单；原型未接入的功能不伪装成已执行。 */
@@ -10145,10 +11176,11 @@ function beginConversationTurn(message) {
   window.addEventListener('scroll', event => { if (!slashMenu.contains(event.target)) placeSlashMenu(); }, true);
 
   // 目标使用输入框内的单次输入模式；发送时记录为当前任务目标，而非普通提问。
-  function setGoalMode(input, enabled) {
+  function setGoalMode(input, enabled, focus = true) {
     const tag = input === conversationPrompt ? conversationGoalTag : homeGoalTag;
     tag.hidden = !enabled;
-    input.placeholder = enabled ? '描述具体的技术目标、约束与验收口径' : input === conversationPrompt ? '继续对话' : '描述你的需求，输出专业结果';
+    const regularPlaceholder = input === conversationPrompt ? '继续对话' : siteComposer?.item ? '输入更改的内容' : '描述你的需求，输出专业结果';
+    input.placeholder = enabled ? '描述具体的技术目标、约束与验收口径' : regularPlaceholder;
     if (input === prompt) {
       promptChip.hidden = enabled || !promptGuide;
       syncComposerTags(input);
@@ -10158,7 +11190,7 @@ function beginConversationTurn(message) {
       syncComposerTags(input);
       resizeConversationPrompt();
     }
-    if (enabled) input.focus();
+    if (enabled && focus) focusAddInput(input);
   }
   function openGoalInput(trigger) {
     if (!trigger) return;
@@ -10170,7 +11202,7 @@ function beginConversationTurn(message) {
   document.querySelectorAll('.composer-goal-tag-clear').forEach(button => button.addEventListener('click', () => {
     const input = button.closest('.conversation-page') ? conversationPrompt : prompt;
     setGoalMode(input, false);
-    input.focus();
+    focusAddInput(input);
   }));
   function handleComposerTagDelete(event) {
     if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.altKey || event.metaKey) return;
@@ -10196,7 +11228,7 @@ function beginConversationTurn(message) {
       if (!summaryPopover.hidden) renderSummaryContents();
       return;
     }
-    const summary = document.querySelector('.composer-row .composer-goal-summary');
+    const summary = homeGoalSummary;
     summary.textContent = `目标 · ${value}`;
     summary.title = `设置新目标：${value}`;
     summary.setAttribute('aria-label', `设置新目标：${value}`);
@@ -10471,22 +11503,28 @@ function beginConversationTurn(message) {
 
   artifactSelection = window.ArtifactEditingDemo.create({
     root:toolFilePreviewBody,
+    htmlTitle:toolFilePreviewTitle,
+    htmlHover:document.getElementById('htmlAnnotationHover'),
     pptCropButton:toolFilePptCrop,
     htmlCropButton:toolFileHtmlCrop,
     wordCropButton:toolFileWordComment,
     getWorkspace:currentFileWorkspace,
     getTask:()=>activeConversationTask,
     taskForArtifact,
-    ensureTask:task=>{
-      if(task && (conversationPage.hidden || activeConversationTask!==task)) {
-        const item=currentFileWorkspace(), expanded=workbenchExpanded;
-        setConversationOpen(true,task);
-        if(item?.node) openArtifactPreview(item.node,item.chain);
-        if(expanded) setWorkbenchExpanded(true);
-      }
+    ensureTask:ensureArtifactConversation,
+    onSend:stageFileAnnotation,
+    onStage:ref => stageFileAnnotation(ref, false),
+    captureAnnotationAnchor:annotationMarkers.capture,
+    onAnnotationEditorChange:updateAnnotationMarkers,
+    onTextEdit(hit, ref) {
+      if (ref.node?.preview?.kind === 'html') savePreviewHtml(hit, ref.node.preview);
     },
     renderWorkspace:renderToolFileWorkspace,
-    referencesChanged:()=>fullscreenChatInput.dispatchEvent(new Event('input', {bubbles:true})),
+    referencesChanged() {
+      refreshFullscreenInput();
+      syncInterventionComposer();
+      syncAnnotationMarkers();
+    },
     focusComposer:()=>{
       const item=currentFileWorkspace();
       const owner=taskForArtifact(item?.chain);
@@ -10495,7 +11533,8 @@ function beginConversationTurn(message) {
       input.focus();
     },
     openReference:ref=>{
-      if(ref.task && (conversationPage.hidden || activeConversationTask!==ref.task)) setConversationOpen(true,ref.task);
+      if (ref.node === currentFileWorkspace()?.node) ensureArtifactConversation(ref.task);
+      else if(ref.task && (conversationPage.hidden || activeConversationTask!==ref.task)) setConversationOpen(true,ref.task);
       openArtifactPreview(ref.node,ref.chain);
     },
     feedback:showConversationFeedback,
@@ -10513,6 +11552,7 @@ function beginConversationTurn(message) {
       (sceneParams.get('strategyPanel') === 'layout' && strategyScene === '3.1' &&
       ['0', '1', '2'].includes(sceneParams.get('strategyFrame')))) ? Number(sceneParams.get('strategyFrame')) : null;
     const processPanelMode = sceneParams.get('strategyPanel') === 'process' && strategyScene === '2.1';
+    const embeddedProcessConversation = strategyScene === '2.1' && sceneParams.get('strategyPanel') === 'conversation' && window.parent !== window;
     const processVisibleFrames = window.CatPawStrategyScenes.scenes['2.1'].map(step=>step.frame);
     const frameReady = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const report = type => window.parent.postMessage({ type, scene: strategyScene }, '*');
@@ -10744,7 +11784,7 @@ function beginConversationTurn(message) {
       artifactSelection.clear();
       setConversationOpen(false);
       setWorkbench(false);
-      setCollapsed(false);
+      if (restartTask || !embeddedProcessConversation) setCollapsed(false);
       preferredPanelWidths.file = null;
       if (selectedPromptCategory) setPromptCategory(selectedPromptCategory, false);
       prompt.value = '';
@@ -10756,7 +11796,7 @@ function beginConversationTurn(message) {
       autoResize();
       refreshSendState();
       stopPromptHint();
-      conversationThread.querySelector('.conversation-stage-demo')?.remove();
+      if (restartTask || !embeddedProcessConversation) conversationThread.querySelector('.conversation-stage-demo')?.remove();
     }
     function selectStrategyCategory(category) {
       if (selectedPromptCategory !== category) setPromptCategory(category, false);
@@ -10770,7 +11810,9 @@ function beginConversationTurn(message) {
       casesEl.classList.remove('is-changing');
     }
     function showStrategyProcess(frameIndex, thinking = false) {
-      setConversationOpen(true, conversationTask);
+      if (!embeddedProcessConversation || conversationPage.hidden || activeConversationTask !== conversationTask) {
+        setConversationOpen(true, conversationTask);
+      }
       let panel = conversationThread.querySelector('.conversation-stage-demo');
       if (!panel) {
         const example = conversationExamples.get(conversationTask);
@@ -10782,7 +11824,7 @@ function beginConversationTurn(message) {
             const node = folder.files.find(file => file.name === name);
             return node ? {node,chain:[folder,node]} : null;
           }).filter(Boolean);
-          return renderConversationTurnTime(new Date(Date.now() - (demoTurnMinutesAgo[index] ?? 4) * 60000)) + renderUserMessage(prompt,files) +
+          return renderConversationTurnTime(new Date(initialConversationTime(conversationTask, example.turns[index], index))) + renderUserMessage(prompt,files) +
             `<div class="conversation-message assistant-message"><div class="assistant-content"><article class="md conversation-reply">${renderMarkdown(reply)}</article>${renderEarlierTurnArtifacts(index)}</div></div>`;
         }).join('') : '';
         conversationThread.innerHTML = previousTurns + renderUserMessage(request, []) +
@@ -10791,6 +11833,12 @@ function beginConversationTurn(message) {
         conversationPrompt.value = '';
         resizeConversationPrompt();
         renderConversationTurnNav();
+      }
+      if (embeddedProcessConversation) {
+        renderStrategyProcessPhase(panel, frameIndex, true);
+        syncInterventionComposer();
+        renderConversationTurnNav();
+        return panel;
       }
       if (strategyScene === '2.1-4' && conversationStageFrames[frameIndex].stage === 'done') {
         panel.dataset.startedAt = String(Date.now() - 38000);
@@ -10801,8 +11849,11 @@ function beginConversationTurn(message) {
     }
     function reportProcessProgress(frameIndex,panel) {
       const frame=conversationStageFrames[frameIndex];
-      const tools={current:frame.call?{id:frameIndex,name:frame.tool}:null,completed:conversationStageFrames.slice(1,frameIndex).flatMap((event,index)=>event.call&&(!processPanelMode||processVisibleFrames.includes(index+1))?[{id:index+1,name:event.tool}]:[])};
-      window.parent.postMessage({type:'catpaw:scene-progress',scene:strategyScene,frame:frameIndex,activity:frame.tool || (frame.stage==='checkpoint'?'阶段总结':''),status:panel?.querySelector('.stage-global-label')?.textContent || conversationGlobalStates[frame.globalState],tools},'*');
+      const visibleOnly = processPanelMode || embeddedProcessConversation;
+      const completed = conversationStageFrames.slice(1, frameIndex).flatMap((event, index) =>
+        event.call && (!visibleOnly || processVisibleFrames.includes(index + 1)) ? [{id:index + 1, name:event.tool}] : []);
+      const tools = {current:frame.call ? {id:frameIndex, name:frame.tool} : null, completed};
+      window.parent.postMessage({type:'catpaw:scene-progress',scene:strategyScene,frame:frameIndex,planCompleted:frame.planCompleted,activity:frame.tool || (frame.stage==='checkpoint'?'阶段总结':''),status:panel?.querySelector('.stage-global-label')?.textContent || conversationGlobalStates[frame.globalState],tools},'*');
     }
     function showStrategyProcessSnapshot(frameIndex, live = false) {
       document.documentElement.classList.add('strategy-process-panel');
@@ -10815,7 +11866,12 @@ function beginConversationTurn(message) {
         panel.setAttribute('aria-label', '任务进程设计 Demo');
         document.body.append(panel);
       }
-      // Reuse the actual conversation renderer for both live playback and fixed comparisons.
+      renderStrategyProcessPhase(panel, frameIndex, live);
+      if (live) requestAnimationFrame(()=>{
+        if(strategyDemoActive && panel.dataset.stageFrame===String(frameIndex))panel.scrollTop=frameIndex===0?0:panel.scrollHeight;
+      });
+    }
+    function renderStrategyProcessPhase(panel, frameIndex, live) {
       if (live && !panel.dataset.startedAt) {
         panel.dataset.startedAt = String(Date.now());
       }
@@ -10837,7 +11893,9 @@ function beginConversationTurn(message) {
         stageResultHistory.length = 0;
       }
       panel.dataset.stageFrame = String(frameIndex);
-      panel.innerHTML = renderConversationStageBody(frameIndex, frameIndex === 0, -1, false, processVisibleFrames);
+      const planOpen = panel.dataset.planExpanded === undefined ? frameIndex === 0 : panel.dataset.planExpanded === 'true';
+      const historyOpen = panel.querySelector('.stage-thinking-toggle')?.getAttribute('aria-expanded') === 'true';
+      panel.innerHTML = renderConversationStageBody(frameIndex, planOpen, -1, historyOpen, processVisibleFrames);
       panel.classList.toggle('is-entering', frameIndex === 0 && !reducedMotion.matches);
       clearTimeout(processPlanningTimer);
       if (live && frameIndex===0 && !reducedMotion.matches) {
@@ -10853,12 +11911,8 @@ function beginConversationTurn(message) {
           reportProcessProgress(0,panel);
         },1950);
       }
-      if (live) {
-        updateStageClock(panel);
-        requestAnimationFrame(()=>{
-          if(strategyDemoActive && panel.dataset.stageFrame===String(frameIndex))panel.scrollTop=frameIndex===0?0:panel.scrollHeight;
-        });
-      } else panel.querySelector('.stage-elapsed').textContent = formatStageElapsed(frameIndex === 0 ? 0 : frameIndex === 4 ? 18 : 48);
+      if (live) updateStageClock(panel);
+      else panel.querySelector('.stage-elapsed').textContent = formatStageElapsed(frameIndex === 0 ? 0 : frameIndex === 4 ? 18 : 48);
     }
     function reserveStrategySplit() {
       // Reserve a readable conversation column at the deck's fixed 1200 px viewport.
@@ -11254,7 +12308,10 @@ function beginConversationTurn(message) {
       }
       await frameReady();
       if (!strategyDemoActive) return;
-      if (processPanel) conversationScroll.scrollTop += processPanel.getBoundingClientRect().top - conversationScroll.getBoundingClientRect().top - 18;
+      if (processPanel) {
+        if (embeddedProcessConversation && step.frame === 0) conversationScroll.scrollTop = 0;
+        else conversationScroll.scrollTop += processPanel.getBoundingClientRect().top - conversationScroll.getBoundingClientRect().top - 18;
+      }
       if (usesSpotlight && step.focus) {
         const target=conversationThread.querySelector(step.focus);
         if(target){
@@ -11271,6 +12328,7 @@ function beginConversationTurn(message) {
       else if (step.focus) document.querySelector(step.focus)?.classList.add('strategy-demo-focus');
       if (step.action === 'process') {
         if(processPanelMode&&document.getElementById('strategyProcessPanel')?.dataset.stageFrame!==String(step.frame))return;
+        if(embeddedProcessConversation&&(!processPanel?.isConnected||processPanel.dataset.stageFrame!==String(step.frame)))return;
         reportProcessProgress(step.frame,processPanelMode?document.getElementById('strategyProcessPanel'):processPanel);
       }
     }
@@ -11286,13 +12344,13 @@ function beginConversationTurn(message) {
       }
       if (event.data.type === 'catpaw:scene-preview') player.preview();
       if (event.data.type === 'catpaw:scene-deactivate') player.deactivate();
-      if (event.data.type === 'catpaw:scene-seek' && processPanelMode && [0,1,4,10].includes(event.data.frame)) {
+      if (event.data.type === 'catpaw:scene-seek' && (processPanelMode || embeddedProcessConversation) && [0,1,4,10].includes(event.data.frame)) {
         if(event.data.frame===1)player.seek(1,{endFrame:10});
         else player.seek(event.data.frame);
       }
     });
     document.addEventListener('keydown', event => {
-      if (!strategyDemoActive || window.parent === window || !['ArrowRight','ArrowDown','PageDown',' ','ArrowLeft','ArrowUp','PageUp','Home','End'].includes(event.key)) return;
+      if (!strategyDemoActive || window.parent === window || embeddedProcessConversation || !['ArrowRight','ArrowDown','PageDown',' ','ArrowLeft','ArrowUp','PageUp','Home','End'].includes(event.key)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       window.parent.postMessage({ type: 'catpaw:scene-key', scene: strategyScene, key: event.key }, '*');
@@ -11307,6 +12365,7 @@ function beginConversationTurn(message) {
     if (activeSidebarPage && activeSidebarPage !== page) activeSidebarPage.close();
     activeSidebarPage = page;
     content.hidden = Boolean(page);
+    refreshAnnotationTag();
   }
   function enterSidebarPage(page) {
     setScheduledPageMode(false);
@@ -11317,7 +12376,7 @@ function beginConversationTurn(message) {
   document.querySelector('.sidebar-rail').addEventListener('click', event => {
     if (!event.target.closest('#capabilityPageNav, #libraryPageNav, #nocodePageNav')) showSidebarPage(null);
   }, true);
-  // Third rail entry: capability marketplace, sharing the composer's installed lists.
+  // The capability marketplace shares the composer's installed lists.
   const marketPage = window.CatPawCapabilityMarket?.create({
     host:win,
     onOpen() { enterSidebarPage(marketPage); },
@@ -11341,9 +12400,148 @@ function beginConversationTurn(message) {
     },
   });
   // Fifth rail entry: NoCode websites and applications.
+  siteComposer = window.CatPawNoCodeComposer?.create({
+    prompt,
+    fullscreenInput: fullscreenSiteInput,
+    captureSelections() {
+      const files = selectedLibraryFiles.get(prompt);
+      const skills = selectedSkills.get(prompt);
+      const connectors = selectedConnectors.get(prompt);
+      const expert = expertSelections.get(null);
+      const goal = conversationGoals.get(prompt);
+      const goalMode = !homeGoalTag.hidden;
+      if (!files.length && !skills.length && !connectors.size && !expert && !goal && !goalMode &&
+          prompt.knowledgeMode === 'off' && !promptGuide) return null;
+      return {
+        files, skills, connectors, expert, goal, goalMode,
+        knowledgeMode: prompt.knowledgeMode, knowledgeBases: prompt.knowledgeBases,
+        guide: promptGuide, guideLabel: promptChipText.textContent, guideIcon: promptChipSourceIcon.innerHTML,
+      };
+    },
+    restoreSelections(draft) {
+      selectedLibraryFiles.set(prompt, draft?.files || []);
+      selectedSkills.set(prompt, draft?.skills || []);
+      selectedConnectors.set(prompt, draft?.connectors || new Set());
+      if (draft?.expert) expertSelections.set(null, teamDemo.findChoice(draft.expert)?.name || draft.expert);
+      else expertSelections.delete(null);
+      updateExpertTriggers();
+      setKnowledgeSelection(prompt, draft?.knowledgeMode || 'off', draft?.knowledgeBases);
+      renderSkillTags(prompt);
+      renderLibraryFileCards(prompt);
+      renderConnectorTray(prompt);
+      updateGoal(prompt, draft?.goal || '');
+      setPromptGuide(draft?.guide || '', draft?.guideLabel || '', draft?.guideIcon || '');
+      if (draft?.goalMode || !homeGoalTag.hidden) setGoalMode(prompt, Boolean(draft?.goalMode), false);
+    },
+    referencesChanged:syncAnnotationMarkers,
+    renderReference: ref => artifactSelection.renderDraftCard(ref),
+    locateReference(site, ref) {
+      if (!site) return;
+      const pane = showSiteAnnotationPage(site);
+      artifactSelection.locateSite(pane.querySelector('.nocode-editor-screen'), ref);
+    },
+    syncTags: () => syncComposerTags(prompt),
+    refresh() {
+      autoResize();
+      refreshSendState();
+      if (fullscreenChat.hidden) refreshAnnotationTag();
+      else refreshFullscreenInput();
+    },
+  });
+  function siteConversationTask(site) {
+    let task = siteConversationTasks.get(site.id);
+    if (!task) {
+      task = document.createElement('a');
+      task.dataset.nocodeSiteId = site.id;
+      const name = document.createElement('span');
+      name.className = 'task-name';
+      task.append(name);
+      conversationExamples.set(task, {files:[], turns:[]});
+      siteConversationTasks.set(site.id, task);
+    }
+    task.querySelector('.task-name').textContent = site.name;
+    return task;
+  }
+  function stageSiteAnnotation(site, ref) {
+    if (siteComposer.item?.id !== site.id) return false;
+    if (fullscreenChat.hidden && !conversationPage.hidden) setConversationOpen(false);
+    siteComposer.addReference(ref);
+    return true;
+  }
+  function showSiteAnnotationPage(site) {
+    let workspace = siteWorkspaceForSidebar();
+    if (workspace?.site.id !== site.id) {
+      openSiteEditor(site);
+      workspace = siteWorkspaceForSidebar();
+    }
+    const page = workspace.pane.querySelector('[data-tool="page"]');
+    if (page.getAttribute('aria-pressed') !== 'true') page.click();
+    return workspace.pane;
+  }
+  function siteAnnotationContext(site, button, host) {
+    return {
+      button, host, fileName:site.name,
+      onTextEdit(hit) {
+        if (typeof site.html === 'string') savePreviewHtml(hit, site);
+        else window.CatPawNoCodeEditor.saveStarterText(site, host, hit.textNode);
+        appsPage.saveSiteContent(site);
+      },
+      onStage:ref => stageSiteAnnotation(site, ref),
+      refreshDraftPreview(ref) {
+        if (siteComposer.references.includes(ref)) siteComposer.renderReferences();
+      },
+      onSend(ref) {
+        if (!stageSiteAnnotation(site, ref)) return false;
+        (fullscreenChat.hidden ? prompt : fullscreenSiteInput).focus({preventScroll:true});
+        return true;
+      },
+    };
+  }
+  function reopenSiteConversation(site) {
+    if (siteComposer?.item?.id !== site.id || !siteConversationTasks.has(site.id) || canSubmitSiteDraft()) return;
+    const task = siteConversationTask(site);
+    if (conversationPage.hidden || activeConversationTask !== task) setConversationOpen(true, task, {keepFilePreview:true});
+  }
+  function openSiteEditor(site) {
+    showSidebarPage(null);
+    let workspace = openWorkspaces.find(item => item.kind === 'nocode' && item.site.id === site.id);
+    if (!workspace) {
+      openWorkspaces = openWorkspaces.filter(item => !(item.kind === 'file' && item.implicit && !item.node));
+      const pane = document.createElement('section');
+      workspace = { id: `nocode-${++workspaceSeq}`, kind: 'nocode', pane };
+      pane.className = 'wb-pane nocode-workspace-pane';
+      pane.dataset.pane = 'nocode';
+      pane.dataset.workspaceId = workspace.id;
+      workbench.append(pane);
+      openWorkspaces.push(workspace);
+    }
+    if (!workspace.site || workspace.title !== site.name || workspace.site.html !== site.html || workspace.site.thumbnail !== site.thumbnail) {
+      workspace.dispose?.();
+      workspace.title = site.name;
+      workspace.site = site;
+      workspace.pane.setAttribute('aria-label', `网站编辑器：${site.name}`);
+      workspace.dispose = window.CatPawNoCodeEditor.mount(workspace.pane, site, {
+        onAnnotate(button, host) {
+          artifactSelection.toggleSite(siteAnnotationContext(site, button, host));
+        },
+        onCancelAnnotation(host) { artifactSelection.cancelSite(host); },
+        onResetAnnotation(host) { artifactSelection.resetForPreview(host); },
+        onViewChange:syncAnnotationMarkers,
+      });
+    }
+    document.getElementById('homeNav').setAttribute('aria-current', 'page');
+    fileTreeVisible = false;
+    workspace.sidebarCollapsed = true;
+    workbenchExpanded = false;
+    activateWorkspace(workspace.id);
+    setRightPanel('tools');
+    reopenSiteConversation(site);
+    workspaceTabs.querySelector(`[data-workspace-tab="${workspace.id}"]`)?.focus({ preventScroll: true });
+  }
   const appsPage = window.CatPawNoCodePage?.create({
     host:win,
     onOpen() { enterSidebarPage(appsPage); },
+    onEdit: openSiteEditor,
     onCreate() {
       document.getElementById('homeNav').click();
       prompt.value='帮我创建一个网站或应用，';
@@ -11352,17 +12550,133 @@ function beginConversationTurn(message) {
       prompt.setSelectionRange(prompt.value.length,prompt.value.length);
     },
   });
-  // Fourth rail entry: file library; the third capability marketplace remains available.
+  const libraryConversations = new Map();
+  const libraryConversationTurns = new Map([
+    ['门店履约指标看板', ['把门店履约数据整理成网页看板。', '已生成看板页面，可以在浏览器中查看。']],
+    ['复盘周五午市出餐超时', ['帮我复盘周五午市抽查的 30 单，下次开餐前该怎么准备？', '6 单超过 12 分钟，都出现在第二批烤盘换盘时。下次午市提前备齐第二批配菜，换盘时核对餐号，再抽查同时段的 30 单。']],
+    ['对比湖滨店与运河店客流', ['比较湖滨店和运河店周四的午市、晚市客流。', '湖滨店午市 86 人、晚市 112 人；运河店午市 104 人、晚市 92 人。两店全天客流接近，高峰落在不同餐段。']],
+    ['整理试营业晚班交接事项', ['把试营业晚班已完成和早班待跟进的事整理成一份交接记录。', '晚班已盘点 48 张取餐牌，更换了 2 号取餐屏的电源线。早班要在 09:30 前复测叫号，并核对 6 套儿童餐具是否到货。']],
+    ['整理门店例会纪要和待办', ['整理本周例会纪要，把午市排队问题和后续待办列出来。', '本周例会复盘了午市排队情况。请各门店在周五前汇总高峰时段的等位记录。']],
+    ['策划周六午市新品试吃活动', ['帮我安排周六午市的新品试吃，写清楚怎么收集反馈。', '每桌可以选一份试吃小碟。餐后请服务员记录顾客对口味和分量的反馈。']],
+  ]);
+  // Some sidebar rows have only a title. Use their saved source conversation when available.
+  function ensureSearchableThread(task, sourceFileName) {
+    if (conversationExamples.has(task)) return;
+    const name = task.querySelector('.task-name').textContent.trim();
+    const source = libraryConversationTurns.get(name);
+    const turns = source ? [{
+      prompt: source[0],
+      reply: sourceFileName ? source[1] + '\n\n已整理为《' + sourceFileName + '》。' : source[1],
+    }] : [];
+    conversationExamples.set(task, { files: [], turns });
+    if (!turns.length) {
+      conversationThreads.set(task, '<p class="conversation-prototype-receipt">当前设备未保存这条对话的历史消息。</p>');
+    }
+    if (task.isConnected) {
+      task.addEventListener('click', event => {
+        if (event.target.closest('.row-acts')) return;
+        event.preventDefault();
+        setConversationOpen(true, task);
+      });
+    }
+  }
+  function openLibraryConversation(file) {
+    const title = String(file.conversationTitle || '').trim();
+    if (!title) return;
+    const sidebarTask = [...document.querySelectorAll('.sidebar-scroll .task')].find(
+      row => row.querySelector('.task-name')?.textContent.trim() === title
+    );
+    let task = sidebarTask || libraryConversations.get(title);
+    if (!task) {
+      task = document.createElement('a');
+      task.dataset.libraryConversation = 'true';
+      const name = document.createElement('span');
+      name.className = 'task-name';
+      name.textContent = title;
+      task.append(name);
+      libraryConversations.set(title, task);
+    }
+    ensureSearchableThread(task, file.name);
+    showSidebarPage(null);
+    setConversationOpen(true, task);
+    conversationPrompt.focus({ preventScroll: true });
+  }
+  function getSearchConversation(task) {
+    const title = task.querySelector('.task-name').textContent.trim();
+    const example = conversationExamples.get(task);
+    const allTurns = example?.turns ?? (example ? [example] : []);
+    const turns = awaitingDemoPrompt(task) ? allTurns.slice(0, -1) : allTurns;
+    const last = turns.at(-1);
+    let updatedAt = initialConversationTime(task, last, turns.length - 1);
+    let messages = turns.flatMap(turn => [turn.prompt, turn.reply]).filter(Boolean);
+    if (!example) messages = libraryConversationTurns.get(title) || [];
+
+    // Use rendered messages after a thread has been opened, including turns sent in this session.
+    let thread;
+    if (task === activeConversationTask) {
+      thread = conversationThread;
+    } else if (conversationThreads.has(task)) {
+      const template = document.createElement('template');
+      template.innerHTML = conversationThreads.get(task);
+      thread = template.content;
+    }
+    if (thread) {
+      const textNodes = thread.querySelectorAll('.user-message .message-bubble, .assistant-content .conversation-reply, .assistant-content .conversation-prototype-receipt');
+      const rendered = Array.from(textNodes, node => node.textContent.trim()).filter(Boolean);
+      if (rendered.length) messages = rendered;
+      const lastTime = Array.from(thread.querySelectorAll('.conversation-turn-time[datetime]')).at(-1);
+      if (lastTime) updatedAt = Date.parse(lastTime.dateTime);
+    }
+    return { task, title, messages, updatedAt };
+  }
+
+  window.CatPawConversationSearch.bind({
+    getConversations() {
+      const tasks = document.querySelectorAll('#looseTasks .task, #folderGroups .task');
+      return Array.from(tasks, getSearchConversation);
+    },
+    getFiles() {
+      return (libraryPage?.getSearchFiles() || []).map(file => {
+        const extension = (file.name.match(/\.([^.]+)$/)?.[1] || file.kind || '').toLowerCase();
+        const icon = Object.hasOwn(artifactIconByExtension, extension) ? artifactIconByExtension[extension] : 'doc';
+        return {
+          id: file.id, title: file.name,
+          location: file.location, iconSrc: `assets/artifact-${icon}.svg`, updatedAt: file.visited || 0,
+        };
+      });
+    },
+    openFile(file, onReturn) {
+      return libraryPage?.openSearchFile(file.id, onReturn) ?? false;
+    },
+    openConversation(task) {
+      if (!task.isConnected) return;
+      showSidebarPage(null);
+      if (scheduledPageMode) setScheduledPageMode(false);
+      ensureSearchableThread(task);
+      task.click();
+      conversationPrompt.focus({ preventScroll: true });
+    },
+  });
+
   const libraryPage = window.CatPawLibraryPage?.create({
     host:win,
+    renderMarkdown,
     onOpen() { enterSidebarPage(libraryPage); },
+    onOpenConversation: openLibraryConversation,
+    onAddToTask(file) {
+      document.getElementById('homeNav').click();
+      attachLibraryFile({ node: file, chain: [file] }, prompt);
+    },
+    revealSidebarText, cancelSidebarTextMotion,
   });
   const startupParams = new URLSearchParams(location.search);
   const recoveryCase = startupParams.get('recoveryCase');
   const refreshingFailureDemo = recoveryCase === 'failure' && startupParams.size === 1 &&
     performance.getEntriesByType('navigation')[0]?.type === 'reload';
   const linkedRecoveryTask = recoveryCase === 'failure' ? failureRecoveryTask : extraRecoveryCases.find(item=>item.mode===recoveryCase)?.task;
-  if (!startupParams.size || refreshingFailureDemo || startupParams.has('browserControl')) {
+  if (startupParams.has('expertTeam') || startupParams.has('sanlitun')) {
+    setConversationOpen(true, expertTeamTask);
+  } else if (refreshingFailureDemo || startupParams.has('browserControl')) {
     setConversationOpen(true, browserControlTask);
   } else if (startupParams.has('storeChecklists')) {
     setConversationOpen(true, storeChecklistsTask);
@@ -11373,4 +12687,13 @@ function beginConversationTurn(message) {
   if (new URLSearchParams(location.search).has('backgroundAgent')) setConversationOpen(true, backgroundAgentTask);
   const linkedWidgetCase = document.getElementById('widgetCase-' + new URLSearchParams(location.search).get('widgetCase'));
   if (linkedWidgetCase && widgetCases.has(linkedWidgetCase)) setConversationOpen(true, linkedWidgetCase);
+  const annotationDemo = startupParams.get('annotationDemo');
+  if (annotationDemo === 'nocode') appsPage.openAnnotationDemo();
+  if (annotationDemo === 'html') {
+    const example = conversationExamples.get(conversationTask);
+    const folder = FOLDERS.find(entry => entry.id === example.folderId);
+    const node = folder.files.find(file => file.name === '门店履约异常看板.html');
+    setConversationOpen(true, conversationTask);
+    openArtifactPreview(node, [folder, node], {fromConversation:true});
+  }
 })();

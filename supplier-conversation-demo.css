@@ -30,7 +30,7 @@
 .quote-metrics,.quote-report-metrics{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; padding-bottom:16px; }
 .quote-metrics > div,.quote-report-metrics > div{ display:flex; flex-direction:column; gap:4px; }
 .quote-metrics span,.quote-report-metrics span{ color:var(--widget-text-secondary); }
-.quote-metrics strong,.quote-report-metrics strong{ font-size:var(--widget-title-lg-size); line-height:var(--widget-title-lg-line); font-weight:600; letter-spacing:normal; }
+.quote-metrics strong,.quote-report-metrics strong{ font-size:var(--widget-title-lg-size); line-height:var(--widget-title-lg-line); font-weight:var(--weight-emphasis, 500); letter-spacing:normal; }
 .quote-ui .quote-section{ min-width:0; padding:16px 0 0; border:0; border-top:1px solid var(--quote-line); margin-top:16px; }
 .quote-section legend{ float:left; width:100%; margin-bottom:10px; padding:0; }
 .quote-section legend + *{ clear:both; }
@@ -126,7 +126,7 @@ label.quote-supplier .quote-supplier-heading{ padding-right:18px; }
 @media (prefers-reduced-motion:reduce){ .quote-bar{ animation:none; } }
 
 /* DS-001: reviewed typography and shared semantic profile, scoped to this conversation. */
-.quote-ui .quote-heading>strong{font:600 var(--widget-title-md-size)/var(--widget-title-md-line) var(--font-sans)}
+.quote-ui .quote-heading>strong{font:var(--weight-emphasis, 500) var(--widget-title-md-size)/var(--widget-title-md-line) var(--font-sans)}
 .quote-ui .quote-muted,.quote-ui dt,.quote-ui .quote-metrics span,.quote-ui .quote-report-metrics span,.quote-ui .quote-legend{font-size:var(--widget-text-sm-size);line-height:var(--widget-text-sm-line)}
 .quote-ui .quote-button{min-height:var(--widget-control-height);padding:var(--widget-space-1) var(--widget-space-3);background:var(--widget-control-bg)}
 .quote-ui .quote-button:hover{background:var(--widget-control-hover)}
@@ -135,7 +135,7 @@ label.quote-supplier .quote-supplier-heading{ padding-right:18px; }
 .quote-ui .quote-button:active{transform:scale(.98)}
 .quote-ui .quote-input-wrap{min-height:var(--widget-control-height);padding:0 var(--widget-space-2);background:var(--widget-surface-card)}
 .quote-ui .quote-metrics>div,.quote-ui .quote-report-metrics>div{padding:var(--widget-space-3);background:var(--widget-surface-subtle);border-radius:var(--widget-radius-md)}
-.quote-ui .quote-metrics strong,.quote-ui .quote-report-metrics strong{font:600 var(--widget-title-lg-size)/var(--widget-title-lg-line) var(--font-sans);font-variant-numeric:tabular-nums}
+.quote-ui .quote-metrics strong,.quote-ui .quote-report-metrics strong{font:var(--weight-emphasis, 500) var(--widget-title-lg-size)/var(--widget-title-lg-line) var(--font-sans);font-variant-numeric:tabular-nums}
 .quote-ui .quote-supplier{background:var(--widget-surface-subtle)}
 .quote-ui .quote-supplier.is-selected,.quote-ui .quote-format.is-selected{background:var(--widget-selection-bg)}
 .quote-ui .quote-error{color:var(--widget-danger-text)!important}

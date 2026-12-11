@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>会议中的桌宠提醒 · CatPaw Demo</title>
+  <script>
+    if (window.self !== window.top && new URLSearchParams(location.search).get('slideBackdrop') === 'gray') {
+      document.documentElement.classList.add('slide-gray-backdrop');
+    }
+  </script>
   <link rel="stylesheet" href="./desktop-pet-demo.css">
 </head>
 <body>

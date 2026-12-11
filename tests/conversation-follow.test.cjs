@@ -9,7 +9,10 @@ function setup({ withPlan = false } = {}) {
   const listeners = {}, frames = [], observed = [];
   let resize, top = 400;
   const css = fs.readFileSync('styles.css', 'utf8');
-  const planPadding = Number(css.match(/\.conversation-thread:has\(\.conversation-stage-demo:not\(\.is-paused\) > \.stage-plan\)\{padding-bottom:(\d+)px\}/)[1]);
+  const footerRule = '.conversation-thread:has(.conversation-stage-demo:not(.is-paused) > .stage-progress-footer:not([data-global-state="done"]))';
+  const footerDeclaration = css.split(footerRule)[1];
+  assert.ok(footerDeclaration, 'The live progress footer has a scroll clearance rule');
+  const planPadding = Number(footerDeclaration.match(/padding-bottom:\s*(\d+)px/)[1]);
   const scroll = {
     scrollHeight:1000, clientHeight:600,
     get scrollTop() { return top; },
@@ -23,7 +26,7 @@ function setup({ withPlan = false } = {}) {
     requestAnimationFrame:callback => { frames.push(callback); return frames.length; },
     ResizeObserver:class { constructor(callback) { resize = callback; } observe(node) { observed.push(node); } },
   });
-  return { scroll, listeners, observed, resize:() => resize(), flush:() => { while(frames.length) frames.shift()(); } };
+  return { planPadding, scroll, listeners, observed, resize:() => resize(), flush:() => { while(frames.length) frames.shift()(); } };
 }
 
 test('streaming growth and a taller composer keep the latest reply in view', () => {
@@ -41,8 +44,7 @@ test('long output keeps the live todo list 32px above the scroll boundary', () =
   const s = setup({withPlan:true});
   s.scroll.scrollHeight += 300;
   s.resize(); s.flush();
-  const css = fs.readFileSync('styles.css', 'utf8');
-  const padding = Number(css.match(/\.conversation-thread:has\(\.conversation-stage-demo:not\(\.is-paused\) > \.stage-plan\)\{padding-bottom:(\d+)px\}/)[1]);
+  const padding = s.planPadding;
   const planBottom = s.scroll.scrollHeight - padding - s.scroll.scrollTop;
   assert.equal(s.scroll.clientHeight - planBottom, 32);
   s.scroll.clientHeight -= 100;

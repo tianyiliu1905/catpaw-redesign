@@ -10,14 +10,16 @@ test('first transition fades the introduction without collapsing the layout befo
  timer();assert.equal(updated,1);
 });
 test('stage updates reserve scroll range and avoid bottom-snapping on shrink or manual reading',()=>{
- function update({grow=false,follow=true}={}){
+ function update({grow=false,follow=true,anchorBottom=0}={}){
   const frames=[],task={},scroll={scrollHeight:1000,scrollTop:400,clientHeight:600},thread={offsetHeight:976,style:{},innerHTML:''};
   let writes=0;Object.defineProperty(scroll,'scrollTop',{get:()=>400,set(){writes++}});
   const panel={dataset:{stageFrame:'0'},isConnected:true,querySelector:()=>null,querySelectorAll:()=>[],classList:{toggle(){}},set innerHTML(value){scroll.scrollHeight=grow?1100:900}};
-  const ctx={conversationScroll:scroll,conversationThread:thread,conversationFollowLatest:follow,conversationStageFrames:[{stage:'plan'},{stage:'work'}],stageAutoTimer:null,clearTimeout(){},replaceStageContent:(panel,markup)=>{panel.innerHTML=markup},renderConversationStageBody:()=>'',syncStageDemoControls(){},conversationThreads:new Map(),conversationTask:task,activeConversationTask:task,scheduleStageAutoAdvance(){},requestAnimationFrame:f=>frames.push(f)};
+  const ctx={currentConversationAnchor:()=>({getBoundingClientRect:()=>({bottom:anchorBottom})}),conversationAnchorBoundary:()=>568,followConversationContent:()=>{scroll.scrollTop=scroll.scrollHeight},conversationScroll:scroll,conversationThread:thread,conversationFollowLatest:follow,conversationStageFrames:[{stage:'plan'},{stage:'work'}],stageAutoTimer:null,clearTimeout(){},replaceStageContent:(panel,markup)=>{panel.innerHTML=markup},renderConversationStageBody:()=>'',syncStageDemoControls(){},conversationThreads:new Map(),conversationTask:task,activeConversationTask:task,scheduleStageAutoAdvance(){},requestAnimationFrame:f=>frames.push(f)};
   vm.createContext(ctx);vm.runInContext(extract('  function preserveConversationScrollRange()', '  function advanceConversationStage('),ctx);ctx.updateConversationStage(panel,1);frames.forEach(f=>f());return {writes,thread};
  }
  const shrink=update();assert.equal(shrink.thread.style.minHeight,'976px');assert.equal(shrink.writes,0);
+ assert.equal(update({anchorBottom:650}).writes,1);
+ assert.equal(update({anchorBottom:650,follow:false}).writes,0);
  assert.equal(update({grow:true}).writes,1);assert.equal(update({grow:true,follow:false}).writes,0);
 });
 
@@ -35,11 +37,12 @@ test('a manually open plan skips automatic first-step collapse',()=>{
  const ctx={stageAutoTimer:null,stageAdvanceTimer:null,reducedMotion:{matches:false},stageDemoAdvance:{},clearTimeout(){},preserveConversationScrollRange(){},setTimeout(fn){timer=fn;return 1},updateConversationStage(){}};vm.createContext(ctx);
  vm.runInContext(extract('  function advanceConversationStage(',"  const stageDemoControls ="),ctx);ctx.advanceConversationStage(panel,1);assert.equal(plan.dataset.collapsed,'false');assert.equal(body.inert,false);timer();
 });
-test('phase updates honor manual open/closed preferences, including completion',()=>{
- for(const preference of ['true','false'])for(const done of [false,true]){
-  let rendered;const task={},panel={dataset:{stageFrame:'0',planExpanded:preference},classList:{toggle(){}},querySelector:()=>null,querySelectorAll:()=>[]};
+test('the checklist and history keep independent expansion preferences through completion',()=>{
+ for(const preference of ['true','false'])for(const historyOpen of [false,true])for(const done of [false,true]){
+  const historyToggle={getAttribute:()=>String(historyOpen)};
+  let rendered;const task={},panel={dataset:{stageFrame:'0',planExpanded:preference},classList:{toggle(){}},querySelector:selector=>selector==='.stage-thinking-toggle'?historyToggle:null,querySelectorAll:()=>[]};
   const ctx={conversationScroll:{scrollHeight:1000,scrollTop:0,clientHeight:600},conversationThread:{innerHTML:''},conversationFollowLatest:false,conversationStageFrames:[{stage:'plan'},{stage:done?'done':'work'}],stageAutoTimer:null,clearTimeout(){},preserveConversationScrollRange(){},replaceStageContent:(panel,markup)=>{panel.innerHTML=markup},renderConversationStageBody:(...args)=>{rendered=args;return ''},syncStageDemoControls(){},scheduleStageAutoAdvance(){},renderConversationTurnNav(){},conversationThreads:new Map(),conversationTask:task,Date};vm.createContext(ctx);
-  vm.runInContext(extract('  function updateConversationStage(', '  function advanceConversationStage('),ctx);ctx.updateConversationStage(panel,1);assert.equal(rendered[1],preference==='true');assert.equal(rendered[3],done&&preference==='true');
+  vm.runInContext(extract('  function updateConversationStage(', '  function advanceConversationStage('),ctx);ctx.updateConversationStage(panel,1);assert.equal(rendered[1],preference==='true');assert.equal(rendered[3],historyOpen);
  }
 });
 

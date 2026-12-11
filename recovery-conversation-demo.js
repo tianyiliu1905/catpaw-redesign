@@ -167,9 +167,9 @@
       const plan=`<details class="stage-plan recovery-plan"><summary class="stage-plan-toggle">${recoveryIcon('list','stage-plan-icon')}<strong>待办任务</strong><span>已完成 ${completed}/${steps.length}</span>${recoveryIcon('chevron','stage-plan-chevron')}</summary><ol>${steps.map((title,i)=>`<li class="stage-plan-step" data-state="${i<completed?'done':running&&i===completed?'current':'pending'}"><span class="stage-plan-number">${running&&i===completed?'<span class="spinner" aria-hidden="true"></span>':`<span class="stage-plan-digit">${i+1}</span>`}</span><span class="stage-plan-title"><span class="stage-plan-title-text">${title}</span></span></li>`).join('')}</ol></details>`;
       const content=body().replace(/<div class="recovery-tool is-running">([^<]+)<\/div>/g,(_,text)=>`<details class="stage-tool-call recovery-tool is-running" data-tool-state="running"><summary><span class="stage-tool-icon">${recoveryIcon('file')}</span><span class="stage-tool-copy"><span class="stage-tool-description">${text}</span></span>${recoveryIcon('chevron','stage-call-chevron')}</summary><div class="stage-call-details">${scenario?scenario.detail:mode==='retry'?'只重试尚未读取的交付记录；供应商名单与风险分类保留。':'只处理营销明细；已读取的销售与客流数据保留。'}</div></details>`);
       const awaitingChoice=mode==='failure'&&['failed','paused'].includes(stage);
-      return statusMarkup+(done||awaitingChoice?'':plan)+content;
+      return content+statusMarkup+(done||awaitingChoice?'':plan);
     }
-    function initial(){return `<section class="recovery-demo" aria-label="任务受阻与恢复演示" data-recovery-mode="${mode}" data-recovery-stage="${model.stage}">${['retry','exhausted','auth','receipt','failure'].includes(mode)?processPresentation():`<div class="recovery-status" role="status">${status()}</div>${body()}`}</section>`;}
+    function initial(){return `<section class="recovery-demo" aria-label="任务受阻与恢复演示" data-recovery-mode="${mode}" data-recovery-stage="${model.stage}">${['retry','exhausted','auth','receipt','failure'].includes(mode)?processPresentation():`${body()}<div class="recovery-status" role="status">${status()}</div>`}</section>`;}
 
     function stop(){generation++;if(timer!==null)clearTimer(timer);timer=null;}
     function schedule(){

@@ -12,26 +12,38 @@ body>main{max-width:1376px;margin:0 auto;padding:0 0 24px}
 @media(max-width:850px){body{padding:16px}.lab-chrome{top:16px;margin-bottom:24px}.lab-chrome .lab-toolbar-wrap{padding:12px 16px}.lab-chrome{border-radius:16px}}
 @media(prefers-reduced-transparency:reduce){.lab-chrome{background:rgba(255,255,255,.94)}}
 
-/* Each case is a glass frame around an opaque white demonstration surface. */
-.task-case,.comparisons>.comparison,.stage>.panel{padding:24px;border:1px solid rgba(255,255,255,.55);border-radius:28px;background:rgba(255,255,255,.48);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 8px 28px rgba(25,45,40,.05);min-width:0}
+/* Text & tools uses the case frame's glass on its caption. */
+.task-case,main>.comparisons>.comparison,.stage>.panel,.case-study .case-caption{
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.18);
+  -webkit-backdrop-filter:blur(20px);
+  backdrop-filter:blur(20px);
+  box-shadow:0 8px 28px rgba(25,45,40,.05);
+}
+.task-case,main>.comparisons>.comparison,.stage>.panel{padding:24px;border-radius:28px;min-width:0}
 .task-case-heading{margin-bottom:20px}
 .task-case-heading h2,.stage>.panel h2{color:#2b2b2b}
-.task-case-heading p,.numbering-caption{color:#59665f}
+.task-case-heading p,.numbering-caption{color:#242d29}
 .task-case>.task-preview{background:#fff;border:0;border-radius:20px}
 .comparisons>.comparison>.conversation{background:#fff;border:0;border-radius:20px;box-shadow:none;padding:32px}
-.comparisons>.comparison>.case-caption{margin:16px 0 0;color:#59665f}
+.comparisons>.comparison>.case-caption{margin:16px 0 0;color:#242d29}
 .stage>.panel .card,.stage>.panel .zoom{background:#fff}
-@media(max-width:850px){.task-case,.comparisons>.comparison,.stage>.panel{padding:20px;border-radius:24px}.comparisons>.comparison>.conversation{padding:24px}}
-@media(max-width:600px){.task-case,.comparisons>.comparison,.stage>.panel{padding:16px}.task-case>.task-preview{padding:16px}.comparisons>.comparison>.conversation{padding:20px}}
-@media(prefers-reduced-transparency:reduce){.task-case,.comparisons>.comparison,.stage>.panel{background:rgba(255,255,255,.94)}}
+@media(max-width:850px){.task-case,main>.comparisons>.comparison,.stage>.panel{padding:20px;border-radius:24px}.comparisons>.comparison>.conversation{padding:24px}}
+@media(max-width:600px){.task-case,main>.comparisons>.comparison,.stage>.panel{padding:16px}.task-case>.task-preview{padding:16px}.comparisons>.comparison>.conversation{padding:20px}}
+@media(prefers-reduced-transparency:reduce){.task-case,main>.comparisons>.comparison,.stage>.panel,.case-study .case-caption{background:rgba(255,255,255,.94)}}
 
 /* Shared select arrow with a reserved slot instead of browser-native edge placement. */
 .lab-chrome select{appearance:none;-webkit-appearance:none;min-width:72px;padding:0 48px 0 12px;background-image:url("../assets/chevron-down-figma.svg");background-repeat:no-repeat;background-size:16px 16px;background-position:right 16px center;line-height:normal}
 @media(forced-colors:active){.lab-chrome select{appearance:auto;background-image:none;padding-right:12px}}
 
-/* The same persistent left navigation and right workspace on every page. */
-body{--lab-sidebar-width:200px;--lab-workspace-offset:224px}
-.lab-sidebar{position:fixed;top:24px;bottom:24px;left:24px;z-index:30;width:var(--lab-sidebar-width);padding:24px 16px;border:1px solid rgba(255,255,255,.5);border-radius:24px;background:rgba(255,255,255,.68);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 8px 32px rgba(25,45,40,.08);display:flex;flex-direction:column;gap:32px;overflow:auto}
+/* Dock the shared desktop sidebar on the right and reserve space beside it. */
+body{
+  --lab-sidebar-width:152px;
+  --lab-page-inset:24px;
+  --lab-workspace-gap:clamp(28px, 3.3vw, 44px);
+  --lab-workspace-offset:calc(var(--lab-sidebar-width) + var(--lab-workspace-gap) - var(--lab-page-inset));
+}
+.lab-sidebar{position:fixed;top:24px;bottom:24px;right:0;z-index:30;width:var(--lab-sidebar-width);padding:24px 16px;border:1px solid rgba(255,255,255,.5);border-radius:24px;background:rgba(255,255,255,.68);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 8px 32px rgba(25,45,40,.08);display:flex;flex-direction:column;gap:32px;overflow:auto}
 .lab-sidebar a{text-decoration:none;color:inherit}
 .lab-sidebar .wordmark{display:flex;flex-direction:column;gap:4px;padding:0 12px;font-size:18px;line-height:26px;font-weight:600;letter-spacing:-.02em}
 .lab-sidebar .wordmark span{display:block;margin:0;font-size:13px;line-height:20px;font-weight:400;color:#737373;letter-spacing:0}
@@ -40,13 +52,12 @@ body{--lab-sidebar-width:200px;--lab-workspace-offset:224px}
 .lab-sidebar nav a:hover{background:rgba(255,255,255,.45);color:#2b2b2b}
 .lab-sidebar nav a[aria-current="page"]{background:rgba(255,255,255,.8);color:#2b2b2b;font-weight:500}
 .lab-sidebar a:focus-visible{outline:2px solid #737373;outline-offset:3px}
-body>.lab-chrome,body>main{width:calc(100% - var(--lab-workspace-offset));max-width:none;margin-left:var(--lab-workspace-offset);margin-right:0;min-width:0}
+body>.lab-chrome,body>main{width:calc(100% - var(--lab-workspace-offset));max-width:none;margin-left:0;margin-right:var(--lab-workspace-offset);min-width:0}
 .lab-chrome .lab-toolbar-wrap{padding:16px 24px}
 body.agent-motion-page>main{min-height:calc(100dvh - 160px)}
 .task-experiments{margin-top:0}
-@media(max-width:1000px){body{--lab-sidebar-width:176px;--lab-workspace-offset:196px}.lab-sidebar{padding:24px 12px}.lab-sidebar nav a{padding-inline:10px}}
-@media(max-width:850px){.lab-sidebar{top:16px;bottom:16px;left:16px;border-radius:20px}.lab-chrome .lab-toolbar-wrap{padding:16px}}
-@media(max-width:600px){body>.lab-sidebar{position:relative;inset:auto;width:100%;padding:16px;margin:0 0 16px;gap:16px}.lab-sidebar .wordmark{flex-direction:row;align-items:center;gap:12px}.lab-sidebar nav{flex-direction:row;gap:4px;overflow:auto}.lab-sidebar nav a{font-size:12px;padding:8px;min-height:36px}.lab-sidebar .wordmark{padding:0}.lab-sidebar .wordmark span{font-size:13px}body>.lab-chrome,body>main{width:100%;margin-left:0}body.agent-motion-page>main{min-height:0}}
+@media(max-width:850px){body{--lab-page-inset:16px}.lab-sidebar{top:16px;bottom:16px;border-radius:20px}.lab-chrome .lab-toolbar-wrap{padding:16px}}
+@media(max-width:600px){body>.lab-sidebar{position:relative;inset:auto;width:100%;padding:16px;margin:0 0 16px;gap:16px}.lab-sidebar .wordmark{flex-direction:row;align-items:center;gap:12px}.lab-sidebar nav{flex-direction:row;gap:4px;overflow:auto}.lab-sidebar nav a{font-size:12px;padding:8px;min-height:36px}.lab-sidebar .wordmark{padding:0}.lab-sidebar .wordmark span{font-size:13px}body>.lab-chrome,body>main{width:100%;margin-right:0}body.agent-motion-page>main{min-height:0}}
 @media(prefers-reduced-transparency:reduce){.lab-sidebar{background:rgba(255,255,255,.94)}}
 
 /* Keep wallpaper geometry identical when navigating between short and long pages. */
@@ -67,6 +78,11 @@ body>.lab-sidebar{padding:0;border:0;border-radius:0;background:transparent;back
 .lab-sidebar .control-group>button{width:100%;font-size:13px}
 .lab-sidebar .control-group label{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:4px 0 0;font-size:12px}
 .lab-sidebar select{width:100%;min-width:0;max-width:100%;font-size:13px}
+.lab-sidebar input[type="range"]{width:100%;margin:0;accent-color:var(--text)}
+.lab-sidebar input[type="range"]:focus-visible{outline:2px solid #737373;outline-offset:3px}
+@media(min-width:601px) and (forced-colors:none){
+  .lab-sidebar .lab-chrome select{padding-inline:8px 26px;background-position:right 6px center}
+}
 .lab-sidebar .agent-case-navigation{justify-content:space-between}
 body.agent-motion-page>main{min-height:calc(100dvh - 48px)}
 @media(max-width:850px){body.agent-motion-page>main{min-height:calc(100dvh - 32px)}}
@@ -77,6 +93,7 @@ body.agent-motion-page>main{min-height:calc(100dvh - 48px)}
 @media(min-width:601px){
  body>.lab-sidebar{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:16px}
  .lab-sidebar>.lab-navigation-panel,.lab-sidebar>.lab-chrome{height:100%;min-height:0;box-sizing:border-box;overflow:auto}
+ .lab-sidebar>.lab-navigation-panel,.lab-sidebar .lab-toolbar-wrap{padding-inline:8px}
 }
 
 /* Background controls sit beside the Motion Lab name. */
@@ -90,19 +107,62 @@ body::before{background-color:var(--lab-background);background-image:var(--lab-w
 .lab-background-picker>summary::-webkit-details-marker{display:none}
 .lab-background-picker>summary:hover,.lab-background-picker[open]>summary{background:rgba(255,255,255,.5)}
 .lab-background-picker>summary:focus-visible{outline:2px solid #737373;outline-offset:2px}
-.lab-background-options{position:absolute;right:0;top:calc(100% + 8px);z-index:2;display:grid;grid-template-columns:repeat(3,32px);gap:10px;padding:12px;border:1px solid rgba(0,0,0,.06);border-radius:16px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.1)}
-.lab-background-options button{width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--swatch);cursor:pointer}
+.lab-background-options{position:absolute;right:0;top:calc(100% + 8px);z-index:2;display:grid;grid-template-columns:repeat(3,44px);justify-items:center;gap:10px 8px;padding:12px;border:1px solid rgba(0,0,0,.06);border-radius:16px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.1)}
+.lab-background-options button{width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--swatch) var(--swatch-image,none) center/cover no-repeat;cursor:pointer}
+.lab-background-options .lab-landscape-option{width:44px;height:28px;border-radius:6px}
+.lab-background-options :not(.lab-landscape-option)+.lab-landscape-option{grid-column-start:1}
+.lab-navigation-panel:has(.lab-background-picker[open]){position:relative;z-index:1;overflow:visible}
 .lab-background-options button[aria-pressed="true"]{outline:2px solid #505050;outline-offset:3px}
 .lab-background-options button:focus-visible{outline:2px solid #505050;outline-offset:3px}
-.lab-background-options [data-lab-background="tulips"]{background:url("../assets/desktop-tulips.png") center/cover}
-.lab-background-options [data-lab-background="neutral"]{--swatch:#e9e9e7}
-.lab-background-options [data-lab-background="blue"]{--swatch:#cddfee}
-.lab-background-options [data-lab-background="mint"]{--swatch:#d3e4da}
-.lab-background-options [data-lab-background="pink"]{--swatch:#eed7df}
-.lab-background-options [data-lab-background="slate"]{--swatch:#555e69}
+.lab-background-options [data-lab-background="off-white"]{box-shadow:inset 0 0 0 1px #c4c4c4}
+@media(min-width:601px){
+  .lab-navigation-heading{position:relative}
+  .lab-background-picker{position:static}
+  .lab-background-options{right:0;width:max-content}
+}
 
 /* Use the same compact spacing between cases in both directions. */
 .comparisons,.task-experiments{row-gap:20px;column-gap:20px}
+
+.text-tools-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.text-tools-page > main {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: 0;
+}
+.case-study > .comparisons {
+  gap: var(--lab-workspace-gap);
+}
+.case-study > .comparisons:not(.focused) {
+  margin-inline: auto;
+}
+@media (min-width: 701px) {
+  .case-study > .comparisons:not(.focused) {
+    width: min(92%, 984px);
+  }
+}
+@media(min-width:601px){
+  html:not(.lab-sidebar-hidden) .case-study > .comparisons:not(.focused){margin-inline-end:0}
+}
+.case-study .comparison > .case-caption {
+  align-self: center;
+  max-width: 100%;
+  margin: 10px 0 0;
+  padding: 4px 14px;
+  border-radius: 999px;
+  color: #141a17;
+}
+.case-study > .comparisons > .comparison > .conversation {
+  border-radius: 32px;
+  padding: clamp(16px, 4vw, 40px);
+  align-items: flex-start;
+}
 
 /* Command-backslash toggles both sidebar modules without animation. */
 html.lab-sidebar-hidden body{--lab-workspace-offset:0px}
@@ -128,9 +188,15 @@ html[data-case-view="single"] .comparisons,html[data-case-view="single"] .task-e
 
 /* Softer outer corners on the translucent surfaces. */
 .lab-navigation-panel,.lab-sidebar>.lab-chrome{border-radius:28px}
-.task-case,.comparisons>.comparison{border-radius:36px}
+@media(min-width:601px){
+  .lab-sidebar>.lab-navigation-panel,.lab-sidebar>.lab-chrome{
+    border-top-right-radius:0;
+    border-bottom-right-radius:0;
+  }
+}
+.task-case,main>.comparisons>.comparison{border-radius:36px}
 .agent-motion-page .comparisons>.comparison{border-radius:48px}
-@media(max-width:600px){.task-case,.comparisons>.comparison{border-radius:32px}.agent-motion-page .comparisons>.comparison{border-radius:40px}}
+@media(max-width:600px){.task-case,main>.comparisons>.comparison{border-radius:32px}.agent-motion-page .comparisons>.comparison{border-radius:40px}}
 
 /* Reveal sidebar scroll thumbs only while their panel is hovered. */
 @media(hover:hover) and (pointer:fine){

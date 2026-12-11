@@ -9,6 +9,8 @@
 .credits-account-menu button>span:not(.credits-menu-error){flex:1}
 .credits-account-menu button>strong{display:flex;gap:5px;align-items:center;font-size:var(--type-md);font-weight:500;white-space:nowrap}
 .credits-account-menu button>.ic{width:17px;height:17px}
+.credits-account-menu .credits-points-icon{opacity:.8}
+:root[data-theme="dark"] .credits-account-menu .credits-points-icon{filter:invert(1)}
 .credits-account-menu button>.ic:last-child{width:13px;height:13px}
 .credits-account-menu button:disabled{color:var(--text-4);cursor:default}
 .credits-error{color:var(--ds-danger-6)!important}
@@ -22,7 +24,7 @@
 .credits-pagination{flex:none}
 .credits-dialog::backdrop{background:#0009;inset:auto;left:var(--credits-product-left,0px);top:var(--credits-product-top,0px);width:var(--credits-product-width,100vw);height:var(--credits-product-height,100dvh);border-radius:var(--credits-product-radius,0px)}
 .credits-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
-.credits-dialog-head h2{font-size:20px;font-weight:600;margin:0}
+.credits-dialog-head h2{font-size:20px;font-weight:var(--weight-emphasis, 500);margin:0}
 .credits-dialog-head>button,.credits-warning>[data-credits-warning-close]:first-child{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--text-4);font:24px/1 var(--font);cursor:pointer}
 .credits-dialog-head>button:hover,.credits-warning>[data-credits-warning-close]:first-child:hover{background:var(--hover);color:var(--text-1)}
 .credits-tabs-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--gray-4);margin-bottom:12px}
@@ -41,7 +43,7 @@
 .credits-balance-card{padding:0;border:0;border-radius:0}
 .credits-balance-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .credits-balance-top{color:var(--text-1);font-weight:500}
-.credits-balance-top>strong{display:flex;align-items:baseline;gap:6px;font-size:var(--credits-number-size,24px);line-height:1.4;font-weight:600;color:var(--text-1);font-variant-numeric:tabular-nums;white-space:nowrap}
+.credits-balance-top>strong{display:flex;align-items:baseline;gap:6px;font-size:var(--credits-number-size,24px);line-height:1.4;font-weight:var(--weight-emphasis, 500);color:var(--text-1);font-variant-numeric:tabular-nums;white-space:nowrap}
 .credits-balance-top strong>small{font-size:12px;font-weight:400;color:var(--text-3)}
 .credits-balance-top .credits-unavailable{border:1px solid var(--ds-danger-3);border-radius:4px;padding:1px 5px;color:var(--ds-danger-6);font-size:var(--type-sm)}
 .credits-usage-summary{margin-top:20px}
@@ -81,7 +83,7 @@
 .credits-demo-config select{max-width:180px;padding:4px 6px;border:1px solid var(--gray-4);border-radius:5px;background:var(--surface-bg);color:var(--text-3);font:inherit}
 .credits-load-error{color:var(--ds-danger-6);font-size:12px;margin-top:10px}
 .credits-warning{position:fixed;z-index:1500;left:100px;bottom:26px;width:min(350px,calc(100vw - 32px));padding:18px;border:1px solid var(--gray-4);border-radius:12px;background:var(--surface-bg);box-shadow:0 12px 40px #0002}
-.credits-warning>h3{font-size:14px;margin:0 24px 8px 0;font-weight:600}
+.credits-warning>h3{font-size:14px;margin:0 24px 8px 0;font-weight:var(--weight-emphasis, 500)}
 .credits-warning>p{font-size:var(--type-md);color:var(--text-3);margin:0 0 14px;line-height:1.7}
 .credits-warning>[data-credits-warning-close]:first-child{position:absolute;right:8px;top:8px;font-size:21px}
 .credits-warning>[data-credits-warning-close]:last-child{display:block;margin-left:auto;padding:5px 13px;border:1px solid var(--gray-4);border-radius:6px;background:transparent;color:var(--text-1);font:inherit;font-size:12px;cursor:pointer}
@@ -99,7 +101,7 @@
 
 #creditsBalancePanel>.credits-balance-card,#creditsBalancePanel>.credits-usage-summary{padding:16px;border:0;border-radius:var(--radius-md,12px);background:var(--gray-2);min-height:0}
 
-.credits-usage-percentage{display:flex;align-items:baseline;gap:3px;font-size:var(--credits-number-size,24px);line-height:1.4;font-weight:600;color:var(--text-1);font-variant-numeric:tabular-nums;white-space:nowrap}
+.credits-usage-percentage{display:flex;align-items:baseline;gap:3px;font-size:var(--credits-number-size,24px);line-height:1.4;font-weight:var(--weight-emphasis, 500);color:var(--text-1);font-variant-numeric:tabular-nums;white-space:nowrap}
 .credits-usage-percentage>small{font-size:12px;font-weight:400;color:var(--text-3)}
 .credits-usage-values{margin-top:8px;font-size:14px;color:var(--text-2)}
 #creditsBalancePanel .credits-usage-summary .credits-progress{margin-bottom:0}
