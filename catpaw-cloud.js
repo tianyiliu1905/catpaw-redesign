@@ -36,7 +36,9 @@
     './library-upload-demo.js',
     './library-page.js?v=20261130-sidebar-navigation',
     './widget-value-cases.js?v=20261110-current',
-    './app.js?v=20261207-annotation-download',
+    './conversation-message-edit.js?v=20261210-edit-v1',
+    './conversation-fork.js?v=20261210-fork-v1',
+    './app.js?v=20261210-fork-name',
     './credits-demo.js',
   ];
 

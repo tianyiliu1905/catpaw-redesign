@@ -27,6 +27,26 @@ In “上传文件（模拟）”, use a 16 × 16 px checkbox with a 4 px corner
 
 The home and conversation composers reserve at least two lines and grow when the input exceeds that space. On the home page, two levels of prompt suggestions and a set of examples help users start a task. Suggestions can fill the composer with editable text. Inside a task, the composer stays at the bottom while the conversation scrolls.
 
+### History message editing (V1)
+
+- Only sent user messages expose “编辑” beside Copy on hover or keyboard focus. Reuse the 24-grid `write` pencil in `icon-preview.html`, also used by task Rename.
+- Edit in place, anchored at the original message's top and right edge, at `min(520px, 82%)`. Keep the width stable while typing. Use existing composer tokens and Design System outline/primary buttons. The text area starts at 3 body lines and grows to 10 before scrolling internally.
+- Keep attachments, citations, skills and other message context; this editor changes text only. Preserve the bottom composer's independent draft. Preserve explicit newlines in sent text.
+- Keep “发送后将从此处重新开始，后续对话无法恢复” and the existing info icon on the left of the same footer row as Cancel/Send. Retain the full impact explanation in the info tooltip and textarea accessible description: “发送后将从此处重新开始对话，当前消息之后的对话记录将被移除，暂无法恢复。已有文件和产物不会回滚。” On narrow panes, wrap the hint inside its column; keep both actions together on the right.
+- Send replaces that user message, removes its old reply and all later conversation records, and shows an explicit local-demo receipt. Do not append the edited message at the end, replay later instructions, change files, or restore artifact versions. Switching away and back must keep the edited history.
+- Cancel/Escape restores the unchanged message; switching conversations also cancels. Enter inserts a newline; Ctrl/Command+Enter sends, respecting Chinese IME composition. Disable Send while unchanged, or empty without retained attachments/citations.
+- While a task is executing, waiting for user confirmation, running background work, or has pending queued messages, keep the edit entry unavailable with an explanatory tooltip/feedback. Finish the work and handle the queue first.
+- History and the message payload registry remain in memory, consistent with the existing demo. Refreshing reloads preset data; the editor adds no persistence, version history or recovery. Conversation Fork is documented separately below.
+
+### Conversation Fork (V1)
+
+- Offer More after Copy/Like/Dislike on completed assistant replies, including history. Reuse message-action states, sidebar compact menus, the ellipsis, and `icon-preview.html`'s `branch` outline.
+- “分支到新对话” immediately opens “分支 - 来源对话名称”. Copy history through the selected reply, give messages/replies independent IDs, retain attachments/citations/artifact associations/completed tools, and do not replay tools or inherit background work, queues or drafts. Files remain shared demo resources; no file rollback or environment isolation.
+- Append a persistent source divider with the branch icon, secondary “接续自”, a blue source-name link and horizontal rules. Scroll to the inherited history's end and focus the empty composer without generating. Repeated and nested forks are allowed; inherited dividers remain.
+- Source links return to their original reply. If the task or reply was removed, retain its name and show “来源对话或消息已不存在”.
+- Editing inherited user messages follows existing truncation, preserving affected source dividers between retained history and the new simulated reply. New messages, editing and feedback in either conversation do not change the other's records.
+- Branches use the demo's existing in-memory lifetime and reset on reload.
+
 ### Dialog
 
 Single-line name fields use an 8 px corner radius (`--radius-sm`) and 10 px of inline padding on each side. The Library creation dialog uses 8 px of vertical padding. See the [editable example](./catpaw-design-system.html#dialog-name-field).

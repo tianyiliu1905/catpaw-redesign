@@ -8491,3 +8491,58 @@ font-weight:var(--weight-emphasis);
 
 .composer-quick-add .expert-clear{width:16px;height:16px;top:4px}
 .composer-quick-add .expert-clear .ic{width:12px;height:12px}
+
+/* History-message editing: existing user-message width, composer tokens and DS buttons. */
+.user-message.is-editing .conversation-message-body{width:min(520px,82%)}
+.user-message.is-editing .conversation-message-meta{display:none}
+/* Keep the external prototype controls from covering the inline editor actions. */
+body:has(.conversation-message-editor) .stage-demo-controls{display:none}
+.message-edit-hidden{display:none!important}
+.conversation-message-meta button[aria-disabled="true"]{color:var(--ds-text-5);cursor:not-allowed}
+.conversation-message-editor{
+  width:100%;min-width:0;display:flex;flex-direction:column;gap:var(--space-3);
+  padding:var(--space-3);border:.5px solid var(--gray-5);border-radius:var(--radius-md);
+  background:var(--composer-input-bg);color:var(--ds-text-1);
+}
+.conversation-message-editor:focus-within{border-color:var(--ds-border-4)}
+.message-edit-input{
+  display:block;box-sizing:border-box;width:100%;min-width:0;
+  min-height:calc(3 * var(--line-md) + var(--space-1));
+  max-height:calc(10 * var(--line-md) + var(--space-1));
+  padding:2px var(--space-1);border:0;outline:0;resize:none;overflow-y:auto;
+  background:transparent;color:var(--ds-text-1);
+  font:var(--weight-body) var(--type-md)/var(--line-md) var(--font);
+  white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-width:thin;scrollbar-color:transparent transparent;
+}
+.message-edit-input.is-scrolling{scrollbar-color:var(--ds-fill-5) transparent}
+.message-edit-input::-webkit-scrollbar{width:4px}
+.message-edit-input::-webkit-scrollbar-track{background:transparent}
+.message-edit-input::-webkit-scrollbar-thumb{background:transparent;border-radius:var(--radius-sm)}
+.message-edit-input.is-scrolling::-webkit-scrollbar-thumb{background:var(--ds-fill-5)}
+.message-edit-footer{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.message-edit-hint{display:flex;align-items:center;gap:var(--space-1);flex:1;min-width:0;margin:0;color:var(--ds-text-3);font:var(--weight-body) var(--type-sm)/var(--line-sm) var(--font)}
+.message-edit-info{display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:help;border-radius:var(--radius-sm)}
+.message-edit-info .ic{width:14px;height:14px}
+.message-edit-info:focus-visible{outline:2px solid var(--ds-primary-3);outline-offset:2px}
+.message-edit-info[data-tooltip]::after{box-sizing:border-box;left:0;transform:none;width:max-content;max-width:min(240px,calc(100vw - 48px));white-space:normal;text-align:left;z-index:5}
+.message-edit-hint-copy{min-width:0;overflow-wrap:anywhere}
+.message-edit-actions{display:flex;justify-content:flex-end;gap:var(--space-2);flex:none}
+.message-edit-description{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.user-message[data-message-id] .message-bubble{white-space:pre-wrap;overflow-wrap:anywhere}
+.user-message[data-message-id] .sent-annotation-bubble{white-space:normal}
+@media(forced-colors:active){.message-edit-input:focus-visible{outline:1px solid Highlight}}
+
+/* Conversation Fork: shared message actions, compact menu and semantic tokens. */
+.assistant-message.fork-menu-open .assistant-content > .conversation-message-meta{opacity:1;pointer-events:auto}
+.conversation-message-meta button[aria-expanded="true"]{background:var(--hover);color:var(--text-1)}
+.conversation-message-meta button[hidden]{display:none}
+.conversation-fork-source{display:flex;align-items:center;justify-content:center;gap:var(--space-1);align-self:stretch;min-width:0;margin:var(--space-3) 0;color:var(--text-3);font:var(--weight-body) var(--type-sm)/var(--line-sm) var(--font)}
+.conversation-fork-source::before,.conversation-fork-source::after{content:"";height:.5px;flex:1;min-width:var(--space-3);background:var(--ds-border-3)}
+.conversation-fork-source::before{margin-right:var(--space-2)}
+.conversation-fork-source::after{margin-left:var(--space-2)}
+.conversation-fork-source > .ic{width:14px;height:14px;flex:none}
+.conversation-fork-source > span{flex:none}
+.conversation-fork-source button{min-width:0;max-width:60%;padding:0;border:0;background:transparent;color:var(--accent-blue);font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;cursor:pointer}
+.conversation-fork-source button:focus-visible{outline:2px solid var(--ds-primary-3);outline-offset:2px;border-radius:var(--radius-sm)}
+
+.conversation-message-meta button[aria-expanded="true"][data-tooltip]::after{display:none}

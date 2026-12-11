@@ -6397,6 +6397,10 @@ const mainView = document.querySelector('.main');
   // 示例轮次跨越数天；真实发送的时间在进入对话时记录，而不是入队时记录。
   const demoTurnMinutesAgo = [4320, 4260, 2880, 2820, 1440, 1380, 360, 180, 40, 4];
   const conversationThreads = new Map();
+  const messageStore = window.CatPawMessageEdit.createMessageStore();
+  let messageEditor = null;
+  let messageFork = null;
+  const forkComposerContexts = new Map();
   const conversationComposerDrafts = new Map();
   const startedConversationDemos = new Set();
   const conversationGoals = new Map();
@@ -6546,7 +6550,7 @@ const mainView = document.querySelector('.main');
     container:document.getElementById('conversationQueueGroup'),thread:conversationThread,
     onResume:message=>{
       conversationThread.insertAdjacentHTML('beforeend',
-        (message?renderConversationTurnTime(new Date())+renderUserMessage(message.text,message.attachments,false,message.references):'')+
+        (message?renderConversationTurnTime(new Date())+renderUserMessage(message.text,message.attachments,false,message.references,message):'')+
         `<div class="conversation-message assistant-message"><div class="assistant-content">${queueDemo.initial()}</div></div>`);
       moveConversationProgressToLatestTurn();
       renderConversationTurnNav();
@@ -7458,6 +7462,7 @@ const mainView = document.querySelector('.main');
     syncAgentTransmissionPaths(panel);
     if(panel?.dataset.pausedAt)applyStagePausedView(panel,true);
     syncInterventionComposer();
+    if (activeConversationTask?.dataset?.messageHistoryEdited === 'true') {stageDemoControls.hidden=true;return;}
     if (!conversationPage.hidden && browserTasks.has(activeConversationTask)) {
       const progress=browserControlDemo.progress;
       stageDemoControls.hidden=false;
@@ -7517,7 +7522,7 @@ const mainView = document.querySelector('.main');
     panel.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
     panel.querySelectorAll('[aria-controls]').forEach(node=>node.removeAttribute('aria-controls'));
     const text=message?.rawText??message?.text;
-    conversationThread.insertAdjacentHTML('beforeend',(message?renderConversationTurnTime(new Date())+renderUserMessage(message.text,message.attachments,false,message.references):'')+
+    conversationThread.insertAdjacentHTML('beforeend',(message?renderConversationTurnTime(new Date())+renderUserMessage(message.text,message.attachments,false,message.references,message):'')+
       `<div class="conversation-message assistant-message"><div class="assistant-content">${renderConversationStage()}</div></div>`);
     const nextPanel=conversationThread.querySelector('.conversation-stage-demo');
     nextPanel.dataset.newRoundThinking='true';
@@ -7759,6 +7764,7 @@ const mainView = document.querySelector('.main');
           else conversationTaskTitle.textContent = name;
         }
         refreshClipped();
+        messageFork?.refreshSources();
         if (isCurrentConversation && !conversationPage.hidden) showConversationFeedback('已重命名');
       }
     } else if (action === 'copy-directory' || action === 'copy-id') {
@@ -7778,6 +7784,11 @@ const mainView = document.querySelector('.main');
         conversationExamples.delete(task);
       }
       container.remove();
+      if (task.dataset.conversationFork === 'true') {
+        const index = looseTasks.indexOf(task);
+        if (index !== -1) looseTasks.splice(index, 1);
+        renderTasks();
+      }
       refreshClipped();
     }
   }
@@ -8039,13 +8050,14 @@ const mainView = document.querySelector('.main');
       '</div>';
   }
 
-  function renderUserMessage(text, attachments = [], isGoal = false, references = []) {
+  function renderUserMessage(text, attachments = [], isGoal = false, references = [], context = {}) {
+    const messageId = messageStore.register({...context, text:context.text ?? text, rawText:context.rawText ?? text, attachments, references, isGoal});
     const annotations = references.filter(isChatAnnotation);
     const otherReferences = annotations.length ? references.filter(ref => !isChatAnnotation(ref)) : references;
     const messageContent = annotations.length ? renderSentAnnotations(text, annotations, isGoal)
       : text ? `<div class="message-bubble">${isGoal ? conversationGoalLabel : ''}${esc(text)}</div>` : '';
     const cards = attachments.length ? `<div class="conversation-sent-attachments">${attachments.map(renderSentAttachment).join('')}</div>` : '';
-    return `<div class="conversation-message user-message"><div class="conversation-message-body">${artifactSelection?.renderSent(otherReferences) || ''}${messageContent}${cards}${renderMessageMeta('user')}</div></div>`;
+    return `<div class="conversation-message user-message" data-message-id="${messageId}"><div class="conversation-message-body">${artifactSelection?.renderSent(otherReferences) || ''}${messageContent}${cards}${renderMessageMeta('user')}</div></div>`;
   }
 
   function formatConversationTurnTime(date, now = new Date()) {
@@ -8274,11 +8286,14 @@ const mainView = document.querySelector('.main');
 
   const conversationGoalLabel = '<span class="conversation-message-goal-label"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="1.7"/><path d="M12 2.2V6m0 12v3.8M2.2 12H6m12 0h3.8"/></svg>目标</span>';
   const messageCopyIcon = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M3 15.5V5.8A2.8 2.8 0 0 1 5.8 3h8.4A2.8 2.8 0 0 1 17 5.8V6M3 15.5A2.5 2.5 0 0 0 5.5 18H8"/><rect x="8" y="9" width="13" height="12" rx="3"/></svg>';
+  // Same 24-grid pencil as icon-preview.html: write, and TASK_MENU.rename.
+  const messageEditIcon = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M5 21h14M6 14l9.5-9.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4Z"/></svg>';
   const messageLikeIcon = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4.3 10h4.9l3.1-5.9a1.6 1.6 0 0 1 3 1v3.4h3.5a2.1 2.1 0 0 1 2 2.6l-1.6 7a2.5 2.5 0 0 1-2.4 1.9H4.3A1.3 1.3 0 0 1 3 18.7v-7.4A1.3 1.3 0 0 1 4.3 10ZM7 10v10"/></svg>';
   const messageDislikeIcon = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><g transform="rotate(180 12 12)"><path d="M4.3 10h4.9l3.1-5.9a1.6 1.6 0 0 1 3 1v3.4h3.5a2.1 2.1 0 0 1 2 2.6l-1.6 7a2.5 2.5 0 0 1-2.4 1.9H4.3A1.3 1.3 0 0 1 3 18.7v-7.4A1.3 1.3 0 0 1 4.3 10ZM7 10v10"/></g></svg>';
 
   function renderMessageMeta(role, date = new Date()) {
     const buttons = `<button type="button" data-message-action="copy" title="复制" aria-label="复制${role === 'user' ? '消息' : '回复'}">${messageCopyIcon}</button>` +
+      (role === 'user' ? `<button type="button" data-message-action="edit" title="编辑" data-tooltip="编辑" aria-label="编辑消息">${messageEditIcon}</button>` : '') +
       (role === 'assistant' ? `<button type="button" data-message-action="like" title="赞" aria-label="赞" aria-pressed="false">${messageLikeIcon}</button>` +
       `<button type="button" data-message-action="dislike" title="踩" aria-label="踩" aria-pressed="false">${messageDislikeIcon}</button>` : '');
     const time = role === 'assistant' ? `<time class="conversation-reply-time" datetime="${date.toISOString()}" title="${date.toLocaleString('zh-CN')}">${formatConversationTurnTime(date)}</time>` : '';
@@ -8315,9 +8330,130 @@ const mainView = document.querySelector('.main');
       }
       return;
     }
+    if (button.dataset.messageAction === 'edit' || button.dataset.messageAction === 'more') return;
     const wasPressed = button.getAttribute('aria-pressed') === 'true';
     message.querySelectorAll('[data-message-action="like"], [data-message-action="dislike"]').forEach(action => action.setAttribute('aria-pressed', 'false'));
     button.setAttribute('aria-pressed', String(!wasPressed));
+  });
+
+
+  function historyEditRestriction() {
+    const task = activeConversationTask;
+    if (!task || conversationPage.hidden) return '请先打开对话。';
+    if (task.dataset.messageHistoryEdited === 'true' || task.dataset.conversationFork === 'true') return '';
+    const scheduled = createdScheduledTasks.get(task);
+    if (scheduled?.demoState === 'running' || task.querySelector('.task-state .spinner, .task-state .tag-await')) return '请先完成当前任务及待确认事项，再编辑历史消息。';
+    const queue = task === interventionTask ? queueDemo : browserQueues.get(task);
+    if (queue?.state.prompts.length || (task === interventionTask && queue.state.running)) return '请先完成当前任务并处理待发送队列，再编辑历史消息。';
+    if ([backgroundAgentTask, backgroundProcessTask, backgroundMixedTask].includes(task) && !backgroundDemoCompleted.has(task)) return '请先等待后台任务完成，再编辑历史消息。';
+    const stages = [...conversationThread.querySelectorAll('.conversation-stage-demo')];
+    const stage = stages.at(-1);
+    if (stage && conversationStageFrames[Number(stage.dataset.stageFrame)]?.stage !== 'done') return '请先完成当前任务，再编辑历史消息。';
+    if (browserTasks.has(task) && conversationThread.querySelector('[data-browser-stage]:not([data-browser-stage="done"])')) return '请先完成浏览器任务，再编辑历史消息。';
+    const recovery = recoveryDemos.get(task);
+    if (recovery && recovery.stage !== 'done') return '请先完成当前任务及待确认事项，再编辑历史消息。';
+    if (conversationThread.querySelector('[data-wvc-phase]:not([data-wvc-phase="3"]), .recovery-demo [data-tool-state="running"], .stage-delegation-node[data-state="running"]')) return '请先完成当前任务，再编辑历史消息。';
+    return '';
+  }
+
+  function sendEditedHistoryMessage(node, payload) {
+    if (historyEditRestriction()) return false;
+    const task = activeConversationTask;
+    const top = node.getBoundingClientRect().top;
+    const forkSources = task.dataset.conversationFork === 'true' ? messageFork.preserveSourcesAfter(node) : [];
+    // Keep the retained prefix and the edited message's attachment/reference payload.
+    const discarded = [];
+    for (let next = node; next; next = next.nextElementSibling) {
+      if (next.dataset.messageId) discarded.push(next.dataset.messageId);
+      next.querySelectorAll('[data-message-id]').forEach(message => discarded.push(message.dataset.messageId));
+    }
+    const displayText = payload.references.some(isChatAnnotation) ? payload.rawText : payload.text;
+    node.insertAdjacentHTML('beforebegin', renderUserMessage(displayText, payload.attachments, payload.isGoal, payload.references, payload));
+    const replacement = node.previousElementSibling;
+    while (replacement.nextSibling) replacement.nextSibling.remove();
+    discarded.forEach(id => messageStore.remove(id));
+    forkSources.forEach(divider => conversationThread.appendChild(divider));
+    task.dataset.messageHistoryEdited = 'true';
+    versionPreviewActive = false;
+    conversationThread.insertAdjacentHTML('beforeend', `<div class="conversation-message assistant-message"><div class="assistant-content"><p class="conversation-prototype-receipt">已从此处重新开始对话。当前为交互演示，尚未连接生成服务，未重新生成内容；已有文件和产物未改变。</p>${renderMessageMeta('assistant')}</div></div>`);
+    const goals = [...conversationThread.querySelectorAll('.user-message')].map(message => messageStore.get(message.dataset.messageId)).filter(message => message?.isGoal);
+    conversationGoals.set(task, goals.at(-1)?.rawText ?? conversationExamples.get(task)?.goal ?? null);
+    conversationThreads.set(task, conversationThread.innerHTML);
+    syncBackgroundAgentDemo(false, task);
+    browserQueues.forEach(queue => queue.activate(false));
+    queueDemo.activate(false);
+    recoveryDemos.forEach(demo => demo.activate(false));
+    browserControlDemo.activate(null);
+    renderConversationTurnNav();
+    syncStageDemoControls();
+    if (!summaryPopover.hidden) renderSummaryContents();
+    conversationScroll.scrollTop += replacement.getBoundingClientRect().top - top;
+    replacement.querySelector('[data-message-action="edit"]')?.focus({preventScroll:true});
+    showConversationFeedback('已修改消息，并移除后续对话记录');
+    return true;
+  }
+
+  messageEditor = window.CatPawMessageEdit.createController({
+    thread:conversationThread, scroll:conversationScroll,
+    readMessage:node => messageStore.get(node.dataset.messageId),
+    getRestriction:historyEditRestriction, onSend:sendEditedHistoryMessage, onFeedback:showConversationFeedback,
+    onStart(){conversationFollowLatest=false;anchoredConversationElement=null;},
+  });
+
+  messageFork = window.CatPawConversationFork.createController({
+    thread:conversationThread, store:messageStore, scroll:conversationScroll, composer:conversationPrompt,
+    stageDone:index => conversationStageFrames[index]?.stage === 'done',
+    renderMeta:() => renderMessageMeta('assistant'), renderMenu:renderTaskMenu, moreIcon:DOTS_SVG,
+    getTask:() => activeConversationTask, getTitle:task => task.querySelector('.task-name').textContent.trim(),
+    isTaskAvailable:task => conversationExamples.has(task) && (task.isConnected || task.dataset.libraryConversation === 'true' || Boolean(task.dataset.nocodeSiteId)),
+    cancelEdit:() => messageEditor.cancel(false), feedback:showConversationFeedback,
+    onMenuOpen(){conversationFollowLatest=false;anchoredConversationElement=null;},
+    closeOtherMenus(){closeRowMenu();closeConversationTaskMenu();closeConversationArtifactMenu();},
+    placeMenu(menu, button) {
+      const rect = button.getBoundingClientRect(); menu.style.transform = 'none';
+      const left = rect.right - menu.offsetWidth < menuBounds().left ? rect.left : rect.right - menu.offsetWidth;
+      placeWindowMenu(menu, left, rect.bottom + 4, rect.top - 4); menu.style.transform = '';
+    },
+    getHistory:task => task === activeConversationTask ? conversationThread.innerHTML : conversationThreads.get(task),
+    openConversation(task){
+      conversationFollowLatest=false;anchoredConversationElement=null;
+      setConversationOpen(true, task);
+    },
+    resolveArtifact(card) {
+      if (!card) return null;
+      const target = conversationArtifactTarget(card);
+      const version = Number(card.querySelector('[data-artifact-version]')?.dataset.artifactVersion);
+      if (target && hasVersionDemoHistory() && target.node === stageResultNode() && version && version < stageArtifactVersion()) {
+        const record = artifactVersionRecords().find(entry => entry.version === version);
+        if (record) {
+          const node = {...target.node, artifactVersion:version, preview:{...target.node.preview, sheets:structuredClone(record.sheets)}};
+          return {...target, node, chain:[...target.chain.slice(0,-1),node]};
+        }
+      }
+      return target;
+    },
+    createConversation(origin, snapshot) {
+      const source = conversationExamples.get(origin), task = document.createElement('a');
+      task.href = '#'; task.className = 'task flush'; task.dataset.conversationFork = 'true';
+      task.innerHTML = '<span class="task-name"></span><span class="task-state"></span>';
+      task.querySelector('.task-name').textContent = `分支 - ${origin.querySelector('.task-name').textContent.trim()}`;
+      attachTaskActions(task); looseTasksInner.prepend(task);
+      looseTasks.unshift(task); renderTasks();
+      if (looseTasksEl.classList.contains('folded')) toggleTasksSection.click();
+      taskHomes.set(task, {parent:task.parentElement, next:task.nextSibling});
+      taskIds.set(task, `demo-conversation-fork-${nextTaskId++}`);
+      const files = [...new Map(snapshot.artifacts.map(target => [target.node.name,target.node])).values()];
+      conversationExamples.set(task, {folderId:source.folderId, turns:[], files:files.map(node => node.name), fileNodes:files});
+      conversationThreads.set(task, snapshot.html);
+      const history = document.createElement('div'); history.innerHTML = snapshot.html;
+      const goals = [...history.querySelectorAll('.user-message')].map(node => messageStore.get(node.dataset.messageId)).filter(message => message?.isGoal);
+      conversationGoals.set(task, goals.at(-1)?.rawText ?? null);
+      task.addEventListener('click', event => {
+        if (event.target.closest('.row-acts')) return;
+        event.preventDefault(); setConversationOpen(true, task);
+      });
+      refreshClipped(); return task;
+    },
   });
 
   let backgroundAgentTimer;
@@ -8808,15 +8944,22 @@ const mainView = document.querySelector('.main');
   }
   let scheduledPageMode = false;
   function awaitingDemoPrompt(task) {
-    return task === conversationTask && !startedConversationDemos.has(task);
+    return task === conversationTask && task.dataset.messageHistoryEdited !== 'true' && !startedConversationDemos.has(task);
   }
   function setConversationOpen(open, task = activeConversationTask || conversationTask, { keepFilePreview = false } = {}) {
+    messageFork?.close();
+    if (!open || activeConversationTask !== task) messageEditor?.cancel(false);
     closeSubagentConversation();
     if (open && scheduledRunTasks.has(task)) showScheduledTaskDetails(task);
     closeAccessMenus();
     closeConversationArtifactMenu();
     if (!open) closeConversationTaskMenu();
     if (open && activeConversationTask !== task) {
+      const isolateForkDraft = task.dataset.conversationFork === 'true' || activeConversationTask?.dataset.conversationFork === 'true' || forkComposerContexts.has(task) || forkComposerContexts.has(activeConversationTask);
+      if (isolateForkDraft && activeConversationTask) forkComposerContexts.set(activeConversationTask, {
+        attachments:[...selectedLibraryFiles.get(conversationPrompt)], skills:[...selectedSkills.get(conversationPrompt)],
+        connectors:[...selectedConnectors.get(conversationPrompt)], knowledge:[...(conversationPrompt.knowledgeBases || [])], knowledgeMode:conversationPrompt.knowledgeMode,
+      });
       if (addMenuPage === 'knowledge') closeAddMenu();
       clearKnowledgeSelection(conversationPrompt);
       conversationThread.classList.toggle('fulfillment-thread', task === conversationTask);
@@ -8827,6 +8970,15 @@ const mainView = document.querySelector('.main');
         conversationComposerDrafts.set(activeConversationTask, conversationPrompt.value);
       }
       activeConversationTask = task;
+      if (isolateForkDraft) {
+        const draft = forkComposerContexts.get(task);
+        clearLibraryFileCards(conversationPrompt); clearSkillTags(conversationPrompt);
+        selectedLibraryFiles.get(conversationPrompt).push(...(draft?.attachments || []));
+        renderLibraryFileCards(conversationPrompt);
+        (draft?.skills || []).forEach(name => addSkillTag(conversationPrompt, name));
+        selectedConnectors.set(conversationPrompt, new Set(draft?.connectors || [])); renderConnectorTray(conversationPrompt);
+        setKnowledgeSelection(conversationPrompt, draft?.knowledgeMode || 'off', draft?.knowledge || []);
+      }
       conversationPrompt.value = conversationComposerDrafts.has(task) ? conversationComposerDrafts.get(task) :
         (awaitingDemoPrompt(task) ? conversationExamples.get(task).turns.at(-1).prompt : task === interventionTask ? window.CatPawQueueDemo.draft : '');
       resizeConversationPrompt();
@@ -8870,7 +9022,7 @@ const mainView = document.querySelector('.main');
         }
       }
       refreshConversationTurnTimes();
-      renderConversationArtifacts(task);
+      if (task.dataset.messageHistoryEdited !== 'true' && task.dataset.conversationFork !== 'true') renderConversationArtifacts(task);
       const folder = FOLDERS.find((entry) => entry.id === example.folderId);
       if (folder) selectFolder(folder.id);
     }
@@ -8879,11 +9031,12 @@ const mainView = document.querySelector('.main');
     mainView.classList.toggle('conversation-open', open);
     conversationPage.hidden = !open;
     syncSiteComposer();
-    syncBackgroundAgentDemo(open, task);
+    const liveDemo = open && task.dataset.messageHistoryEdited !== 'true' && task.dataset.conversationFork !== 'true';
+    syncBackgroundAgentDemo(liveDemo, task);
     window.CatPawWidgetCases?.syncControls();
     updateExpertTriggers();
-    browserQueues.forEach((queue,key)=>queue.activate(open && key===task));
-    queueDemo.activate(open && task === interventionTask);
+    browserQueues.forEach((queue,key)=>queue.activate(liveDemo && key===task));
+    queueDemo.activate(liveDemo && task === interventionTask);
     if (open && task === interventionTask && !new URLSearchParams(location.search).has('strategyScene') && !task.dataset.queueSeeded) {
       task.dataset.queueSeeded = 'true';
       for (const text of ['先只看华东区域，按门店整理问题。', '尚未核实的原因单独标出，并补上需要跟进的材料。']) {
@@ -8892,8 +9045,8 @@ const mainView = document.querySelector('.main');
       conversationPrompt.value = '';
       resizeConversationPrompt();
     }
-    recoveryDemos.forEach((demo,key)=>demo.activate(open && task===key));
-    browserControlDemo.activate(open && browserTasks.has(task) ? task : null);
+    recoveryDemos.forEach((demo,key)=>demo.activate(liveDemo && task===key));
+    browserControlDemo.activate(liveDemo && browserTasks.has(task) ? task : null);
     if(open && browserTasks.has(task) && !summaryPopover.hidden)setSummaryOpen(false);
     if (!open || task !== conversationTask) clearTimeout(stageAutoTimer);
     syncStageDemoControls();
@@ -8929,7 +9082,7 @@ const mainView = document.querySelector('.main');
     if (!summaryPopover.hidden || isScheduledPanelOpen()) renderSummaryContents();
     if (open) {
       if (task === conversationTask) scheduleStageAutoAdvance(conversationThread.querySelector('.conversation-stage-demo'));
-      if (widgetCases.has(task)) conversationThread.querySelectorAll('[data-wvc-reply]').forEach(root => window.CatPawWidgetCases.playReply(root, renderWidgetStage, {stepMotion}));
+      if (liveDemo && widgetCases.has(task)) conversationThread.querySelectorAll('[data-wvc-reply]').forEach(root => window.CatPawWidgetCases.playReply(root, renderWidgetStage, {stepMotion}));
       const keepScheduledPanel = scheduledRunTasks.has(task) &&
         (rightPanel === 'scheduled' && !content.classList.contains('wb-expanded') ||
           rightPanel === 'tools' && content.classList.contains('wb-scheduled-overlay'));
@@ -9146,8 +9299,8 @@ function beginConversationTurn(message) {
   const attachments = typeof message === 'string' ? [] : message.attachments || [];
   const references = typeof message === 'string' ? [] : message.references || [];
   const annotationCount = references.filter(isChatAnnotation).length;
-  if (!annotationCount && activeConversationTask === supplierComparisonTask) {
-    conversationThread.insertAdjacentHTML('beforeend', renderConversationTurnTime(new Date()) + renderUserMessage(text, attachments, false, references) +
+  if (!annotationCount && activeConversationTask === supplierComparisonTask && activeConversationTask.dataset.messageHistoryEdited !== 'true') {
+    conversationThread.insertAdjacentHTML('beforeend', renderConversationTurnTime(new Date()) + renderUserMessage(text, attachments, false, references, typeof message === 'object' ? message : {}) +
       `<div class="conversation-message assistant-message"><div class="assistant-content">${supplierDemo.replyToText(text)}${renderMessageMeta('assistant')}</div></div>`);
     conversationThreads.set(supplierComparisonTask, conversationThread.innerHTML);
     moveConversationProgressToLatestTurn();
@@ -9161,7 +9314,7 @@ function beginConversationTurn(message) {
     ? `已收到针对「${references.map(ref => `${ref.fileName} · ${ref.label}`).join('」、「')}」的修改意见。当前为交互演示，尚未连接生成服务，产物内容没有改变。`
     : '已记录消息。当前原型未连接生成服务，文件内容没有更新；可继续查看原产物或补充要求。';
   conversationThread.insertAdjacentHTML('beforeend',
-    renderConversationTurnTime(new Date()) + renderUserMessage(annotationCount ? message.rawText ?? text : text, attachments, false, references) +
+    renderConversationTurnTime(new Date()) + renderUserMessage(annotationCount ? message.rawText ?? text : text, attachments, false, references, typeof message === 'object' ? message : {}) +
     `<div class="conversation-message assistant-message"><div class="assistant-content"><p class="${annotationCount ? 'conversation-reply' : 'conversation-prototype-receipt'}">${esc(receipt)}</p>${renderMessageMeta('assistant')}</div></div>`);
   moveConversationProgressToLatestTurn();
   renderConversationTurnNav();
@@ -9246,7 +9399,9 @@ function beginConversationTurn(message) {
   }
 
   function deliverConversationMessage(message) {
-    if (message.references?.some(isChatAnnotation)) {
+    if (activeConversationTask?.dataset?.messageHistoryEdited === 'true' || activeConversationTask?.dataset?.conversationFork === 'true') {
+      beginConversationTurn(message);
+    } else if (message.references?.some(isChatAnnotation)) {
       beginConversationTurn(message);
     } else if (activeConversationTask === conversationTask && resumeConversationStageWithMessage(message)) {
       showConversationFeedback('已按补充要求继续');
@@ -9259,7 +9414,7 @@ function beginConversationTurn(message) {
     } else if (awaitingDemoPrompt(activeConversationTask)) {
       startedConversationDemos.add(activeConversationTask);
       conversationThread.insertAdjacentHTML('beforeend',
-        renderConversationTurnTime(new Date()) + renderUserMessage(message.text, message.attachments, false, message.references) +
+        renderConversationTurnTime(new Date()) + renderUserMessage(message.text, message.attachments, false, message.references, message) +
         `<div class="conversation-message assistant-message"><div class="assistant-content">${renderConversationStage(!reducedMotion.matches)}</div></div>`);
       renderConversationTurnNav();
       syncStageDemoControls();
@@ -9278,7 +9433,7 @@ function beginConversationTurn(message) {
     task.addEventListener('click', (e) => {
       if (e.target.closest('.row-acts, .row-act')) return;
       e.preventDefault();
-      if (task === conversationTask && versionPreviewActive) {
+      if (task === conversationTask && versionPreviewActive && task.dataset.messageHistoryEdited !== 'true') {
         versionPreviewActive = false;
         clearTimeout(stageAutoTimer);
         clearTimeout(stageAdvanceTimer);
@@ -9404,7 +9559,7 @@ function beginConversationTurn(message) {
   });
   conversationThread.addEventListener('click', (event) => {
     const button = event.target.closest('[data-read-file]');
-    if (!button || activeConversationTask !== conversationTask) return;
+    if (!button || activeConversationTask !== conversationTask && activeConversationTask?.dataset.conversationFork !== 'true') return;
     const example = conversationExamples.get(activeConversationTask);
     const folder = FOLDERS.find((entry) => entry.id === example.folderId);
     const node = folder?.files.find((file) => file.name === button.dataset.readFile);
@@ -9423,6 +9578,8 @@ function beginConversationTurn(message) {
   let artifactMenuTarget = null;
 
   function conversationArtifactTarget(card) {
+    const inherited = messageFork?.artifactTarget(card);
+    if (inherited) return {...inherited, card};
     const example = conversationExamples.get(activeConversationTask);
     const folder = FOLDERS.find((entry) => entry.id === example?.folderId);
     const name = card.dataset.backgroundArtifactName || example?.files[Number(card.dataset.artifactIndex)];

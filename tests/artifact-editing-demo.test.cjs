@@ -196,6 +196,7 @@ test('sent web annotations keep screenshots above the bubble and individual note
     nextSentAnnotationId:0,
     renderMessageMeta:() => '',
     renderSentAttachment:entry => `<button>${entry.node.name}</button>`,
+    messageStore:require('../conversation-message-edit.js').createMessageStore(),
   });
   for (const name of ['esc', 'isChatAnnotation', 'annotationTargetLabel', 'renderAnnotationChanges', 'renderAnnotationDetailContent', 'renderSentAnnotations', 'renderUserMessage']) {
     const start = source.indexOf(`  function ${name}(`);
