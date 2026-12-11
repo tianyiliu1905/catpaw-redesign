@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>客户端资料库能力建设 · CatPaw Desktop</title>
+  <link rel="icon" href="../assets/logo.png">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="pages.css">
+  <link rel="stylesheet" href="client-library.css">
+  <script src="detail.js" defer></script>
+  <script src="client-library.js" defer></script>
+</head>
+<body>
+  <header class="detail-header">
+    <div class="detail-header-inner">
+      <a class="detail-back" href="../interaction-requirements.html" aria-label="返回需求列表"><img src="../assets/chevron-down-pointed-figma.svg" width="16" height="16" alt="">返回</a>
+      <h1 data-record-id="client-library">客户端资料库能力建设</h1>
+      <a class="prd-link" href="https://km.sankuai.com/collabpage/2801078543" target="_blank" rel="noopener">查看 PRD <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <section class="review-background" aria-labelledby="background-title">
+    <h2 id="background-title">背景与现状</h2>
+    <div class="background-copy">
+      <p>为支持到餐定制知识库迁入妙手，本次将个人资料与企业知识库统一到客户端「资料库」。成员可在一个入口找回个人文件、阅读团队知识，并按权限维护团队资料。</p>
+      <p>目前，个人文件和对话产物在客户端管理。团队成员只能在对话中选用企业知识库，查看原始资料、阅读 AI 整理的知识或更新文件都要进入企业后台。个人资料也难以在团队中复用。</p>
+      <p>同时推进的需求有两项。《<a href="https://km.sankuai.com/collabpage/2794209278" target="_blank" rel="noopener">个人产物与资料库关联</a>》完善产物分类、来源定位和本地上云，《<a href="https://km.sankuai.com/collabpage/2794920568" target="_blank" rel="noopener">资料库／产物分享</a>》扩展分享权限与企业治理能力。</p>
+    </div>
+  </section>
+  <div class="review-bar">
+    <div class="review-bar-inner">
+      <div class="review-links">
+        <span id="design-heading">设计稿</span>
+        <a class="prototype-link" href="https://catpaw-redesign.app.workbuddy.host/?sharecode=RR3DOZA5VN&amp;shareId=f63ed342407a4b5e8f79137e791cf027" target="_blank" rel="noopener">查看原型 <span aria-hidden="true">↗</span></a>
+      </div>
+      <nav class="chapter-nav" aria-label="需求章节">
+        <button type="button" data-chapter="personal" aria-current="true">个人资料</button>
+        <button type="button" data-chapter="team">团队知识</button>
+      </nav>
+    </div>
+  </div>
+  <main aria-labelledby="design-heading">
+      <section class="chapter" id="personal" aria-labelledby="personal-title">
+        <div class="chapter-copy">
+          <h2 id="personal-title" tabindex="-1">个人资料的查找与复用</h2>
+          <p class="chapter-intro">从文件回到生成它的对话，也能把已有资料带入下一次任务。</p>
+          <dl class="requirements">
+            <dt>快速访问</dt>
+            <dd>在「最近浏览」「与我共享」「我收藏的」中找回文件。「全部空间」可以筛选个人资料、产物和有权访问的团队资料，文件保留原有归属。</dd>
+            <dt>我的产物</dt>
+            <dd>分别查看本地与云端的对话产物，点击「定位」中的对话名称返回来源。云图标说明跨设备使用方式，演示展示悬停提示。</dd>
+            <dt>个人空间</dt>
+            <dd>按「个人上传」和「来自对话」筛选，创建文件夹整理资料。点击「定位」可返回来源对话。文件可预览、收藏或添加到任务。</dd>
+          </dl>
+        </div>
+        <ol class="frame-grid" id="personal-frames" aria-label="个人资料设计稿"></ol>
+      </section>
+      <section class="chapter" id="team" aria-labelledby="team-title">
+        <div class="chapter-copy">
+          <h2 id="team-title" tabindex="-1">企业知识库接入桌面端</h2>
+          <p class="chapter-intro">原先需进入企业后台查看和维护的团队资料，现在可在桌面端浏览、整理，并通过 AI 知识追溯原文。</p>
+          <dl class="requirements">
+            <dt>团队空间与权限</dt>
+            <dd>企业账号可见本企业已启用、本人有查看权限的库。查看者看到「仅查看」，编辑者可维护文件，管理者另有「管理」入口。撤权或停用后隐藏对应资料。</dd>
+            <dt>原始资料与目录</dt>
+            <dd>默认进入「资料」，按修改时间倒序查看文件、更新人和大小。成员可预览、下载和收藏。编辑者还可新建文件夹，在同一库内移动资料。</dd>
+            <dt>上传、审核与删除</dt>
+            <dd>审核中的文件仅上传者可见，文件操作暂时禁用。审核通过后有权成员可见，失败则移除并提示原因。删除需二次确认。设计稿展示模拟传输，审核结果需由后台返回。</dd>
+            <dt>AI 知识与来源</dt>
+            <dd>在「AI 知识」按目录阅读只读主题，从文末「来源资料」打开原文件。资料变更会触发更新，更新中或失败时保留上次成功的内容与时间。</dd>
+            <dt>客户端与企业后台联动</dt>
+            <dd>两端共用目录和来源，客户端操作写入后台日志。PRD 要求「管理」直达对应知识库。当前演示提供「前往企业管理后台」悬停提示，并在本地模拟知识更新。</dd>
+          </dl>
+          <details class="scope">
+            <summary>一期范围与演示差异</summary>
+            <p>一期支持团队库内建文件夹，不含整夹上传、团队资料分享或从团队库发起对话。全局搜索仅覆盖个人资料与产物。</p>
+            <p>团队库内搜索、新建文档、在线编辑、重命名和添加到任务列为待确认扩展。对话沿用现有选库规则，个人资料的 Agent 自动检索属于二期。</p>
+          </details>
+        </div>
+        <ol class="frame-grid" id="team-frames" aria-label="团队知识设计稿"></ol>
+      </section>
+  </main>
+  <dialog id="frame-dialog" aria-labelledby="frame-title">
+    <div class="lightbox-head"><h2 id="frame-title"></h2><button type="button" id="zoom-frame" aria-pressed="false">放大</button><button type="button" id="close-frame" autofocus>关闭</button></div>
+    <div class="lightbox-image"><img id="full-frame" alt=""></div>
+    <p id="frame-note"></p>
+  </dialog>
+</body>
+</html>
