@@ -1,0 +1,64 @@
+@import url("./catpaw-toast-icons.css");
+
+:root {
+  --toast-shadow: 0 0 20px rgb(0 0 0 / 12%);
+  --toast-inset: 20px;
+}
+.catpaw-toasts {
+  position:absolute; z-index:1000; top:var(--toast-inset); inset-inline:var(--space-2);
+  display:flex; flex-direction:column; align-items:center; gap:var(--space-2);
+  pointer-events:none;
+}
+.window > .catpaw-toasts {
+  grid-column:2 / 3; grid-row:1 / 2;
+}
+/* These pages overlay the main grid and own their sidebar layout. */
+.window:is(.nocode-view,.capability-view,.library-view) > .catpaw-toasts {
+  grid-column:1 / -1;
+  left:calc(var(--sidebar-rail-w) + var(--space-2));
+}
+.library-page > :is(.library-main,.library-preview) { anchor-name:--toast-library-content; }
+.window.library-view > .catpaw-toasts {
+  left:calc(anchor(--toast-library-content left, var(--sidebar-rail-w)) + var(--space-2));
+}
+body > .catpaw-toasts { position:fixed; }
+@media(max-width:330px) { body > .catpaw-toasts { inset-inline:var(--space-1); } }
+.catpaw-toast {
+  display:flex; align-items:center; gap:var(--space-4);
+  box-sizing:border-box; width:max-content; max-width:min(480px,100%); min-height:46px;
+  padding:var(--space-2) var(--space-4); border-radius:24px;
+  background:var(--ds-background-2); color:var(--ds-text-2);
+  box-shadow:inset 0 0 0 .8px var(--ds-border-3),var(--toast-shadow);
+  font:var(--weight-body) var(--type-md)/var(--line-md) var(--font);
+  text-align:left; pointer-events:auto;
+}
+.toast-body, .toast-actions { display:flex; align-items:center; gap:var(--space-2); }
+.toast-body { min-width:0; min-height:30px; }
+.toast-message { min-width:0; overflow-wrap:anywhere; white-space:normal; }
+.toast-actions { flex:none; }
+.catpaw-toast .toast-link {
+  display:inline; font:inherit; color:var(--info-text); cursor:pointer; text-decoration:none;
+  border:0; background:transparent; padding:0; white-space:normal;
+}
+.catpaw-toast .toast-link:hover { text-decoration:underline; text-underline-offset:3px; }
+.catpaw-toast .ds-button.toast-action {
+  height:30px; flex:none; gap:var(--space-1); border:0; border-radius:999px;
+  padding:var(--space-1) var(--space-3); font:inherit; font-weight:var(--weight-emphasis);
+}
+.catpaw-toast .toast-action:not(.secondary) { color:var(--ds-text-3); box-shadow:inset 0 0 0 .8px var(--ds-border-4); }
+.catpaw-toast .toast-action[aria-busy="true"] { color:var(--ds-text-4); cursor:progress; }
+.catpaw-toast .toast-close {
+  display:grid; place-items:center; width:28px; height:28px; padding:0; border:0;
+  background:transparent; border-radius:50%; cursor:pointer;
+}
+.catpaw-toast .toast-close:hover { background:var(--ds-fill-3); }
+.catpaw-toast :is(.toast-close,.toast-link):focus-visible { outline:2px solid var(--ds-primary-6); outline-offset:2px; }
+/* In dark mode the card and the default secondary fill share the same gray. */
+:root[data-theme="dark"] .catpaw-toast .toast-action.secondary { background:var(--ds-fill-3); }
+:root[data-theme="dark"] .catpaw-toast .toast-action.secondary:hover:not(:disabled) { background:var(--ds-border-4); }
+:root[data-theme="dark"] .catpaw-toast .toast-glyph[data-icon="close"] { --ink-color:var(--ds-text-3); }
+@media (prefers-reduced-motion:no-preference) {
+  .catpaw-toast .toast-glyph:is([data-icon="loading"],[data-icon="loading-small"]) {
+    animation:button-spin var(--ds-spinner-duration) linear infinite;
+  }
+}

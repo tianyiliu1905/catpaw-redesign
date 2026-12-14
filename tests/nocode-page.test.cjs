@@ -4,6 +4,10 @@ function setup(savedItems){
  function node(){return {hidden:false,value:'',innerHTML:'',style:{},attrs:{},listeners:{},offsetHeight:90,classList:{add(){},remove(){}},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},addEventListener(k,v){this.listeners[k]=v},appendChild(){},focus(){},getBoundingClientRect:()=>({left:0,top:0,right:800,bottom:500,width:800,height:500}),querySelectorAll:()=>[],querySelector:s=>children[s]||(children[s]=node())}}
  const nav=node(),rail=node(),host=node();let opened=0,created=0;
  const ctx={localStorage:{getItem:()=>savedItems?JSON.stringify(savedItems):null,setItem(key,value){savedItems=JSON.parse(value)}},clearTimeout(){},setTimeout(){return 1},crypto:{randomUUID:()=>String(nodes.length)},document:{getElementById:()=>nav,querySelector:()=>rail,querySelectorAll:()=>[],createElement(){const n=node();nodes.push(n);return n}}};
+ ctx.CatPawToast={
+  feedback(message,icon){ctx.notice={message,icon};},
+  removed(names,restore){ctx.notice={names,restore};}
+ };
  vm.createContext(ctx);vm.runInContext(fs.readFileSync('nocode-page.js','utf8'),ctx);
  const api=ctx.CatPawNoCodePage.create({host,onOpen(){opened++},onCreate(){created++},onEdit(item){edited.push(item)}}),page=nodes[0];
  function click(selector,dataset,cardId){
@@ -24,7 +28,7 @@ test('more menu duplicates and recoverably removes entries',()=>{
  assert.equal((h.children['.nocode-grid'].innerHTML.match(/class="nocode-card"/g)||[]).length,8);
  h.click('[data-nocode-more]',{nocodeMore:'site-0'});h.click('[data-nocode-action]',{nocodeAction:'remove'});
  assert.equal((h.children['.nocode-grid'].innerHTML.match(/class="nocode-card"/g)||[]).length,7);
- h.children.button.onclick();assert.equal((h.children['.nocode-grid'].innerHTML.match(/class="nocode-card"/g)||[]).length,8);
+ h.ctx.notice.restore();assert.equal((h.children['.nocode-grid'].innerHTML.match(/class="nocode-card"/g)||[]).length,8);
  assert.equal(h.edited.length,0);
 });
 test('opening a saved card passes its site content and gallery cover to the editor',()=>{

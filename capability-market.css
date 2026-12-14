@@ -66,8 +66,6 @@
 .market-install{position:absolute;right:0;top:6px;border:0;padding:2px 12px;border-radius:6px;background:var(--ds-fill-10);color:var(--on-solid);font:13px/22px var(--font);opacity:0;pointer-events:none;cursor:pointer}
 .market-card:hover .market-install,.market-card:focus-within .market-install,.market-install:focus{opacity:1;pointer-events:auto}
 .market-empty{grid-column:1/-1;padding:48px;text-align:center;color:var(--text-3);font-size:14px}
-.market-feedback{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);max-width:90%;padding:8px 16px;border:1px solid var(--gray-5);border-radius:10px;background:var(--surface-bg);box-shadow:var(--menu-shadow);font-size:13px}
-.market-feedback[hidden]{display:none}
 .market-editor{margin:auto;width:min(420px,calc(100vw - 40px));padding:24px;border:1px solid var(--gray-5);border-radius:16px;background:var(--surface-bg);color:var(--text-1)}
 .market-editor::backdrop{background:#0004}
 .market-editor form,.market-editor label{display:flex;flex-direction:column;gap:12px}

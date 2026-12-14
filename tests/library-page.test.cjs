@@ -3,6 +3,11 @@ function setup(saved=null,onOpenConversation){
  const timers=[],storage=new Map();
  const nodes=[],children={};function node(){return {children:[],showModal(){this.open=true},close(){this.open=false},hidden:false,value:'',innerHTML:'',attrs:{},style:{},listeners:{},offsetHeight:150,classList:{add(){},remove(){}},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},addEventListener(k,v){this.listeners[k]=v},appendChild(){},focus(){},querySelectorAll:()=>[],querySelector:s=>children[s]||(children[s]=node()),getBoundingClientRect:()=>({left:0,top:0,width:900,height:700})}}
  const nav=node(),rail=node(),host=node();let opened=0;const ctx={Blob,crypto:require('node:crypto').webcrypto,localStorage:{getItem:key=>storage.get(key)??(key==='catpaw-library-files'?JSON.stringify(saved):null),setItem(key,value){storage.set(key,value)}},setTimeout(fn){timers.push(fn);return timers.length},clearTimeout(){},document:{addEventListener(){},getElementById:()=>nav,querySelector:()=>rail,querySelectorAll:()=>[],createElement(){const n=node();nodes.push(n);return n}}};
+ ctx.CatPawToast={
+  show(options){ctx.notice=options;},
+  feedback(message,icon){ctx.notice={message,icon};},
+  removed(names,restore){ctx.notice={names,restore};}
+ };
  vm.createContext(ctx);vm.runInContext(fs.readFileSync('library-page.js','utf8'),ctx);const api=ctx.CatPawLibraryPage.create({host,onOpenConversation,onOpen(){opened++}}),page=nodes[0];
  children['#libraryCreatePanel'].hidden=true;
  function click(selector,dataset){const control=Object.assign(node(),{dataset,getBoundingClientRect:()=>({right:150,bottom:90})});page.listeners.click({target:{closest:s=>s===selector?control:null}});return control;}
@@ -38,7 +43,7 @@ test('File actions use the reference groups and adapt to read-only files and fol
  assert.deepEqual(actions('folder-meetings').slice(-2),[['favorite',false],['remove',true]]);
 });
 test('remove supports restoring the same file',()=>{
- const h=setup();h.api.open();h.click('[data-library-more]',{libraryMore:'file-0'});h.click('[data-library-action]',{libraryAction:'remove'});assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,19);h.children.button.onclick();assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,20);
+ const h=setup();h.api.open();h.click('[data-library-more]',{libraryMore:'file-0'});h.click('[data-library-action]',{libraryAction:'remove'});assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,19);h.ctx.notice.restore();assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,20);
 });
 test('all three full pages retain distinct rail targets and local design assets',()=>{
  const html=fs.readFileSync('index.html','utf8');for(const id of ['capabilityPageNav','libraryPageNav','nocodePageNav'])assert.ok(html.includes('id="'+id+'"'));
@@ -233,7 +238,7 @@ test('team knowledge opens topics from its directory, cites sources, and republi
  h.click('[data-library-action]',{libraryAction:'remove'});
  assert.match(view.innerHTML,/更新中/);
  h.click(teamControl,{source:'team-checklist'});
- assert.match(h.children['.library-feedback'].innerHTML,/无法访问/);
+ assert.match(h.ctx.notice.message,/无法访问/);
  h.flush();
  assert.match(view.innerHTML,/来源资料（1）/);
  assert.doesNotMatch(view.innerHTML,/data-topic="subtopic:team-checklist"/);
@@ -528,7 +533,8 @@ test('Batch deletion preserves selection on failed saves and restores folder des
  const ids=['folder-meetings','sample-meeting-notes','sample-feedback'];
  const saved=()=>JSON.parse(storage.getItem('catpaw-library-files'));
  assert.ok(saved().filter(file=>ids.includes(file.id)).every(file=>file.deleted));
- h.children['.library-feedback'].querySelector('button').onclick();
+ assert.equal(h.ctx.notice.names.length,3);
+ h.ctx.notice.restore();
  assert.ok(saved().filter(file=>ids.includes(file.id)).every(file=>!file.deleted));
 });
 
@@ -608,7 +614,8 @@ test('Background headquarters upload preserves Quick Access favorites until View
  const uploadedRow=`data-library-open="${entries[0].id}"`;
  let focused=false;
  teamView.querySelector(`[${uploadedRow}]`).focus=()=>{focused=true};
- workflow.viewFiles(entries);
+ assert.equal(h.ctx.notice.link.label,'查看文件');
+ h.ctx.notice.link.run();
  assert.equal(heading.textContent,'烤棠总部资料库');
  assert.equal(teamView.hidden,false);
  assert.match(teamView.innerHTML,/data-team-tab="files" aria-selected="true"/);

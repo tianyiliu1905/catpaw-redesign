@@ -44,9 +44,6 @@
 .nocode-card-menu[hidden]{display:none}
 .nocode-card-menu button{border:0;border-radius:6px;padding:7px 12px;background:none;color:var(--text-2);font:13px var(--font);text-align:left;cursor:pointer}
 .nocode-card-menu button:hover{background:var(--hover)}
-.nocode-feedback{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:90%;padding:8px 16px;border:1px solid var(--gray-5);border-radius:10px;background:var(--surface-bg);box-shadow:var(--menu-shadow);font:13px var(--font)}
-.nocode-feedback[hidden]{display:none}
-.nocode-feedback button{border:0;background:none;color:var(--accent-blue);font:inherit;cursor:pointer}
 .nocode-empty{grid-column:1/-1;padding:60px;text-align:center;font:14px var(--font);color:var(--text-3)}
 .nocode-preview,.nocode-rename{margin:auto;border:1px solid var(--gray-5);border-radius:16px;background:var(--surface-bg);color:var(--text-1);font-family:var(--font);overflow:hidden}
 .nocode-preview::backdrop,.nocode-rename::backdrop{background:#0005}

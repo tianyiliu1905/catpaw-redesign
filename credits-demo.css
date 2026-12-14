@@ -35,7 +35,7 @@
 .credits-refresh:hover:not(:disabled){background:var(--hover)}
 .credits-refresh:active:not(:disabled){background:var(--active)}
 .credits-refresh:disabled{opacity:.6;cursor:wait}
-.credits-refresh[aria-busy=true] .ic{animation:creditsRefreshSpin 1s linear infinite}
+.credits-refresh[aria-busy=true] .ic{animation:creditsRefreshSpin var(--ds-spinner-duration) linear infinite}
 @keyframes creditsRefreshSpin{to{transform:rotate(360deg)}}
 .credits-notice{padding:10px 12px;border:1px solid var(--ds-danger-3);border-radius:8px;background:var(--ds-danger-1);color:var(--ds-danger-6);font-size:var(--type-md);margin-bottom:16px}
 .credits-balance-card{padding:0;border:0;border-radius:0}

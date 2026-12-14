@@ -90,6 +90,8 @@
     @media (max-width: 720px) { body { padding: 32px 16px 60px; } .sidebar-sample { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 430px) { .sidebar-sample { grid-template-columns: 1fr; } }
   </style>
+<link rel="stylesheet" href="./catpaw-toast-icons.css">
+<style>#toast-icons{display:flex;flex-wrap:wrap;gap:24px}#toast-icons figure{display:grid;justify-items:center;gap:8px;margin:0;font-size:12px}#toast-icons h2{width:100%}</style>
 </head>
 <body>
   <main class="page">
@@ -217,6 +219,17 @@
         </article>
       </div>
       <div class="comparison show-keylines" id="comparison-gallery" role="tabpanel" aria-label="按外形分类的图标对照" tabindex="0" hidden></div>
+    </section>
+
+    <section id="toast-icons"><h2>Toast · 通知图标</h2>
+<figure><span class="toast-glyph" data-icon="success" aria-hidden="true"></span><figcaption>圆形对勾 · 18px</figcaption></figure>
+<figure><span class="toast-glyph" data-icon="info" aria-hidden="true"></span><figcaption>铃铛 · 18px</figcaption></figure>
+<figure><span class="toast-glyph" data-icon="error" aria-hidden="true"></span><figcaption>圆形叉 · 18px</figcaption></figure>
+<figure><span class="toast-glyph" data-icon="warning" aria-hidden="true"></span><figcaption>三角形警告 · 18px</figcaption></figure>
+<figure><span class="toast-glyph" data-icon="offline" aria-hidden="true"></span><figcaption>无线网关闭 · 18px</figcaption></figure>
+<figure><span class="toast-glyph" data-icon="loading" aria-hidden="true"></span><figcaption>加载 · 18px</figcaption></figure>
+<figure><span class="toast-glyph" data-icon="loading-small" aria-hidden="true"></span><figcaption>加载 · 按钮 · 14px</figcaption></figure>
+<figure><span class="toast-glyph" data-icon="close" aria-hidden="true"></span><figcaption>叉 · 14px</figcaption></figure>
     </section>
 
     <section class="preview" aria-label="应用效果">

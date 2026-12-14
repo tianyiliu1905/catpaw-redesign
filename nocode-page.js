@@ -17,12 +17,12 @@
   const state={query:'',type:'全部类型',sort:'updated'};
   const page=document.createElement('section');page.className='nocode-page';page.hidden=true;page.setAttribute('aria-label','网站 NoCode');host.appendChild(page);
   const nav=document.getElementById('nocodePageNav'),icon=file=>`<img class="nocode-control-icon" src="${base+file}" alt="">`;
-  page.innerHTML=`<header class="nocode-toolbar"><h1>网站 NoCode</h1><div class="nocode-tools"><button type="button" data-nocode-notifications aria-label="通知">${icon('0bbc2.svg')}</button><label class="nocode-search">${icon('33c2b.svg')}<input type="search" placeholder="搜索" aria-label="搜索网站与应用"></label><i></i><button class="nocode-import" type="button" data-nocode-import aria-label="导入网站">${icon('bd52f.svg')}</button><button class="nocode-create" type="button" data-nocode-create>${icon('97bb6.svg')}创建</button></div></header><div class="nocode-scroll"><div class="nocode-filters"><label><select aria-label="类型筛选"><option>全部类型</option><option>网站</option><option>应用</option></select>${icon('f567d.svg')}</label><label><select aria-label="排序"><option value="updated">按更新</option><option value="name">按名称</option></select>${icon('f567d.svg')}</label></div><div class="nocode-grid"></div></div><div class="nocode-feedback" role="status" hidden></div><div class="nocode-card-menu" role="menu" hidden></div>`;
+  page.innerHTML=`<header class="nocode-toolbar"><h1>网站 NoCode</h1><div class="nocode-tools"><button type="button" data-nocode-notifications aria-label="通知">${icon('0bbc2.svg')}</button><label class="nocode-search">${icon('33c2b.svg')}<input type="search" placeholder="搜索" aria-label="搜索网站与应用"></label><i></i><button class="nocode-import" type="button" data-nocode-import aria-label="导入网站">${icon('bd52f.svg')}</button><button class="nocode-create" type="button" data-nocode-create>${icon('97bb6.svg')}创建</button></div></header><div class="nocode-scroll"><div class="nocode-filters"><label><select aria-label="类型筛选"><option>全部类型</option><option>网站</option><option>应用</option></select>${icon('f567d.svg')}</label><label><select aria-label="排序"><option value="updated">按更新</option><option value="name">按名称</option></select>${icon('f567d.svg')}</label></div><div class="nocode-grid"></div></div><div class="nocode-card-menu" role="menu" hidden></div>`;
   const grid=page.querySelector('.nocode-grid'),menu=page.querySelector('.nocode-card-menu'),search=page.querySelector('input');
   const rename=document.createElement('dialog');rename.className='nocode-rename';host.appendChild(rename);
-  let menuId=null,feedbackTimer;
+  let menuId=null;
   function save(){try{localStorage.setItem('catpaw-nocode-items',JSON.stringify(items));}catch(_){} }
-  function feedback(text,undo){const el=page.querySelector('.nocode-feedback');clearTimeout(feedbackTimer);el.innerHTML=`<span>${escape(text)}</span>${undo?'<button type="button" data-nocode-undo>撤销</button>':''}`;el.hidden=false;if(undo)el.querySelector('button').onclick=()=>{undo();el.hidden=true};feedbackTimer=setTimeout(()=>{el.hidden=true},5000);}
+  const feedback = root.CatPawToast.feedback;
   function render(){
    const visible=filterItems(items,state.query,state.type,state.sort);
    grid.innerHTML=visible.length?visible.map(item=>`<article class="nocode-card"><button class="nocode-thumbnail" type="button" data-nocode-open="${escape(item.id)}" aria-label="打开 ${escape(item.name)}"><img src="${thumbnailFor(item)}" alt=""></button><div class="nocode-card-bottom"><div class="nocode-card-info"><div><h2>${escape(item.name)}</h2><span>${escape(item.type)}</span></div><p>${item.updated?'更新于 刚刚':'更新于 8个月前'}</p></div><button type="button" class="nocode-more" data-nocode-more="${escape(item.id)}" aria-label="${escape(item.name)}的更多操作" aria-haspopup="menu" aria-expanded="false">${icon('41d80.svg')}</button></div></article>`).join(''):`<p class="nocode-empty">${state.query?'没有找到匹配的网站或应用':'暂无网站或应用'}</p>`;
@@ -38,13 +38,13 @@
   page.addEventListener('keydown',event=>{if(event.key==='Escape'){closeMenu();search.focus()}});
   page.addEventListener('click',event=>{
    if(event.target.closest('[data-nocode-create]')){close();onCreate();return;}
-   if(event.target.closest('[data-nocode-notifications]')){closeMenu();feedback('暂无新通知');return;}
+   if(event.target.closest('[data-nocode-notifications]')){closeMenu();feedback('暂无新通知','info');return;}
    const more=event.target.closest('[data-nocode-more]');
    if(more){const id=more.dataset.nocodeMore;if(menuId===id&&!menu.hidden){closeMenu();return;}closeMenu();menuId=id;menu.innerHTML='<button type="button" role="menuitem" data-nocode-action="rename">重命名</button><button type="button" role="menuitem" data-nocode-action="duplicate">创建副本</button><button type="button" role="menuitem" data-nocode-action="remove">移至回收站</button>';menu.hidden=false;more.setAttribute('aria-expanded','true');const bounds=page.getBoundingClientRect(),anchor=more.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(anchor.right-bounds.left-140,bounds.width-148))+'px';menu.style.top=(anchor.bottom-bounds.top+4+menu.offsetHeight>bounds.height?anchor.top-bounds.top-menu.offsetHeight-4:anchor.bottom-bounds.top+4)+'px';menu.querySelector('button').focus();return;}
    const action=event.target.closest('[data-nocode-action]');
    if(action){const item=items.find(x=>x.id===menuId);closeMenu();if(!item)return;
     if(action.dataset.nocodeAction==='duplicate'){items.unshift({...item,id:'site-'+crypto.randomUUID(),name:item.name+'（副本）',updated:Date.now()});save();render();feedback('已创建副本');}
-    if(action.dataset.nocodeAction==='remove'){item.deleted=true;save();render();feedback('已移至回收站',()=>{item.deleted=false;save();render()});}
+    if(action.dataset.nocodeAction==='remove'){item.deleted=true;save();render();root.CatPawToast.removed([item.name],()=>{item.deleted=false;save();render()});}
     if(action.dataset.nocodeAction==='rename'){rename.innerHTML=`<form><h2>重命名</h2><input aria-label="名称" name="name" maxlength="80" required value="${escape(item.name)}"><div><button type="button" data-nocode-cancel>取消</button><button type="submit">保存</button></div></form>`;rename.querySelector('[data-nocode-cancel]').onclick=()=>rename.close();rename.querySelector('form').onsubmit=event=>{event.preventDefault();const name=event.currentTarget.elements.name.value.trim();if(!name)return;item.name=name;item.updated=Date.now();save();render();rename.close()};rename.showModal();}
     return;
    }
@@ -55,7 +55,7 @@
     if(site){close();onEdit({...site,thumbnail:thumbnailFor(site)});}
     return;
    }
-   if(event.target.closest('[data-nocode-import]')){const picker=document.createElement('input');picker.type='file';picker.accept='.html,.htm,text/html';picker.onchange=async()=>{const file=picker.files[0];if(!file)return;if(file.size>1000000){feedback('请选择小于 1 MB 的 HTML 文件');return;}const html=await file.text();items.unshift({id:'site-'+crypto.randomUUID(),name:file.name.replace(/\.html?$/i,''),type:'网站',updated:Date.now(),image:'68077.png',html});save();state.query='';search.value='';state.type='全部类型';page.querySelector('[aria-label="类型筛选"]').value='全部类型';render();feedback('已导入网站');};picker.click();}
+   if(event.target.closest('[data-nocode-import]')){const picker=document.createElement('input');picker.type='file';picker.accept='.html,.htm,text/html';picker.onchange=async()=>{const file=picker.files[0];if(!file)return;if(file.size>1000000){feedback('请选择小于 1 MB 的 HTML 文件','warning');return;}const html=await file.text();items.unshift({id:'site-'+crypto.randomUUID(),name:file.name.replace(/\.html?$/i,''),type:'网站',updated:Date.now(),image:'68077.png',html});save();state.query='';search.value='';state.type='全部类型';page.querySelector('[aria-label="类型筛选"]').value='全部类型';render();feedback('已导入网站');};picker.click();}
   });
   function saveSiteContent(site) {
     const item = items.find(entry => entry.id === site.id);

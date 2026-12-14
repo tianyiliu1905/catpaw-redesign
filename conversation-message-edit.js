@@ -66,7 +66,7 @@
     function submit() {
       if (!active || !canSend(active.original, active.input.value)) return false;
       const reason = getRestriction();
-      if (reason) { onFeedback(reason); update(); return false; }
+      if (reason) { refreshAvailability(); return false; }
       const previous = active;
       if (onSend(previous.node, editPayload(previous.original, previous.input.value)) === false) return false;
       active = null;
@@ -78,7 +78,7 @@
     }
     function start(node, trigger) {
       const reason = getRestriction();
-      if (reason) { onFeedback(reason); return false; }
+      if (reason) { refreshAvailability(); return false; }
       const original = readMessage(node);
       if (!original) { onFeedback('暂时无法读取这条消息，请重新打开对话后再试。'); return false; }
       cancel(false);
@@ -131,10 +131,10 @@
     function refreshAvailability() {
       const reason = getRestriction();
       thread.querySelectorAll('[data-message-action="edit"]').forEach(button => {
-        const disabled = String(Boolean(reason));
-        if (button.getAttribute('aria-disabled') !== disabled) button.setAttribute('aria-disabled', disabled);
-        if (button.title !== (reason || '编辑')) button.title = reason || '编辑';
-        button.dataset.tooltip = reason || '编辑';
+        button.hidden = Boolean(reason);
+        button.removeAttribute('aria-disabled');
+        if (button.title !== '编辑') button.title = '编辑';
+        button.dataset.tooltip = '编辑';
       });
       if (active) active.send.disabled = Boolean(reason) || !canSend(active.original, active.input.value);
     }
@@ -146,7 +146,7 @@
     thread.addEventListener('focusin', refreshAvailability);
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(thread);
     if (typeof MutationObserver !== 'undefined') new MutationObserver(refreshAvailability).observe(thread,
-      {childList:true, subtree:true, attributes:true, attributeFilter:['data-stage-frame','data-global-state','data-recovery-stage','data-wvc-phase']});
+      {childList:true, subtree:true, attributes:true, attributeFilter:['data-stage-frame','data-global-state','data-recovery-stage','data-wvc-phase','data-browser-stage','data-execution-frame']});
     return {cancel, refreshAvailability, get editing(){return Boolean(active);}};
   }
   const api = {createMessageStore, canSend, editPayload, createController};

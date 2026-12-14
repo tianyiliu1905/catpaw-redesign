@@ -283,7 +283,7 @@
   const state={section:'quick',tab:'viewed',outputStorage:'local',personalSource:'all',quickSpace:'all',quickSource:'all',query:''};const icon=file=>`<img src="${base+file}" alt="" class="library-control-icon">`;
   const page=document.createElement('section');page.className='library-page';page.hidden=true;page.setAttribute('aria-label','资料库');host.appendChild(page);
   const nav=document.getElementById('libraryPageNav');
-  page.innerHTML=`<div class="library-nav-track"><div class="library-nav-clip">${navigation}</div></div><div class="library-main"><div class="sidebar-panel-actions library-collapsed-head" hidden>${sidebarButton(false)}${notificationButton}</div><header class="nocode-toolbar"><div class="library-heading-group"><h1 data-library-heading>快速访问</h1><span class="team-access-tag" hidden>仅查看</span></div><div class="library-header-actions"><button type="button" class="team-manage" data-team-manage aria-label="管理" aria-description="前往企业管理后台" data-tooltip="前往企业管理后台" hidden>管理</button><span class="library-toolbar-divider" aria-hidden="true"></span>${searchButton}<button type="button" class="library-new-folder" data-output-folder aria-label="新建文件夹" data-tooltip="新建文件夹" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#folder-plus-glyph"/></svg></button><div class="nocode-tools"><div class="library-upload"><button type="button" class="library-upload-trigger" data-library-upload aria-expanded="false" aria-controls="libraryUploadPanel">${icon('upload.svg')}<span>上传</span></button><div class="compact-action-menu library-upload-panel" id="libraryUploadPanel" hidden><button type="button" class="row-menu-item" data-upload-kind="file">${icon('bd52f.svg')}上传文件</button><button type="button" class="row-menu-item" data-upload-kind="folder"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3l2 2h6a2 2 0 0 1 2 2v1M2 8h14M14 17v-6m-3 3 3-3 3 3"/></svg>上传文件夹</button></div></div><div class="library-create"><button type="button" class="nocode-create" data-library-create aria-expanded="false" aria-controls="libraryCreatePanel">${icon('97bb6.svg')}创建</button><div id="libraryCreatePanel" class="compact-action-menu library-upload-panel library-create-panel" hidden>${Object.entries(createTypes).map(([type,entry])=>`<button type="button" class="row-menu-item" data-create-kind="${type}">${fileIcon({name:entry.ext,kind:type})}<span>${entry.label}</span><small>${entry.ext}</small></button>`).join('')}</div></div></div></div></header><div class="library-scroll"><div class="library-team-view" hidden></div><div class="team-switch quick-switch">${filterPicker('source','筛选资料来源',sourceLabels)}<div class="library-tabs quick-tabs" role="tablist" aria-label="资料库分类">${[['viewed','最近浏览'],['shared','与我共享'],['favorites','我收藏的']].map(([id,name])=>`<button type="button" role="tab" data-library-tab="${id}">${name}</button>`).join('')}</div><div class="library-tabs output-tabs" role="tablist" aria-label="产物位置" hidden><button type="button" role="tab" data-output-storage="local">本地</button><button type="button" role="tab" data-output-storage="cloud">云端</button></div><div class="quick-view-actions">${filterPicker('space','筛选归属空间',spaceLabels)}${filterPicker('quickSource','筛选资料来源',sourceLabels)}${columnPicker()}</div></div><table class="library-table"><thead><tr><th scope="col">名称</th><th scope="col" class="library-space">归属空间</th><th scope="col" class="library-source">来源</th><th scope="col" class="library-location">定位</th>${sortHeader('visited','最近浏览时间')}${sortHeader('size','大小')}<th scope="col"><span class="library-visually-hidden">操作</span></th></tr></thead><tbody></tbody></table><p class="library-empty" hidden></p></div></div><div id="libraryFileMenu" class="library-menu compact-action-menu" role="menu" hidden></div><p class="library-feedback" role="status" hidden></p>`;
+  page.innerHTML=`<div class="library-nav-track"><div class="library-nav-clip">${navigation}</div></div><div class="library-main"><div class="sidebar-panel-actions library-collapsed-head" hidden>${sidebarButton(false)}${notificationButton}</div><header class="nocode-toolbar"><div class="library-heading-group"><h1 data-library-heading>快速访问</h1><span class="team-access-tag" hidden>仅查看</span></div><div class="library-header-actions"><button type="button" class="team-manage" data-team-manage aria-label="管理" aria-description="前往企业管理后台" data-tooltip="前往企业管理后台" hidden>管理</button><span class="library-toolbar-divider" aria-hidden="true"></span>${searchButton}<button type="button" class="library-new-folder" data-output-folder aria-label="新建文件夹" data-tooltip="新建文件夹" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#folder-plus-glyph"/></svg></button><div class="nocode-tools"><div class="library-upload"><button type="button" class="library-upload-trigger" data-library-upload aria-expanded="false" aria-controls="libraryUploadPanel">${icon('upload.svg')}<span>上传</span></button><div class="compact-action-menu library-upload-panel" id="libraryUploadPanel" hidden><button type="button" class="row-menu-item" data-upload-kind="file">${icon('bd52f.svg')}上传文件</button><button type="button" class="row-menu-item" data-upload-kind="folder"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3l2 2h6a2 2 0 0 1 2 2v1M2 8h14M14 17v-6m-3 3 3-3 3 3"/></svg>上传文件夹</button></div></div><div class="library-create"><button type="button" class="nocode-create" data-library-create aria-expanded="false" aria-controls="libraryCreatePanel">${icon('97bb6.svg')}创建</button><div id="libraryCreatePanel" class="compact-action-menu library-upload-panel library-create-panel" hidden>${Object.entries(createTypes).map(([type,entry])=>`<button type="button" class="row-menu-item" data-create-kind="${type}">${fileIcon({name:entry.ext,kind:type})}<span>${entry.label}</span><small>${entry.ext}</small></button>`).join('')}</div></div></div></div></header><div class="library-scroll"><div class="library-team-view" hidden></div><div class="team-switch quick-switch">${filterPicker('source','筛选资料来源',sourceLabels)}<div class="library-tabs quick-tabs" role="tablist" aria-label="资料库分类">${[['viewed','最近浏览'],['shared','与我共享'],['favorites','我收藏的']].map(([id,name])=>`<button type="button" role="tab" data-library-tab="${id}">${name}</button>`).join('')}</div><div class="library-tabs output-tabs" role="tablist" aria-label="产物位置" hidden><button type="button" role="tab" data-output-storage="local">本地</button><button type="button" role="tab" data-output-storage="cloud">云端</button></div><div class="quick-view-actions">${filterPicker('space','筛选归属空间',spaceLabels)}${filterPicker('quickSource','筛选资料来源',sourceLabels)}${columnPicker()}</div></div><table class="library-table"><thead><tr><th scope="col">名称</th><th scope="col" class="library-space">归属空间</th><th scope="col" class="library-source">来源</th><th scope="col" class="library-location">定位</th>${sortHeader('visited','最近浏览时间')}${sortHeader('size','大小')}<th scope="col"><span class="library-visually-hidden">操作</span></th></tr></thead><tbody></tbody></table><p class="library-empty" hidden></p></div></div><div id="libraryFileMenu" class="library-menu compact-action-menu" role="menu" hidden></div>`;
   const searchPanel=document.createElement('dialog');
   searchPanel.id='librarySearchPanel';
   searchPanel.className='library-search-dialog';
@@ -541,6 +541,12 @@
    browse(initial);
    createDialog.showModal();
   }
+  function viewUploadedFiles(entries){
+   if(page.hidden)open();
+   state.section='headquarters';teamTab='files';state.query='';search.value='';
+   render();
+   teamView.querySelector(`[data-library-open="${entries[0].id}"]`)?.focus();
+  }
   function commitDemoUpload(samples){
    const names=new Set(items.filter(item=>item.section==='headquarters'&&!item.parentId&&!item.deleted).map(item=>item.name));
    const updated=Date.now();
@@ -553,6 +559,7 @@
    });
    addUploadedFiles(entries);
    if(!page.hidden&&(state.section==='headquarters'||state.section==='quick'))render();
+   root.CatPawToast.show({message:'成功上传 '+entries.length+' 项，',link:{label:'查看文件',run:()=>viewUploadedFiles(entries)}});
    return entries;
   }
   function shareWithFriend(file){
@@ -593,10 +600,12 @@
    else picker.accept='.md,.txt,.html,.htm,.pdf';
    picker.onchange=async()=>{
     const entries=[],folders=new Map();
-    let skipped=0;
+    if(!picker.files.length)return;
+    const skipped=[];
+    const notice=root.CatPawToast.show({icon:'loading',message:'正在上传文件…'});
     try{
      for(const file of picker.files){
-      if(file.size>1000000 || (folder&&!/\.(md|txt|html?|pdf)$/i.test(file.name))){skipped++;continue;}
+      if(file.size>1000000 || (folder&&!/\.(md|txt|html?|pdf)$/i.test(file.name))){skipped.push(file.name);continue;}
       const entry={id:'file-'+crypto.randomUUID(),source:'upload',section,storage,name:file.name,size:file.size,updated:Date.now(),visited:0,shared:false,favorite:false,content:''};
       if(/\.pdf$/i.test(file.name)){
        entry.data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(file)});
@@ -618,8 +627,15 @@
       addUploadedFiles(entries);
       teamTab='files';state.tab='viewed';state.query='';search.value='';render();
      }
-     if(skipped)feedback('已跳过 '+skipped+' 个类型或大小不支持的文件');
-    }catch{feedback('上传失败，请检查文件或本地存储空间后重试');}
+     const count=picker.files.length-skipped.length;
+     if(skipped.length){
+      notice.update({icon:'warning',message:'成功上传 '+count+' 项，'+skipped.length+' 项已跳过',close:true,
+       actions:[{label:'查看详情',inspect:true,run:()=>root.CatPawToast.details('已跳过的文件',['文件类型或大小不受支持',...skipped])}]});
+     }else notice.update({message:count===1?'上传成功':'成功上传 '+count+' 项'});
+    }catch{
+     notice.update({icon:'error',message:'上传失败，请检查文件或本地存储空间。',close:true,
+      actions:[{label:'重试',run:()=>chooseUpload(folder)}]});
+    }
    };
    picker.click();
   }
@@ -646,7 +662,7 @@
    previewOrigin=null;
   }
   const rename=document.createElement('dialog');rename.className='nocode-rename';host.appendChild(rename);
-  let menuTrigger=null,feedbackTimer;
+  let menuTrigger=null;
   const teamView=page.querySelector('.library-team-view');
   const wikiScrollTimers=new WeakMap();
   teamView.addEventListener('scroll',event=>{
@@ -693,7 +709,7 @@
    }
   }
   function save(){try{localStorage.setItem('catpaw-library-files',JSON.stringify(items));}catch(_){} syncKnowledge(); }
-  function feedback(message,undo,iconSrc='assets/scheduled-edit-info.svg'){const el=page.querySelector('.library-feedback');clearTimeout(feedbackTimer);el.innerHTML=`<img src="${iconSrc}" width="16" height="16" alt=""><span>${escape(message)}</span>${undo?'<button type="button">撤销</button>':''}`;el.hidden=false;if(undo)el.querySelector('button').onclick=()=>{undo();el.hidden=true};feedbackTimer=setTimeout(()=>el.hidden=true,5000);}
+  const feedback = root.CatPawToast.feedback;
   function formatSize(size){return size>=1000000?(size/1000000).toFixed(1)+' MB':size>=1000?(size/1000).toFixed(1)+'kb':size+' B'}
   const columns=page.querySelector('.library-columns');
   const hiddenColumns={quick:new Set(),outputs:new Set(),personal:new Set(['space'])};
@@ -1073,7 +1089,7 @@
    if(pdf||office){const download=editor.querySelector('[data-library-download]');download.disabled=!file.data;download.onclick=()=>downloadFile(file);}
 
   }
-  function downloadFile(file){if(/\.pdf$/i.test(file.name)&&!file.data){feedback('此示例文件尚未上传原件');return;}const url=file.data||URL.createObjectURL(new Blob([file.content],{type:/\.html?$/i.test(file.name)?'text/html':'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=file.name;a.click();if(!file.data)URL.revokeObjectURL(url);}
+  function downloadFile(file){if(/\.pdf$/i.test(file.name)&&!file.data){feedback('此示例文件尚未上传原件','info');return;}const url=file.data||URL.createObjectURL(new Blob([file.content],{type:/\.html?$/i.test(file.name)?'text/html':'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=file.name;a.click();if(!file.data)URL.revokeObjectURL(url);}
   page.addEventListener('click',event=>{
    const batch=event.target.closest('[data-library-batch]');
    if(batch){
@@ -1084,7 +1100,7 @@
     if(!files.length)return;
     if(action==='download'){
      const downloads=new Map(files.flatMap(fileSubtree).filter(file=>!file.deleted&&file.kind!=='folder').map(file=>[file.id,file]));
-     if(!downloads.size){feedback('所选文件夹中暂无可下载的文件');return;}
+     if(!downloads.size){feedback('所选文件夹中暂无可下载的文件','info');return;}
      downloads.forEach(downloadFile);return;
     }
     if(files.some(file=>viewOnlySpace(file.section)))return;
@@ -1101,10 +1117,10 @@
       try{localStorage.setItem('catpaw-library-files',JSON.stringify(next));}
       catch(_){form.querySelector('.library-move-error').textContent='未能保存，请重试。';return;}
       items=next;selectedFiles.clear();createDialog.close();syncKnowledge();render();
-      feedback('已移至回收站',()=>{
+      root.CatPawToast.removed(items.filter(file=>removed.has(file.id)).map(file=>file.name),()=>{
        const restored=items.map(file=>removed.has(file.id)?{...file,deleted:false}:file);
        try{localStorage.setItem('catpaw-library-files',JSON.stringify(restored));}
-       catch(_){feedback('未能恢复，请重试。');return;}
+       catch(_){feedback('未能恢复，请重试。','error');return false;}
        items=restored;syncKnowledge();render();
       });
      };
@@ -1138,7 +1154,7 @@
      return;
     }
     if(data.source){const file=items.find(item=>item.id===data.source&&!item.deleted);
-     if(file)openFile(file,true);else feedback('来源资料已删除，无法访问');return;}
+     if(file)openFile(file,true);else feedback('来源资料已删除，无法访问','error');return;}
    }
    const historyControl=event.target.closest('[data-library-history]');
    if(historyControl){
@@ -1201,8 +1217,9 @@
       const removed=fileSubtree(file).filter(item=>!item.deleted);
       removed.forEach(item=>{item.deleted=true;});
       save();render();focusFileActions(file);
-      feedback('已移至回收站',()=>{
-       removed.forEach(item=>{item.deleted=false;});
+      root.CatPawToast.removed(removed.map(item=>item.name),()=>{
+       const ids=new Set(removed.map(item=>item.id));
+       items.forEach(item=>{if(ids.has(item.id))item.deleted=false;});
        save();render();focusFileActions(file);
       });
       break;
@@ -1218,7 +1235,7 @@
     return;
    }
    const fileButton=event.target.closest('[data-library-open]');if(fileButton){const file=items.find(x=>x.id===fileButton.dataset.libraryOpen);if(file)openFile(file);return;}
-   if(event.target.closest('[data-library-notifications]')){feedback('暂无新通知',null,base+'notification.svg');return;}
+   if(event.target.closest('[data-library-notifications]')){feedback('暂无新通知','info');return;}
    const folderTrigger=event.target.closest('[data-output-folder]');
    if(folderTrigger){startCreation('folder',folderTrigger);return;}
    if(event.target.closest('[data-library-create]')){showUploadPanel(false);showCreatePanel(createPanel.hidden);return;}
@@ -1231,11 +1248,7 @@
     if(state.section==='headquarters'&&choice.dataset.uploadKind==='file'){
      uploadDemo??=root.CatPawLibraryUploadDemo.create({
       host,progressHost:page.querySelector('.library-main'),fileIcon,samples:uploadDemoSamples,commit:commitDemoUpload,
-      viewFiles(entries){
-       state.section='headquarters';teamTab='files';state.query='';search.value='';
-       render();
-       teamView.querySelector(`[data-library-open="${entries[0].id}"]`)?.focus();
-      }
+      viewFiles:viewUploadedFiles
      });
      uploadDemo.open(uploadTrigger);
     }else chooseUpload(choice.dataset.uploadKind==='folder');

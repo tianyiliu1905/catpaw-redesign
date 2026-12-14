@@ -4,6 +4,10 @@ function setup(){
  function node(){return {hidden:false,value:'',innerHTML:'',attrs:{},listeners:{},classList:{add(){},remove(){}},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},addEventListener(k,v){this.listeners[k]=v},appendChild(){},scrollBy(){}}}
  const rail=node(),children={};const host=node();let opened=0,used=null;const owned=[];
  const ctx={localStorage:{getItem:()=>null,setItem(){}},clearTimeout(){},setTimeout(){return 1},document:{getElementById:()=>nav,querySelector:()=>rail,querySelectorAll:()=>[],createElement(){const n=node();n.querySelector=selector=>children[selector]||(children[selector]=node());n.querySelectorAll=()=>[];created.push(n);return n}}};
+ ctx.CatPawToast={
+  feedback(message,icon){ctx.notice={message,icon};},
+  removed(names,restore){ctx.notice={names,restore};}
+ };
  vm.createContext(ctx);vm.runInContext(fs.readFileSync('capability-market.js','utf8'),ctx);
  const app=ctx.CatPawCapabilityMarket.create({host,onOpen(){opened++},getOwned:()=>owned,onInstall:item=>owned.push(item.name),onUse:item=>used=item,getOtherItems:()=>[]});
  const page=created[0];

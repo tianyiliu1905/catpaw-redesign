@@ -280,7 +280,7 @@
 .stage-plan-step[data-state="done"] .stage-plan-number{ border-color:var(--text-4); color:inherit; }
 .stage-plan-step[data-state="done"] .stage-plan-number .ic{width:12px;height:12px}
 .stage-plan-step[data-state="current"] .stage-plan-number{ border:0; color:var(--text-1); }
-.stage-plan-step[data-state="current"] .stage-plan-number .spinner{flex:0 0 16px;width:16px;height:16px;aspect-ratio:1;border-radius:50%;border-width:2px;border-color:var(--gray-5);border-top-color:var(--text-1);animation:spin 1.2s cubic-bezier(.4,.05,.6,.95) infinite}
+.stage-plan-step[data-state="current"] .stage-plan-number .spinner{flex:0 0 16px;width:16px;height:16px;aspect-ratio:1;border-radius:50%;border-width:2px;border-color:var(--gray-5);border-top-color:var(--text-1);animation:button-spin var(--ds-spinner-duration) linear infinite}
 .stage-plan-title{ flex:1; min-width:0; }
 .stage-plan-step[data-state="done"] .stage-plan-title-text{background-size:100% 1px}
 .composer-quick-add-trigger{
@@ -434,13 +434,20 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
 .ds-name-field{width:100%;padding:8px 10px;border:1px solid var(--ds-border-3);border-radius:var(--radius-sm);background:var(--ds-background-1);color:var(--text-1)}
 .ds-name-field:focus-visible{outline:0;border-color:var(--ds-text-4)}
 .tooltip-sample{justify-content:center;padding-block:16px 48px}
-.notification-sample { position: relative; display: block; min-height: 92px; padding: 14px; }
-:root[data-theme="light"] .notification-sample { --main-bg: #fefefe; }
-.notification-sample .icon-btn { width: 28px; height: 28px; padding: 0; }
-.notification-sample .icon-btn img { width: 18px; height: 18px; }
-.notification-sample:not(.is-previewing) .library-feedback { display: none; }
-body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedback {
-  display: flex; pointer-events: auto; z-index: auto;
+.notification-sample { display:grid; grid-template-columns:minmax(0,1fr); gap:20px; padding:16px; background:var(--ds-background-3); }
+.toast-example > div:first-child { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; color:var(--text-3); font-size:var(--type-sm); }
+.toast-specimen { min-height:46px; }
+.toast-details { width:min(440px,calc(100% - 32px)); padding:24px; border:1px solid var(--ds-border-3); border-radius:var(--radius-lg); background:var(--paper); color:var(--text-1); }
+.toast-details::backdrop { background:rgb(0 0 0 / 36%); }
+.toast-details p { margin-block:12px; overflow-wrap:anywhere; }
+@media(max-width:560px) {
+  .notification-sample { padding:8px 0; }
+  #notification-toast { padding-inline:8px; }
+}
+@media(max-width:370px) {
+  main:has(#notification-toast:not([hidden])).topic-view { padding-inline:0; }
+  .topic-view #notification-toast { padding-inline:0; border-inline:0; }
+  .topic-view #notification-toast > :is(h3,p,small), .toast-example > div:first-child { padding-inline:8px; }
 }
 .checkbox-sample{display:grid;gap:12px}
 .checkbox-sample label{display:flex;align-items:center;gap:8px;cursor:pointer}
@@ -459,11 +466,14 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
 .menu-guide dd{margin:0}
 .menu-result{color:var(--muted);margin-top:8px}
 </style><link rel="stylesheet" href="./tooltip.css">
-<link rel="stylesheet" href="./catpaw-primary-button.css">
+<link rel="stylesheet" href="./catpaw-primary-button.css?v=20261214-toast3">
 <link rel="stylesheet" href="./catpaw-action-menu.css">
 <link rel="stylesheet" href="./catpaw-checkbox.css">
 <link rel="stylesheet" href="./library-page.css">
 <link rel="stylesheet" href="./catpaw-design-inspector.css">
+<link rel="stylesheet" href="./catpaw-toast.css?v=20261214-toast4">
+<script defer src="./catpaw-toast.js?v=20261214-toast4"></script>
+<script defer src="./catpaw-toast-preview.js?v=20261214-toast4"></script>
 <script defer src="./catpaw-design-measurements.js"></script>
 <script defer src="./catpaw-design-inspector.js"></script>
 </head>
@@ -607,12 +617,10 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
 </div>
 <small>悬停或用 Tab 聚焦「管理」时，在按钮下方 8px 处居中显示「前往企业管理后台」。点击按钮无操作。白底，圆角 7px，内边距 6px × 9px，文字 12px / 18px、字重 400。</small>
 </article>
-<article class="example" id="notification-toast" data-topic=""><h3>通知条</h3>
-  <div class="sample demo-shell sidebar-panel-actions notification-sample">
-    <p class="library-feedback" role="status" aria-atomic="true"><img src="./assets/library-page/notification.svg" width="16" height="16" alt=""><span>暂无新通知</span></p>
-    <button type="button" class="icon-btn" data-library-notifications aria-label="通知" title="通知"><img class="library-control-icon" src="./assets/library-page/notification.svg" alt=""></button>
-  </div>
-  <small>点击资料库铃铛显示「暂无新通知」。通知条在顶部居中停留 5 秒，再次点击会重新计时。</small>
+<article class="example" id="notification-toast" data-topic="通知条 Toast"><h3>通知条 Toast</h3>
+  <p class="lead">点击「演示」查看实际停留时间和堆叠效果。悬停或聚焦可暂停计时，点击「重试」查看加载状态。</p>
+  <div class="sample notification-sample"></div>
+  <small>普通提示显示 5 秒，仅含内联链接的提示显示 10 秒，均不带关闭按钮。带操作按钮的提示显示 10 秒，可手动关闭。多行错误持续显示，可手动关闭。持续状态按场景决定是否可关闭。整体加载不带关闭按钮，处理完成后消失。最多同时展示 3 条，宽度上限 480px。</small>
 </article>
 <article class="example" id="capability-entry" data-topic=""><h3>能力入口</h3><div class="sample demo-shell"><button class="composer-quick-add-trigger">专家</button><button class="composer-quick-add-trigger">知识库</button><button class="composer-quick-add-trigger">技能</button></div><small>输入栏内的次级操作。示例展示入口外观。</small></article>
 <article class="example" id="task-list-item" data-topic=""><h3>任务列表项</h3><div class="demo-shell specimen-list" id="task-samples"><button class="task" aria-current="page"><span class="task-name">整理本周门店履约异常明细</span></button><button class="task"><span class="task-name">把季度复盘要点汇总成幻灯片</span></button></div><small>点击可切换当前项，查看侧栏选中底色。</small></article>
@@ -769,21 +777,6 @@ theme.addEventListener('click', () => {
   updateColors();
 });
 updateColors();
-const notificationSample = document.querySelector('.notification-sample');
-let notificationTimeout;
-function previewNotification() {
-  clearTimeout(notificationTimeout);
-  notificationSample.classList.add('is-previewing');
-  notificationTimeout = setTimeout(() => notificationSample.classList.remove('is-previewing'), 5000);
-}
-function updateNotificationPreview() {
-  clearTimeout(notificationTimeout);
-  notificationSample.classList.remove('is-previewing');
-  if (location.hash === '#notification-toast') previewNotification();
-}
-notificationSample.querySelector('[data-library-notifications]').addEventListener('click', previewNotification);
-main.addEventListener('catalogchange', updateNotificationPreview);
-updateNotificationPreview();
 const menuSpecimens = document.querySelector('.menu-specimens');
 menuSpecimens.addEventListener('click', event => {
   const item = event.target.closest('.row-menu-item');

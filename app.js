@@ -6489,7 +6489,7 @@ const mainView = document.querySelector('.main');
       moveConversationProgressToLatestTurn();renderConversationTurnNav();
       requestAnimationFrame(()=>{conversationScroll.scrollTop=conversationScroll.scrollHeight;});
     },
-    thread:conversationThread,mode,stepMotion,systemHost:['retry','exhausted','system'].includes(mode)?document.getElementById('recoverySystemHost'):null,actionHost:mode==='auth'?document.getElementById('recoveryActionHost'):null,host:document.getElementById('clarificationQuestionHost'),composer:conversationComposer,
+    thread:conversationThread,mode,stepMotion,toast:['retry','exhausted','system'].includes(mode)?window.CatPawToast:null,actionHost:mode==='auth'?document.getElementById('recoveryActionHost'):null,host:document.getElementById('clarificationQuestionHost'),composer:conversationComposer,
     onChange:(phase,execution={})=>{
       if(mode==='auth'){
         const pending=['blocked','handoff','deferred'].includes(phase);
@@ -6613,7 +6613,6 @@ const mainView = document.querySelector('.main');
     conversationTaskTitle.textContent = scheduledRun ? `${name} · ${scheduledRun.date}` : name;
   }
   const conversationTaskMore = document.getElementById('conversationTaskMore');
-  const conversationTaskFeedback = document.getElementById('conversationTaskFeedback');
   // 预置进展只用于演示；阶段说明与执行状态分开，便于后续接入真实事件。
   let disclosureMode = 'work';
   try { disclosureMode = localStorage.getItem('catpaw-disclosure-mode') === 'development' ? 'development' : 'work'; } catch (_) { /* Preview may disallow storage. */ }
@@ -7699,7 +7698,6 @@ const mainView = document.querySelector('.main');
   conversationTaskMenu.hidden = true;
   conversationTaskMenu.innerHTML = renderTaskMenu(TASK_MENU, 'data-conversation-act');
   document.body.appendChild(conversationTaskMenu);
-  let conversationFeedbackTimer;
 
   function closeConversationTaskMenu(restoreFocus = false) {
     if (conversationTaskMenu.hidden) return;
@@ -7709,10 +7707,8 @@ const mainView = document.querySelector('.main');
     if (restoreFocus && !conversationPage.hidden) conversationTaskMore.focus();
   }
 
-  function showConversationFeedback(message) {
-    conversationTaskFeedback.textContent = message;
-    clearTimeout(conversationFeedbackTimer);
-    conversationFeedbackTimer = setTimeout(() => { conversationTaskFeedback.textContent = ''; }, 2500);
+  function showConversationFeedback(message, icon = 'success') {
+    window.CatPawToast.feedback(message, icon);
   }
 
   conversationTaskMore.addEventListener('click', (event) => {
@@ -7772,24 +7768,44 @@ const mainView = document.querySelector('.main');
       const text = action === 'copy-id' ? taskIds.get(container) : FOLDERS.find((folder) => folder.id === folderId)?.path;
       try {
         await navigator.clipboard.writeText(text);
-        if (isCurrentConversation && !conversationPage.hidden) showConversationFeedback(action === 'copy-id' ? '会话 ID 已复制' : '工作目录已复制');
+        showConversationFeedback(action === 'copy-id' ? '会话 ID 已复制' : '工作目录已复制');
       } catch (error) {
-        if (isCurrentConversation && !conversationPage.hidden) showConversationFeedback('复制失败，请检查剪贴板权限');
+        showConversationFeedback('复制失败，请检查剪贴板权限','error');
       }
     } else if (action === 'delete' && window.confirm(`确定删除“${nameEl.textContent}”吗？`)) {
       if (isCurrentConversation && !conversationPage.hidden) setConversationOpen(false);
-      if (createdScheduledTasks.has(task)) {
+      // Keep the original node and its conversation state for the Toast's restore action.
+      const {parentNode, nextSibling} = container;
+      const index = looseTasks.indexOf(container);
+      const scheduledConfig = createdScheduledTasks.get(task);
+      const example = conversationExamples.get(task);
+      if (scheduledConfig) {
         createdScheduledTasks.delete(task);
         scheduledRunTasks.delete(task);
         conversationExamples.delete(task);
       }
       container.remove();
-      if (task.dataset.conversationFork === 'true') {
-        const index = looseTasks.indexOf(task);
-        if (index !== -1) looseTasks.splice(index, 1);
+      if (index !== -1) {
+        looseTasks.splice(index, 1);
         renderTasks();
       }
       refreshClipped();
+      window.CatPawToast.removed([nameEl.textContent], () => {
+        if (container.isConnected) return;
+        if (scheduledConfig) {
+          createdScheduledTasks.set(task, scheduledConfig);
+          scheduledRunTasks.add(task);
+          if (example) conversationExamples.set(task, example);
+        }
+        parentNode.insertBefore(container, nextSibling?.parentNode === parentNode ? nextSibling : null);
+        if (index !== -1) {
+          const nextIndex = looseTasks.indexOf(container.nextElementSibling);
+          looseTasks.splice(nextIndex === -1 ? index : nextIndex, 0, container);
+          renderTasks();
+        }
+        messageFork?.refreshSources();
+        refreshClipped();
+      });
     }
   }
 
@@ -8324,9 +8340,9 @@ const mainView = document.querySelector('.main');
       if (!text) return;
       try {
         await navigator.clipboard.writeText(text);
-        showConversationFeedback('已复制');
+        showConversationFeedback('复制成功');
       } catch (error) {
-        showConversationFeedback('复制失败，请检查剪贴板权限');
+        showConversationFeedback('复制失败，请检查剪贴板权限','error');
       }
       return;
     }
@@ -8396,7 +8412,7 @@ const mainView = document.querySelector('.main');
   messageEditor = window.CatPawMessageEdit.createController({
     thread:conversationThread, scroll:conversationScroll,
     readMessage:node => messageStore.get(node.dataset.messageId),
-    getRestriction:historyEditRestriction, onSend:sendEditedHistoryMessage, onFeedback:showConversationFeedback,
+    getRestriction:historyEditRestriction, onSend:sendEditedHistoryMessage, onFeedback:message=>showConversationFeedback(message,'error'),
     onStart(){conversationFollowLatest=false;anchoredConversationElement=null;},
   });
 
@@ -8406,7 +8422,7 @@ const mainView = document.querySelector('.main');
     renderMeta:() => renderMessageMeta('assistant'), renderMenu:renderTaskMenu, moreIcon:DOTS_SVG,
     getTask:() => activeConversationTask, getTitle:task => task.querySelector('.task-name').textContent.trim(),
     isTaskAvailable:task => conversationExamples.has(task) && (task.isConnected || task.dataset.libraryConversation === 'true' || Boolean(task.dataset.nocodeSiteId)),
-    cancelEdit:() => messageEditor.cancel(false), feedback:showConversationFeedback,
+    cancelEdit:() => messageEditor.cancel(false), feedback:message=>showConversationFeedback(message,'error'),
     onMenuOpen(){conversationFollowLatest=false;anchoredConversationElement=null;},
     closeOtherMenus(){closeRowMenu();closeConversationTaskMenu();closeConversationArtifactMenu();},
     placeMenu(menu, button) {
@@ -11338,7 +11354,7 @@ function beginConversationTurn(message) {
       else if(ref.task && (conversationPage.hidden || activeConversationTask!==ref.task)) setConversationOpen(true,ref.task);
       openArtifactPreview(ref.node,ref.chain);
     },
-    feedback:showConversationFeedback,
+    feedback:message=>showConversationFeedback(message,'error'),
   });
 
   /* 初始化 */

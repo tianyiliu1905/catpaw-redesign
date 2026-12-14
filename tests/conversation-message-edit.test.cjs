@@ -151,7 +151,10 @@ function controllerHarness() {
   const bubble={classList:classes()};
   const body={querySelector:()=>bubble,insertBefore(){}};
   const node={dataset:{messageId:'message-1'},classList:classes(),querySelector:()=>body,getBoundingClientRect:()=>({top:100})};
-  const trigger={dataset:{},isConnected:true,title:'',getAttribute(){return null;},setAttribute(){},closest:()=>node,focus(){calls.push('trigger-focus');}};
+  const attributes={};
+  const trigger={dataset:{},hidden:false,isConnected:true,title:'',
+    getAttribute:name=>attributes[name]??null,setAttribute(name,value){attributes[name]=value;},removeAttribute(name){delete attributes[name];},
+    closest:()=>node,focus(){calls.push('trigger-focus');}};
   const thread={ownerDocument:{defaultView:{getComputedStyle:()=>({lineHeight:'22px',paddingTop:'2px',paddingBottom:'2px'})},
     createElement(){form={className:'',listeners:{},setAttribute(){},innerHTML:'',
       querySelector:selector=>selector==='textarea'?input:selector==='[data-edit-send]'?send:cancelButton,
@@ -160,7 +163,7 @@ function controllerHarness() {
   const original={rawText:'原内容',text:'原内容',attachments:[],references:[]};
   const controller=createController({thread,scroll:{scrollTop:0},readMessage:()=>original,getRestriction:()=>blocked,
     onFeedback:message=>calls.push(message),onSend:(node,payload)=>{calls.push(payload.rawText);return true;}});
-  return {controller,input,send,cancelButton,calls,get form(){return form;},setBlocked:value=>blocked=value,
+  return {controller,input,send,cancelButton,trigger,calls,get form(){return form;},setBlocked:value=>blocked=value,
     open(){handlers.click({target:{closest:()=>trigger}});},
     type(value){input.value=value;input.listeners.input();},
   };
@@ -194,6 +197,27 @@ test('Send rechecks task availability after editing has started', () => {
   h.send.listeners.click({preventDefault(){}});
   assert.equal(h.controller.editing,true);
   assert.ok(!h.calls.includes('新的内容'));
-  assert.ok(h.calls.includes('请先完成当前任务'));
+  assert.ok(!h.calls.includes('请先完成当前任务'));
+  assert.equal(h.trigger.hidden,true);
   assert.equal(h.send.disabled,true);
+});
+
+
+test('busy conversations hide edit entries without feedback and restore them when ready', () => {
+  const h=controllerHarness();
+  h.setBlocked('请先完成当前任务及待确认事项，再编辑历史消息。');
+  h.controller.refreshAvailability();
+  assert.equal(h.trigger.hidden,true);
+  assert.equal(h.trigger.title,'编辑');
+  assert.equal(h.trigger.dataset.tooltip,'编辑');
+  assert.equal(h.trigger.getAttribute('aria-disabled'),null);
+  h.open();
+  assert.equal(h.controller.editing,false);
+  assert.equal(h.form,undefined);
+  assert.deepEqual(h.calls,[],'a stale click must not show a busy-task tooltip or feedback');
+  h.setBlocked('');
+  h.controller.refreshAvailability();
+  assert.equal(h.trigger.hidden,false);
+  h.open();
+  assert.equal(h.controller.editing,true);
 });

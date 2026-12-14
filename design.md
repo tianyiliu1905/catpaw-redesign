@@ -4,7 +4,7 @@ Use this dictionary for the controls, screen regions, and design tokens in the d
 
 | Category | Entries |
 | --- | --- |
-| [Component](#component) | [Button](#button) · [Checkbox](#checkbox) · [Composer](#composer) · [Dialog](#dialog) · [Icon](#icon) · [Menu](#menu) · [Tooltip](#tooltip) |
+| [Component](#component) | [Button](#button) · [Checkbox](#checkbox) · [Composer](#composer) · [Dialog](#dialog) · [Icon](#icon) · [Menu](#menu) · [Toast](#toast) · [Tooltip](#tooltip) |
 | [Layout](#layout) | [Sidebar](#sidebar) · [Main area](#main-area) · [Summary](#summary) · [Workspace](#workspace) |
 | [Design token](#design-token) | [Color](#color) · [Typography](#typography) · [Spacing](#spacing) · [Radius](#radius) · [Shadow](#shadow) |
 
@@ -12,7 +12,7 @@ Use this dictionary for the controls, screen regions, and design tokens in the d
 
 ### Button
 
-- **Button label weight.** Use `--weight-button` (450) across button sizes, variants, and interaction states. Inside a [compact action menu](#compact-action-menu), command labels use the regular menu weight (400).
+- **Button label weight.** Use `--weight-button` (450) across button sizes, variants, and interaction states, except for [Toast](#toast) actions (500). Inside a [compact action menu](#compact-action-menu), command labels use the regular menu weight (400).
 - **Primary button.** Use `.catpaw-primary-regular` or `.catpaw-primary-small` for the corresponding design-system button. Both variants share their hover fill and keyboard focus outline. See the [button styles](./catpaw-primary-button.css) and [button examples](./catpaw-design-system.html#buttons).
 - **32 px primary button.** The Library toolbar’s “＋ 创建” is the reference for a primary action with a leading icon. Use `.catpaw-primary-regular.catpaw-toolbar-create` with a fixed 32 px height, 8 px corner radius and no border. Center a 16 px icon and a 14 px label (22 px line height, weight 450) with a 4 px gap. Apply 12 px of padding on the icon side and 16 px on the label side. Use `--ds-fill-10` and `--ds-text-7` for the surface and foreground, and `--ds-fill-8` on hover. See the [32 px reference button](./catpaw-design-system.html#primary-button-32).
 - **Plus button.** In either composer, “添加信息” (`.composer-add-trigger`) opens the [content picker](#content-picker). In the workspace tab bar, “＋ 新建工作区” opens the [workspace creation menu](#workspace-creation-menu).
@@ -35,7 +35,7 @@ The home and conversation composers reserve at least two lines and grow when the
 - Keep “发送后将从此处重新开始，后续对话无法恢复” and the existing info icon on the left of the same footer row as Cancel/Send. Retain the full impact explanation in the info tooltip and textarea accessible description: “发送后将从此处重新开始对话，当前消息之后的对话记录将被移除，暂无法恢复。已有文件和产物不会回滚。” On narrow panes, wrap the hint inside its column; keep both actions together on the right.
 - Send replaces that user message, removes its old reply and all later conversation records, and shows an explicit local-demo receipt. Do not append the edited message at the end, replay later instructions, change files, or restore artifact versions. Switching away and back must keep the edited history.
 - Cancel/Escape restores the unchanged message; switching conversations also cancels. Enter inserts a newline; Ctrl/Command+Enter sends, respecting Chinese IME composition. Disable Send while unchanged, or empty without retained attachments/citations.
-- While a task is executing, waiting for user confirmation, running background work, or has pending queued messages, keep the edit entry unavailable with an explanatory tooltip/feedback. Finish the work and handle the queue first.
+- While a task is executing, waiting for user confirmation, running background work, or has pending queued messages, hide the edit entry entirely without a restriction tooltip or feedback. Restore the normal entry when the conversation is available. Recheck availability before opening or sending an edit.
 - History and the message payload registry remain in memory, consistent with the existing demo. Refreshing reloads preset data; the editor adds no persistence, version history or recovery. Conversation Fork is documented separately below.
 
 ### Conversation Fork (V1)
@@ -88,6 +88,18 @@ The sidebar task’s “更多” menu defines the **small panel** for a short l
 #### Workspace creation menu
 
 The plus button in the right workspace tab bar opens this menu to create file, browser, or terminal tabs. Content selected in the composer’s picker belongs to the conversation.
+
+### Toast
+
+Use the [shared controller](./catpaw-toast.js), [Toast styles](./catpaw-toast.css) and [interactive examples](./catpaw-design-system.html#notification-toast). Source: [Toast V2](https://www.figma.com/design/KLMneewxYq41XHZDwfSIny/?node-id=560-773). Keep form errors beside the field.
+
+- On every page, position the stack 20 px below the top of the app window (`--toast-inset`) and center it horizontally in the content area to the right of the sidebar. Stack additional notices downward. Show up to three items, newest at the top, with the rest queued in arrival order. Start timers on display. Update the same task in place.
+- Plain and informational messages last 5 seconds. Link-only messages last 10 seconds. Neither has a close button. Single and multiple actions, links with actions and batch results with actions last 10 seconds and include Close. Pause while hovered, focused, processing or inspecting details.
+- Keep multiline errors visible until dismissed (`persistent: true, close: true`). Persistent status messages choose whether to offer Close. Offline status stays visible without Close until resolved. Whole-notice loading has no Close and ends when processing completes.
+- Fit content up to 480 px. Use a 46 px minimum height, 24 px radius, 8 × 16 px padding and 0.8 px inside stroke in `--ds-border-3`. Use card surface `--ds-background-2` and `--toast-shadow` (0 0 20 px, black at 12%). Align children vertically at center. Keep 8 px between status and copy, 16 px before actions, 8 px between controls.
+- Use 14/22 px body text at 400, `--ds-text-2`, inline links in `--info-text` (light `--ds-link-6`, dark theme information text). Wrap copy first, normally within two lines, exceptionally three. Move excess text to Details. Never shrink icons or wrap action labels.
+- Use [library icons](./icon-preview.html#toast-icons) at 18 px, 14 px for button loading and close. Close target is 28 px. Use 30 px capsule buttons, 12 px horizontal padding and weight 500. Primary uses the secondary gray button fill with its hover state, alternate uses the strong border. Disable a submitting action and show its loading label while pending. Use the shared `--ds-spinner-duration` (1.2 seconds per revolution, linear) for all continuous loading spinners, including retry buttons and status icons. Respect reduced motion.
+- Show the clipboard result for “复制工作目录” and “复制会话 ID” from both the conversation title and any sidebar row, including inactive conversations. After confirmed conversation deletion, show “已移入回收站” with a “回收站” link, a “恢复” action and Close. Restore the original row and conversation without switching views. The demo uses existing restore, upload and recovery callbacks. The recycle link lists the affected items, and diagnostics read the current retry history. The catalog uses sample data for archive, failure and sync states.
 
 ### Tooltip
 
@@ -156,4 +168,4 @@ Choose from `--radius-*` by role, including `--radius-sm`, `--radius-md`, `--rad
 
 ### Shadow
 
-Use `--menu-large-shadow` for the content picker and `--menu-shadow` for the compact action menu. Both follow the active theme.
+Use `--menu-large-shadow` for the content picker and `--menu-shadow` for the compact action menu. Both follow the active theme. Toasts use their own `--toast-shadow` from Toast V2.

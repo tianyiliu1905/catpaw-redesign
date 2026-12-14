@@ -28,7 +28,7 @@
       },
     };
   }
-  function createController({thread,onChange=()=>{},setTimer=setTimeout,clearTimer=clearTimeout,mode='supplement',stepMotion,actionHost,systemHost}){
+  function createController({thread,onChange=()=>{},setTimer=setTimeout,clearTimer=clearTimeout,mode='supplement',stepMotion,actionHost,toast}){
     const model=createModel(mode);
     let active=false,timer=null,generation=0;
     const status=()=>extraPaths[mode]?({reading:'处理中',blocked:mode==='auth'?'等待本人登录':mode==='system'?'等待网络恢复':'已暂停 · 保留进度',deferred:'已暂停 · 待授权',handoff:'等待本人操作',verifying:'正在继续',unknown:'提交结果待确认',checking:'正在查询回执',retrying:'服务暂时不可用 · 正在重试',paused:'已暂停',partial:'已保留部分结果',done:'已完成'})[model.stage]:mode==='retry'?({reading:'读取中',retrying:'正在重试',verifying:'连接已恢复 · 核对中',blocked:'等待重新尝试',done:'已完成'})[model.stage]:mode==='failure'?({reading:'检查能力',failed:'已完成',alternative:model.choice==='script'?'正在整理讲解稿':'正在整理分镜',paused:'已暂停',done:'替代内容已整理'})[model.stage]:({reading:'读取中',blocked:'等待补充',choosing:'等待补充',selected:'资料已补充',resuming:'核对中',done:'已完成'})[model.stage];
@@ -107,23 +107,39 @@
       if(stage==='resuming')return `${retained}<p>已补充结算规则，接着核对退款与服务费，无需重新整理账单。</p><div class="recovery-tool is-running">核对口径　正在处理之前受阻的步骤</div>`;
       return `${retained}<p>账单里没有说明退款和服务费如何结算。缺少结算规则，暂时无法确认最终金额。</p><section class="recovery-request" aria-label="补充结算规则"><strong>需要补充：上月推广结算规则</strong><p>请提供包含退款处理、服务费口径的规则文件。</p>${stage==='selected'?'<div class="recovery-file">▤ 上月推广结算规则.docx <span>资料库示例</span></div><div class="recovery-actions"><button data-recovery-action="continue">继续核对</button><button class="recovery-secondary" data-recovery-action="replace">更换文件</button></div>':'<button data-recovery-action="choose">选择补充文件</button>'}</section>${stage==='choosing'?'<section class="recovery-picker" aria-label="选择示例资料"><div><strong>资料库 · 示例文件</strong><button class="recovery-secondary" data-recovery-action="cancel">取消</button></div><button class="recovery-file-option" data-recovery-action="select"><span>▤ 上月推广结算规则.docx</span><small>包含退款扣除方式与服务费结算说明</small></button></section>':''}`;
     }
-    function renderSystemBanner(){
-      if(!systemHost)return;
-      if(!active){if(systemHost.dataset.owner===mode){systemHost.hidden=true;systemHost.innerHTML='';systemHost.closest('.conversation-page')?.classList.remove('has-system-notice');}return;}
-      const stage=model.stage;
-      const notices=mode==='system'?{blocked:['网络连接已断开','所有在线任务暂时无法继续，已有进度与草稿保留','reconnect','模拟恢复网络'],verifying:['网络已恢复','正在继续未完成的步骤']} :mode==='retry'?{
-        retrying:['供应链资料服务连接超时','正在尝试恢复连接'],
-        verifying:['连接已恢复','继续读取未完成的资料']
-      }:{
-        retrying:['营销数据服务暂时不可用','正在尝试恢复连接'],
-        blocked:['营销数据服务仍不可用','已有进度保留，可在下方重新尝试'],
-        paused:['营销数据服务仍不可用','任务已暂停，已有结果保留'],
-        partial:['营销数据暂缺','当前展示部分结果，尚不能完成全部归因'],
-        verifying:['营销数据服务已恢复','正从未完成步骤继续（演示）']
-      };
-      const notice=notices[stage];systemHost.dataset.owner=mode;systemHost.hidden=!notice;
-      systemHost.closest('.conversation-page')?.classList.toggle('has-system-notice',!!notice);
-      systemHost.innerHTML=notice?`<div class="recovery-system-banner" role="status"><span class="recovery-system-dot" aria-hidden="true"></span><div><span>${notice[0]}</span><small>${notice[1]}</small></div>${notice[2]?`<button data-recovery-action="${notice[2]}">${notice[3]}</button>`:''}</div>`:'';
+    let notice, noticeStage;
+    function renderSystemToast(){
+      if(!toast)return;
+      const stage=active && model.stage;
+      const retry=(action)=>({label:'重试',run:()=>{act(action);return false;}});
+      const diagnosis={label:'打开诊断',outline:true,inspect:true,run:()=>{
+        const records=Array.from(thread.querySelectorAll('.recovery-demo .stage-completed li'),li=>li.textContent.trim());
+        return toast.details('连接诊断',records.length?records:[status()]);
+      }};
+      let options;
+      if(mode==='system'){
+        if(stage==='blocked')options={icon:'offline',message:'网络连接已断开',actions:[retry('reconnect')]};
+        if(stage==='verifying')options={icon:'offline',message:'正在恢复网络连接…',actions:[{label:'重试',busy:true,loadingLabel:'重试中'}]};
+      }else if(stage==='retrying'){
+        options=['blocked','paused','manual'].includes(noticeStage)
+          ? {icon:'error',message:'连接失败',actions:[diagnosis,{label:'重试',busy:true,loadingLabel:'重试中'}],close:true}
+          : {icon:'loading',message:mode==='retry'?'正在重新连接供应链资料服务…':'正在重新连接营销数据服务…'};
+      }else if(stage==='blocked'||stage==='paused'){
+        options={icon:'error',message:'连接失败',actions:[diagnosis,retry('retry')],close:true};
+      }else if(stage==='verifying'){
+        options={icon:'loading',message:'连接已恢复，正在继续处理…'};
+      }
+      if(!options){
+        notice?.close();
+        notice=null;
+        noticeStage=null;
+        return;
+      }
+      const nextStage=stage==='retrying' && options.actions?'manual':stage;
+      if(nextStage===noticeStage)return;
+      noticeStage=nextStage;
+      // Offline is ongoing. Ordinary connection errors use the action timeout.
+      notice=toast.show({...options,key:model,persistent:mode==='system'});
     }
     function renderActionCard(){
       if(!actionHost)return;
@@ -183,7 +199,7 @@
     function render(animate=false){
       cancelTransition();
       renderActionCard();
-      renderSystemBanner();
+      renderSystemToast();
       const panel=thread.querySelector('.recovery-demo');
       if(!panel)return;
       if(!animate||!stepMotion){panel.outerHTML=initial();onChange(model.stage);return;}
@@ -207,8 +223,8 @@
       });
     }
     function act(action){if(!active||!model.act(action))return false;render(true);schedule();return true;}
-    function activate(enabled){active=enabled;stop();cancelTransition();if(enabled){render();schedule();}else {renderActionCard();renderSystemBanner();}}
-    for(const area of [thread,actionHost,systemHost].filter(Boolean))area.addEventListener('click',event=>{
+    function activate(enabled){active=enabled;stop();cancelTransition();if(enabled){render();schedule();}else {renderActionCard();renderSystemToast();}}
+    for(const area of [thread,actionHost].filter(Boolean))area.addEventListener('click',event=>{
       const button=event.target.closest('[data-recovery-action]');
       if(button&&active)act(button.dataset.recoveryAction);
     });

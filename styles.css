@@ -1250,7 +1250,7 @@ background:var(--brand-green);
   border-radius:50%;
   border: 1.4px solid rgba(0,0,0,.14);
   border-top-color: var(--text-3);
-  animation: spin .85s linear infinite;
+  animation: spin var(--ds-spinner-duration) linear infinite;
   display:block;
 }
 @keyframes spin{ to{ transform: rotate(360deg); } }
@@ -1514,15 +1514,6 @@ pointer-events:none;
 .conversation-task-more[aria-expanded="true"]{ background:var(--active); color:var(--text-1); }
 .conversation-task-more:active{ transform:scale(.94); }
 .conversation-task-more .ic{ width:15px; height:15px; fill:currentColor; stroke:none; }
-.conversation-task-feedback{
-  min-width:0;
-  margin-left:8px;
-  color:var(--text-3);
-  font-size:var(--type-sm);
-  font-weight:var(--weight-body);
-  white-space:nowrap;
-}
-.conversation-task-feedback:empty{ display:none; }
 .conversation-page[hidden]{ display:none; }
 .main.conversation-open{
   padding:0;
@@ -1820,7 +1811,7 @@ pointer-events:none;
 .stage-plan-step[data-state="done"] .stage-plan-number{ border-color:var(--text-4); color:inherit; }
 .stage-plan-step[data-state="done"] .stage-plan-number .ic{width:12px;height:12px}
 .stage-plan-step[data-state="current"] .stage-plan-number{ border:0; color:var(--text-1); }
-.stage-plan-step[data-state="current"] .stage-plan-number .spinner{flex:0 0 16px;width:16px;height:16px;aspect-ratio:1;border-radius:50%;border-width:2px;border-color:var(--gray-5);border-top-color:var(--text-1);animation:spin 1.2s cubic-bezier(.4,.05,.6,.95) infinite}
+.stage-plan-step[data-state="current"] .stage-plan-number .spinner{flex:0 0 16px;width:16px;height:16px;aspect-ratio:1;border-radius:50%;border-width:2px;border-color:var(--gray-5);border-top-color:var(--text-1);animation:spin var(--ds-spinner-duration) linear infinite}
 .stage-plan-title{ flex:1; min-width:0; }
 .stage-plan-title-text{background-image:linear-gradient(currentColor,currentColor);background-repeat:no-repeat;background-position:left 52%;background-size:0% 1px;transition:background-size .5s cubic-bezier(.22,.68,0,1);box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .stage-plan-step[data-state="done"] .stage-plan-title-text{background-size:100% 1px}
@@ -5705,7 +5696,7 @@ overflow-wrap:inherit;
 .scheduled-run-open:focus-visible,.scheduled-run-more:focus-visible,.scheduled-summary-actions button:focus-visible,.scheduled-more-menu button:focus-visible{ outline:2px solid var(--brand-green); outline-offset:-2px; }
 .scheduled-run-status{ width:16px; height:16px; display:grid; place-items:center; flex:none; }
 .scheduled-run-status img{ display:block; width:16px; height:16px; }
-.scheduled-run-status .is-loading{ animation:scheduledRunSpin 1s linear infinite; }
+.scheduled-run-status .is-loading{ animation:scheduledRunSpin var(--ds-spinner-duration) linear infinite; }
 .scheduled-run-more{ position:absolute; top:50%; right:8px; display:grid; place-items:center; width:24px; height:24px; padding:4px; border:0; border-radius:6px; background:transparent; cursor:pointer; opacity:0; pointer-events:none; transform:translateY(-50%); }
 .scheduled-run-more img{ display:block; width:16px; height:16px; }
 .scheduled-run:hover .scheduled-run-more,.scheduled-run:focus-within .scheduled-run-more{ opacity:1; pointer-events:auto; }
@@ -8031,7 +8022,7 @@ font-weight:var(--weight-emphasis);
 
 .background-agent-capsule{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);height:32px}
 :is(.background-agent-capsule,:where(#browserDockHost) > .browser-take-control){display:flex;align-items:center;gap:8px;white-space:nowrap;padding:0 12px;border:1px solid var(--ds-border-3);border-radius:999px;background:var(--main-bg);color:var(--text-3);font:400 14px/20px var(--font);box-shadow:0 4px 16px #00000008;cursor:pointer}
-.background-agent-spinner{width:14px;height:14px;border:1.5px solid var(--ds-border-3);border-top-color:var(--text-3);border-radius:50%;animation:background-agent-spin 1s linear infinite}
+.background-agent-spinner{width:14px;height:14px;border:1.5px solid var(--ds-border-3);border-top-color:var(--text-3);border-radius:50%;animation:background-agent-spin var(--ds-spinner-duration) linear infinite}
 .background-agent-delegation{list-style:none;padding:0;margin:16px 0;color:var(--text-4)}
 @keyframes background-agent-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.background-agent-spinner{animation:none}}

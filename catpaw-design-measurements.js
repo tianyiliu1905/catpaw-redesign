@@ -2,7 +2,7 @@
   const specimenSelector = [
     ':is(.sample, .button-variants, .demo-shell, .menu-specimens) :is(button, input, textarea, a.ds-button)',
     '.menu-specimens [role="group"]', '.compose', '.stage-plan-step',
-    '.notification-sample .library-feedback', '.swatch', '#type-scale td > span', '.scale i'
+    '.notification-sample .catpaw-toast', '.swatch', '#type-scale td > span', '.scale i'
   ].join(', ');
 
   function targets(topic) {
@@ -58,8 +58,8 @@
       const gap = Number.parseFloat(rowStyle.columnGap);
       if (Number.isFinite(gap)) result.push({label: isCheckbox ? '勾选框与文字' : '图文间距', value: pixels(gap)});
     }
-    if (element.matches('.library-feedback')) {
-      result.push({label: '距顶部', value: rowStyle.top});
+    if (element.matches('.catpaw-toast')) {
+      result.push({label: '图文间距', value: getComputedStyle(row.querySelector('.toast-body')).gap});
       return result;
     }
     const peers = [row.nextElementSibling, row.previousElementSibling];
