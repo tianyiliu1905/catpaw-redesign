@@ -18,26 +18,44 @@
   ].map(([name,image,category,status,auth,tags,description,prompts])=>({kind:'expert',name,image,category,status,auth,tags,description,prompts,example:prompts[0]}));
 
   const businessAnalyst = {
-    kind:'expert', name:'商业分析专家', version:'v1.4.0', image:'business-analyst.png',
+    kind:'expert', name:'商业分析专家', author:'@CatPaw', version:'v1.4.0', downloads:486, image:'business-analyst.png',
     category:'信息资讯', status:'已付费', tags:['行业研究','经营分析','数据分析','报告撰写'],
     description:'商业分析专家，专注于桌面研究与数据分析场景，覆盖 CSV/XLSX 数据处理、市场调研、竞品分析、行业研究、指标异动归因、OKR/KPI 复盘、经营诊断、用户反馈分析以及分析报告/周报/月报撰写。内置常用分析方法，可根据你提供的数据梳理关键指标、解释变化原因，并整理成可分享的报告。',
     prompts:['分析这份 Excel 数据并生成报告','帮我做竞品对比分析','分析指标下降原因并提出建议','基于数据撰写周报/月报'],
   };
-  const recommendations = root.CatPawExpertTeams.map(choice => ({
-    kind:'expert', expertType:choice.kind, category:'信息资讯', status:'可使用',
+  const recommendations = root.CatPawExpertTeams.map((choice, index) => ({
+    kind:'expert', expertType:choice.kind, category:'信息资讯', status:index === 0 ? '限免' : '可使用',
+    author:'@CatPaw', version:['v1.2.0','v1.1.0','v1.0.0'][index] || 'v1.0.0', downloads:[328,216,184][index] || 200,
     name:choice.name, portrait:choice.image, description:choice.reason,
     tags:choice.tags, prompts:choice.prompts, members:choice.members,
   }));
   experts.push(businessAnalyst, ...recommendations);
-  const designer = {
-    kind:'expert',name:'UI 设计师',image:'1ce70.png',status:'限免',tags:['UI 组件','组件库','界面规范'],
-    description:'协助梳理界面布局、组件状态和交互细节。',prompts:['帮我检查这个页面的布局','整理组件的交互状态'],
-  };
-  const featuredExperts = [businessAnalyst, designer, experts[4], experts[10]];
+  const featuredExperts = [businessAnalyst, recommendations[0], experts[4], experts[10]];
   const enterpriseExperts = new Set(['企业微信助手','客户支持专家','商业分析专家',...recommendations.map(choice=>choice.name)]);
   function filterItems(items,{query='',category='全部',owned=false},names=[]){
     const needle=query.trim().toLocaleLowerCase();
     return items.filter(item=>(!owned||names.includes(item.name))&&(category==='全部'||item.category===category)&&(!needle||`${item.name} ${item.description} ${(item.tags||[]).join(' ')}`.toLocaleLowerCase().includes(needle)));
+  }
+  function fitMiddleText(text, fits) {
+    const value = String(text ?? '');
+    const chars = Array.from(value);
+    if (chars.length <= 2 || fits(value)) return value;
+    let low = 1, high = chars.length - 1, best = chars[0] + '…';
+    while (low <= high) {
+      const keep = Math.floor((low + high) / 2);
+      const headCount = Math.ceil(keep / 2);
+      const tailCount = keep - headCount;
+      const head = chars.slice(0, headCount).join('').trimEnd() || chars[0];
+      const tail = tailCount ? chars.slice(chars.length - tailCount).join('').trimStart() : '';
+      const candidate = `${head}…${tail}`;
+      if (fits(candidate)) {
+        best = candidate;
+        low = keep + 1;
+      } else {
+        high = keep - 1;
+      }
+    }
+    return best;
   }
   function create({host,onOpen=()=>{},onUse=()=>{},getOwned=()=>[],onInstall=()=>{},getOtherItems=()=>[]}){
     const state={kind:'expert',source:'enterprise',expertType:'all',category:'全部',query:''};
@@ -48,8 +66,9 @@
     const image=(file,cls='',alt='')=>`<img class="${cls}" src="${base+file}" alt="${escape(alt)}">`;
     const toolbarIcon=(file)=>image(file,'market-control-icon');
     const promptChevron = '<svg class="market-prompt-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m5.56 3.11 4.88 4.89-4.88 4.89" fill="none" stroke="currentColor" stroke-width="1.22" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const downloadIcon = '<svg class="market-detail-meta-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5v10.8m-4.5-3.3 3.8 3.8a1 1 0 0 0 1.4 0l3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 15.5v2.2a2.8 2.8 0 0 0 2.8 2.8h12.4a2.8 2.8 0 0 0 2.8-2.8v-2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const typeFilter = `<div class="market-type-filter" role="radiogroup" aria-label="专家类型">
-      ${[['all','全部类型'],['expert','专家'],['team','专家团']].map(([value,text])=>
+      ${[['all','全部'],['expert','专家'],['team','专家团']].map(([value,text])=>
         `<label><input type="radio" name="market-expert-type" value="${value}" data-expert-type="${value}"${value==='all'?' checked':''}><span>${text}</span></label>`
       ).join('')}</div>`;
     page.innerHTML=`<header class="market-toolbar"><div class="market-tabs market-kinds" role="tablist" aria-label="能力类型">${[['expert','专家'],['skill','技能'],['mcp','连接器']].map(([kind,text])=>`<button type="button" role="tab" data-market-kind="${kind}">${text}</button>`).join('')}</div><div class="market-tools"><button type="button" data-market-refresh>${toolbarIcon('5c90d.svg')}刷新</button><label class="market-search">${toolbarIcon('04bee.svg')}<input type="search" aria-label="搜索专家" placeholder="搜索专家"></label><i class="market-tool-divider"></i><button class="market-upload" type="button" data-market-import aria-label="导入专家">${toolbarIcon('2c710.svg')}</button><button type="button" class="market-create" data-market-create>${toolbarIcon('b04d2.svg')}<span>创建专家</span></button></div></header><div class="market-scroll"><section class="market-featured"><div class="market-featured-heading"><h2>${image('34864.svg','market-wheat')}精选专家${image('7a46a.svg','market-wheat market-wheat-right')}</h2><div><button type="button" data-market-prev aria-label="上一组精选专家">${toolbarIcon('e3240.svg')}</button><button type="button" data-market-next aria-label="下一组精选专家">${toolbarIcon('f03b1.svg')}</button></div></div><div class="market-featured-viewport"><div class="market-featured-track"></div></div></section><div class="market-source-row"><div class="market-tabs market-ownership" role="tablist" aria-label="资源来源"><button type="button" role="tab" data-market-source="enterprise">企业</button><button type="button" role="tab" data-market-source="market">市场</button><button type="button" role="tab" data-market-source="installed">已安装</button></div>${typeFilter}</div><div class="market-categories" role="group" aria-label="分类筛选"></div><div class="market-cards"></div></div><p class="market-feedback" role="status" hidden></p>`;
@@ -66,8 +85,17 @@
       if (item.portrait) return `<img class="market-avatar ${size}" src="${escape(item.portrait)}" alt="">`;
       return item.image?image(item.image,`market-avatar ${size}`):`<span class="market-avatar market-avatar-existing ${size}">${item.avatar||escape(item.name.slice(0,1))}</span>`;
     }
+    function statusBadges(item){
+      const status = item.status || '可添加';
+      const type = status === '限免' ? 'free' : /到期/.test(status) ? 'expiring' : status === '付费使用' ? 'paid' : '';
+      const statusBadge = `<span class="market-badge market-badge-status ${type}">${type==='free'?image('a2aec.svg','market-badge-icon'):''}${escape(status)}</span>`;
+      const authBadge = item.auth ? `<span class="market-badge market-badge-status market-badge-auth">${image('4a050.svg','market-badge-icon')}需授权</span>` : '';
+      return statusBadge + authBadge;
+    }
     function badges(item){
-      return (item.tags||[]).map(tag=>`<span class="market-badge">${escape(tag)}</span>`).join('') + '<button type="button" class="market-badge-count" data-info-tooltip="[]" aria-label="更多标签" hidden></button>';
+      const tags = item.tags || [];
+      const divider = tags.length ? '<span class="market-badge-divider" aria-hidden="true"></span>' : '';
+      return statusBadges(item) + divider + tags.map(tag=>`<span class="market-badge market-badge-tag">${escape(tag)}</span>`).join('') + '<button type="button" class="market-badge-count" data-info-tooltip="[]" aria-label="更多标签" hidden></button>';
     }
     function detailTrigger(item) {
       const teamBadge = item.expertType === 'team' ? '<span class="market-team-badge">专家团</span>' : '';
@@ -75,7 +103,7 @@
     }
     function fitFeaturedBadges(row) {
       if (!row.clientWidth) return;
-      const badges = [...row.querySelectorAll('.market-badge')];
+      const badges = [...row.querySelectorAll('.market-badge-tag')];
       const counter = row.lastElementChild;
       for (const badge of badges) badge.hidden = false;
       counter.hidden = true;
@@ -92,6 +120,34 @@
       counter.dataset.infoTooltip = JSON.stringify(hiddenTags);
       counter.setAttribute('aria-label', '更多标签：' + hiddenTags.join('、'));
     }
+    function fitCardTitle(heading) {
+      const target = heading.querySelector('.market-detail-trigger, .market-card-title');
+      if (!target || typeof document.createRange !== 'function') return;
+      const full = target.dataset.fullTitle ?? target.textContent;
+      if (!target.dataset.fullTitle) target.dataset.fullTitle = full;
+      const style = getComputedStyle(heading);
+      const contentWidth = heading.clientWidth - parseFloat(style.paddingLeft || 0) - parseFloat(style.paddingRight || 0);
+      if (contentWidth <= 0) return;
+      const badge = heading.querySelector('.market-team-badge');
+      const gap = badge ? (parseFloat(style.columnGap || style.gap || 0) || 6) : 0;
+      const badgeWidth = badge ? badge.getBoundingClientRect().width : 0;
+      const maxWidth = Math.max(0, contentWidth - badgeWidth - gap);
+      if (!maxWidth) return;
+      const range = document.createRange();
+      const next = fitMiddleText(full, candidate => {
+        target.textContent = candidate;
+        range.selectNodeContents(target);
+        return range.getBoundingClientRect().width <= maxWidth - 0.5;
+      });
+      target.textContent = next;
+      if (next !== full) {
+        target.setAttribute('aria-label', full);
+        target.title = full;
+      } else {
+        target.removeAttribute('aria-label');
+        target.removeAttribute('title');
+      }
+    }
     function syncFeaturedFade() {
       featured.parentElement.classList.toggle('is-at-end',featured.scrollLeft+featured.clientWidth>=featured.scrollWidth-1);
     }
@@ -99,6 +155,13 @@
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncFeaturedFade).observe(featured);
     const badgeObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(entries => {
       for (const entry of entries) fitFeaturedBadges(entry.target);
+    });
+    const titleObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(entries => {
+      for (const entry of entries) fitCardTitle(entry.target);
+    });
+    document.fonts?.ready?.then(() => {
+      if (page.hidden) return;
+      for (const heading of page.querySelectorAll('.market-feature-intro h3, .market-card h3')) fitCardTitle(heading);
     });
     function render(){
       page.querySelectorAll('[data-market-kind]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.marketKind===state.kind)));
@@ -122,19 +185,25 @@
       const typedItems = !isExpert || state.expertType === 'all' ? sourceItems :
         sourceItems.filter(item=>(item.expertType || 'expert')===state.expertType);
       const items = filterItems(typedItems,{...state,owned:installed},owned);
-      cards.innerHTML=items.length?items.map(item=>`<article class="market-card" data-market-item="${escape(item.name)}"><div class="market-card-head">${avatar(item)}<div class="market-card-info"><h3>${item.kind==='expert'?detailTrigger(item):escape(item.name)}</h3><div class="market-badges">${badges(item)}</div></div><button type="button" class="market-install catpaw-primary-small" data-market-install="${escape(item.name)}">${owned.includes(item.name)?'使用':'安装'}</button></div><p>${escape(item.description||'')}</p></article>`).join(''):'<p class="market-empty">'+(state.query?'没有找到匹配的'+label():installed?(isExpert?'还没有安装':'还没有添加')+label():'暂无'+label())+'</p>';
+      cards.innerHTML=items.length?items.map(item=>`<article class="market-card" data-market-item="${escape(item.name)}"><div class="market-card-head">${avatar(item)}<div class="market-card-info"><h3>${item.kind==='expert'?detailTrigger(item):`<span class="market-card-title">${escape(item.name)}</span>`}</h3><div class="market-badges">${badges(item)}</div></div><button type="button" class="market-install catpaw-primary-small" data-market-install="${escape(item.name)}">${owned.includes(item.name)?'使用':'安装'}</button></div><p>${escape(item.description||'')}</p></article>`).join(''):'<p class="market-empty">'+(state.query?'没有找到匹配的'+label():installed?(isExpert?'还没有安装':'还没有添加')+label():'暂无'+label())+'</p>';
       badgeObserver?.disconnect();
+      titleObserver?.disconnect();
       featured.innerHTML=featuredExperts.map((item,index)=>`<article class="market-feature-card">
         <div class="market-feature-intro">${avatar(item,'market-avatar-large')}<div>
           <h3>${detailTrigger(item)}</h3>
-          <div class="market-badges">${badges(item)}</div>
           <p>${escape(item.description)}</p>
         </div></div>
+        <button type="button" class="market-install catpaw-primary-small" data-market-install="${escape(item.name)}">${owned.includes(item.name)?'使用':'安装'}</button>
+        <div class="market-badges">${badges(item)}</div>
         <button type="button" data-market-try="${index}">${image('e9ff6.svg','market-feature-divider')}${image('featured-chat-figma.svg','market-prompt-icon')}<span>试试这样问：“${escape(item.prompts[0])}”</span>${promptChevron}</button>
       </article>`).join('');
       for (const row of page.querySelectorAll('.market-badges')) {
         fitFeaturedBadges(row);
         badgeObserver?.observe(row);
+      }
+      for (const heading of page.querySelectorAll('.market-feature-intro h3, .market-card h3')) {
+        fitCardTitle(heading);
+        titleObserver?.observe(heading);
       }
       syncFeaturedFade();
     }
@@ -156,12 +225,17 @@
     function openDetail(item) {
       selectedItem = item;
       const prompts = item.prompts || (item.example ? [item.example] : []);
-      detail.innerHTML = `<header>${avatar(item)}<div><h2 id="market-detail-title">${escape(item.name)}</h2>${item.version ? `<small>${escape(item.version)}</small>` : ''}</div></header>
+      const detailHeadBadges = (item.expertType === 'team' ? '<span class="market-team-badge">专家团</span>' : '') + statusBadges(item);
+      const author = item.author || '@CatPaw';
+      const version = item.version || 'v2.0';
+      const downloads = item.downloads ?? 200;
+      const metaRow = `<div class="market-detail-meta"><span>${escape(author)}</span><span class="market-detail-meta-divider" aria-hidden="true"></span><span>${escape(version)}</span><span class="market-detail-meta-divider" aria-hidden="true"></span><span class="market-detail-downloads" aria-label="安装次数 ${escape(downloads)}">${downloadIcon}${escape(downloads)}</span></div>`;
+      detail.innerHTML = `<header>${avatar(item)}<div class="market-detail-head-info"><div class="market-detail-title-row"><h2 id="market-detail-title">${escape(item.name)}</h2><div class="market-detail-head-badges">${detailHeadBadges}</div></div>${metaRow}</div></header>
       <div class="market-detail-scroll">
         <section><h3>详细介绍</h3><p class="market-detail-copy">${escape(item.description)}</p>
           <button type="button" class="market-detail-expand" aria-expanded="false" hidden>展开</button></section>
         ${item.tags?.length ? `<section><h3>标签</h3><div class="market-detail-tags">${item.tags.map(tag=>`<span>${escape(tag)}</span>`).join('')}</div></section>` : ''}
-        ${item.expertType==='team' && item.members?.length ? `<section class="market-team-section"><h3>团队成员</h3><div class="market-team-members">${item.members.map(member=>`<article class="market-team-member">${avatar(member)}<div><div class="market-team-member-heading"><h4>${escape(member.name)}</h4>${member.leader?'<span class="market-team-leader">负责人</span>':''}</div><p>${escape(member.description)}</p></div></article>`).join('')}</div></section>` : ''}
+        ${item.expertType==='team' && item.members?.length ? `<section class="market-team-section"><h3>团队成员</h3><div class="market-team-members">${item.members.map(member=>`<article class="market-team-member">${avatar(member)}<div><div class="market-team-member-heading"><h4>${escape(member.name)}</h4>${member.leader?'<span class="market-team-leader">负责人</span>':''}</div><p class="market-team-member-copy">${escape(member.description)}</p><button type="button" class="market-detail-expand market-team-member-expand" aria-expanded="false" hidden>展开</button></div></article>`).join('')}</div></section>` : ''}
         ${prompts.length ? `<section><h3>试试这样问我</h3><div class="market-detail-prompts">${prompts.map(q=>`<button type="button" data-detail-prompt="${escape(q)}">“${escape(q)}”${image('ba448.svg','market-control-icon')}</button>`).join('')}</div></section>` : ''}
       </div><button type="button" class="market-detail-close" aria-label="关闭" autofocus>
         <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m4.167 4.167 11.666 11.666m0-11.666L4.167 15.833" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
@@ -179,9 +253,12 @@
     }
     function syncExpandButton() {
       if (!detail.open) return;
-      const copy = detail.querySelector('.market-detail-copy');
-      const button = detail.querySelector('.market-detail-expand');
-      if (button.getAttribute('aria-expanded')==='false') button.hidden = copy.scrollHeight <= copy.clientHeight + 1;
+      for (const button of detail.querySelectorAll('.market-detail-expand')) {
+        const copy = button.previousElementSibling;
+        if (copy && button.getAttribute('aria-expanded') === 'false') {
+          button.hidden = copy.scrollHeight <= copy.clientHeight + 1;
+        }
+      }
     }
     function useExpert(item, example) {
       if (!getOwned('expert').includes(item.name)) onInstall(item);
@@ -194,7 +271,7 @@
         const expanded = button.getAttribute('aria-expanded')==='false';
         button.setAttribute('aria-expanded',String(expanded));
         button.textContent = expanded ? '收起' : '展开';
-        detail.querySelector('.market-detail-copy').classList.toggle('is-expanded',expanded);
+        button.previousElementSibling?.classList.toggle('is-expanded',expanded);
       } else if (button?.matches('[data-detail-use],[data-detail-prompt]')) {
         detail.close();
         useExpert(selectedItem,button.dataset.detailPrompt || '');
@@ -209,7 +286,7 @@
       const category=event.target.closest('[data-market-category]');if(category){state.category=category.dataset.marketCategory;render();return;}
       if(event.target.closest('[data-market-refresh]')){render();feedback('已刷新');return;}
       const prev=event.target.closest('[data-market-prev]'),next=event.target.closest('[data-market-next]');if(prev||next){const step=featured.querySelector('.market-feature-card').getBoundingClientRect().width+parseFloat(getComputedStyle(featured).gap);featured.scrollBy({left:(next?1:-1)*step,behavior:'smooth'});return;}
-      const install=event.target.closest('[data-market-install]');if(install){const item=allItems().find(x=>x.name===install.dataset.marketInstall);if(!item)return;if(getOwned(state.kind).includes(item.name)){close();onUse(item);}else{onInstall(item);render();feedback(`已添加${item.name}`);}return;}
+      const install=event.target.closest('[data-market-install]');if(install){const item=[...allItems(),...featuredExperts].find(x=>x.name===install.dataset.marketInstall);if(!item)return;if(getOwned(state.kind).includes(item.name)){close();onUse(item);}else{onInstall(item);render();feedback(`已添加${item.name}`);}return;}
       const trial = event.target.closest('[data-market-try]');
       if (trial) {
         const item = featuredExperts[Number(trial.dataset.marketTry)];
@@ -232,5 +309,5 @@
     });
     return {open,close};
   }
-  root.CatPawCapabilityMarket={create,filterItems,experts};
+  root.CatPawCapabilityMarket={create,filterItems,fitMiddleText,experts};
 })(typeof globalThis!=='undefined'?globalThis:this);

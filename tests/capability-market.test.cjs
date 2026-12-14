@@ -1,21 +1,28 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 function setup(){
  const created=[],nav={attrs:{},listeners:{},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},addEventListener(k,v){this.listeners[k]=v}};
- function node(){return {hidden:false,value:'',innerHTML:'',attrs:{},listeners:{},parentElement:{classList:{toggle(){}}},classList:{add(){},remove(){}},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},addEventListener(k,v){this.listeners[k]=v},appendChild(){},scrollBy(){}}}
+ function node(){return {hidden:false,open:false,value:'',innerHTML:'',attrs:{},listeners:{},parentElement:{classList:{toggle(){}}},classList:{add(){},remove(){}},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},addEventListener(k,v){this.listeners[k]=v},appendChild(){},scrollBy(){},showModal(){this.open=true},close(){this.open=false},getAttribute(k){return this.attrs[k]}}}
  const rail=node(),children={};const host=node();let opened=0,used=null;const owned=[];
  const ctx={localStorage:{getItem:()=>null,setItem(){}},clearTimeout(){},setTimeout(){return 1},document:{getElementById:()=>nav,querySelector:()=>rail,querySelectorAll:()=>[],createElement(){const n=node();n.querySelector=selector=>children[selector]||(children[selector]=node());n.querySelectorAll=()=>[];created.push(n);return n}}};
  vm.createContext(ctx);vm.runInContext(fs.readFileSync('expert-team-catalog.js','utf8'),ctx);vm.runInContext(fs.readFileSync('capability-market.js','utf8'),ctx);
  const app=ctx.CatPawCapabilityMarket.create({host,onOpen(){opened++},getOwned:()=>owned,onInstall:item=>owned.push(item.name),onUse:item=>used=item,getOtherItems:()=>[]});
  const page=created[0];
  function click(selector,dataset){page.listeners.click({target:{closest:s=>s===selector?{dataset}:null}})}
- return {ctx,app,page,children,nav,owned,click,get opened(){return opened},get used(){return used}};
+ return {ctx,app,page,created,children,nav,owned,click,get opened(){return opened},get used(){return used}};
 }
 test('capability marketplace opens with original cards and closes without losing its owned list',()=>{
  const h=setup();h.app.open();assert.equal(h.opened,1);assert.equal(h.page.hidden,false);assert.equal(h.nav.attrs['aria-current'],'page');
  assert.equal((h.children['.market-cards'].innerHTML.match(/class="market-card"/g)||[]).length,6);
  const recommendations = Array.from(h.ctx.CatPawExpertTeams);
- const teamNames = ['商圈选址专家团','市场调研专家团'];
+ const teamNames = ['商圈选址专家团','市场调研团'];
+ const featuredHtml = h.children['.market-featured-track'].innerHTML;
+ assert.ok(featuredHtml.includes('data-market-detail="商圈选址专家团" aria-haspopup="dialog">商圈选址专家团</button><span class="market-team-badge">专家团</span>'));
+ assert.ok(featuredHtml.includes('src="assets/expert-teams/group-portraits/location-assessment-v1.png"'));
+ assert.match(featuredHtml, /<div class="market-feature-intro">[\s\S]*?<p>[^<]+<\/p>\s*<\/div><\/div>\s*<button type="button" class="market-install catpaw-primary-small" data-market-install="[^"]+">安装<\/button>\s*<div class="market-badges"><span class="market-badge market-badge-status/);
+ assert.ok(featuredHtml.includes('market-badge-status free') && featuredHtml.includes('a2aec.svg') && featuredHtml.includes('限免'));
+ assert.ok(featuredHtml.includes('market-badge-auth') && featuredHtml.includes('4a050.svg') && featuredHtml.includes('需授权'));
  const allCards = h.children['.market-cards'].innerHTML;
+ assert.ok(featuredHtml.includes('market-badge-divider') && allCards.includes('market-badge-divider'));
  const teamFilter = {target:{dataset:{expertType:'team'}}};
  h.page.listeners.change(teamFilter);
  const cards = h.children['.market-cards'].innerHTML;
@@ -46,4 +53,27 @@ test('every referenced Figma source asset is local and nonempty',()=>{
  const names=new Set([...source.matchAll(/['"]([a-z0-9]+\.(?:svg|png))['"]/g)].map(m=>m[1]));
  for(const name of names)assert.ok(fs.statSync('assets/capability-market/'+name).size>0,name);
  assert.ok(!source.includes('figma.com/api'));
+});
+test('fitMiddleText keeps start and end characters with a center ellipsis when constrained',()=>{
+ const h=setup();
+ const fit=(text,limit)=>h.ctx.CatPawCapabilityMarket.fitMiddleText(text,candidate=>Array.from(candidate).length<=limit);
+ assert.equal(fit('商圈选址专家团',7),'商圈选址专家团');
+ assert.equal(fit('商圈选址专家团',6),'商圈选…家团');
+ assert.equal(fit('商圈选址专家团',5),'商圈…家团');
+ assert.equal(fit('商圈选址专家团',4),'商圈…团');
+ assert.equal(fit('商圈选址专家团',3),'商…团');
+ assert.equal(fit('PPT 制作专家',6),'PPT…专家');
+});
+test('detail dialog header shows team and status badges beside title',()=>{
+ const h=setup();h.app.open();
+ const detail=h.created[2];
+ h.click('[data-market-detail]',{marketDetail:'市场调研团'});
+ assert.ok(detail.innerHTML.includes('<h2 id="market-detail-title">市场调研团</h2><div class="market-detail-head-badges"><span class="market-team-badge">专家团</span><span class="market-badge market-badge-status ">可使用</span></div>'));
+ h.click('[data-market-detail]',{marketDetail:'商圈选址专家团'});
+ assert.ok(detail.innerHTML.includes('<h2 id="market-detail-title">商圈选址专家团</h2><div class="market-detail-head-badges"><span class="market-team-badge">专家团</span><span class="market-badge market-badge-status free">'));
+ assert.ok(detail.innerHTML.includes('class="market-team-member-copy"') && detail.innerHTML.includes('class="market-detail-expand market-team-member-expand"'));
+ h.click('[data-market-detail]',{marketDetail:'美团本地生活'});
+ assert.ok(detail.innerHTML.includes('<h2 id="market-detail-title">美团本地生活</h2><div class="market-detail-head-badges">'));
+ assert.ok(!detail.innerHTML.includes('market-team-badge') && detail.innerHTML.includes('限免') && detail.innerHTML.includes('需授权'));
+ assert.ok(detail.innerHTML.includes('class="market-detail-meta"') && detail.innerHTML.includes('@CatPaw') && detail.innerHTML.includes('v2.0') && detail.innerHTML.includes('安装次数 200'));
 });

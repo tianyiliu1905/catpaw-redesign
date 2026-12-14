@@ -8,9 +8,9 @@ globalThis.CatPawExpertTeams = [
     reason: '竞争格局专家核对周边竞品，客群研究专家分析到访人群与消费时段。',
     tags: ['竞争格局', '客群研究'],
     members: [
-      {name:'协作规划专家', portrait:'assets/expert-teams/collaboration-planner.jpg', leader:true, description:'拆解任务，协调交付。'},
-      {name:'数据分析专家', portrait:'assets/expert-teams/data-analyst.jpg', description:'分析数据，定位问题。'},
-      {name:'策略建议专家', portrait:'assets/expert-teams/strategy-advisor.jpg', description:'制定方案，提供建议。'},
+      {name:'协作规划专家', portrait:'assets/expert-teams/collaboration-planner.jpg', leader:true, description:'负责拆解商圈选址评估任务与分析清单，统筹协调各专家并行推进，把控调研节奏与最终报告交付质量。'},
+      {name:'数据分析专家', portrait:'assets/expert-teams/data-analyst.jpg', description:'负责汇总商圈人流热力、周边竞品密度、客单价区间与消费时段分布等多维数据，通过横向对比同城核心商圈与历史开店表现，定位客群转化瓶颈、租金坪效风险及营收波动原因，并输出结构化指标清单与可验证的量化分析结论。'},
+      {name:'策略建议专家', portrait:'assets/expert-teams/strategy-advisor.jpg', description:'基于客群画像、竞品格局与租金测算结果，制定差异化选址定位与开店落地方案，输出优先级建议与风险预案。'},
     ],
     prompts: [
       globalThis.CatPawSanlitun?.prompt || '帮我评估三里屯商圈的选址条件',
@@ -38,7 +38,7 @@ globalThis.CatPawExpertTeams = [
     kind: 'expert',
     name: '经营分析专家',
     legacyName: '经营分析专家团',
-    demoMatchPercent: 76,
+    demoMatchPercent: 88,
     image: 'assets/expert-teams/business-analysis-expert.png',
     reason: '分析经营指标、收入与成本，定位问题并整理优化建议。',
     tags: ['经营指标', '成本分析', '经营复盘'],

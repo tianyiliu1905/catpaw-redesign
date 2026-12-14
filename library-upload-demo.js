@@ -69,6 +69,8 @@
     let opener;
     let timer;
     let transfers = [];
+    let activeCommit = commit;
+    let activeViewFiles = viewFiles;
 
     function formatBytes(bytes) {
       return bytes < 1024 ? Math.round(bytes) + ' B' : Number((bytes / 1024).toFixed(1)) + ' KB';
@@ -115,7 +117,7 @@
       stopTimer();
       let entries;
       try {
-        entries = commit(transfers.map(transfer => transfer.sample));
+        entries = activeCommit(transfers.map(transfer => transfer.sample));
       } catch {
         panel.dataset.state = 'error';
         title.textContent = '上传失败';
@@ -143,7 +145,7 @@
         name.disabled = false;
         name.onclick = () => {
           close();
-          viewFiles?.([entry]);
+          activeViewFiles?.([entry]);
         };
       });
     }
@@ -215,10 +217,30 @@
       }
       close();
       opener = trigger;
+      activeCommit = commit;
+      activeViewFiles = viewFiles;
       choices.forEach(({ checkbox }, index) => { checkbox.checked = index === 0; });
       primary.disabled = !choices.length;
       dialog.showModal();
       (choices[0]?.checkbox || cancel).focus();
+    }
+
+    function uploadFiles(items, overrides = {}) {
+      const selected = (items || []).filter(Boolean);
+      if (!selected.length) return;
+      if (panel.dataset.state === 'uploading' || panel.dataset.state === 'error') {
+        opener = overrides.opener || opener;
+        panel.hidden = false;
+        setExpanded(true);
+        (panel.dataset.state === 'error' ? action : toggle).focus({ preventScroll: true });
+        return;
+      }
+      close();
+      opener = overrides.opener || null;
+      activeCommit = overrides.commit || commit;
+      activeViewFiles = overrides.viewFiles || viewFiles;
+      transfers = selected.map(sample => transferRow({ ...sample, size: Math.max(1, Number(sample.size) || 1200) }));
+      start();
     }
 
     list.addEventListener('change', () => {
@@ -260,7 +282,7 @@
         dismissPanel();
       }
     });
-    return { open, closePicker };
+    return { open, closePicker, uploadFiles };
   }
 
   root.CatPawLibraryUploadDemo = { create };

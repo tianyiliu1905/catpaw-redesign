@@ -26,7 +26,15 @@
   return `<button type="button" class="library-location-link" data-library-conversation="${escape(file.id)}" data-tooltip="跳转对话" data-tooltip-placement="top" aria-label="跳转对话：${escape(title)}">${scrollLabel(title)}</button>`;
  }
  const cloudHintTitle='上传到云端';
- const cloudHintIcon=`<img class="library-cloud-hint" src="${base}cloud-upload.svg" width="24" height="24" tabindex="0" alt="${cloudHintTitle}" aria-describedby="libraryCloudTooltipBody">`;
+ const cloudOutlinePath='M4.25 11.0001C4.25 6.71992 7.71979 3.25012 12 3.25012C15.7587 3.25012 18.8916 5.92533 19.6 9.47588C21.9971 10.1691 23.75 12.3792 23.75 15.0001C23.75 18.1758 21.1756 20.7501 18 20.7501H5C2.37665 20.7501 0.25 18.6235 0.25 16.0001C0.249998 13.6299 1.98608 11.6651 4.25602 11.308C4.25202 11.2059 4.25 11.1032 4.25 11.0001ZM12 4.75012C8.54822 4.75012 5.75 7.54834 5.75 11.0001C5.75 11.3042 5.77166 11.6028 5.81341 11.8945C5.84454 12.112 5.77872 12.3322 5.63334 12.497C5.48795 12.6617 5.27762 12.7545 5.05792 12.7506C5.03857 12.7503 5.01926 12.7501 5 12.7501C3.20507 12.7501 1.75 14.2052 1.75 16.0001C1.75 17.795 3.20507 19.2501 5 19.2501H18C20.3472 19.2501 22.25 17.3473 22.25 15.0001C22.25 12.9272 20.7652 11.1995 18.8009 10.8253C18.4826 10.7647 18.2392 10.5066 18.1974 10.1853C17.7987 7.1188 15.1754 4.75012 12 4.75012Z';
+ const cloudPendingIcon=`<svg class="library-cloud-status-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${cloudOutlinePath}" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>`;
+ const cloudUploadedIcon=`<svg class="library-cloud-status-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${cloudOutlinePath}" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/><path d="M8.8 14.3 11 16.5l4.4-4.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+ function cloudUploadButton(file){
+  return `<button type="button" class="library-cloud-hint" data-library-cloud-upload="${escape(file.id)}" aria-label="${cloudHintTitle}：${escape(file.name)}" aria-describedby="libraryCloudTooltipBody"><img src="${base}cloud-upload.svg" width="16" height="16" alt=""></button>`;
+ }
+ function itemButtonWithCloudStatus(file,uploaded){
+  return `<button type="button" class="library-file library-file-with-status" data-library-open="${escape(file.id)}">${fileIcon(file)}<span class="library-file-main"><span class="library-file-name">${escape(file.name)}</span><span class="library-cloud-status" data-cloud-status="${uploaded?'uploaded':'pending'}">${uploaded?cloudUploadedIcon:cloudPendingIcon}<span>${uploaded?'已上传':'未上传'}</span></span></span></button>`;
+ }
  function sortHeader(key,label){
   return `<th scope="col" class="library-${key}"><button type="button" data-library-sort="${key}">${label}<img class="library-sort-icon" width="14" height="14" src="${base}sort-vertical.svg" alt=""></button></th>`;
  }
@@ -43,7 +51,7 @@
    button.querySelector('img').src=base+'sort-'+(active?direction:'vertical')+'.svg';
   });
  }
- const sections={quick:'快速访问',outputs:'我的产物',personal:'个人空间',headquarters:'烤棠总部资料库',supply:'采购与供应链',training:'门店培训与服务',opening:'新店筹备资料库'};
+ const sections={quick:'快速访问',outputs:'我的产物',personal:'我的资料',headquarters:'烤棠总部资料库',supply:'采购与供应链',training:'门店培训与服务',opening:'新店筹备资料库'};
  const viewOnlySpace=section=>section==='training'||section==='opening';
  const fileActions={
   task:['添加到任务','<circle cx="12" cy="12" r="9.5"/><path d="M12 8v8m-4-4h8"/>'],
@@ -81,8 +89,8 @@
  const navRow=(key,icon)=>`<button type="button" class="library-nav-row" data-library-section="${key}">${icon?navIcon(icon):''}<span>${sections[key]}</span></button>`;
  const searchButton=`<button type="button" class="icon-btn" data-library-search title="搜索资料库" aria-label="搜索资料库" aria-haspopup="dialog" aria-expanded="false" aria-controls="librarySearchPanel"><img class="library-control-icon" src="${base}search.svg" alt=""></button>`;
  const notificationButton=`<button type="button" class="icon-btn" data-library-notifications title="通知" aria-label="通知"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect width="24" height="24" fill="currentColor" mask="url(#library-notification-mask)"/></svg></button>`;
- const sourceLabels={all:'全部来源',upload:'个人上传',conversation:'来自对话'};
- const spaceLabels={all:'全部空间',personal:sections.personal,...Object.fromEntries(teamSpaces.map(key=>[key,sections[key]]))};
+ const sourceLabels={all:'全部来源',upload:'个人添加',conversation:'个人聊天'};
+ const spaceLabels={all:'全部资料',personal:sections.personal,...Object.fromEntries(teamSpaces.map(key=>[key,sections[key]]))};
  function ownerSpace(file){return teamSpaces.includes(file.section)?file.section:'personal';}
  function fileSource(file){
   if(file.source==='upload'||file.source==='conversation')return file.source;
@@ -98,7 +106,7 @@
  }
  function columnPicker(){
   const eye='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5Z"/><circle cx="10" cy="10" r="2"/><path class="eye-slash" d="m3 3 14 14"/></svg>';
-  const options=[['space','归属空间'],['source','来源'],['location','定位'],['visit','最近浏览时间'],['size','大小']];
+  const options=[['space','归属资料'],['source','来源'],['location','定位'],['visit','最近浏览时间'],['size','大小']];
   return `<details class="library-columns"><summary aria-label="设置显示列" title="设置显示列"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M7 3v14m5-14v14"/></svg></summary>
    <fieldset class="compact-action-menu"><legend class="library-visually-hidden">显示列</legend>${options.map(([key,label])=>`<label class="row-menu-item" data-column-option="${key}"><input type="checkbox" class="library-visually-hidden" data-column="${key}" checked><span>${label}</span>${eye}</label>`).join('')}</fieldset></details>`;
  }
@@ -109,7 +117,7 @@
   return `<button type="button" class="icon-btn" data-library-sidebar="${expanded?'collapse':'expand'}" aria-controls="librarySidebar" aria-expanded="${expanded}" aria-label="${label}" title="${label}" ${expanded?'':'hidden'}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect width="24" height="24" fill="currentColor" mask="url(#${mask})"/></svg></button>`;
  }
  const historyButton=(direction,label)=>`<button type="button" class="icon-btn" data-library-history="${direction}" title="${label}" aria-label="${label}" disabled><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect width="24" height="24" fill="currentColor" mask="url(#sidebar-${direction}-mask)"/></svg></button>`;
- const navigation=`<nav id="librarySidebar" class="library-nav" aria-label="资料库导航"><div class="library-nav-head sidebar-panel-header sidebar-panel-actions">${sidebarButton(true)}${notificationButton}${historyButton('back','后退')}${historyButton('forward','前进')}</div><h2 class="sidebar-panel-title">资料库</h2>${navRow('quick','quick')}${navRow('outputs','outputs')}${navRow('personal','space')}<h3 class="library-team-heading">团队空间</h3><div id="libraryTeamSpaces">${teamSpaces.map(key=>navRow(key,'space')).join('')}</div></nav>`;
+ const navigation=`<nav id="librarySidebar" class="library-nav" aria-label="资料库导航"><div class="library-nav-head sidebar-panel-header sidebar-panel-actions">${sidebarButton(true)}${notificationButton}${historyButton('back','后退')}${historyButton('forward','前进')}</div><h2 class="sidebar-panel-title">资料库</h2>${navRow('quick','quick')}${navRow('outputs','outputs')}${navRow('personal','space')}<h3 class="library-team-heading">团队资料</h3><div id="libraryTeamSpaces">${teamSpaces.map(key=>navRow(key,'space')).join('')}</div></nav>`;
  const sampleVisits=['2026-11-26T09:40','2026-11-25T17:20','2026-11-24T16:30','2026-11-23T11:05','2026-11-22T14:15'];
  const visitFormat=new Intl.DateTimeFormat('sv-SE',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
  const now=Date.now(),midnight=new Date(now).setHours(0,0,0,0);
@@ -143,6 +151,27 @@
   return {id:'sample-'+id,source,conversationTitle,section:'personal',name:title+'.md',content,size:new Blob([content]).size,updated:0,visited:personalVisits[index],sampleVisit:true,favorite:false,shared:false};
  });
  const meetingFolder={id:'folder-meetings',kind:'folder',section:'personal',name:'会议资料',updated:0,visited:personalVisits[1],content:'',size:0};
+ const localOutputs=[
+  {
+   id:'local-output-sanlitun-report',name:'三里屯商圈选址评估报告.md',stamp:'2026-11-25T14:20:00+08:00',
+   content:'# 三里屯商圈选址评估报告\n\n## 核心结论\n三里屯太古里南区工作日午晚双高峰稳定，18–34 岁核心客群占比 69%，适合定位高复购、轻社交的精品餐饮门店。\n\n## 下一步建议\n- 优先复核意向铺位的排烟与上下水改造条件。\n- 对比周边 500 米同类门店的客单价与晚间翻台率。\n'
+  },
+  {
+   id:'local-output-q3-review',name:'Q3门店经营复盘.pptx',stamp:'2026-11-24T11:05:00+08:00',size:28400,
+   content:'Q3 门店经营复盘演示文稿（12 页）：营收概览、高峰出餐效率、客单价结构与 Q4 重点举措。'
+  },
+  {
+   id:'local-output-fulfillment-detail',name:'本周门店履约异常明细.xlsx',stamp:'2026-11-23T17:45:00+08:00',size:16400,
+   content:'本周门店履约异常明细表：按门店汇总超时订单、缺货取消与出餐节点耗时。'
+  },
+  {
+   id:'local-output-weekend-promo',name:'周末双人套餐推广方案.pdf',stamp:'2026-11-22T10:30:00+08:00',size:42800,
+   content:'周末双人套餐推广方案：菜品搭配、定价区间、到店核销规则与小红书投放排期。'
+  }
+ ].map(({id,name,stamp,content,size})=>({
+  id,name,section:'outputs',storage:'local',content,size:size??new Blob([content]).size,
+  updated:Date.parse(stamp),visited:Date.parse(stamp),favorite:false,shared:false
+ }));
  const cloudOutputs=[
   {
    id:'cloud-output-lunch-review',name:'午市出餐复盘.md',stamp:'2026-11-20T15:30:00+08:00',
@@ -166,6 +195,10 @@
  }));
  const sampleOutputConversations=new Map([
   ['file-2','门店履约指标看板'],
+  ['local-output-sanlitun-report','选址专家团分析三里屯商圈竞争与客群画像'],
+  ['local-output-q3-review','把季度复盘要点汇总成幻灯片'],
+  ['local-output-fulfillment-detail','整理本周门店履约异常明细'],
+  ['local-output-weekend-promo','准备下周上线的双人套餐'],
   ['cloud-output-lunch-review','复盘周五午市出餐超时'],
   ['cloud-output-store-traffic','对比湖滨店与运河店客流'],
   ['cloud-output-handover','整理试营业晚班交接事项']
@@ -187,7 +220,18 @@
  ].map(([section,key,name,author,stamp,heading,text])=>{
   const content='## '+heading+'\n\n'+text;
   return {id:'team-'+key,section,name,author,content,source:'upload',size:new Blob([content]).size,updated:Date.parse(stamp),visited:Date.parse(stamp)+20*60000};
- });
+ }).concat([
+  ['food-safety','食品安全管理制度.md','陈清','2026-11-22T10:30','原料与保质期','开店前核对冷藏、冷冻原料的保质期，临期原料单独贴标，过期原料当场报损并登记。'],
+  ['equipment','设备维护保养手册.md','林一','2026-11-21T16:20','开机检查','烤箱预热 15 分钟后确认温度达到设定值，冷柜温度保持在 0–4°C。异常时停用并报修。'],
+  ['hygiene','门店卫生标准.md','陈清','2026-11-20T09:45','营业区清洁','开店前完成桌面、地面和取餐台清洁，餐具按区分开存放，洗手液和纸巾补齐。']
+ ].map(([key,name,author,stamp,heading,text])=>{
+  const content='## '+heading+'\n\n'+text;
+  return {id:'team-'+key,section:'headquarters',name,author,content,source:'upload',size:new Blob([content]).size,updated:Date.parse(stamp),visited:0};
+ }));
+ // Demo topic that cites more sources than the collapsed source list shows.
+ const topicSourceOrder={
+  'subtopic:team-operations':['team-operations','team-checklist','team-food-safety','team-equipment','team-hygiene','team-service','team-handover']
+ };
  const headquartersExamples={
   'team-operations':[
    {heading:'开门前走一遍顾客动线',text:'从门口走到点单台，再到取餐区。看一眼门口的营业牌是否已翻面，站在队尾能否看清菜单，取餐台上的号码牌是否齐全。发现扫码牌失效时，先换上备用牌，再用手机试扫一次。'}
@@ -208,6 +252,39 @@
    {heading:'用下一周验证判断',text:'如果套餐点得多，等餐投诉也变多，可以选两家午市规模相近的门店，其中一家提前备好套餐配菜。连续记录同一时段的出餐用时和退单原因，周末一起对照，再决定是否调整其他门店的备餐安排。'}
   ]
  };
+ const headquartersExtraTopics=[
+  ['receiving','食材到店验收','核对到货温度、保质期和包装，异常批次当场隔离。',[
+   ['冷链到货','冷藏品中心温度不高于 5°C，冷冻品不高于 -15°C。超出范围时拍照记录，并在收货单上注明拒收原因。'],
+   ['标签与保质期','逐箱核对生产日期和保质期。临期原料单独贴标，优先安排当日使用。']
+  ],['team-operations']],
+  ['storage','原料分区存放','生熟分开、先进先出，冷库每日两次记录温度。',[
+   ['分区规则','熟食放上层，生肉和水产放下层并加盖。调味料开封后写上开封日期。'],
+   ['温度记录','开店前和午市结束各记录一次冷库温度，连续两次偏高时联系维修。']
+  ],['team-checklist']],
+  ['maintenance','设备日常保养','烤箱、冷柜和排烟设备按周期清洁并登记。',[
+   ['每日清洁','闭店后清理烤盘油污，擦拭冷柜密封条。清洁完成后在设备表上签字。'],
+   ['每周检查','每周一检查排烟罩滤网，油污较多时当天更换。']
+  ],['team-operations']],
+  ['repair','故障报修流程','设备异常先停用、再报修，维修结果补回交接本。',[
+   ['提交报修','写明设备位置、故障现象和发生时间，附一张现场照片。'],
+   ['维修后复核','维修完成后由值班经理试用一次，确认正常再恢复使用。']
+  ],['team-handover']],
+  ['shifts','高峰时段排班','按午市和晚市客流安排迎宾、点单和传菜岗位。',[
+   ['排班依据','参考上周同一时段的客流，客流峰值前 30 分钟安排到岗。'],
+   ['临时调班','调班需提前一天告知值班经理，并在排班表上更新。']
+  ],['team-checklist']],
+  ['mentoring','新人带教安排','新员工前三天跟岗，带教人每天记录学习进度。',[
+   ['跟岗内容','第一天熟悉动线和菜单，第二天协助点单，第三天在带教人陪同下独立接待。']
+  ],['team-service']],
+  ['member-day','会员日活动执行','活动当天核对优惠规则，统一点单口径。',[
+   ['活动前确认','活动前一天在收银系统预览优惠，确认折扣和赠品显示正确。'],
+   ['现场说明','点单时主动告知会员优惠，顾客询问规则时以活动海报为准。']
+  ],['team-handover']],
+  ['daily-close','门店日结对账','闭店后核对收银、线上订单和备用金。',[
+   ['对账步骤','先打印收银日报，再核对线上平台到账，最后清点现金和备用金。'],
+   ['差异处理','差额超过 50 元时在日结表备注原因，并当天告知区域经理。']
+  ],['team-service']]
+ ];
  function compileTopics(section,files){
   const documents=files.filter(file=>file.kind!=='folder'&&file.section===section&&!file.deleted);
   const topics=[];
@@ -220,10 +297,14 @@
     const lines=file.content.split(/\n+/).filter(Boolean);
     const heading=lines[0]?.startsWith('#')?lines.shift().replace(/^#+\s*/, ''):file.name;
     const text=/\.(md|txt)$/i.test(file.name)||file.id==='team-service'?lines.join('\n'):'';
-    if(withSubtopics)children.push({
-     id:'subtopic:'+file.id,title:heading,summary:text,
-     paragraphs:headquartersExamples[file.id]||[],sources:[sourceLinks[index]]
-    });
+    if(withSubtopics){
+     const id='subtopic:'+file.id;
+     const ordered=topicSourceOrder[id]?.map(sourceId=>documents.find(doc=>doc.id===sourceId)).filter(Boolean).map(({id,name})=>({id,name}));
+     children.push({
+      id,title:heading,summary:text,
+      paragraphs:headquartersExamples[file.id]||[],sources:ordered?.length?ordered:[sourceLinks[index]]
+     });
+    }
     return {heading,text};
    });
    if(section==='headquarters'){
@@ -233,10 +314,18 @@
   }
   if(section==='headquarters'){
    topic('营业前准备与检查','门店运营',['team-operations','team-checklist'],'结合运营手册与检查清单，整理门店营业前的准备要求。',true);
-   topic('巡检与闭店交接','门店运营',['team-service']);
+   topic('巡检与闭店交接','',['team-service']);
    topic('门店问题跟进与资料更新','总部协作',['team-handover']);
+   for(const [key,title,summary,sections,ids] of headquartersExtraTopics){
+    const sources=documents.filter(file=>ids.includes(file.id)).map(({id,name})=>({id,name}));
+    if(!sources.length)continue;
+    topics.push({id:'hq-topic:'+key,title,group:'',summary,paragraphs:sections.map(([heading,text])=>({heading,text})),sources,children:[]});
+   }
   }
-  const included=new Set(topics.flatMap(entry=>entry.sources.map(source=>source.id)));
+  const included=new Set([
+   ...topics.filter(entry=>!String(entry.id).startsWith('hq-topic:')).flatMap(entry=>entry.sources.map(source=>source.id)),
+   ...topics.flatMap(entry=>(entry.children||[]).flatMap(child=>child.sources.map(source=>source.id)))
+  ]);
   for(const file of documents){
    if(!included.has(file.id))topic(file.name.replace(/\.[^.]+$/,''),sections[section],[file.id]);
   }
@@ -272,7 +361,7 @@
   if(!Object.hasOwn(meetingNotes,'parentId')&&meetingNotes.section==='personal'){
    meetingNotes.parentId=meetingFolder.id;
   }
-  for(const sample of cloudOutputs){
+  for(const sample of [...localOutputs,...cloudOutputs]){
    if(!items.some(file=>file.id===sample.id))items.push({...sample});
   }
   for(const file of items){
@@ -283,7 +372,7 @@
   const state={section:'quick',tab:'viewed',outputStorage:'local',personalSource:'all',quickSpace:'all',quickSource:'all',query:''};const icon=file=>`<img src="${base+file}" alt="" class="library-control-icon">`;
   const page=document.createElement('section');page.className='library-page';page.hidden=true;page.setAttribute('aria-label','资料库');host.appendChild(page);
   const nav=document.getElementById('libraryPageNav');
-  page.innerHTML=`<div class="library-nav-track"><div class="library-nav-clip">${navigation}</div></div><div class="library-main"><div class="sidebar-panel-actions library-collapsed-head" hidden>${sidebarButton(false)}${notificationButton}</div><header class="nocode-toolbar"><div class="library-heading-group"><h1 data-library-heading>快速访问</h1><span class="team-access-tag" hidden>仅查看</span></div><div class="library-header-actions"><button type="button" class="team-manage" data-team-manage aria-label="管理" aria-description="前往企业管理后台" data-tooltip="前往企业管理后台" hidden>管理</button><span class="library-toolbar-divider" aria-hidden="true"></span>${searchButton}<button type="button" class="library-new-folder" data-output-folder aria-label="新建文件夹" data-tooltip="新建文件夹" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#folder-plus-glyph"/></svg></button><div class="nocode-tools"><div class="library-upload"><button type="button" class="library-upload-trigger" data-library-upload aria-expanded="false" aria-controls="libraryUploadPanel">${icon('upload.svg')}<span>上传</span></button><div class="compact-action-menu library-upload-panel" id="libraryUploadPanel" hidden><button type="button" class="row-menu-item" data-upload-kind="file">${icon('bd52f.svg')}上传文件</button><button type="button" class="row-menu-item" data-upload-kind="folder"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3l2 2h6a2 2 0 0 1 2 2v1M2 8h14M14 17v-6m-3 3 3-3 3 3"/></svg>上传文件夹</button></div></div><div class="library-create"><button type="button" class="nocode-create" data-library-create aria-expanded="false" aria-controls="libraryCreatePanel">${icon('97bb6.svg')}创建</button><div id="libraryCreatePanel" class="compact-action-menu library-upload-panel library-create-panel" hidden>${Object.entries(createTypes).map(([type,entry])=>`<button type="button" class="row-menu-item" data-create-kind="${type}">${fileIcon({name:entry.ext,kind:type})}<span>${entry.label}</span><small>${entry.ext}</small></button>`).join('')}</div></div></div></div></header><div class="library-scroll"><div class="library-team-view" hidden></div><div class="team-switch quick-switch">${filterPicker('source','筛选资料来源',sourceLabels)}<div class="library-tabs quick-tabs" role="tablist" aria-label="资料库分类">${[['viewed','最近浏览'],['shared','与我共享'],['favorites','我收藏的']].map(([id,name])=>`<button type="button" role="tab" data-library-tab="${id}">${name}</button>`).join('')}</div><div class="library-tabs output-tabs" role="tablist" aria-label="产物位置" hidden><button type="button" role="tab" data-output-storage="local">本地</button><button type="button" role="tab" data-output-storage="cloud">云端</button></div><div class="quick-view-actions">${filterPicker('space','筛选归属空间',spaceLabels)}${filterPicker('quickSource','筛选资料来源',sourceLabels)}${columnPicker()}</div></div><table class="library-table"><thead><tr><th scope="col">名称</th><th scope="col" class="library-space">归属空间</th><th scope="col" class="library-source">来源</th><th scope="col" class="library-location">定位</th>${sortHeader('visited','最近浏览时间')}${sortHeader('size','大小')}<th scope="col"><span class="library-visually-hidden">操作</span></th></tr></thead><tbody></tbody></table><p class="library-empty" hidden></p></div></div><div id="libraryFileMenu" class="library-menu compact-action-menu" role="menu" hidden></div><p class="library-feedback" role="status" hidden></p>`;
+  page.innerHTML=`<div class="library-nav-track"><div class="library-nav-clip">${navigation}</div></div><div class="library-main"><div class="sidebar-panel-actions library-collapsed-head" hidden>${sidebarButton(false)}${notificationButton}</div><header class="nocode-toolbar"><div class="library-heading-group"><h1 data-library-heading>快速访问</h1><span class="team-access-tag" hidden>仅查看</span></div><div class="library-header-actions"><button type="button" class="team-manage" data-team-manage aria-label="管理" aria-description="前往企业管理后台" data-tooltip="前往企业管理后台" hidden>管理</button><span class="library-toolbar-divider" aria-hidden="true"></span>${searchButton}<button type="button" class="library-new-folder" data-output-folder aria-label="新建文件夹" data-tooltip="新建文件夹" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#folder-plus-glyph"/></svg></button><div class="nocode-tools"><div class="library-upload"><button type="button" class="library-upload-trigger" data-library-upload aria-expanded="false" aria-controls="libraryUploadPanel">${icon('upload.svg')}<span>上传</span></button><div class="compact-action-menu library-upload-panel" id="libraryUploadPanel" hidden><button type="button" class="row-menu-item" data-upload-kind="file">${icon('bd52f.svg')}上传文件</button><button type="button" class="row-menu-item" data-upload-kind="folder"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3l2 2h6a2 2 0 0 1 2 2v1M2 8h14M14 17v-6m-3 3 3-3 3 3"/></svg>上传文件夹</button></div></div><div class="library-create"><button type="button" class="nocode-create" data-library-create aria-expanded="false" aria-controls="libraryCreatePanel">${icon('97bb6.svg')}创建</button><div id="libraryCreatePanel" class="compact-action-menu library-upload-panel library-create-panel" hidden>${Object.entries(createTypes).map(([type,entry])=>`<button type="button" class="row-menu-item" data-create-kind="${type}">${fileIcon({name:entry.ext,kind:type})}<span>${entry.label}</span><small>${entry.ext}</small></button>`).join('')}</div></div></div></div></header><div class="library-scroll"><div class="library-team-view" hidden></div><div class="team-switch quick-switch">${filterPicker('source','筛选资料来源',sourceLabels)}<div class="library-tabs quick-tabs" role="tablist" aria-label="资料库分类">${[['viewed','最近浏览'],['shared','与我共享'],['favorites','我收藏的']].map(([id,name])=>`<button type="button" role="tab" data-library-tab="${id}">${name}</button>`).join('')}</div><div class="library-tabs output-tabs" role="tablist" aria-label="产物位置" hidden><button type="button" role="tab" data-output-storage="local">本地</button><button type="button" role="tab" data-output-storage="cloud">云端</button></div><div class="quick-view-actions">${filterPicker('space','筛选归属资料',spaceLabels)}${filterPicker('quickSource','筛选资料来源',sourceLabels)}${columnPicker()}</div></div><table class="library-table"><thead><tr><th scope="col">名称</th><th scope="col" class="library-space">归属资料</th><th scope="col" class="library-source">来源</th><th scope="col" class="library-location">定位</th>${sortHeader('visited','最近浏览时间')}${sortHeader('size','大小')}<th scope="col"><span class="library-visually-hidden">操作</span></th></tr></thead><tbody></tbody></table><p class="library-empty" hidden></p></div></div><div id="libraryFileMenu" class="library-menu compact-action-menu" role="menu" hidden></div><p class="library-feedback" role="status" hidden></p>`;
   const searchPanel=document.createElement('dialog');
   searchPanel.id='librarySearchPanel';
   searchPanel.className='library-search-dialog';
@@ -298,7 +387,7 @@
   cloudTooltip.id='libraryCloudTooltip';
   cloudTooltip.setAttribute('role','tooltip');
   cloudTooltip.hidden=true;
-  cloudTooltip.innerHTML=`<strong>${cloudHintTitle}</strong><span id="libraryCloudTooltipBody">同一账号可跨设备使用，本地文件仍保留。</span>`;
+  cloudTooltip.innerHTML=`<strong>${cloudHintTitle}</strong><span id="libraryCloudTooltipBody">上传后，可在其他设备登录同一账号，在「云端产物」中查看和继续使用。本地文件会保留。</span>`;
   main.appendChild(cloudTooltip);
 
   function hideCloudTooltip(){cloudTooltip.hidden=true;}
@@ -408,7 +497,7 @@
    const entry=createTypes[type];
    const section=state.section==='quick'?'personal':state.section;
    const storage=section==='outputs'?state.outputStorage:undefined;
-   const location=section==='personal'?'个人空间':sections[section]+(storage?(storage==='local'?' · 本地':' · 云端'):'');
+   const location=section==='personal'?'我的资料':sections[section]+(storage?(storage==='local'?' · 本地':' · 云端'):'');
    const folder=type==='folder';
    showCreatePanel(false);
    trigger.focus();
@@ -499,7 +588,7 @@
     const crumbs=[];
     for(let i=current;i>=0;i=targets[i].parentIndex)crumbs.unshift(i);
     const crumb=(index,name)=>`<button type="button" data-move-target="${index}"${index===current?' aria-current="location"':''}>${escape(name)}</button>`;
-    form.querySelector('.library-move-breadcrumbs').innerHTML=[crumb(-1,'全部空间'),...crumbs.map(i=>crumb(i,targets[i].name))].join('<span aria-hidden="true">›</span>');
+    form.querySelector('.library-move-breadcrumbs').innerHTML=[crumb(-1,'全部资料'),...crumbs.map(i=>crumb(i,targets[i].name))].join('<span aria-hidden="true">›</span>');
     const folders=targets.map((target,i)=>({target,i})).filter(({target})=>target.parentIndex===current);
     form.querySelector('.library-move-folders').innerHTML=folders.map(({target,i})=>
      `<button type="button" data-move-target="${i}" title="${escape(target.label)}">${fileIcon({kind:'folder',name:target.name})}<span>${escape(target.name)}</span></button>`
@@ -554,6 +643,45 @@
    addUploadedFiles(entries);
    if(!page.hidden&&(state.section==='headquarters'||state.section==='quick'))render();
    return entries;
+  }
+  function commitCloudOutputUpload(samples){
+   const updated=Date.now();
+   const created=[];
+   const entries=samples.map(sample=>{
+    const existing=items.find(item=>!item.deleted&&item.section==='outputs'&&(item.storage||'local')==='cloud'&&!item.parentId&&item.name===sample.name);
+    if(existing){
+     existing.updated=updated;existing.visited=updated;existing.size=sample.size;
+     if(sample.content!==undefined)existing.content=sample.content;
+     if(sample.conversationTitle)existing.conversationTitle=sample.conversationTitle;
+     return existing;
+    }
+    const entry={
+     ...sample,
+     id:'cloud-output-'+crypto.randomUUID(),
+     section:'outputs',storage:'cloud',parentId:null,
+     updated,visited:updated,sampleToday:false,favorite:false,shared:false,deleted:false
+    };
+    created.push(entry);
+    return entry;
+   });
+   if(created.length)addUploadedFiles(created);
+   else{
+    localStorage.setItem('catpaw-library-files',JSON.stringify(items));
+    syncKnowledge();
+   }
+   if(!page.hidden&&(state.section==='outputs'||state.section==='quick'))render();
+   return entries;
+  }
+  function ensureUploadDemo(){
+   uploadDemo??=root.CatPawLibraryUploadDemo.create({
+    host,progressHost:page.querySelector('.library-main'),fileIcon,samples:uploadDemoSamples,commit:commitDemoUpload,
+    viewFiles(entries){
+     state.section='headquarters';teamTab='files';state.query='';search.value='';
+     render();
+     teamView.querySelector(`[data-library-open="${entries[0].id}"]`)?.focus();
+    }
+   });
+   return uploadDemo;
   }
   function shareWithFriend(file){
    const friends=[...new Set(teamDocuments.map(item=>item.author))];
@@ -667,16 +795,19 @@
   const wikiScrollTimers=new WeakMap();
   teamView.addEventListener('scroll',event=>{
    const pane=event.target;
-   if(!pane.matches('.team-wiki>:is(aside,article)'))return;
+   if(!pane.matches('.team-wiki>article, .team-wiki .wiki-directory'))return;
    pane.classList.add('is-scrolling');
    clearTimeout(wikiScrollTimers.get(pane));
    wikiScrollTimers.set(pane,setTimeout(()=>pane.classList.remove('is-scrolling'),650));
   },{capture:true,passive:true});
   const descriptions={...teamDescriptions},wiki={},pending=new Map();
+  const collapsedWikiGroups=new Set(),collapsedWikiTopics=new Set(),expandedWikiSources=new Set();
+  const wikiChevronIcon='<svg class="wiki-node-icon wiki-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.47 9.47a.75.75 0 0 1 1.06 0L12 13.94l4.47-4.47a.75.75 0 1 1 1.06 1.06l-5 5a.75.75 0 0 1-1.06 0l-5-5a.75.75 0 0 1 0-1.06Z" fill="currentColor"/></svg>';
+  const wikiFileIcon='<svg class="wiki-node-icon wiki-file-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.92 19V5a3.42 3.42 0 0 1 3.41-3.42h7.45c.55 0 1.08.22 1.47.61l5.22 5.22c.18.18.32.39.43.62l.01.02c.11.26.17.54.17.84V19a3.42 3.42 0 0 1-3.41 3.42H6.33A3.42 3.42 0 0 1 2.92 19Zm13.41-2.75a.75.75 0 0 1 0 1.5H7.67a.75.75 0 0 1 0-1.5h8.66Zm0-4a.75.75 0 0 1 0 1.5H7.67a.75.75 0 0 1 0-1.5h8.66Zm-6-4a.75.75 0 0 1 0 1.5H7.67a.75.75 0 0 1 0-1.5h2.66ZM15.08 7c0 .32.26.58.59.58h2.85l-3.44-3.44V7ZM4.42 19c0 1.06.86 1.92 1.91 1.92h11.34c1.05 0 1.91-.86 1.91-1.92V9.08h-3.91A2.08 2.08 0 0 1 13.58 7V3.08H6.33c-1.05 0-1.91.86-1.91 1.92V19Z" fill="currentColor"/></svg>';
   let teamTab='files',topicId=null;
   function signature(section,files=items){
    const sources=files.filter(file=>file.kind!=='folder'&&file.section===section&&!file.deleted).sort((a,b)=>a.id.localeCompare(b.id));
-   return (section==='headquarters'?'subtopics-v1:':'')+JSON.stringify(sources.map(file=>[file.id,file.name,file.updated,file.size]));
+   return (section==='headquarters'?'subtopics-v5:':'')+JSON.stringify(sources.map(file=>[file.id,file.name,file.updated,file.size]));
   }
   for(const section of teamSpaces){
    const key='catpaw-wiki-'+section;
@@ -684,7 +815,8 @@
    try{stored=JSON.parse(localStorage.getItem(key));descriptions[section]=localStorage.getItem(key+'-description')||teamDescriptions[section]}catch(_){}
    const defaults=[...teamDocuments,...initial];
    const seedStamp=Math.max(...teamDocuments.filter(file=>file.section===section).map(file=>file.updated))+300000;
-   wiki[section]=stored&&Array.isArray(stored.topics)&&Number.isFinite(stored.time)?stored:{
+   const freshStored=stored&&Array.isArray(stored.topics)&&Number.isFinite(stored.time)&&(section!=='headquarters'||String(stored.signature||'').startsWith('subtopics-v5:'));
+   wiki[section]=freshStored?stored:{
     topics:compileTopics(section,defaults),time:seedStamp,
     signature:signature(section,defaults)
    };
@@ -734,7 +866,7 @@
    if(!selectedFiles.size)return '';
    const files=visibleFiles.filter(file=>selectedFiles.has(file.id));
    const editable=files.every(file=>!viewOnlySpace(file.section));
-   return `<button type="button" class="library-selection-count" data-library-batch="clear" aria-label="清除选择，已选择 ${files.length} 项">已选择 ${files.length} 项</button>${
+   return `<button type="button" class="library-selection-count" data-library-batch="clear" aria-label="清除选择，已选择 ${files.length} 项">已选择 ${files.length} 项</button><span class="library-toolbar-divider" aria-hidden="true"></span>${
     ['download','move','remove'].map(key=>`<button type="button" data-library-batch="${key}"${key!=='download'&&!editable?' disabled':''}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${fileActions[key][1]}</svg>${fileActions[key][0]}</button>`).join('')}`;
   }
   function prepareSelection(files){
@@ -782,30 +914,56 @@
    }).join('');
    return `<table class="team-files"><thead><tr><th scope="col">${selectionCheckbox()}名称</th><th scope="col">更新人</th>${sortHeader('updated','修改时间')}${sortHeader('size','大小')}<th scope="col" aria-label="操作"></th></tr></thead><tbody>${rows}</tbody></table>`;
   }
-  function knowledgeMarkup(snapshot){
+  function knowledgeMarkup(snapshot,status=''){
    const query=state.query.trim().toLowerCase();
    const matchesQuery=topic=>!query||[topic.title,topic.group,topic.summary,...topic.paragraphs.map(p=>p.text)].join(' ').toLowerCase().includes(query);
-   const matches=snapshot.topics.map(topic=>({
-    ...topic,id:topic.id??topic.sources[0]?.id,children:(topic.children||[]).filter(matchesQuery)
-   })).filter(topic=>matchesQuery(topic)||topic.children.length);
+   const matches=snapshot.topics.map(topic=>{
+    const children=topic.children||[];
+    return {...topic,id:topic.id??topic.sources[0]?.id,children:matchesQuery(topic)?children:children.filter(matchesQuery)};
+   }).filter(topic=>matchesQuery(topic)||topic.children.length);
    if(!matches.length)return '<p class="library-empty">暂无匹配的知识主题</p>';
-   const topic=matches.flatMap(root=>[root,...root.children]).find(item=>item.id===topicId)||matches[0];
-   function topicButton(item){
-    return `<button type="button" data-topic="${escape(item.id)}" aria-current="${item.id===topic.id?'page':'false'}" title="${escape(item.title)}">${scrollLabel(item.title)}</button>`;
+   const blocks=[],grouped=new Map(),standalone=[];
+   for(const root of matches){
+    if(!root.group){standalone.push(root);continue;}
+    if(!grouped.has(root.group)){
+     const block={group:root.group,items:[]};
+     grouped.set(root.group,block);
+     blocks.push(block);
+    }
+    grouped.get(root.group).items.push(root);
    }
-   const groups=[...new Set(matches.map(root=>root.group))];
-   const directory=groups.map(group=>{
-    const rows=matches.filter(root=>root.group===group).map(root=>{
-     const children=root.children.map(child=>`<li>${topicButton(child)}</li>`).join('');
-     return `<li>${topicButton(root)}${children?`<ul class="wiki-subtopics" aria-label="${escape(root.title)}的子主题">${children}</ul>`:''}</li>`;
-    }).join('');
-    return `<section class="wiki-topic-card"><h4>${escape(group)}</h4><ul>${rows}</ul></section>`;
+   if(standalone.length)blocks.push({group:null,items:standalone});
+   // Only leaf topics open in the reader. Nodes with children just expand or collapse.
+   const leaves=blocks.flatMap(block=>block.items).flatMap(root=>root.children.length?root.children:[root]);
+   const topic=leaves.find(item=>item.id===topicId)||leaves[0];
+   function topicButton(item){
+    return `<button type="button" class="wiki-topic-btn" data-topic="${escape(item.id)}" aria-current="${item.id===topic.id?'page':'false'}" title="${escape(item.title)}">${wikiFileIcon}${scrollLabel(item.title)}</button>`;
+   }
+   function renderRootRow(root){
+    if(!root.children.length)return `<li>${topicButton(root)}</li>`;
+    const topicKey=state.section+':'+root.id;
+    const topicCollapsed=!query&&collapsedWikiTopics.has(topicKey);
+    const children=root.children.map(child=>`<li>${topicButton(child)}</li>`).join('');
+    const row=`<button type="button" class="wiki-topic-toggle-row" data-wiki-toggle="${escape(root.id)}" aria-expanded="${!topicCollapsed}" title="${escape(root.title)}">${wikiChevronIcon}${scrollLabel(root.title)}</button>`;
+    return `<li>${row}<ul class="wiki-subtopics" aria-label="${escape(root.title)}的子主题"${topicCollapsed?' hidden':''}>${children}</ul></li>`;
+   }
+   const directory=blocks.map(block=>{
+    const rows=block.items.map(renderRootRow).join('');
+    if(!block.group)return `<section class="wiki-topic-card wiki-topic-standalone"><ul>${rows}</ul></section>`;
+    const groupKey=state.section+':'+block.group;
+    const groupCollapsed=!query&&collapsedWikiGroups.has(groupKey);
+    return `<section class="wiki-topic-card"><h4><button type="button" class="wiki-group-toggle" data-wiki-group="${escape(block.group)}" aria-expanded="${!groupCollapsed}" title="${escape(block.group)}">${wikiChevronIcon}${scrollLabel(block.group)}</button></h4><ul${groupCollapsed?' hidden':''}>${rows}</ul></section>`;
    }).join('');
+   const sourceKey=state.section+':'+topic.id;
+   const hasMoreSources=topic.sources.length>5;
+   const sourcesExpanded=!hasMoreSources||expandedWikiSources.has(sourceKey);
+   const visibleSources=sourcesExpanded?topic.sources:topic.sources.slice(0,5);
+   const sourceToggle=hasMoreSources?`<button type="button" class="wiki-sources-toggle" data-wiki-sources="${escape(topic.id)}" aria-expanded="${sourcesExpanded}"><span>${sourcesExpanded?'收起':'展开'}</span>${wikiChevronIcon}</button>`:'';
    return `<div class="team-wiki">
-    <aside aria-label="主题目录">${directory}</aside>
+    <aside aria-label="主题目录"><div class="wiki-directory">${directory}</div>${status?`<small class="wiki-updated">${status}</small>`:''}</aside>
     <article tabindex="0" aria-label="${escape(topic.title)}"><h2>${escape(topic.title)}</h2>
     ${topic.summary?`<p>${escape(topic.summary)}</p>`:''}<section>${topic.paragraphs.map(p=>`<h3>${escape(p.heading)}</h3><p>${escape(p.text)}</p>`).join('')}</section>
-    <footer><h3>来源资料（${topic.sources.length}）</h3>${topic.sources.map(source=>`<button data-source="${escape(source.id)}">${fileIcon(source)}<span>${escape(source.name)}</span></button>`).join('')}</footer></article></div>`;
+    <footer><h3>来源资料（${topic.sources.length}）</h3>${visibleSources.map(source=>`<button data-source="${escape(source.id)}">${fileIcon(source)}<span>${escape(source.name)}</span></button>`).join('')}${sourceToggle}</footer></article></div>`;
   }
   const labelObserver=typeof ResizeObserver==='function'?new ResizeObserver(entries=>{
    for(const {target} of entries){
@@ -823,10 +981,12 @@
   }
   function renderTeam(focusId){
    const snapshot=wiki[state.section],reading=teamTab==='wiki';
-   const content=reading?knowledgeMarkup(snapshot):teamFileMarkup();
+   const status=reading?`${pending.has(state.section)?'更新中 · ':''}上次更新 ${visitFormat.format(snapshot.time)}`:'';
+   const content=reading?knowledgeMarkup(snapshot,status):teamFileMarkup();
+   const statusInMenu=reading&&content.includes('class="team-wiki"');
    teamView.innerHTML=`<div class="team-intro"><p>${escape(descriptions[state.section])}</p></div>
-    <div class="team-switch"><div class="library-tabs" role="tablist" aria-label="空间内容"><button role="tab" data-team-tab="files" aria-selected="${!reading}">资料</button><button role="tab" data-team-tab="wiki" aria-selected="${reading}">AI 知识</button></div>
-    ${reading?`<small>${pending.has(state.section)?'更新中 · ':''}上次更新 ${visitFormat.format(snapshot.time)}</small>`:`<div class="library-batch-actions">${batchMarkup()}</div>`}</div>
+    <div class="team-switch"><div class="library-tabs" role="tablist" aria-label="资料库内容"><button role="tab" data-team-tab="files" aria-selected="${!reading}">资料</button><button role="tab" data-team-tab="wiki" aria-selected="${reading}">AI 知识</button></div>
+    ${reading?(statusInMenu?'':`<small>${status}</small>`):`<div class="library-batch-actions">${batchMarkup()}</div>`}</div>
     ${content}`;
    syncSelectionCheckboxes(focusId);
    if(reading)observeScrollLabels(teamView);
@@ -876,10 +1036,11 @@
    quickTable.querySelector('th.library-source').hidden=!showSource;
    quickTable.querySelector('th.library-space').hidden=outputs;
    quickTable.querySelector('th.library-location').hidden=!showLocation;
-   page.querySelector('.library-header-actions').hidden=quick;
-   page.querySelector('[data-output-folder]').hidden=!(outputs||personal);
-   createPanel.querySelector('[data-create-kind="folder"]').hidden=outputs||personal;
    const inTeam=teamSpaces.includes(state.section);
+   const showFolderShortcut=outputs||personal||(inTeam&&!viewOnlySpace(state.section));
+   page.querySelector('.library-header-actions').hidden=quick;
+   page.querySelector('[data-output-folder]').hidden=!showFolderShortcut;
+   createPanel.querySelector('[data-create-kind="folder"]').hidden=showFolderShortcut;
    page.querySelector('.quick-switch').hidden=inTeam;
    page.querySelector('.quick-tabs').hidden=!quick;
    page.querySelector('.output-tabs').hidden=!outputs;
@@ -889,7 +1050,7 @@
     input.checked=!hiddenColumns[state.section].has(input.dataset.column);
    });
    quickTable.setAttribute('data-section',state.section);
-   const showCloudHint=outputs&&state.outputStorage==='cloud';
+   const showCloudHint=outputs&&state.outputStorage==='local';
    quickTable.setAttribute('data-cloud-outputs',String(showCloudHint));
    page.setAttribute('data-team-space',String(inTeam));
    page.querySelector('.nocode-tools').hidden=outputs||viewOnlySpace(state.section);
@@ -910,12 +1071,14 @@
    const list=filterItems(visibleItems,quick?state.tab:'edited',state.query,librarySort?.key??'visited',librarySort?.ascending);
    prepareSelection(list);
    quickTable.querySelector('th:first-child').innerHTML=selectionCheckbox()+'名称';
+   const uploadedNames=showCloudHint?new Set(items.filter(item=>!item.deleted&&item.section==='outputs'&&(item.storage||'local')==='cloud'&&!item.parentId).map(item=>item.name)):null;
    body.innerHTML=list.map(file=>{
     const locationCell=showLocation?`<td class="library-location">${conversationLocation(file)}</td>`:'';
     const spaceCell=outputs?'':`<td class="library-space">${sections[ownerSpace(file)]}</td>`;
     const sourceCell=showSource?`<td class="library-source">${sourceLabels[fileSource(file)]||'—'}</td>`:'';
-    return `<tr><td>${selectionCheckbox(file)}${itemButton(file)}</td>${spaceCell}${sourceCell}${locationCell}<td class="library-visited">${visitCell(file.visited,file.sampleToday)}</td><td class="library-size">${file.kind==='folder'?'—':formatSize(file.size)}</td>
-     <td><div class="library-row-actions">${showCloudHint?cloudHintIcon:''}<button type="button" class="library-more" data-library-more="${escape(file.id)}" aria-label="${escape(file.name)}的更多操作" aria-controls="libraryFileMenu" aria-haspopup="menu" aria-expanded="false">${icon('d8037.svg')}</button></div></td></tr>`;
+    const nameControl=showCloudHint&&file.kind!=='folder'?itemButtonWithCloudStatus(file,uploadedNames.has(file.name)):itemButton(file);
+    return `<tr><td>${selectionCheckbox(file)}${nameControl}</td>${spaceCell}${sourceCell}${locationCell}<td class="library-visited">${visitCell(file.visited,file.sampleToday)}</td><td class="library-size">${file.kind==='folder'?'—':formatSize(file.size)}</td>
+     <td><div class="library-row-actions">${showCloudHint?cloudUploadButton(file):''}<button type="button" class="library-more" data-library-more="${escape(file.id)}" aria-label="${escape(file.name)}的更多操作" aria-controls="libraryFileMenu" aria-haspopup="menu" aria-expanded="false">${icon('d8037.svg')}</button></div></td></tr>`;
    }).join('');
    syncSelectionCheckboxes(selectionFocus);
    if(showLocation)observeScrollLabels(body);
@@ -1146,11 +1309,47 @@
    if(control){
     const data=control.dataset;
     if(data.teamTab){teamTab=data.teamTab;topicId=null;state.query='';search.value='';render();return;}
+    if(data.wikiGroup!==undefined){
+     const aside=teamView.querySelector('.team-wiki .wiki-directory');
+     const listScroll=aside?.scrollTop??0;
+     const key=state.section+':'+data.wikiGroup;
+     if(collapsedWikiGroups.has(key))collapsedWikiGroups.delete(key);else collapsedWikiGroups.add(key);
+     render();
+     const nextAside=teamView.querySelector('.team-wiki .wiki-directory');
+     if(nextAside)nextAside.scrollTop=listScroll;
+     teamView.querySelector(`[data-wiki-group="${CSS.escape(data.wikiGroup)}"]`)?.focus({preventScroll:true});
+     return;
+    }
+    if(data.wikiToggle!==undefined){
+     const aside=teamView.querySelector('.team-wiki .wiki-directory');
+     const listScroll=aside?.scrollTop??0;
+     const key=state.section+':'+data.wikiToggle;
+     if(collapsedWikiTopics.has(key))collapsedWikiTopics.delete(key);else collapsedWikiTopics.add(key);
+     render();
+     const nextAside=teamView.querySelector('.team-wiki .wiki-directory');
+     if(nextAside)nextAside.scrollTop=listScroll;
+     teamView.querySelector(`[data-wiki-toggle="${CSS.escape(data.wikiToggle)}"]`)?.focus({preventScroll:true});
+     return;
+    }
     if(data.topic!==undefined){
-     const listScroll=teamView.querySelector('.team-wiki>aside').scrollTop;
+     const listScroll=teamView.querySelector('.team-wiki .wiki-directory').scrollTop;
      topicId=data.topic;render();
-     teamView.querySelector('.team-wiki>aside').scrollTop=listScroll;
+     teamView.querySelector('.team-wiki .wiki-directory').scrollTop=listScroll;
      teamView.querySelector('[data-topic][aria-current="page"]')?.focus({preventScroll:true});
+     return;
+    }
+    if(data.wikiSources!==undefined){
+     const aside=teamView.querySelector('.team-wiki .wiki-directory');
+     const article=teamView.querySelector('.team-wiki>article');
+     const listScroll=aside?.scrollTop??0,articleScroll=article?.scrollTop??0;
+     const key=state.section+':'+data.wikiSources;
+     if(expandedWikiSources.has(key))expandedWikiSources.delete(key);else expandedWikiSources.add(key);
+     render();
+     const nextAside=teamView.querySelector('.team-wiki .wiki-directory');
+     const nextArticle=teamView.querySelector('.team-wiki>article');
+     if(nextAside)nextAside.scrollTop=listScroll;
+     if(nextArticle)nextArticle.scrollTop=articleScroll;
+     teamView.querySelector(`[data-wiki-sources="${CSS.escape(data.wikiSources)}"]`)?.focus({preventScroll:true});
      return;
     }
     if(data.source){const file=items.find(item=>item.id===data.source&&!item.deleted);
@@ -1198,6 +1397,22 @@
    const storageTab=event.target.closest('[data-output-storage]');
    if(storageTab){state.outputStorage=storageTab.dataset.outputStorage;closeMenu();closePreview();render();return;}
    const tab=event.target.closest('[data-library-tab]');if(tab){state.tab=tab.dataset.libraryTab;closeMenu();render();return;}
+   const cloudUpload=event.target.closest('[data-library-cloud-upload]');
+   if(cloudUpload){
+    hideCloudTooltip();
+    const file=items.find(item=>!item.deleted&&item.id===cloudUpload.dataset.libraryCloudUpload);
+    if(!file)return;
+    ensureUploadDemo().uploadFiles([file],{
+     opener:cloudUpload,
+     commit:commitCloudOutputUpload,
+     viewFiles(entries){
+      state.section='outputs';state.outputStorage='cloud';state.query='';search.value='';
+      closeMenu();closePreview();render();
+      quickTable.querySelector(`[data-library-open="${entries[0].id}"]`)?.focus();
+     }
+    });
+    return;
+   }
    const more=event.target.closest('[data-library-more]');
    if(more){toggleFileMenu(more);return;}
    const action=event.target.closest('[data-library-action]');
@@ -1245,15 +1460,7 @@
    if(choice){
     showUploadPanel(false);uploadTrigger.focus();
     if(state.section==='headquarters'&&choice.dataset.uploadKind==='file'){
-     uploadDemo??=root.CatPawLibraryUploadDemo.create({
-      host,progressHost:page.querySelector('.library-main'),fileIcon,samples:uploadDemoSamples,commit:commitDemoUpload,
-      viewFiles(entries){
-       state.section='headquarters';teamTab='files';state.query='';search.value='';
-       render();
-       teamView.querySelector(`[data-library-open="${entries[0].id}"]`)?.focus();
-      }
-     });
-     uploadDemo.open(uploadTrigger);
+     ensureUploadDemo().open(uploadTrigger);
     }else chooseUpload(choice.dataset.uploadKind==='folder');
    }
 

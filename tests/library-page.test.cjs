@@ -9,14 +9,14 @@ function setup(saved=null,onOpenConversation){
  return {ctx,api,page,nav,nodes,children,click,flush:()=>timers.splice(0).forEach(fn=>fn()),get opened(){return opened}};
 }
 test('library entry displays sample files and searchable empty state',()=>{
- const h=setup();h.api.open();assert.equal(h.page.hidden,false);assert.equal(h.opened,1);assert.equal(h.nav.attrs['aria-current'],'page');assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,20);
+ const h=setup();h.api.open();assert.equal(h.page.hidden,false);assert.equal(h.opened,1);assert.equal(h.nav.attrs['aria-current'],'page');assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,24);
  const trigger=h.click('[data-library-search]',{}),dialog=h.nodes.find(n=>n.id==='librarySearchPanel');
  assert.equal(trigger.attrs['aria-expanded'],'true');assert.equal(dialog.open,true);
  const results=h.children['#librarySearchResults'];
  assert.equal(h.children['.library-search-caption'].textContent,'最近浏览');
  h.children.input.value='.html';h.children.input.listeners.input();assert.match(results.innerHTML,/interactive-dashboard.html/);
  h.children.input.value='不存在';h.children.input.listeners.input();assert.match(results.innerHTML,/没有找到匹配的资料/);
- h.page.listeners.keydown({key:'Escape'});assert.equal(trigger.attrs['aria-expanded'],'false');assert.equal(dialog.open,false);assert.equal(h.children.input.value,'');assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,20);
+ h.page.listeners.keydown({key:'Escape'});assert.equal(trigger.attrs['aria-expanded'],'false');assert.equal(dialog.open,false);assert.equal(h.children.input.value,'');assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,24);
  h.api.close();assert.equal(h.page.hidden,true);
 });
 test('favorites, shared and recent-view filters preserve underlying files',()=>{
@@ -38,7 +38,7 @@ test('File actions use the reference groups and adapt to read-only files and fol
  assert.deepEqual(actions('folder-meetings').slice(-2),[['favorite',false],['remove',true]]);
 });
 test('remove supports restoring the same file',()=>{
- const h=setup();h.api.open();h.click('[data-library-more]',{libraryMore:'file-0'});h.click('[data-library-action]',{libraryAction:'remove'});assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,19);h.children.button.onclick();assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,20);
+ const h=setup();h.api.open();h.click('[data-library-more]',{libraryMore:'file-0'});h.click('[data-library-action]',{libraryAction:'remove'});assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,23);h.children.button.onclick();assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,24);
 });
 test('all three full pages retain distinct rail targets and local design assets',()=>{
  const html=fs.readFileSync('index.html','utf8');for(const id of ['capabilityPageNav','libraryPageNav','nocodePageNav'])assert.ok(html.includes('id="'+id+'"'));
@@ -109,7 +109,7 @@ test('Quick Access and Personal Space list owning space and conversation, while 
  };
  const section=key=>h.click('[data-library-section]',{librarySection:key});
  h.api.open();
- assert.match(h.page.innerHTML,/<th[^>]*class="library-space"[^>]*>归属空间<\/th>/);
+ assert.match(h.page.innerHTML,/<th[^>]*class="library-space"[^>]*>归属资料<\/th>/);
  assert.match(h.page.innerHTML,/<th[^>]*class="library-location"[^>]*>定位<\/th>/);
  section('outputs');
  assertColumns('location');
@@ -124,14 +124,14 @@ test('Quick Access and Personal Space list owning space and conversation, while 
  assert.equal(contextCell(h,'cloud-output-handover','location'),'整理试营业晚班交接事项');
  section('quick');
  assertColumns('space','location');
- assert.equal(contextCell(h,'user-output','space'),'个人空间');
+ assert.equal(contextCell(h,'user-output','space'),'我的资料');
  assert.equal(contextCell(h,'user-output','location'),'复核 &lt;A&amp;B&gt;');
  assert.equal(contextCell(h,'cloud-output-handover','location'),'整理试营业晚班交接事项');
  assert.equal(contextCell(h,'sample-campaign-brief','location'),'策划周六午市新品试吃活动');
  assert.equal(contextCell(h,'sample-store-checklist','location'),'—');
  section('personal');
  assertColumns('space','location');
- assert.equal(contextCell(h,'sample-campaign-brief','space'),'个人空间');
+ assert.equal(contextCell(h,'sample-campaign-brief','space'),'我的资料');
  assert.equal(contextCell(h,'sample-campaign-brief','location'),'策划周六午市新品试吃活动');
  assert.equal(contextCell(h,'sample-store-checklist','location'),'—');
 });
@@ -213,21 +213,42 @@ test('team knowledge opens topics from its directory, cites sources, and republi
  const teamControl='.library-team-view button';
  h.click(teamControl,{teamTab:'wiki'});
  assert.match(view.innerHTML,/<aside aria-label="主题目录">/);
- assert.match(view.innerHTML,/<h2>营业前准备与检查<\/h2>/);
+ assert.match(view.innerHTML,/data-wiki-group="门店运营" aria-expanded="true"[^>]*><svg class="wiki-node-icon wiki-chevron"/);
+ assert.match(view.innerHTML,/class="wiki-topic-toggle-row" data-wiki-toggle="team-operations" aria-expanded="true"[^>]*><svg class="wiki-node-icon wiki-chevron"/);
+ assert.doesNotMatch(view.innerHTML,/data-topic="team-operations"/);
+ assert.match(view.innerHTML,/data-topic="team-service"[^>]*><svg class="wiki-node-icon wiki-file-icon"/);
+ assert.match(view.innerHTML,/data-topic="subtopic:team-operations"[^>]*><svg class="wiki-node-icon wiki-file-icon"/);
+ assert.match(view.innerHTML,/<h2>开店前检查<\/h2>/);
+ assert.match(view.innerHTML,/data-topic="subtopic:team-operations" aria-current="page"/);
  assert.match(view.innerHTML,/<ul class="wiki-subtopics" aria-label="营业前准备与检查的子主题">/);
+ h.ctx.CSS={escape:v=>v};
+ h.click(teamControl,{wikiToggle:'team-operations'});
+ assert.match(view.innerHTML,/<ul class="wiki-subtopics" aria-label="营业前准备与检查的子主题" hidden>/);
+ assert.match(view.innerHTML,/<h2>开店前检查<\/h2>/);
+ h.click(teamControl,{wikiToggle:'team-operations'});
+ assert.match(view.innerHTML,/<ul class="wiki-subtopics" aria-label="营业前准备与检查的子主题">/);
+ h.click(teamControl,{wikiGroup:'门店运营'});
+ assert.match(view.innerHTML,/data-wiki-group="门店运营" aria-expanded="false"/);
+ assert.match(view.innerHTML,/wiki-topic-standalone"><ul><li><button[^>]*data-topic="team-service"/);
+ h.click(teamControl,{wikiGroup:'门店运营'});
+ assert.match(view.innerHTML,/data-wiki-group="门店运营" aria-expanded="true"/);
  h.click(teamControl,{topic:'subtopic:team-operations'});
  assert.match(view.innerHTML,/<h2>开店前检查<\/h2>/);
  assert.match(view.innerHTML,/data-topic="subtopic:team-operations" aria-current="page"/);
- assert.match(view.innerHTML,/来源资料（1）.*data-source="team-operations"/s);
- h.click(teamControl,{topic:'subtopic:team-checklist'});
- assert.match(view.innerHTML,/<h2>晨会与确认<\/h2>/);
- assert.match(view.innerHTML,/来源资料（1）.*data-source="team-checklist"/s);
+ assert.match(view.innerHTML,/来源资料（7）/);
+ assert.equal((view.innerHTML.match(/data-source="/g)||[]).length,5);
+ assert.match(view.innerHTML,/data-wiki-sources="subtopic:team-operations" aria-expanded="false"><span>展开<\/span>/);
+ h.click(teamControl,{wikiSources:'subtopic:team-operations'});
+ assert.equal((view.innerHTML.match(/data-source="/g)||[]).length,7);
+ assert.match(view.innerHTML,/data-wiki-sources="subtopic:team-operations" aria-expanded="true"><span>收起<\/span>/);
+ h.click(teamControl,{wikiSources:'subtopic:team-operations'});
+ assert.equal((view.innerHTML.match(/data-source="/g)||[]).length,5);
  h.click(teamControl,{topic:'team-service'});
  assert.match(view.innerHTML,/<h2>巡检与闭店交接<\/h2>/);
  assert.match(view.innerHTML,/wiki-topic-card/);
- h.click(teamControl,{topic:'team-operations'});
- assert.match(view.innerHTML,/<h2>营业前准备与检查<\/h2>/);
- assert.match(view.innerHTML,/来源资料（2）/);
+ h.click(teamControl,{topic:'subtopic:team-checklist'});
+ assert.match(view.innerHTML,/<h2>晨会与确认<\/h2>/);
+ assert.match(view.innerHTML,/来源资料（1）.*data-source="team-checklist"/s);
  assert.doesNotMatch(view.innerHTML,/知识总览|data-directory/);
  h.click('[data-library-more]',{libraryMore:'team-checklist'});
  h.click('[data-library-action]',{libraryAction:'remove'});
@@ -235,7 +256,8 @@ test('team knowledge opens topics from its directory, cites sources, and republi
  h.click(teamControl,{source:'team-checklist'});
  assert.match(h.children['.library-feedback'].innerHTML,/无法访问/);
  h.flush();
- assert.match(view.innerHTML,/来源资料（1）/);
+ assert.match(view.innerHTML,/<h2>开店前检查<\/h2>/);
+ assert.match(view.innerHTML,/来源资料（6）.*data-source="team-operations"/s);
  assert.doesNotMatch(view.innerHTML,/data-topic="subtopic:team-checklist"/);
  assert.doesNotMatch(view.innerHTML,/更新中/);
 });
@@ -302,11 +324,13 @@ test('Quick Access and team file sorting cycle through descending, ascending and
  quick(smallestFirst,'size','ascending');
 });
 
-test('Create offers four types and saves the confirmed name in the selected space',()=>{
- for(const [type,name] of Object.entries({md:'测试.md',docx:'测试.docx',xlsx:'测试.xlsx',folder:'测试'})){
+test('Create offers three file types in editable spaces while folder creation uses the toolbar shortcut',()=>{
+ for(const [type,name] of Object.entries({md:'测试.md',docx:'测试.docx',xlsx:'测试.xlsx'})){
   const h=setup();
   h.api.open();
   h.click('[data-library-section]',{librarySection:'supply'});
+  assert.equal(h.children['[data-output-folder]'].hidden,false);
+  assert.equal(h.children['[data-create-kind="folder"]'].hidden,true);
   h.click('[data-library-create]',{});
   assert.equal(h.children['#libraryCreatePanel'].hidden,false);
   const dialog=h.nodes.find(n=>n.className?.includes('library-create-dialog'));
@@ -361,7 +385,7 @@ test('Moving a folder commits its descendants together and excludes its subtree 
  const h=setup(saved);h.api.open();
  const picker=movePicker(h,'move-parent');
  const destination='我的产物 / 云端 / 归档';
- picker.browse('个人空间');
+ picker.browse('我的资料');
  assert.equal(picker.dialog.querySelector('form').querySelector('[type="submit"]').disabled,true);
  for(const label of picker.options.keys())assert.doesNotMatch(label,/待归档|第一周|门店培训与服务|新店筹备资料库/);
  const store=h.ctx.localStorage,write=store.setItem;
@@ -383,7 +407,7 @@ test('Moving a folder commits its descendants together and excludes its subtree 
 
 test('Moving the seeded meeting note to Personal Space root survives a reload',()=>{
  const h=setup();h.api.open();
- movePicker(h,'sample-meeting-notes').choose('个人空间');
+ movePicker(h,'sample-meeting-notes').choose('我的资料');
  const reloaded=setup(JSON.parse(h.ctx.localStorage.getItem('catpaw-library-files')));
  reloaded.api.open();
  reloaded.click('[data-library-section]',{librarySection:'personal'});
@@ -406,24 +430,38 @@ test('Personal Space filters by origin, including saved demo files',()=>{
  assert.match(h.children.tbody.innerHTML,/活动方案.md/);
 });
 
-test('Folder shortcut creates in the selected output storage or filtered personal space',()=>{
+test('Folder shortcut creates in outputs, personal space, and editable team spaces while staying hidden in read-only spaces',()=>{
  const h=setup();h.api.open();
  const shortcut=h.children['[data-output-folder]'];
+ const menuFolder=h.children['[data-create-kind="folder"]'];
  assert.equal(shortcut.hidden,true);
- for(const [section,storage] of [['outputs','local'],['outputs','cloud'],['personal',null]]){
+ for(const [section,storage,tab] of [
+  ['outputs','local',null],
+  ['outputs','cloud',null],
+  ['personal',null,null],
+  ['headquarters',null,'wiki'],
+  ['supply',null,null]
+ ]){
   h.click('[data-library-section]',{librarySection:section});
   if(storage)h.click('[data-output-storage]',{outputStorage:storage});
-  else h.click('[data-filter-option]',{filterKey:'source',filterOption:'conversation'});
-  assert.equal(shortcut.hidden,false);
+  else if(section==='personal')h.click('[data-filter-option]',{filterKey:'source',filterOption:'conversation'});
+  if(tab)h.click('.library-team-view button',{teamTab:tab});
+  assert.equal(shortcut.hidden,false,section);
+  assert.equal(menuFolder.hidden,true,section);
   const dialog=h.nodes.find(node=>node.className?.includes('library-create-dialog'));
   const form=dialog.querySelector('form');
   form.elements={name:{focus(){},select(){}}};
   h.click('[data-output-folder]',{});
   form.elements.name.value='资料-'+(storage||section);
   form.onsubmit({preventDefault(){}});
-  assert.ok(h.children.tbody.innerHTML.includes(form.elements.name.value));
+  const container=section==='headquarters'||section==='supply'?h.children['.library-team-view']:h.children.tbody;
+  assert.ok(container.innerHTML.includes(form.elements.name.value));
   const folder=JSON.parse(h.ctx.localStorage.getItem('catpaw-library-files')).find(file=>file.name===form.elements.name.value);
   assert.equal(folder.kind,'folder');assert.equal(folder.section,section);assert.equal(folder.storage,storage||undefined);
+ }
+ for(const section of ['training','opening']){
+  h.click('[data-library-section]',{librarySection:section});
+  assert.equal(shortcut.hidden,true,section);
  }
 });
 
@@ -476,8 +514,8 @@ test('Quick Access combines source, space and tab while preserving the independe
  h.api.open();
  assertSourceControls('quickSource');
  assert.match(h.page.innerHTML,/<th[^>]*class="library-source"[^>]*>来源<\/th>/);
- assert.equal(contextCell(h,'personal-upload','source'),'个人上传');
- assert.equal(contextCell(h,'output','source'),'来自对话');
+ assert.equal(contextCell(h,'personal-upload','source'),'个人添加');
+ assert.equal(contextCell(h,'output','source'),'个人聊天');
  assert.equal(contextCell(h,'manual','source'),'—');
  pick('quickSource','upload');pick('space','personal');
  assert.deepEqual(visible(),['personal-upload']);
@@ -486,8 +524,8 @@ test('Quick Access combines source, space and tab while preserving the independe
  pick('space','supply');assert.deepEqual(visible(),['team-upload']);
  section('personal');
  assertSourceControls('source');
- assert.equal(contextCell(h,'personal-upload','source'),'个人上传');
- assert.equal(contextCell(h,'personal-chat','source'),'来自对话');
+ assert.equal(contextCell(h,'personal-upload','source'),'个人添加');
+ assert.equal(contextCell(h,'personal-chat','source'),'个人聊天');
  assert.equal(contextCell(h,'manual','source'),'—');
  pick('source','conversation');assert.deepEqual(visible(),['personal-chat']);
  section('quick');tab('shared');
@@ -614,4 +652,40 @@ test('Background headquarters upload preserves Quick Access favorites until View
  assert.match(teamView.innerHTML,/data-team-tab="files" aria-selected="true"/);
  assert.ok(teamView.innerHTML.includes(uploadedRow));
  assert.ok(focused);
+});
+
+test('Local output cloud upload button starts upload progress panel and copies file to cloud outputs while keeping local copy',()=>{
+ const h=setup();
+ let started=null;
+ h.ctx.CatPawLibraryUploadDemo={
+  create(options){
+   return {
+    open(){},closePicker(){},
+    uploadFiles(files,overrides){started={options,files,overrides};}
+   };
+  }
+ };
+ h.api.open();
+ h.click('[data-library-section]',{librarySection:'outputs'});
+ assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,5);
+ assert.match(h.children.tbody.innerHTML,/data-library-open="file-2"[\s\S]*?data-cloud-status="pending"[\s\S]*?未上传/);
+ assert.match(h.children.tbody.innerHTML,/data-library-cloud-upload="file-2"/);
+ h.click('[data-library-cloud-upload]',{libraryCloudUpload:'file-2'});
+ assert.ok(started);
+ assert.equal(started.files.length,1);
+ assert.equal(started.files[0].id,'file-2');
+
+ const entries=started.overrides.commit(started.files);
+ assert.equal(entries.length,1);
+ assert.equal(entries[0].section,'outputs');
+ assert.equal(entries[0].storage,'cloud');
+ assert.equal(entries[0].name,'interactive-dashboard.html');
+ assert.ok(h.children.tbody.innerHTML.includes('data-library-open="file-2"'));
+ assert.match(h.children.tbody.innerHTML,/data-library-open="file-2"[\s\S]*?data-cloud-status="uploaded"[\s\S]*?已上传/);
+
+ started.overrides.viewFiles(entries);
+ assert.ok(h.children.tbody.innerHTML.includes(`data-library-open="${entries[0].id}"`));
+
+ const reuploaded=started.overrides.commit(started.files);
+ assert.equal(reuploaded[0].id,entries[0].id);
 });

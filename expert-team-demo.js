@@ -83,7 +83,7 @@ window.CatPawExpertTeam = (() => {
       body:`<div class="clarify-options" role="group" aria-labelledby="${id}">${choices.map(choice=>`<button type="button" class="clarify-option" data-et-pick="${choice.name}">${avatar(choice)}<span class="et-option-copy">
         <span class="et-option-heading"><strong>${choice.name}</strong>${choice.kind === 'team' ? '<span class="market-team-badge">专家团</span>' : ''}</span>
         <small class="et-reason">${choice.reason}</small>
-      </span><span class="et-option-match${choice.demoMatchPercent > 80 ? ' is-high-match' : ''}">匹配度 ${choice.demoMatchPercent}%</span></button>`).join('')}</div>`,
+      </span><span class="et-option-match${choice.demoMatchPercent >= 95 ? ' is-high-match' : ''}">匹配度 ${choice.demoMatchPercent}%</span></button>`).join('')}</div>`,
       actions:`<small class="clarify-hint" data-et-seconds></small><button type="button" class="ds-button" data-et-skip>跳过</button>`
     });
   }

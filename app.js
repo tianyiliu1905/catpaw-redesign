@@ -8549,7 +8549,7 @@ const mainView = document.querySelector('.main');
     popup.inert = true;
     aggregate.setAttribute('aria-controls', popup.id);
     aggregate.setAttribute('aria-expanded', 'false');
-    aggregate.querySelector('.background-running-arrow').innerHTML = '<img class="background-disclosure-chevron" src="assets/chevron-down-figma.svg" width="24" height="24" alt="" aria-hidden="true">';
+    aggregate.querySelector('.background-running-arrow').innerHTML = '<svg viewBox="0 0 24 24" class="ic background-disclosure-chevron" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
     const progressSections = new Map();
     if (mixedExperts) {
       const sections = [['expert','专家'],['agent','子智能体']];

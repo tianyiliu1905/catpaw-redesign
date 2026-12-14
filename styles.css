@@ -85,6 +85,8 @@
   --brand-green:var(--ds-primary-3);
   --brand-green-strong:var(--ds-primary-6);
   --green-action:var(--ds-primary-6);
+  --tag-green-bg:#E5FBEB;
+  --tag-green-text:#00A72D;
   --resize-guide:linear-gradient(to bottom, transparent, var(--brand-green) 50%, transparent);
 
   /* 主区装饰仍沿用原有语义色；左侧能力入口统一使用中性灰。 */
@@ -205,6 +207,7 @@
   --ds-border-2:#181818; --ds-border-3:#2b2b2b; --ds-border-4:#505050;
   --ds-primary-1:#163620; --ds-primary-2:#184829; --ds-primary-3:#5ed586;
   --ds-primary-4:#6dde92; --ds-primary-5:#4bcc7a; --ds-primary-6:#85e5a1;
+  --tag-green-bg:var(--ds-primary-1); --tag-green-text:var(--ds-primary-6);
   --gray-0:var(--ds-background-1);
   --gray-1:var(--ds-background-2);
   --gray-2:var(--ds-background-3);
@@ -1466,7 +1469,6 @@ background: var(--brand-green);
 display:block;
 }
 
-/* Translucent green blends with the task row's hover and selection fills. */
 .tag-await{
 display:inline-flex;
 align-items:center;
@@ -1478,8 +1480,8 @@ padding:var(--space-1) var(--space-2);
 border:0;
 border-radius: var(--radius-sm);
 white-space: nowrap;
-color: var(--brand-green-strong);
-background: color-mix(in srgb, var(--brand-green) 24%, transparent);
+color: var(--tag-green-text);
+background: var(--tag-green-bg);
 box-shadow:none;
 }
 
@@ -3779,7 +3781,8 @@ to  { clip-path: inset(0 -2% 0 0); }
 .composer-add-menu,
 .folder-menu,
 .branch-menu,
-.tool-folder-menu{
+.tool-folder-menu,
+.access-menu{
   padding:var(--menu-large-padding);
   border:var(--menu-large-border);
   border-radius:var(--menu-radius);
@@ -3787,7 +3790,6 @@ to  { clip-path: inset(0 -2% 0 0); }
   box-shadow:var(--menu-large-shadow);
 }
 .folder-sort-menu,
-.access-menu,
 .folder-storage-menu,
 .composer-foot-more-menu,
 .file-actions-menu,
@@ -4161,21 +4163,66 @@ button.composer-dialog-row:hover,.composer-dialog-back:hover{ background:var(--h
 .composer-foot .foot-item .chev{ opacity:1; }
 .access-picker,.folder-storage-picker{ position:relative; }
 .folder-storage-picker{ flex:none; }
-.access-picker .chev,.folder-storage-picker .chev{ transition:transform .18s ease; }
-.access-picker:has(.access-menu:not([hidden])) .chev,
+.folder-storage-picker .chev{ transition:transform .18s ease; }
 .folder-storage-picker:has(.folder-storage-menu:not([hidden])) .chev{ transform:rotate(180deg); }
 .folder-storage-picker:has(.folder-storage-menu:not([hidden])) > .foot-item{ background:var(--active); }
+.access-picker:has(.access-menu:not([hidden])) > .foot-item{ background:var(--active); color:var(--text-1); }
 /* 菜单浮在输入框上方。 */
-.access-menu,.folder-storage-menu{
+.folder-storage-menu{
   position:absolute;
   z-index:10;
   bottom:calc(100% + 5px);
-  min-width:142px;
+  left:0;
+  min-width:110px;
 }
-.access-menu{ right:0; }
-.folder-storage-menu{ left:0; min-width:110px; }
-.access-menu[hidden],.folder-storage-menu[hidden]{ display:none; }
-.access-menu button,.folder-storage-menu button{
+.folder-storage-menu[hidden]{ display:none; }
+/* 访问模式面板与归属文件夹面板保持一致：大面板外壳、34px 选项、右侧对勾标记选中。 */
+.access-menu{
+  position:absolute;
+  z-index:60;
+  bottom:calc(100% + var(--space-2));
+  left:0;
+  width:min(180px, calc(100vw - 16px));
+  transform-origin:bottom left;
+  animation:access-menu-in .26s cubic-bezier(.22,.68,0,1);
+}
+.access-menu[hidden]{ display:none; }
+@keyframes access-menu-in{
+  from{ opacity:0; transform:translateY(6px) scale(.97); }
+  to{ opacity:1; transform:none; }
+}
+.access-menu button{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  width:100%;
+  min-height:34px;
+  padding:5px 8px;
+  border:none;
+  background:transparent;
+  border-radius:calc(var(--menu-radius) - 4px);
+  font:var(--weight-body) var(--type-md) var(--font);
+  color:var(--text-2);
+  cursor:pointer;
+  text-align:left;
+  transition:background .12s ease;
+}
+.access-menu button::after{
+  content:"";
+  width:16px;
+  height:16px;
+  margin-left:auto;
+  flex:none;
+  background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 4.5 4.5L19 7'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 4.5 4.5L19 7'/%3E%3C/svg%3E") center/contain no-repeat;
+  opacity:0;
+}
+.access-menu button[aria-checked="true"]::after{ opacity:1; }
+.access-menu button:hover,.access-menu button:focus-visible{ background:var(--hover); outline:none; }
+.conversation-composer-actions .access-menu{ left:auto; right:0; transform-origin:bottom right; }
+@media (prefers-reduced-motion:reduce){ .access-menu{ animation:none; } }
+.folder-storage-menu button{
   width:100%;
   height:28px;
   padding:0 var(--space-2);
@@ -4188,9 +4235,8 @@ button.composer-dialog-row:hover,.composer-dialog-back:hover{ background:var(--h
   text-align:left;
   cursor:pointer;
 }
-.access-menu button:hover,.access-menu button:focus-visible,
 .folder-storage-menu button:hover,.folder-storage-menu button:focus-visible{ background:var(--hover); outline:none; }
-.access-menu button[aria-checked="true"],.folder-storage-menu button[aria-checked="true"]{ background:var(--active); color:var(--text-1); }
+.folder-storage-menu button[aria-checked="true"]{ background:var(--active); color:var(--text-1); }
 
 /* 旧版更多设置保留状态结构，首页不再显示其入口。 */
 .composer-foot-more{ position:relative; display:none; }
@@ -4234,9 +4280,7 @@ button.composer-dialog-row:hover,.composer-dialog-back:hover{ background:var(--h
 
 .folder-picker.open > .foot-item,
 .branch-picker.open > .foot-item{ background: var(--active); color: var(--text-1); }
-.folder-picker.open .chev,
 .branch-picker.open .chev{ transform: rotate(180deg); }
-.folder-picker .chev,
 .branch-picker .chev{ transition: transform .18s ease; }
 
 /* 分支名可能很长，超出即截断，不让工具条被撑破 */
@@ -8608,10 +8652,12 @@ font-weight:var(--weight-emphasis);
 
 /* Design system 172:24668: retain its 24px SVG canvas in the shared 16px icon slot. */
 .background-agent-disclosure .background-running-arrow{position:relative;display:grid;place-items:center}
-.background-agent-disclosure .background-running-arrow > img.background-disclosure-chevron{position:absolute;left:50%;top:50%;width:24px;height:24px;transform:translate(-50%,-50%) scale(.6666667);transform-origin:center;transition:transform 160ms ease}
-.background-work-group-inline .background-agent-capsule-inline[aria-expanded="true"] > .background-running-arrow > img.background-disclosure-chevron{transform:translate(-50%,-50%) scale(.6666667) rotate(180deg)}
-.background-work-group:not(.background-work-group-inline) .background-agent-capsule[aria-expanded="false"] > .background-running-arrow > img.background-disclosure-chevron{transform:translate(-50%,-50%) scale(.6666667) rotate(180deg)}
-@media(prefers-reduced-motion:reduce){.background-agent-disclosure .background-running-arrow > img.background-disclosure-chevron{transition:none}}
+.background-running-arrow:has(>.background-disclosure-chevron){height:16px}
+/* 与侧栏「项目」分区的展开箭头一致：14px 线性 chevron，颜色同分区标题。 */
+.background-agent-disclosure .background-running-arrow > .background-disclosure-chevron{position:absolute;left:50%;top:50%;width:14px;height:14px;color:var(--text-4);transform:translate(-50%,-50%);transform-origin:center;transition:transform 160ms ease}
+.background-work-group-inline .background-agent-capsule-inline[aria-expanded="true"] > .background-running-arrow > .background-disclosure-chevron{transform:translate(-50%,-50%) rotate(180deg)}
+.background-work-group:not(.background-work-group-inline) .background-agent-capsule[aria-expanded="false"] > .background-running-arrow > .background-disclosure-chevron{transform:translate(-50%,-50%) rotate(180deg)}
+@media(prefers-reduced-motion:reduce){.background-agent-disclosure .background-running-arrow > .background-disclosure-chevron{transition:none}}
 
 
 /* Summary background processes expose an independent terminate action. */
@@ -8645,7 +8691,7 @@ font-weight:var(--weight-emphasis);
 .background-work-group:not(.background-work-group-inline) .background-agent-disclosure.is-open{width:100%}
 .background-work-group:not(.background-work-group-inline) .background-agent-disclosure>.background-agent-capsule{position:relative;inset:auto;transform:none;justify-content:center}
 .background-agent-disclosure.is-closing .background-agent-choices{opacity:0;transform:translateY(0);pointer-events:none;transition:opacity .16s ease}
-.background-agent-disclosure.is-closing .background-running-arrow>img.background-disclosure-chevron{transform:translate(-50%,-50%) scale(.6666667)}
+.background-agent-disclosure.is-closing .background-running-arrow>.background-disclosure-chevron{transform:translate(-50%,-50%)}
 @media(prefers-reduced-motion:reduce){.background-agent-disclosure>.background-agent-capsule::before{transition:none}}
 .background-work-group:not(.background-work-group-inline) .background-agent-disclosure:is(:hover,:focus-within,.is-open) .background-running-arrow{width:16px;margin-left:0;opacity:1}
 .background-work-group:not(.background-work-group-inline) .background-agent-disclosure.is-measuring-capsule{width:max-content}
