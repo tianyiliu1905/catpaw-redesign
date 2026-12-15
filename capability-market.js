@@ -30,32 +30,12 @@
     tags:choice.tags, prompts:choice.prompts, members:choice.members,
   }));
   experts.push(businessAnalyst, ...recommendations);
-  const featuredExperts = [businessAnalyst, recommendations[0], experts[4], experts[10]];
+  const featuredLongTeam = { ...recommendations[0], name: '商圈选址与竞品分析专家团' };
+  const featuredExperts = [businessAnalyst, recommendations[0], experts[4], experts[10], featuredLongTeam];
   const enterpriseExperts = new Set(['企业微信助手','客户支持专家','商业分析专家',...recommendations.map(choice=>choice.name)]);
   function filterItems(items,{query='',category='全部',owned=false},names=[]){
     const needle=query.trim().toLocaleLowerCase();
     return items.filter(item=>(!owned||names.includes(item.name))&&(category==='全部'||item.category===category)&&(!needle||`${item.name} ${item.description} ${(item.tags||[]).join(' ')}`.toLocaleLowerCase().includes(needle)));
-  }
-  function fitMiddleText(text, fits) {
-    const value = String(text ?? '');
-    const chars = Array.from(value);
-    if (chars.length <= 2 || fits(value)) return value;
-    let low = 1, high = chars.length - 1, best = chars[0] + '…';
-    while (low <= high) {
-      const keep = Math.floor((low + high) / 2);
-      const headCount = Math.ceil(keep / 2);
-      const tailCount = keep - headCount;
-      const head = chars.slice(0, headCount).join('').trimEnd() || chars[0];
-      const tail = tailCount ? chars.slice(chars.length - tailCount).join('').trimStart() : '';
-      const candidate = `${head}…${tail}`;
-      if (fits(candidate)) {
-        best = candidate;
-        low = keep + 1;
-      } else {
-        high = keep - 1;
-      }
-    }
-    return best;
   }
   function create({host,onOpen=()=>{},onUse=()=>{},getOwned=()=>[],onInstall=()=>{},getOtherItems=()=>[]}){
     const state={kind:'expert',source:'enterprise',expertType:'all',category:'全部',query:''};
@@ -67,6 +47,8 @@
     const toolbarIcon=(file)=>image(file,'market-control-icon');
     const promptChevron = '<svg class="market-prompt-chevron" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m5.56 3.11 4.88 4.89-4.88 4.89" fill="none" stroke="currentColor" stroke-width="1.22" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const downloadIcon = '<svg class="market-detail-meta-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.5v10.8m-4.5-3.3 3.8 3.8a1 1 0 0 0 1.4 0l3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 15.5v2.2a2.8 2.8 0 0 0 2.8 2.8h12.4a2.8 2.8 0 0 0 2.8-2.8v-2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const teamBadgeIcon = '<svg class="market-team-badge-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><g stroke="currentColor" stroke-width="0.45" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 7.25004C3.5 4.76474 5.51471 2.75 8 2.75C10.4853 2.75 12.5 4.76474 12.5 7.25004C12.5 9.73533 10.4853 11.7501 8 11.7501C5.51471 11.7501 3.5 9.73533 3.5 7.25004ZM8 4.25C6.34315 4.25 5 5.59316 5 7.25004C5 8.90692 6.34315 10.2501 8 10.2501C9.65685 10.2501 11 8.90692 11 7.25004C11 5.59316 9.65685 4.25 8 4.25Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/><path d="M15.6032 15.1157C16.174 14.8836 16.8121 14.75 17.5003 14.75C20.2959 14.75 22.25 16.9434 22.25 19C22.25 19.4142 22.5858 19.75 23 19.75C23.4142 19.75 23.75 19.4142 23.75 19C23.75 16.0566 21.0648 13.25 17.5003 13.25C16.6156 13.25 15.7858 13.4222 15.0382 13.7262C14.6545 13.8822 14.4699 14.3197 14.6259 14.7034C14.7819 15.0872 15.2195 15.2717 15.6032 15.1157Z" fill="currentColor"/><path d="M1.75 20.5C1.75 17.9835 4.29449 15.25 8.00041 15.25C11.7062 15.25 14.25 17.9834 14.25 20.5C14.25 20.9142 14.5858 21.25 15 21.25C15.4142 21.25 15.75 20.9142 15.75 20.5C15.75 17.0166 12.3892 13.75 8.00041 13.75C3.61176 13.75 0.25 17.0165 0.25 20.5C0.25 20.9142 0.585786 21.25 1 21.25C1.41421 21.25 1.75 20.9142 1.75 20.5Z" fill="currentColor"/><path d="M17.5 4.75C15.567 4.75 14 6.31701 14 8.25C14 10.183 15.567 11.75 17.5 11.75C19.4329 11.75 20.9999 10.183 20.9999 8.25C20.9999 6.31701 19.4329 4.75 17.5 4.75ZM15.5 8.25C15.5 7.14542 16.3954 6.25 17.5 6.25C18.6045 6.25 19.4999 7.14542 19.4999 8.25C19.4999 9.35458 18.6045 10.25 17.5 10.25C16.3954 10.25 15.5 9.35458 15.5 8.25Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></g></svg>';
+    const teamBadgeMarkup = `<span class="market-team-badge" role="img" aria-label="专家团" title="专家团">${teamBadgeIcon}</span>`;
     const typeFilter = `<div class="market-type-filter" role="radiogroup" aria-label="专家类型">
       ${[['all','全部'],['expert','专家'],['team','专家团']].map(([value,text])=>
         `<label><input type="radio" name="market-expert-type" value="${value}" data-expert-type="${value}"${value==='all'?' checked':''}><span>${text}</span></label>`
@@ -98,7 +80,7 @@
       return statusBadges(item) + divider + tags.map(tag=>`<span class="market-badge market-badge-tag">${escape(tag)}</span>`).join('') + '<button type="button" class="market-badge-count" data-info-tooltip="[]" aria-label="更多标签" hidden></button>';
     }
     function detailTrigger(item) {
-      const teamBadge = item.expertType === 'team' ? '<span class="market-team-badge">专家团</span>' : '';
+      const teamBadge = item.expertType === 'team' ? teamBadgeMarkup : '';
       return `<button type="button" class="market-detail-trigger" data-market-detail="${escape(item.name)}" aria-haspopup="dialog">${escape(item.name)}</button>${teamBadge}`;
     }
     function fitFeaturedBadges(row) {
@@ -122,29 +104,10 @@
     }
     function fitCardTitle(heading) {
       const target = heading.querySelector('.market-detail-trigger, .market-card-title');
-      if (!target || typeof document.createRange !== 'function') return;
-      const full = target.dataset.fullTitle ?? target.textContent;
-      if (!target.dataset.fullTitle) target.dataset.fullTitle = full;
-      const style = getComputedStyle(heading);
-      const contentWidth = heading.clientWidth - parseFloat(style.paddingLeft || 0) - parseFloat(style.paddingRight || 0);
-      if (contentWidth <= 0) return;
-      const badge = heading.querySelector('.market-team-badge');
-      const gap = badge ? (parseFloat(style.columnGap || style.gap || 0) || 6) : 0;
-      const badgeWidth = badge ? badge.getBoundingClientRect().width : 0;
-      const maxWidth = Math.max(0, contentWidth - badgeWidth - gap);
-      if (!maxWidth) return;
-      const range = document.createRange();
-      const next = fitMiddleText(full, candidate => {
-        target.textContent = candidate;
-        range.selectNodeContents(target);
-        return range.getBoundingClientRect().width <= maxWidth - 0.5;
-      });
-      target.textContent = next;
-      if (next !== full) {
-        target.setAttribute('aria-label', full);
-        target.title = full;
+      if (!target) return;
+      if (target.scrollWidth > target.clientWidth + 0.5) {
+        target.title = target.textContent;
       } else {
-        target.removeAttribute('aria-label');
         target.removeAttribute('title');
       }
     }
@@ -225,7 +188,7 @@
     function openDetail(item) {
       selectedItem = item;
       const prompts = item.prompts || (item.example ? [item.example] : []);
-      const detailHeadBadges = (item.expertType === 'team' ? '<span class="market-team-badge">专家团</span>' : '') + statusBadges(item);
+      const detailHeadBadges = (item.expertType === 'team' ? teamBadgeMarkup : '') + statusBadges(item);
       const author = item.author || '@CatPaw';
       const version = item.version || 'v2.0';
       const downloads = item.downloads ?? 200;
@@ -309,5 +272,5 @@
     });
     return {open,close};
   }
-  root.CatPawCapabilityMarket={create,filterItems,fitMiddleText,experts};
+  root.CatPawCapabilityMarket={create,filterItems,experts};
 })(typeof globalThis!=='undefined'?globalThis:this);

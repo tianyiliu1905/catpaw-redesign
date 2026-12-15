@@ -16,7 +16,7 @@ test('capability marketplace opens with original cards and closes without losing
  const recommendations = Array.from(h.ctx.CatPawExpertTeams);
  const teamNames = ['商圈选址专家团','市场调研团'];
  const featuredHtml = h.children['.market-featured-track'].innerHTML;
- assert.ok(featuredHtml.includes('data-market-detail="商圈选址专家团" aria-haspopup="dialog">商圈选址专家团</button><span class="market-team-badge">专家团</span>'));
+ assert.match(featuredHtml,/data-market-detail="商圈选址专家团" aria-haspopup="dialog">商圈选址专家团<\/button><span class="market-team-badge" role="img" aria-label="专家团" title="专家团"><svg class="market-team-badge-icon"/);
  assert.ok(featuredHtml.includes('src="assets/expert-teams/group-portraits/location-assessment-v1.png"'));
  assert.match(featuredHtml, /<div class="market-feature-intro">[\s\S]*?<p>[^<]+<\/p>\s*<\/div><\/div>\s*<button type="button" class="market-install catpaw-primary-small" data-market-install="[^"]+">安装<\/button>\s*<div class="market-badges"><span class="market-badge market-badge-status/);
  assert.ok(featuredHtml.includes('market-badge-status free') && featuredHtml.includes('a2aec.svg') && featuredHtml.includes('限免'));
@@ -54,23 +54,19 @@ test('every referenced Figma source asset is local and nonempty',()=>{
  for(const name of names)assert.ok(fs.statSync('assets/capability-market/'+name).size>0,name);
  assert.ok(!source.includes('figma.com/api'));
 });
-test('fitMiddleText keeps start and end characters with a center ellipsis when constrained',()=>{
- const h=setup();
- const fit=(text,limit)=>h.ctx.CatPawCapabilityMarket.fitMiddleText(text,candidate=>Array.from(candidate).length<=limit);
- assert.equal(fit('商圈选址专家团',7),'商圈选址专家团');
- assert.equal(fit('商圈选址专家团',6),'商圈选…家团');
- assert.equal(fit('商圈选址专家团',5),'商圈…家团');
- assert.equal(fit('商圈选址专家团',4),'商圈…团');
- assert.equal(fit('商圈选址专家团',3),'商…团');
- assert.equal(fit('PPT 制作专家',6),'PPT…专家');
+test('long team titles use trailing ellipsis while keeping the team badge always visible',()=>{
+ const css=fs.readFileSync('capability-market.css','utf8');
+ assert.match(css,/\.market-feature-intro h3:has\(\.market-team-badge\),\.market-card h3:has\(\.market-team-badge\)\{display:flex;align-items:center;gap:6px\}/);
+ assert.match(css,/\.market-team-badge\{[^}]*flex:none/);
+ assert.match(css,/\.market-detail-trigger\s*\{[^}]*min-width:0;[^}]*overflow:hidden;\s*text-overflow:ellipsis;\s*white-space:nowrap/);
 });
 test('detail dialog header shows team and status badges beside title',()=>{
  const h=setup();h.app.open();
  const detail=h.created[2];
  h.click('[data-market-detail]',{marketDetail:'市场调研团'});
- assert.ok(detail.innerHTML.includes('<h2 id="market-detail-title">市场调研团</h2><div class="market-detail-head-badges"><span class="market-team-badge">专家团</span><span class="market-badge market-badge-status ">可使用</span></div>'));
+ assert.match(detail.innerHTML,/<h2 id="market-detail-title">市场调研团<\/h2><div class="market-detail-head-badges"><span class="market-team-badge" role="img" aria-label="专家团" title="专家团"><svg class="market-team-badge-icon"[\s\S]*?<\/svg><\/span><span class="market-badge market-badge-status ">可使用<\/span><\/div>/);
  h.click('[data-market-detail]',{marketDetail:'商圈选址专家团'});
- assert.ok(detail.innerHTML.includes('<h2 id="market-detail-title">商圈选址专家团</h2><div class="market-detail-head-badges"><span class="market-team-badge">专家团</span><span class="market-badge market-badge-status free">'));
+ assert.match(detail.innerHTML,/<h2 id="market-detail-title">商圈选址专家团<\/h2><div class="market-detail-head-badges"><span class="market-team-badge" role="img" aria-label="专家团" title="专家团"><svg class="market-team-badge-icon"[\s\S]*?<\/svg><\/span><span class="market-badge market-badge-status free">/);
  assert.ok(detail.innerHTML.includes('class="market-team-member-copy"') && detail.innerHTML.includes('class="market-detail-expand market-team-member-expand"'));
  h.click('[data-market-detail]',{marketDetail:'美团本地生活'});
  assert.ok(detail.innerHTML.includes('<h2 id="market-detail-title">美团本地生活</h2><div class="market-detail-head-badges">'));

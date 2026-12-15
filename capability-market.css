@@ -43,7 +43,8 @@
 .market-badges [hidden]{display:none}
 .market-feature-intro h3,.market-card h3{font:var(--weight-emphasis) 15px/24px var(--font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .market-feature-intro h3:has(.market-team-badge),.market-card h3:has(.market-team-badge){display:flex;align-items:center;gap:6px}
-.market-team-badge{display:inline-flex;align-items:center;flex:none;padding:0 3px;border:1px solid var(--ds-border-3);border-radius:3px;background:transparent;color:var(--text-3);font:400 10px/14px var(--font)}
+.market-team-badge{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--text-1)}
+.market-team-badge-icon{display:block;width:15px;height:15px}
 .market-feature-intro p{margin:2px 0 0;font:12px/18px var(--font);color:var(--text-3);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .market-avatar{display:block;flex:none;width:40px;height:40px;border-radius:12px;object-fit:cover}
 .market-avatar-large{width:60px;height:60px}
@@ -55,11 +56,14 @@
 .market-prompt-icon{display:block;flex:0 0 14px;width:14px;height:14px;filter:brightness(0) invert(45.1%)}
 .market-badges{display:flex;align-items:center;gap:4px;overflow:hidden;white-space:nowrap}
 .market-badge{display:inline-flex;align-items:center;flex:none;gap:2px;border-radius:3px;background:var(--gray-3);padding:1px 4px;color:var(--text-3);font:10px/14px var(--font)}
-.market-badge.free{background:var(--tag-green-bg,#E5FBEB);color:var(--tag-green-text,#00A72D);font-weight:var(--weight-emphasis);padding-left:3px}
-.market-badge.paid{background:var(--ds-warning-1);color:var(--ds-warning-6)}
-.market-badge.expiring{background:var(--ds-danger-1);color:var(--ds-danger-6)}
+.market-badge.free{background:rgba(0,167,45,.1);color:var(--tag-green-text,#00A72D);font-weight:var(--weight-emphasis);padding-left:3px}
+.market-badge.paid{background:rgba(253,140,17,.12);color:var(--ds-warning-6)}
+.market-badge.expiring{background:rgba(248,81,73,.12);color:var(--ds-danger-6)}
 .market-badge-icon{display:block;flex:none;width:10px;height:10px}
 .market-badge-divider{display:block;height:9px;width:1px;background:var(--gray-5);margin:0 4px;flex:none}
+:root[data-theme="dark"] .market-badge.free{background:rgba(59,185,107,.18);color:var(--ds-primary-6)}
+:root[data-theme="dark"] .market-badge.paid{background:rgba(253,140,17,.18);color:#ffb35c}
+:root[data-theme="dark"] .market-badge.expiring{background:rgba(248,81,73,.18);color:#ff8a82}
 :root[data-theme="dark"] .market-badge-auth .market-badge-icon{filter:brightness(0) invert(.68)}
 :root[data-theme="dark"] .market-badge.free .market-badge-icon{filter:brightness(1.35)}
 .market-source-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin-bottom:16px}
@@ -159,7 +163,7 @@
 .market-detail-head-badges .market-badge { padding:2px 6px; border-radius:4px; font-size:11px; line-height:16px; gap:2px; }
 .market-detail-head-badges .market-badge.free { padding-left:4px; }
 .market-detail-head-badges .market-badge-icon { width:12px; height:12px; }
-.market-detail-head-badges .market-team-badge { padding:1px 5px; border-radius:4px; font-size:11px; line-height:16px; }
+.market-detail-head-badges .market-team-badge-icon { width:16px; height:16px; }
 .market-detail h2 { margin:0; font:var(--weight-emphasis) 18px/26px var(--font); overflow-wrap:anywhere; }
 .market-detail-meta { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:4px; color:var(--text-4); font:400 13px/19px var(--font); font-variant-numeric:tabular-nums; }
 .market-detail-meta-divider { display:block; flex:none; width:1px; height:11px; background:var(--ds-border-3); }
@@ -182,6 +186,7 @@
 .market-team-section { container-type:inline-size; }
 .market-team-members { display:flex; flex-direction:column; gap:10px; }
 .market-team-member { display:flex; align-items:flex-start; gap:12px; min-width:0; padding:12px 14px; border:0.6px solid var(--ds-border-3); border-radius:12px; }
+:root[data-theme="dark"] .market-team-member { border-color:var(--ds-border-4); }
 .market-team-member > div { flex:1; min-width:0; }
 .market-team-member .market-avatar { margin-top:2px; border-radius:8px; }
 .market-team-member-heading { display:flex; align-items:center; flex-wrap:wrap; gap:6px; min-height:22px; }
