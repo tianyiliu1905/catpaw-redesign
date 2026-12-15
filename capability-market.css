@@ -68,11 +68,11 @@
 :root[data-theme="dark"] .market-badge.free .market-badge-icon{filter:brightness(1.35)}
 .market-source-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin-bottom:16px}
 .market-source-row:has(.market-type-filter:not([hidden])){margin-top:var(--space-2)}
-.market-type-filter{display:inline-flex;flex:none;align-items:center;margin-inline-start:auto;padding:2px;background:var(--ds-fill-2);border-radius:var(--radius-pill)}
+.market-type-filter{display:inline-flex;flex:none;align-items:center;margin-inline-start:auto;padding:2px;background:var(--ds-fill-2);border-radius:var(--radius-sm,8px)}
 .market-type-filter[hidden]{display:none}
 .market-type-filter label{position:relative;cursor:pointer}
 .market-type-filter input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.market-type-filter span{display:block;padding:4px 12px;border-radius:var(--radius-pill);color:var(--ds-text-4);font:var(--type-md)/20px var(--font)}
+.market-type-filter span{display:block;padding:4px 12px;border-radius:6px;color:var(--ds-text-4);font:var(--type-md)/20px var(--font)}
 .market-type-filter input:checked + span{background:var(--surface-bg);color:var(--text-1);font-weight:var(--weight-emphasis);box-shadow:0 1px 3px rgb(0 0 0 / 10%)}
 .market-type-filter input:focus-visible + span{outline:2px solid var(--brand-green);outline-offset:1px}
 .market-ownership:has([data-market-source="enterprise"][hidden]){gap:24px}
@@ -175,7 +175,7 @@
 .market-detail-copy:not(.is-expanded) { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
 .market-detail button { font-family:inherit; cursor:pointer; }
 .market-detail-expand,.market-detail-close { border:0; padding:0; background:none; color:var(--text-3); }
-.market-detail-expand { margin-top:4px; font-size:13px; line-height:20px; }
+.market-detail-expand { margin-top:4px; color:var(--text-4); font-size:13px; line-height:20px; }
 .market-detail-expand::after { content:""; display:inline-block; width:5px; height:5px; margin:0 0 3px 6px; border:solid currentColor; border-width:0 1px 1px 0; transform:rotate(45deg); }
 .market-detail-expand[aria-expanded=true]::after { transform:rotate(225deg); margin-bottom:0; }
 .market-detail-close { position:absolute; top:14px; right:16px; display:grid; place-items:center; width:26px; height:26px; border-radius:6px; }
