@@ -25,9 +25,22 @@
     });
   }
 
+  function sourceNotice(state, restoreAndOpen, openTrash) {
+    if (state === 'archived') {
+      return {icon:'archive', message:'原对话已归档',
+        actions:[{label:'取消归档并打开', run:restoreAndOpen}]};
+    }
+    if (state === 'trashed') {
+      return {icon:'trash', message:'原对话已移入',
+        link:{label:'回收站', run:openTrash},
+        actions:[{label:'恢复并打开', run:restoreAndOpen}]};
+    }
+    return {icon:'error', message:'原对话已删除，无法打开'};
+  }
+
   function createController({thread, store, stageDone, renderMeta, renderMenu, moreIcon,
-    placeMenu, closeOtherMenus, getTask, getTitle, isTaskAvailable, createConversation, getHistory,
-    openConversation, scroll, composer, resolveArtifact, feedback, cancelEdit, onMenuOpen}) {
+    placeMenu, closeOtherMenus, getTask, getTitle, getSourceState, restoreSource, openTrash,
+    createConversation, openConversation, scroll, composer, resolveArtifact, toast, cancelEdit, onMenuOpen}) {
     const doc = thread.ownerDocument;
     let replySequence = 0, sourceSequence = 0, artifactSequence = 0;
     let trigger = null, selectedReply = null;
@@ -52,7 +65,7 @@
     function refreshSources() {
       thread.querySelectorAll('[data-fork-source]').forEach(divider => {
         const source = sources.get(divider.dataset.forkSource);
-        if (source && isTaskAvailable(source.task)) {
+        if (source && getSourceState(source.task) !== 'deleted') {
           const link = divider.querySelector('[data-fork-return]'), title = getTitle(source.task);
           if (link.textContent !== title) link.textContent = title;
         }
@@ -167,22 +180,35 @@
       });
       return true;
     }
-    function returnToSource(divider) {
-      const source = sources.get(divider.dataset.forkSource);
-      const history = source && isTaskAvailable(source.task) ? getHistory(source.task) : null;
-      const probe = doc.createElement('div');
-      probe.innerHTML = history || '';
-      if (!source || !probe.querySelector(`[data-reply-id="${source.replyId}"]`)) {
-        feedback('来源对话或消息已不存在');
-        return;
-      }
-      openConversation(source.task);
+    function openSource({task, replyId}) {
+      openConversation(task);
       requestAnimationFrame(() => {
-        const target = thread.querySelector(`[data-reply-id="${source.replyId}"]`);
-        if (!target) {feedback('来源对话或消息已不存在');return;}
+        if (getTask() !== task) return;
+        const target = thread.querySelector(`[data-reply-id="${replyId}"]`);
+        if (!target) return;
         scroll.scrollTop += target.getBoundingClientRect().top - scroll.getBoundingClientRect().top - 12;
         target.querySelector('[data-message-action="more"]')?.focus({preventScroll:true});
       });
+    }
+
+    function returnToSource(divider) {
+      const source = sources.get(divider.dataset.forkSource);
+      const state = source ? getSourceState(source.task) : 'deleted';
+      if (state === 'active') {
+        openSource(source);
+        return;
+      }
+      function noticeFor(status) {
+        function restoreAndOpen() {
+          if (restoreSource(source.task, status) || getSourceState(source.task) === 'active') {
+            openSource(source);
+          } else {
+            return noticeFor(getSourceState(source.task));
+          }
+        }
+        return {...sourceNotice(status, restoreAndOpen, openTrash), key:divider.dataset.forkSource};
+      }
+      toast.show(noticeFor(state));
     }
     thread.addEventListener('click', event => {
       const source = event.target.closest('[data-fork-return]');
@@ -238,7 +264,7 @@
         return dividers;
       }};
   }
-  const api = {branchGlyph, branchIcon, isCompletedReply, copyMessageRecord, createController};
+  const api = {branchGlyph, branchIcon, isCompletedReply, copyMessageRecord, sourceNotice, createController};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.CatPawConversationFork = api;
 })(typeof window !== 'undefined' ? window : globalThis);

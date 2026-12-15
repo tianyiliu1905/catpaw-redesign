@@ -1,14 +1,13 @@
 /* Shared Toast V2. Each item owns its countdown; queued items have no timer. */
 (function (root) {
   'use strict';
-  // A navigation link extends the reading time but does not add a dismiss button.
-  function toastPolicy({icon, actions, link, persistent, close}) {
+  function toastPolicy({icon, actions, persistent, close}) {
     if (icon === 'loading') return {duration:Infinity, close:false};
     if (persistent) return {duration:Infinity, close:!!close};
     const actionable = Boolean(actions?.length);
     return {
-      duration:actions?.some(action => action.busy) ? Infinity : (actionable || link ? 10000 : 5000),
-      close:actionable
+      duration:actions?.some(action => action.busy) ? Infinity : (actionable ? 6000 : 3000),
+      close:close ?? actionable
     };
   }
 
@@ -98,10 +97,6 @@
     el.setAttribute('role','group');
     host.prepend(el);
     let observer, current, refit;
-    el.onmouseenter = () => item.pause('hover',true);
-    el.onmouseleave = () => item.pause('hover',false);
-    el.onfocusin = () => item.pause('focus',true);
-    el.onfocusout = event => { if (!el.contains(event.relatedTarget)) item.pause('focus',false); };
     function render(options) {
       current = options;
       observer?.disconnect();
@@ -112,15 +107,14 @@
       copy.setAttribute('aria-atomic','true');
       body.append(icon(options.icon || 'success'), copy);
       const actions = element('div','toast-actions');
+      const buttons = element('div','toast-buttons');
+      const {close: dismissible} = toastPolicy(options);
+      el.classList.toggle('has-close', dismissible);
       el.replaceChildren(body);
-      const open = async (run) => {
-        item.pause('details',true);
-        try { await run(); } finally { item.pause('details',false); }
-      };
       function link(config) {
         const a = element('a','toast-link',config.label);
         a.href = '#';
-        a.onclick = event => { event.preventDefault(); open(config.run); };
+        a.onclick = event => { event.preventDefault(); config.run(); };
         return a;
       }
       const text = options.message;
@@ -137,7 +131,7 @@
         if (action.busy) busy();
         btn.onclick = async () => {
           if (btn.disabled) return;
-          if (action.inspect) return open(action.run);
+          if (action.inspect) return action.run();
           item.pause('running',true);
           btn.disabled = true;
           try {
@@ -152,9 +146,10 @@
             if (current === options) item.update({...options, icon:'error', message:'操作失败，请重试。', link:null});
           } finally { item.pause('running',false); }
         };
-        actions.append(btn);
+        buttons.append(btn);
       }
-      if (toastPolicy(options).close) {
+      if (buttons.childElementCount) actions.append(buttons);
+      if (dismissible) {
         const close = element('button','icon-btn toast-close');
         close.setAttribute('aria-label','关闭通知');
         close.append(icon('close'));
@@ -162,7 +157,6 @@
         actions.append(close);
       }
       if (actions.childElementCount) el.append(actions);
-      if (el.matches(':hover')) item.pause('hover',true);
       // Keep the full text accessible even when three lines cannot fit.
       if (!options.link) {
         const full = [...text];

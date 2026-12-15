@@ -1940,6 +1940,11 @@ pointer-events:none;
 .disclosure-settings-options small,.disclosure-settings > p{ color:var(--text-3); font-size:var(--type-sm); line-height:1.5; }
 .disclosure-settings > p{ margin:16px 0 0; }
 .disclosure-settings :focus-visible{ outline:2px solid var(--brand-green); outline-offset:2px; }
+.conversation-storage-shortcuts{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-4)}
+.conversation-storage-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-2)}
+.conversation-storage-list > li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+.conversation-storage-list > li > span{flex:1;min-width:100px;overflow-wrap:anywhere}
+.conversation-storage-list > .conversation-storage-empty{margin:0;color:var(--text-3)}
 .conversation-activity{ display:grid; gap:15px; margin-top:8px; padding:4px 0 32px; font-size:var(--type-md); }
 .conversation-activity-file,.conversation-activity-thinking{ display:flex; align-items:center; gap:10px; min-height:24px; }
 .conversation-activity-file .ic,.conversation-activity-thinking .ic{ width:19px; height:19px; flex:none; }
@@ -8534,6 +8539,12 @@ body:has(.conversation-message-editor) .stage-demo-controls{display:none}
 .conversation-fork-source > .ic{width:14px;height:14px;flex:none}
 .conversation-fork-source > span{flex:none}
 .conversation-fork-source button{min-width:0;max-width:60%;padding:0;border:0;background:transparent;color:var(--accent-blue);font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none;cursor:pointer}
+.conversation-fork-source button:hover{
+  text-decoration:underline;
+  text-decoration-color:currentColor;
+  text-decoration-thickness:.5px;
+  text-underline-offset:2px;
+}
 .conversation-fork-source button:focus-visible{outline:2px solid var(--ds-primary-3);outline-offset:2px;border-radius:var(--radius-sm)}
 
 .conversation-message-meta button[aria-expanded="true"][data-tooltip]::after{display:none}

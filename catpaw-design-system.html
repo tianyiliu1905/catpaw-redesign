@@ -471,9 +471,10 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
 <link rel="stylesheet" href="./catpaw-checkbox.css">
 <link rel="stylesheet" href="./library-page.css">
 <link rel="stylesheet" href="./catpaw-design-inspector.css">
-<link rel="stylesheet" href="./catpaw-toast.css?v=20261214-toast4">
-<script defer src="./catpaw-toast.js?v=20261214-toast4"></script>
-<script defer src="./catpaw-toast-preview.js?v=20261214-toast4"></script>
+<link rel="stylesheet" href="./catpaw-toast.css?v=20261215-fork-icons">
+<script defer src="./catpaw-toast.js?v=20261215-toast-timing"></script>
+<script defer src="./conversation-fork.js?v=20261215-fork-source"></script>
+<script defer src="./catpaw-toast-preview.js?v=20261215-toast-timing"></script>
 <script defer src="./catpaw-design-measurements.js"></script>
 <script defer src="./catpaw-design-inspector.js"></script>
 </head>
@@ -618,9 +619,9 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
 <small>悬停或用 Tab 聚焦「管理」时，在按钮下方 8px 处居中显示「前往企业管理后台」。点击按钮无操作。白底，圆角 7px，内边距 6px × 9px，文字 12px / 18px、字重 400。</small>
 </article>
 <article class="example" id="notification-toast" data-topic="通知条 Toast"><h3>通知条 Toast</h3>
-  <p class="lead">点击「演示」查看实际停留时间和堆叠效果。悬停或聚焦可暂停计时，点击「重试」查看加载状态。</p>
+  <p class="lead">下方常驻展示组件样式。点击「演示」查看页面顶部 Toast 的实际停留时间和堆叠效果。</p>
   <div class="sample notification-sample"></div>
-  <small>普通提示显示 5 秒，仅含内联链接的提示显示 10 秒，均不带关闭按钮。带操作按钮的提示显示 10 秒，可手动关闭。多行错误持续显示，可手动关闭。持续状态按场景决定是否可关闭。整体加载不带关闭按钮，处理完成后消失。最多同时展示 3 条，宽度上限 480px。</small>
+  <small>无操作按钮的提示显示 3 秒，含操作按钮的提示显示 6 秒。悬停或聚焦时照常计时。正在加载或持续中的状态随任务进展更新。最多同时展示 3 条，宽度上限 480px。</small>
 </article>
 <article class="example" id="capability-entry" data-topic=""><h3>能力入口</h3><div class="sample demo-shell"><button class="composer-quick-add-trigger">专家</button><button class="composer-quick-add-trigger">知识库</button><button class="composer-quick-add-trigger">技能</button></div><small>输入栏内的次级操作。示例展示入口外观。</small></article>
 <article class="example" id="task-list-item" data-topic=""><h3>任务列表项</h3><div class="demo-shell specimen-list" id="task-samples"><button class="task" aria-current="page"><span class="task-name">整理本周门店履约异常明细</span></button><button class="task"><span class="task-name">把季度复盘要点汇总成幻灯片</span></button></div><small>点击可切换当前项，查看侧栏选中底色。</small></article>

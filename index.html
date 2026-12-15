@@ -19,7 +19,7 @@
   }
 </script>
 <title>CatPaw</title>
-<link rel="stylesheet" href="./styles.css?v=20261214-toast3" />
+<link rel="stylesheet" href="./styles.css?v=20261215-fork-underline" />
 <link rel="stylesheet" href="./credits-demo.css?v=20261214-toast3">
 <link rel="stylesheet" href="./capability-market.css?v=20261110-palette-sync">
 <link rel="stylesheet" href="./nocode-page.css?v=20261201-site-editor">
@@ -39,7 +39,7 @@
 <link rel="stylesheet" href="./widget-catpaw-components.css?v=20261111-ds-components">
 <link rel="stylesheet" href="./tooltip.css">
 <link rel="stylesheet" href="./catpaw-primary-button.css?v=20261214-toast3">
-<link rel="stylesheet" href="./catpaw-toast.css?v=20261214-toast4">
+<link rel="stylesheet" href="./catpaw-toast.css?v=20261215-fork-icons">
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -1251,6 +1251,18 @@
     <label><input type="radio" name="disclosureMode" value="development"><span><strong>研发模式</strong><small>展示更完整的工具、处理对象与调用记录</small></span></label>
   </fieldset>
   <p>仅改变信息展示层级，不影响 Agent 的执行能力或访问权限。</p>
+  <div class="conversation-storage-shortcuts">
+    <button type="button" class="ds-button secondary compact" data-conversation-storage="archived">已归档的对话</button>
+    <button type="button" class="ds-button secondary compact" data-conversation-storage="trashed">回收站</button>
+  </div>
+</dialog>
+
+<dialog class="disclosure-settings" id="conversationStorageDialog" aria-labelledby="conversationStorageTitle">
+  <div class="disclosure-settings-head">
+    <h2 id="conversationStorageTitle"></h2>
+    <button type="button" id="conversationStorageClose" aria-label="关闭">×</button>
+  </div>
+  <ul id="conversationStorageList" class="conversation-storage-list"></ul>
 </dialog>
 
 <dialog class="browser-takeover" id="browserTakeover" aria-labelledby="browserTakeoverTitle">
@@ -1338,6 +1350,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
 <script src="./assets/case-covers/posters.js"></script>
 <script src="./catpaw-cloud-config.js"></script>
-<script src="./catpaw-cloud.js?v=20261214-toast4"></script>
+<script src="./catpaw-cloud.js?v=20261215-toast-timing"></script>
 </body>
 </html>

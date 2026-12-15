@@ -19,7 +19,7 @@
 
   /* 应用脚本清单：与原 index.html 静态脚本完全一致（顺序敏感）。 */
   var APP_SCRIPTS = [
-    './catpaw-toast.js?v=20261214-toast4',
+    './catpaw-toast.js?v=20261215-toast-timing',
     './ppt-workbar.js',
     './annotation-properties.js?v=20261207-advanced-chevron',
     './annotation-markers.js?v=20261207-marker-hover',
@@ -28,7 +28,7 @@
     './supplier-conversation-demo.js?v=ds003',
     './conversation-queue-demo.js',
     './browser-control-demo.js?v=20261125-browser-only',
-    './recovery-conversation-demo.js?v=20261214-toast4',
+    './recovery-conversation-demo.js?v=20261215-fork-source',
     './clarification-demo.js?v=20261110-question-icon',
     './capability-market.js?v=20261214-toast',
     './nocode-page.js?v=20261214-toast',
@@ -38,8 +38,8 @@
     './library-page.js?v=20261214-toast',
     './widget-value-cases.js?v=20261110-current',
     './conversation-message-edit.js?v=20261211-hide-busy-edit',
-    './conversation-fork.js?v=20261210-fork-v1',
-    './app.js?v=20261214-toast3',
+    './conversation-fork.js?v=20261215-fork-source',
+    './app.js?v=20261215-fork-title',
     './credits-demo.js',
   ];
 

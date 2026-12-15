@@ -6,6 +6,8 @@
   background: var(--ink-color);
   mask: var(--glyph) center / contain no-repeat;
 }
+.toast-glyph[data-icon="archive"] { --glyph:url("./assets/toast/archive.svg"); --ink-color:var(--ds-text-4); }
+.toast-glyph[data-icon="trash"] { --glyph:url("./assets/toast/trash.svg"); --ink-color:var(--ds-text-4); }
 .toast-glyph[data-icon="success"] { --glyph:url("./assets/toast/success.svg"); --ink-color:var(--ds-success-4,#2ea043); }
 .toast-glyph[data-icon="info"] { --glyph:url("./assets/toast/info.svg"); --ink-color:var(--ds-text-2,#2b2b2b); }
 .toast-glyph[data-icon="error"] { --glyph:url("./assets/toast/error.svg"); --ink-color:var(--ds-danger-4,#f85149); }

@@ -1808,6 +1808,12 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
     { act: 'delete', label: '删除', divider: true, danger: true,
       svg: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>' },
   ];
+  const ARCHIVE_TASK_ACTION = {act:'archive', label:'归档', icon:'archive'};
+  function conversationMenuItems(task) {
+    return conversationExamples.has(task) && !scheduledRunTasks.has(task)
+      ? [...TASK_MENU.slice(0,-1), ARCHIVE_TASK_ACTION, TASK_MENU.at(-1)]
+      : TASK_MENU;
+  }
   const SCHEDULED_TASK_MENU = [
     TASK_MENU[0],
     { act: 'edit-scheduled', label: '编辑定时任务', svg: TASK_MENU[1].svg },
@@ -1830,9 +1836,11 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
   });
 
   function renderTaskMenu(items, attribute) {
-    return items.map(({ act, label, svg, divider, danger }) =>
+    return items.map(({ act, label, svg, icon, divider, danger }) =>
       `<button type="button" role="menuitem" class="row-menu-item${danger ? ' danger' : ''}" ${attribute}="${act}"${divider ? ' data-divider' : ''}>` +
-      `<svg viewBox="0 0 24 24" class="ic" aria-hidden="true">${svg}</svg><span>${label}</span></button>`
+      (icon ? `<span class="toast-glyph" data-icon="${icon}" aria-hidden="true"></span>` :
+        `<svg viewBox="0 0 24 24" class="ic" aria-hidden="true">${svg}</svg>`) +
+      `<span>${label}</span></button>`
     ).join('');
   }
 
@@ -1862,7 +1870,7 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
     menuRow = row;
     row.classList.add('menu-open');
 
-    rowMenu.innerHTML = renderTaskMenu(row.dataset.taskType === 'scheduled' ? SCHEDULED_TASK_MENU : TASK_MENU, 'data-menu-act');
+    rowMenu.innerHTML = renderTaskMenu(row.dataset.taskType === 'scheduled' ? SCHEDULED_TASK_MENU : conversationMenuItems(row), 'data-menu-act');
     rowMenu.querySelector('[data-menu-act="pin"] span').textContent = row.dataset.pinned === 'true' ? '取消置顶' : '置顶';
     rowMenu.hidden = false;
     rowMenu.style.visibility = 'hidden';
@@ -7716,6 +7724,7 @@ const mainView = document.querySelector('.main');
     if (!conversationTaskMenu.hidden) { closeConversationTaskMenu(); return; }
     closeRowMenu();
     const menuTask = scheduledRunTasks.has(activeConversationTask) && !createdScheduledTasks.has(activeConversationTask) ? scheduledReportTask : activeConversationTask;
+    conversationTaskMenu.innerHTML = renderTaskMenu(conversationMenuItems(activeConversationTask), 'data-conversation-act');
     conversationTaskMenu.querySelector('[data-conversation-act="pin"] span').textContent = menuTask.dataset.pinned === 'true' ? '取消置顶' : '置顶';
     conversationTaskMenu.hidden = false;
     conversationTaskMenu.classList.add('open');
@@ -7724,6 +7733,147 @@ const mainView = document.querySelector('.main');
     placeWindowMenu(conversationTaskMenu, button.left, button.bottom + 4, button.top - 4);
     conversationTaskMenu.querySelector('button')?.focus();
   });
+
+  const parkedConversations = new Map();
+  const conversationStorageDialog = document.getElementById('conversationStorageDialog');
+  const storageTitle = document.getElementById('conversationStorageTitle');
+  const storageList = document.getElementById('conversationStorageList');
+  let storageView;
+  let storageReturnFocus;
+
+  function sidebarConversationTask(task) {
+    return scheduledRunTasks.has(task) && !createdScheduledTasks.has(task) ? scheduledReportTask : task;
+  }
+
+  function conversationSourceState(task) {
+    const row = sidebarConversationTask(task);
+    const parked = parkedConversations.get(row);
+    if (parked) return parked.state;
+    return conversationExamples.has(task) &&
+      (row.isConnected || task.dataset.libraryConversation === 'true' || Boolean(task.dataset.nocodeSiteId))
+      ? 'active' : 'deleted';
+  }
+
+  function restoreConversationTask(task, expectedState) {
+    const row = sidebarConversationTask(task);
+    const record = parkedConversations.get(row);
+    if (record?.state !== expectedState) return false;
+    parkedConversations.delete(row);
+    record.restore();
+    messageFork?.refreshSources();
+    refreshClipped();
+    refreshConversationStorage();
+    return true;
+  }
+
+  function refreshConversationStorage() {
+    if (!conversationStorageDialog.open) return;
+    const archived = storageView === 'archived';
+    const records = [...parkedConversations].filter(([, record]) => record.state === storageView);
+    storageTitle.textContent = archived ? '已归档的对话' : '回收站';
+    storageList.replaceChildren();
+    if (!records.length) {
+      const empty = document.createElement('li');
+      empty.className = 'conversation-storage-empty';
+      empty.textContent = archived ? '暂无归档对话' : '回收站为空';
+      storageList.append(empty);
+      return;
+    }
+    for (const [row, record] of records) {
+      const entry = document.createElement('li');
+      const name = document.createElement('span');
+      name.textContent = row.querySelector('.task-name').textContent;
+      const restore = document.createElement('button');
+      restore.type = 'button';
+      restore.className = 'ds-button secondary compact';
+      restore.textContent = archived ? '取消归档' : '恢复';
+      restore.onclick = () => {
+        if (restoreConversationTask(row, storageView)) {
+          document.getElementById('conversationStorageClose').focus();
+        }
+      };
+      entry.append(name, restore);
+      if (!archived) {
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'ds-button destructive compact';
+        remove.textContent = '永久删除';
+        remove.onclick = () => {
+          if (parkedConversations.get(row) !== record ||
+              !window.confirm(`永久删除“${name.textContent}”？此操作无法撤销。`)) return;
+          parkedConversations.delete(row);
+          conversationExamples.delete(record.task);
+          conversationThreads.delete(record.task);
+          conversationComposerDrafts.delete(record.task);
+          forkComposerContexts.delete(record.task);
+          conversationGoals.delete(record.task);
+          if (activeConversationTask === record.task) activeConversationTask = null;
+          refreshConversationStorage();
+          document.getElementById('conversationStorageClose').focus();
+        };
+        entry.append(remove);
+      }
+      storageList.append(entry);
+    }
+  }
+
+  function openConversationStorage(state) {
+    storageView = state;
+    storageReturnFocus = document.activeElement;
+    conversationStorageDialog.showModal();
+    refreshConversationStorage();
+    return new Promise(resolve => conversationStorageDialog.addEventListener('close', resolve, {once:true}));
+  }
+
+  document.getElementById('conversationStorageClose').onclick = () => conversationStorageDialog.close();
+  conversationStorageDialog.addEventListener('close', () => {
+    if (storageReturnFocus?.isConnected) storageReturnFocus.focus({preventScroll:true});
+    storageReturnFocus = null;
+  });
+  disclosureSettings.querySelectorAll('[data-conversation-storage]').forEach(button => {
+    button.onclick = () => openConversationStorage(button.dataset.conversationStorage);
+  });
+
+  function moveConversationTask(task, row, state, isCurrentConversation) {
+    if (parkedConversations.has(row) || !row.parentNode) return;
+    if (isCurrentConversation && !conversationPage.hidden) setConversationOpen(false);
+    const {parentNode, nextSibling} = row;
+    const index = looseTasks.indexOf(row);
+    const scheduledConfig = createdScheduledTasks.get(task);
+    const example = conversationExamples.get(task);
+    if (scheduledConfig) {
+      createdScheduledTasks.delete(task);
+      scheduledRunTasks.delete(task);
+      conversationExamples.delete(task);
+    }
+    parkedConversations.set(row, {task, state, restore() {
+      if (scheduledConfig) {
+        createdScheduledTasks.set(task, scheduledConfig);
+        scheduledRunTasks.add(task);
+        if (example) conversationExamples.set(task, example);
+      }
+      parentNode.insertBefore(row, nextSibling?.parentNode === parentNode ? nextSibling : null);
+      if (index !== -1) {
+        const nextIndex = looseTasks.indexOf(row.nextElementSibling);
+        looseTasks.splice(nextIndex === -1 ? index : nextIndex, 0, row);
+        renderTasks();
+      }
+    }});
+    row.remove();
+    if (index !== -1) {
+      looseTasks.splice(index, 1);
+      renderTasks();
+    }
+    refreshClipped();
+    const restore = () => restoreConversationTask(row, state);
+    if (state === 'archived') {
+      window.CatPawToast.show({icon:'archive', message:'已归档', actions:[{label:'取消归档', run:restore}]});
+    } else {
+      window.CatPawToast.show({message:'已移入',
+        link:{label:'回收站', run:() => openConversationStorage('trashed')},
+        actions:[{label:'恢复', run:restore}]});
+    }
+  }
 
   async function runTaskMenuAction(action, task) {
     const scheduled = scheduledRunTasks.has(task);
@@ -7772,40 +7922,10 @@ const mainView = document.querySelector('.main');
       } catch (error) {
         showConversationFeedback('复制失败，请检查剪贴板权限','error');
       }
+    } else if (action === 'archive') {
+      moveConversationTask(task, container, 'archived', isCurrentConversation);
     } else if (action === 'delete' && window.confirm(`确定删除“${nameEl.textContent}”吗？`)) {
-      if (isCurrentConversation && !conversationPage.hidden) setConversationOpen(false);
-      // Keep the original node and its conversation state for the Toast's restore action.
-      const {parentNode, nextSibling} = container;
-      const index = looseTasks.indexOf(container);
-      const scheduledConfig = createdScheduledTasks.get(task);
-      const example = conversationExamples.get(task);
-      if (scheduledConfig) {
-        createdScheduledTasks.delete(task);
-        scheduledRunTasks.delete(task);
-        conversationExamples.delete(task);
-      }
-      container.remove();
-      if (index !== -1) {
-        looseTasks.splice(index, 1);
-        renderTasks();
-      }
-      refreshClipped();
-      window.CatPawToast.removed([nameEl.textContent], () => {
-        if (container.isConnected) return;
-        if (scheduledConfig) {
-          createdScheduledTasks.set(task, scheduledConfig);
-          scheduledRunTasks.add(task);
-          if (example) conversationExamples.set(task, example);
-        }
-        parentNode.insertBefore(container, nextSibling?.parentNode === parentNode ? nextSibling : null);
-        if (index !== -1) {
-          const nextIndex = looseTasks.indexOf(container.nextElementSibling);
-          looseTasks.splice(nextIndex === -1 ? index : nextIndex, 0, container);
-          renderTasks();
-        }
-        messageFork?.refreshSources();
-        refreshClipped();
-      });
+      moveConversationTask(task, container, 'trashed', isCurrentConversation);
     }
   }
 
@@ -8421,8 +8541,9 @@ const mainView = document.querySelector('.main');
     stageDone:index => conversationStageFrames[index]?.stage === 'done',
     renderMeta:() => renderMessageMeta('assistant'), renderMenu:renderTaskMenu, moreIcon:DOTS_SVG,
     getTask:() => activeConversationTask, getTitle:task => task.querySelector('.task-name').textContent.trim(),
-    isTaskAvailable:task => conversationExamples.has(task) && (task.isConnected || task.dataset.libraryConversation === 'true' || Boolean(task.dataset.nocodeSiteId)),
-    cancelEdit:() => messageEditor.cancel(false), feedback:message=>showConversationFeedback(message,'error'),
+    getSourceState:conversationSourceState, restoreSource:restoreConversationTask,
+    openTrash:() => openConversationStorage('trashed'),
+    cancelEdit:() => messageEditor.cancel(false), toast:window.CatPawToast,
     onMenuOpen(){conversationFollowLatest=false;anchoredConversationElement=null;},
     closeOtherMenus(){closeRowMenu();closeConversationTaskMenu();closeConversationArtifactMenu();},
     placeMenu(menu, button) {
@@ -8430,7 +8551,6 @@ const mainView = document.querySelector('.main');
       const left = rect.right - menu.offsetWidth < menuBounds().left ? rect.left : rect.right - menu.offsetWidth;
       placeWindowMenu(menu, left, rect.bottom + 4, rect.top - 4); menu.style.transform = '';
     },
-    getHistory:task => task === activeConversationTask ? conversationThread.innerHTML : conversationThreads.get(task),
     openConversation(task){
       conversationFollowLatest=false;anchoredConversationElement=null;
       setConversationOpen(true, task);

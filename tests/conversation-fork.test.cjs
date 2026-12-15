@@ -61,3 +61,24 @@ test('missing source records do not produce empty replacement messages', () => {
   const {store}=fixture();
   assert.equal(copyMessageRecord(store,'no-such-message'),null);
 });
+
+test('unavailable fork sources show the matching recovery action or a short error', () => {
+  const { sourceNotice } = require('../conversation-fork.js');
+  const { toastPolicy } = require('../catpaw-toast.js');
+  const restore = () => 'restored';
+  const openTrash = () => 'opened trash';
+  const archived = sourceNotice('archived', restore, openTrash);
+  assert.equal(archived.message, '原对话已归档');
+  assert.equal(archived.actions[0].label, '取消归档并打开');
+  assert.equal(archived.actions[0].run(), 'restored');
+  assert.deepEqual(toastPolicy(archived), { duration:6000, close:true });
+  const trashed = sourceNotice('trashed', restore, openTrash);
+  assert.equal(trashed.message + trashed.link.label, '原对话已移入回收站');
+  assert.equal(trashed.link.run(), 'opened trash');
+  assert.equal(trashed.actions[0].label, '恢复并打开');
+  assert.equal(trashed.actions[0].run(), 'restored');
+  assert.deepEqual(toastPolicy(trashed), { duration:6000, close:true });
+  const deleted = sourceNotice('deleted', restore, openTrash);
+  assert.deepEqual(deleted, { icon:'error', message:'原对话已删除，无法打开' });
+  assert.deepEqual(toastPolicy(deleted), { duration:3000, close:false });
+});
