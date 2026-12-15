@@ -27,9 +27,11 @@
 .library-table th:last-child{width:var(--library-actions-width)}
 .library-table th.library-visited{padding-inline-end:0}
 .library-table[data-cloud-outputs=true]{--library-actions-width:92px}
-.library-table[data-cloud-outputs=true] td{padding-block:10px}
+.library-table[data-cloud-outputs=true] td{padding-block:10px;vertical-align:top;line-height:22px}
+.library-table[data-cloud-outputs=true] .library-location-link{min-height:22px;line-height:22px}
 .library-table[data-cloud-outputs=true] td:last-child{padding-inline:var(--space-3)}
-.library-table[data-cloud-outputs=true] .library-row-actions{gap:var(--space-2)}
+.library-table[data-cloud-outputs=true] .library-row-actions{gap:var(--space-2);margin-top:-3px}
+.library-table[data-cloud-outputs=true] tbody td:first-child .library-select{top:21px}
 .library-table :is(th,td):last-child{position:sticky;inset-inline-end:0;background-color:var(--main-bg);box-shadow:var(--library-content-inset) 0 var(--main-bg)}
 .library-table tbody tr:is(:hover,:focus-within) td:last-child{background:linear-gradient(var(--hover),var(--hover)),var(--main-bg)}
 :is(.library-table,.team-files) td:not(:first-child):not(:last-child){color:var(--text-2)}
@@ -70,6 +72,13 @@
 .library-batch-actions button:disabled{color:var(--text-4);cursor:default}
 @media(hover:none){.library-select{opacity:1;pointer-events:auto}}
 @media(max-width:760px){.library-select{inset-inline-start:-20px}}
+.library-cloud-banner{
+ display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:9px 12px 9px 14px;
+ border-radius:var(--radius-sm);background:var(--ds-background-3);color:var(--text-2);
+ font:var(--weight-body) var(--type-md)/var(--line-md) var(--font);
+}
+.library-cloud-banner[hidden]{display:none}
+.library-cloud-banner-icon{display:block;flex:none;width:16px;height:16px;color:var(--text-2)}
 .library-cloud-tooltip{
  position:absolute;z-index:5;width:min(280px,calc(100% - 16px));padding:10px 12px;
  border-radius:var(--radius-sm);background:var(--menu-bg);color:var(--text-1);
@@ -228,11 +237,11 @@
 @media(forced-colors:active){.library-columns .row-menu-item:has(input:focus-visible){outline:2px solid Highlight;outline-offset:-2px}}
 .library-columns input:checked ~ svg .eye-slash{display:none}
 .library-columns [data-column-option][hidden],
-.quick-switch:has([data-column="space"]:not(:checked)) + .library-table .library-space,
-.quick-switch:has([data-column="source"]:not(:checked)) + .library-table .library-source,
-.quick-switch:has([data-column="location"]:not(:checked)) + .library-table .library-location,
-.quick-switch:has([data-column="visit"]:not(:checked)) + .library-table .library-visited,
-.quick-switch:has([data-column="size"]:not(:checked)) + .library-table .library-size{display:none}
+.quick-switch:has([data-column="space"]:not(:checked)) ~ .library-table .library-space,
+.quick-switch:has([data-column="source"]:not(:checked)) ~ .library-table .library-source,
+.quick-switch:has([data-column="location"]:not(:checked)) ~ .library-table .library-location,
+.quick-switch:has([data-column="visit"]:not(:checked)) ~ .library-table .library-visited,
+.quick-switch:has([data-column="size"]:not(:checked)) ~ .library-table .library-size{display:none}
 .team-switch .library-tabs{margin:0}
 .team-switch small,.team-wiki small{font-size:12px;color:var(--text-3)}
 .library-team-view > .team-switch > small{margin-inline-end:var(--space-2)}
