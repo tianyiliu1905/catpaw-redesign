@@ -126,6 +126,8 @@
     border: 0;
     border-radius: var(--menu-radius);
     background: var(--menu-bg);
+    -webkit-backdrop-filter: var(--floating-surface-blur, blur(20px));
+    backdrop-filter: var(--floating-surface-blur, blur(20px));
     box-shadow: var(--menu-shadow);
     color: var(--menu-text);
     font: var(--weight-body) var(--type-sm)/var(--line-md) var(--font);
@@ -194,7 +196,7 @@
   color: var(--ds-text-4);
 }
 .nocode-editor-screen.is-empty .ic { width: 24px; height: 24px; }
-.nocode-editor-popup { position: absolute; z-index: 2; top: calc(100% + 4px); right: 0; width: max-content; min-width: 112px; padding: 6px; border: 1px solid var(--ds-border-3); border-radius: 8px; background: var(--surface-bg); box-shadow: var(--menu-shadow); }
+.nocode-editor-popup { position: absolute; z-index: 2; top: calc(100% + 4px); right: 0; width: max-content; min-width: 112px; padding: 6px; border: 1px solid var(--ds-border-3); border-radius: 8px; background: var(--menu-bg); -webkit-backdrop-filter: var(--floating-surface-blur, blur(20px)); backdrop-filter: var(--floating-surface-blur, blur(20px)); box-shadow: var(--menu-shadow); }
 .nocode-editor-popup > strong, .nocode-editor-popup p { display: block; padding: 3px 6px; }
 .nocode-editor-popup p { color: var(--ds-text-4); }
 

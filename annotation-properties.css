@@ -9,7 +9,9 @@
   overflow: hidden;
   container: annotation-properties / inline-size;
   border-radius: var(--radius-lg);
-  background: var(--menu-bg);
+  background: var(--floating-surface-bg, var(--menu-bg));
+  -webkit-backdrop-filter: var(--floating-surface-blur, blur(20px));
+  backdrop-filter: var(--floating-surface-blur, blur(20px));
   box-shadow: var(--annotation-hairline), var(--menu-large-shadow);
   color: var(--ds-text-2);
   font: var(--weight-body) var(--type-sm)/var(--line-sm) var(--font);
@@ -149,7 +151,7 @@
   padding-inline: 8px 24px;
   cursor: pointer;
 }
-.property-inspector-control option { background: var(--menu-bg); color: var(--ds-text-2); }
+.property-inspector-control option { background: var(--ds-background-2); color: var(--ds-text-2); }
 @supports (appearance: base-select) and selector(::picker(select)) {
   .property-inspector-control select,
   .property-inspector-control select::picker(select) { appearance: base-select; }
@@ -161,6 +163,8 @@
     border: 0;
     border-radius: var(--radius-md);
     background: var(--menu-bg);
+    -webkit-backdrop-filter: var(--floating-surface-blur, blur(20px));
+    backdrop-filter: var(--floating-surface-blur, blur(20px));
     color: var(--ds-text-2);
     box-shadow: var(--menu-shadow);
     font: var(--weight-body) var(--type-sm)/var(--line-sm) var(--font);
@@ -181,7 +185,7 @@
 .artifact-properties input[type=color]::-webkit-color-swatch { border: 1px solid var(--gray-6); border-radius: 4px; }
 .artifact-properties input[type=color]::-moz-color-swatch { border: 1px solid var(--gray-6); border-radius: 4px; }
 .artifact-properties input[type=color][data-transparent=true] {
-  background: repeating-conic-gradient(var(--gray-6) 0% 25%, var(--menu-bg) 0% 50%) 0 / 8px 8px;
+  background: repeating-conic-gradient(var(--gray-6) 0% 25%, var(--ds-background-2) 0% 50%) 0 / 8px 8px;
 }
 .artifact-properties input[data-transparent=true]::-webkit-color-swatch { background: transparent !important; }
 .artifact-properties input[data-transparent=true]::-moz-color-swatch { background: transparent !important; }
@@ -206,7 +210,7 @@
 .artifact-properties .property-inspector-align-cell:hover { background: var(--active); color: var(--ds-text-1); }
 .artifact-properties .property-inspector-segments button[aria-pressed=true],
 .artifact-properties .property-inspector-align-cell[aria-pressed=true] {
-  background: var(--menu-bg);
+  background: var(--ds-background-2);
   color: var(--ds-text-1);
   box-shadow: 0 0 0 1px var(--ds-border-3), 0 1px 2px #0001;
 }

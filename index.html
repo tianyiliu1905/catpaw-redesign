@@ -22,12 +22,12 @@
   }
 </script>
 <title>CatPaw</title>
-<link rel="stylesheet" href="./styles.css?v=20261214-green-tag-tokens" />
+<link rel="stylesheet" href="./styles.css?v=20261215-scheduled-hover" />
 <link rel="stylesheet" href="./sanlitun-conversation.css">
 <link rel="stylesheet" href="./expert-team-demo.css?v=20261214-match-95-green">
 <link rel="stylesheet" href="./credits-demo.css?v=20261111-ds-audit">
-<link rel="stylesheet" href="./capability-market.css?v=20261215-team-badge-icon-3">
-<link rel="stylesheet" href="./nocode-page.css?v=20261201-site-editor">
+<link rel="stylesheet" href="./capability-market.css?v=20261215-dark-fade">
+<link rel="stylesheet" href="./nocode-page.css?v=20261215-dark-create-btn">
 <link rel="stylesheet" href="./nocode-editor.css?v=20261207-mode-radius">
 <link rel="stylesheet" href="./nocode-composer.css?v=20261207-expert-footer">
 <link rel="stylesheet" href="./library-page.css?v=20261214-wiki-unselected-color">
@@ -194,12 +194,6 @@
             <span class="task-name">整理本周门店履约异常明细</span>
             <span class="task-state"></span>
           </a>
-          <a class="task flush" id="storeChecklistsTask" href="#" data-scope="office" data-open-conversation>
-            <span class="task-name">生成 20 份门店巡检便签</span><span class="task-state"></span>
-          </a>
-          <a class="task flush" id="batchArtifactsTask" href="#" data-scope="office" data-open-conversation>
-            <span class="task-name">整理季度经营复盘材料</span><span class="task-state"></span>
-          </a>
           <!-- 回复结尾提示方案已停用，保留入口代码。
           <a class="task flush" id="backgroundAgentInlineTask" href="#" data-scope="office" data-open-conversation>
             <span class="task-name">子智能体后台核查回复结尾提示</span><span class="task-state"></span>
@@ -236,7 +230,7 @@
         </div>
 
         <div class="section-label folder-section-label">
-  <button class="section-toggle" id="toggleFoldersSection" type="button" aria-controls="folderGroups" aria-expanded="true"><span id="labelFolders">项目</span><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  <button class="section-toggle" id="toggleFoldersSection" type="button" aria-controls="folderGroups" aria-expanded="true"><span id="labelFolders">设备</span><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
   <div class="folder-section-actions">
     <button class="folder-section-action" id="toggleAllFolders" type="button" title="全部收起" aria-label="全部收起"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path class="folder-collapse-icon" d="m7 5 5 5 5-5M7 19l5-5 5 5"/><path class="folder-expand-icon" d="m7 10 5-5 5 5M7 14l5 5 5-5"/></svg></button>
     <button class="folder-section-action" id="folderSortButton" type="button" title="排序" aria-label="排序" aria-haspopup="menu" aria-expanded="false" aria-controls="folderSortMenu"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M7 4v16m-3-3 3 3 3-3M17 20V4m-3 3 3-3 3 3"/></svg></button>
@@ -245,7 +239,8 @@
 </div>
 <div class="folder-sort-menu" id="folderSortMenu" role="menu" aria-label="文件夹排序" hidden>
   <div class="folder-sort-heading">整理</div>
-  <button class="folder-sort-option" type="button" role="menuitemradio" data-folder-layout="project" aria-checked="true"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3" y="3" width="18" height="8" rx="2.5"/><rect x="3" y="14" width="18" height="7" rx="2.5"/><path d="M7 7h5M7 17.5h5"/></svg><span>按工作项目</span><svg viewBox="0 0 24 24" class="ic folder-sort-check" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></button>
+  <button class="folder-sort-option" type="button" role="menuitemradio" data-folder-layout="project" aria-checked="false"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3" y="3" width="18" height="8" rx="2.5"/><rect x="3" y="14" width="18" height="7" rx="2.5"/><path d="M7 7h5M7 17.5h5"/></svg><span>按工作项目</span><svg viewBox="0 0 24 24" class="ic folder-sort-check" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></button>
+  <button class="folder-sort-option" type="button" role="menuitemradio" data-folder-layout="device" aria-checked="true"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2.2"/><path d="M8.5 20h7M12 16v4"/></svg><span>按运行设备</span><svg viewBox="0 0 24 24" class="ic folder-sort-check" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></button>
   <button class="folder-sort-option" type="button" role="menuitemradio" data-folder-layout="time" aria-checked="false"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M10 6h11M10 12h11M10 18h11M4 6h2M4 12h2M4 18h2"/></svg><span>时间顺序列表</span><svg viewBox="0 0 24 24" class="ic folder-sort-check" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></button>
   <div class="folder-sort-divider"></div><div class="folder-sort-heading">排序条件</div>
   <button class="folder-sort-option" type="button" role="menuitemradio" data-folder-order="created" aria-checked="false"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.7v5.7l3.8 2.3"/></svg><span>已创建</span><svg viewBox="0 0 24 24" class="ic folder-sort-check" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg></button>
@@ -296,16 +291,22 @@
           </div>
         </section>
 
-        <section class="group" data-group data-scope="office" data-folder="browser-control">
+        <section class="group" data-group data-scope="office" data-folder="chat-components">
           <div class="group-head">
             <button class="group-head-main" data-toggle-group>
               <img class="folder folder-open" src="assets/figma-task-project.svg" alt="" aria-hidden="true" width="18" height="18"><svg viewBox="0 0 24 24" class="ic folder folder-closed" aria-hidden="true"><path d="M3 9V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v6.7a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z"/><path d="M3 10.5h18"/></svg>
-              <span class="group-name" data-folder-name>浏览器控制</span>
+              <span class="group-name" data-folder-name>对话内组件</span>
             </button>
           </div>
           <div class="group-body">
+            <a class="task" id="artifactShowcaseTask" href="#" data-scope="office" data-open-conversation>
+              <span class="task-name">产物卡片展示</span><span class="task-state"></span>
+            </a>
             <a class="task" id="browserControlTask" data-browser-presentation="pip" href="#" data-scope="office" data-open-conversation>
               <span class="task-name">浏览器控制查询门店营业时间</span><span class="task-state"></span>
+            </a>
+            <a class="task" id="scheduledCardTask" href="#" data-scope="office" data-open-conversation>
+              <span class="task-name">定时任务卡片</span><span class="task-state"></span>
             </a>
           </div>
         </section>

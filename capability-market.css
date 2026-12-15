@@ -31,7 +31,7 @@
 .market-featured-heading>div{display:flex;gap:10px}
 .market-featured-heading button{padding:0;width:16px;height:16px}
 .market-featured-viewport{position:relative}
-.market-featured-viewport::after{content:'';position:absolute;inset:0 0 0 auto;width:80px;max-width:30%;background:linear-gradient(to right,transparent,var(--surface-bg));pointer-events:none}
+.market-featured-viewport::after{content:'';position:absolute;inset:0 0 0 auto;width:80px;max-width:30%;z-index:2;background:linear-gradient(to right,transparent,var(--main-bg));pointer-events:none}
 .market-featured-viewport.is-at-end::after{display:none}
 .market-featured-track{display:flex;gap:16px;overflow:auto;scrollbar-width:none;scroll-snap-type:x mandatory}
 .market-featured-track::-webkit-scrollbar{display:none}

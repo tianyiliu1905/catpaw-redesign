@@ -11,6 +11,8 @@
   border-radius: var(--menu-radius);
   overflow: clip;
   background: var(--menu-bg);
+  -webkit-backdrop-filter: var(--floating-surface-blur, blur(20px));
+  backdrop-filter: var(--floating-surface-blur, blur(20px));
   box-shadow: var(--menu-shadow);
   color: var(--menu-text);
   font-weight: var(--weight-body);
@@ -62,7 +64,7 @@
   right: var(--space-2);
   top: -3px;
   height: .5px;
-  background: var(--gray-4);
+  background: var(--ds-border-4);
 }
 
 .row-menu-item.danger,

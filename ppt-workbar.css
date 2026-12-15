@@ -78,7 +78,7 @@
 .ppt-text-color-tool{overflow:hidden}
 .ppt-text-color-tool input{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;opacity:0;cursor:pointer}
 .ppt-text-color-tool:has(input[data-ppt-property=highlight]) img{mask-image:url('assets/ppt-text-toolbar/highlight-mask.svg');mask-position:-2.08px -1.2px;mask-size:21.25px 21.25px;mask-repeat:no-repeat}
-.ppt-text-menu{position:absolute;z-index:3;top:calc(100% + 9px);left:0;display:grid;gap:2px;min-width:108px;padding:4px;border:1px solid var(--gray-5);border-radius:var(--radius-sm);background:var(--surface-bg);box-shadow:var(--menu-shadow)}
+.ppt-text-menu{position:absolute;z-index:3;top:calc(100% + 9px);left:0;display:grid;gap:2px;min-width:108px;padding:4px;border:1px solid var(--gray-5);border-radius:var(--radius-sm);background:var(--menu-bg);-webkit-backdrop-filter:var(--floating-surface-blur,blur(20px));backdrop-filter:var(--floating-surface-blur,blur(20px));box-shadow:var(--menu-shadow)}
 .ppt-text-menu[hidden]{display:none}
 .ppt-selection-tools .ppt-text-menu button{width:100%;padding:6px 8px;border:0;border-radius:5px;background:transparent;color:var(--text-1);font:inherit;text-align:left;white-space:nowrap;cursor:pointer}
 .ppt-text-menu button:hover,.ppt-text-menu button:focus-visible{background:var(--hover);outline:none}

@@ -638,7 +638,7 @@ function renderGroups() {
     },
     { id: 'expert-team', name: '专家团', scope: 'office', path: '~/CatPaw/专家团', files: [] },
     { id: 'background-work', name: '子智能体和后台进程', scope: 'office', path: '~/CatPaw/子智能体和后台进程', files: [] },
-    { id: 'browser-control', name: '浏览器控制', scope: 'office', path: '~/CatPaw/浏览器控制', files: [] },
+    { id: 'chat-components', name: '对话内组件', scope: 'office', path: '~/CatPaw/对话内组件', files: [] },
     { id: 'visual-cases', name: '可视化', scope: 'office', path: '~/CatPaw/可视化', files: [] },
     { id: 'exception-cases', name: '异常处理', scope: 'office', path: '~/CatPaw/异常处理', files: [] },
     {
@@ -657,6 +657,41 @@ function renderGroups() {
   FOLDERS.find(folder => folder.id === 'background-work').files = structuredClone(
     FOLDERS.find(folder => folder.isDefault).files.filter(file => backgroundReportNames.includes(file.name))
   );
+  const chatComponentArtifactNames = [
+    '门店履约异常看板.html',
+    '季度经营复盘.pptx',
+    '季度经营复盘说明.docx',
+    '季度经营数据.xlsx',
+    '门店履约分析.docx',
+    '履约异常趋势.png',
+  ];
+  FOLDERS.find(folder => folder.id === 'chat-components').files = [
+    ...structuredClone(
+      FOLDERS.find(folder => folder.isDefault).files.filter(file => chatComponentArtifactNames.includes(file.name))
+    ),
+    {
+      name: 'catpaw-desktop-deploy-playbook.md',
+      type: 'code',
+      artifact: false,
+      sizeBytes: 2840,
+      preview: {
+        kind: 'markdown',
+        text: [
+          '# CatPaw 电脑端 Demo 自动同步发布流程',
+          '',
+          '## 1. 检查远端更新',
+          '- 检查 `git@github.com:tianyiliu1905/catpaw-redesign.git` 的 `visual_design` 分支最新提交。',
+          '- 对比 `catpaw-desktop-last-deployed.json` 中记录的已发布提交号。',
+          '- 如果没有新提交，直接汇报「已是最新，未发布」，不重复触发构建。',
+          '',
+          '## 2. 执行同步发布',
+          '- 拉取最新提交并校验静态资源与入口文件完整。',
+          '- 触发发布流水线并等待站点生效。',
+          '- 发布完成后更新 `catpaw-desktop-last-deployed.json`，汇报提交短哈希与访问地址。',
+        ].join('\n'),
+      },
+    },
+  ];
 
   /* 拍平后展示全部文件夹，默认文件夹仍恒在首位。 */
   function foldersForScope(scope) {
@@ -1494,11 +1529,37 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
   const toggleAllFolders = document.getElementById('toggleAllFolders');
   const folderSortButton = document.getElementById('folderSortButton');
   const folderSortMenu = document.getElementById('folderSortMenu');
-  let folderLayout = 'project';
+  let folderLayout = 'device';
   let folderOrder = 'updated';
   let showAllFolderTasks = true;
   const folderSequence = new Map(groups.map((group, index) => [group, index]));
   const folderUpdateSequence = new Map(groups.map((group, index) => [group, index]));
+
+  const SIDEBAR_DEVICES = [
+    { id: 'cloud', label: '云电脑', kind: 'cloud', online: true },
+    { id: 'local', label: '本机', kind: 'laptop', online: true },
+    { id: 'remote-mbp', label: 'MBP-JYD7H6THQ9', fullName: 'MBP-JYD7H6THQ9-1950.local', kind: 'laptop', online: true },
+    { id: 'remote-offline', label: 'L-82249', fullName: 'L-82249-1832', kind: 'laptop', online: false, lastSeen: '今天 11:20' },
+  ];
+  const FOLDER_DEVICE_MAP = {
+    'expert-team': 'cloud',
+    'background-work': 'cloud',
+    'chat-components': 'cloud',
+    'reports': 'local',
+    'retail': 'local',
+    'visual-cases': 'remote-mbp',
+    'exception-cases': 'remote-offline',
+  };
+  const deviceFoldedState = new Map();
+  const DEVICE_ICONS = {
+    cloud: '<svg viewBox="0 0 24 24" class="ic device-kind-icon" aria-hidden="true"><path d="M7.5 18h9.2a4.3 4.3 0 0 0 .8-8.5A5.5 5.5 0 0 0 6.8 8.3 4.1 4.1 0 0 0 7.5 18Z"/></svg>',
+    laptop: '<svg viewBox="0 0 24 24" class="ic device-kind-icon" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2.5 19h19"/></svg>',
+  };
+
+  function getGroupDeviceId(group) {
+    if (group.dataset.device) return group.dataset.device;
+    return FOLDER_DEVICE_MAP[group.dataset.folder] || 'cloud';
+  }
 
   function updateToggleAllFolders() {
     const allFolded = groups.length > 0 && groups.every((group) => group.classList.contains('folded'));
@@ -1510,9 +1571,16 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
   toggleAllFolders.addEventListener('click', () => {
     if (folderLayout === 'time') { folderLayout = 'project'; applyFolderSort(); }
     const shouldFold = groups.some((group) => !group.classList.contains('folded'));
+    if (folderLayout === 'device') {
+      folderGroupsEl.querySelectorAll('.device-group').forEach((el) => {
+        el.classList.remove('folded');
+        deviceFoldedState.set(el.dataset.deviceId, false);
+        el.querySelector('.device-group-head')?.setAttribute('aria-expanded', 'true');
+      });
+    }
     groups.forEach((group) => {
       group.classList.toggle('folded', shouldFold);
-      group.querySelector('[data-toggle-group]').setAttribute('aria-expanded', String(!shouldFold));
+      group.querySelector('[data-toggle-group]')?.setAttribute('aria-expanded', String(!shouldFold));
     });
     updateToggleAllFolders();
     requestAnimationFrame(refreshClipped);
@@ -1534,11 +1602,57 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
   });
   function applyFolderSort() {
     folderGroupsEl.classList.toggle('time-list', folderLayout === 'time');
+    folderGroupsEl.classList.toggle('device-list', folderLayout === 'device');
     folderGroupsEl.classList.toggle('show-all', showAllFolderTasks);
+    if (labelFolders) labelFolders.textContent = folderLayout === 'time' ? '会话' : folderLayout === 'device' ? '设备' : '项目';
     groups.sort((a, b) => folderOrder === 'created'
       ? folderSequence.get(b) - folderSequence.get(a)
       : folderUpdateSequence.get(a) - folderUpdateSequence.get(b));
-    groups.forEach((group) => folderGroupsEl.appendChild(group));
+    folderGroupsEl.querySelectorAll('.device-group').forEach((el) => el.remove());
+    if (folderLayout === 'device') {
+      const buckets = new Map(SIDEBAR_DEVICES.map((d) => [d.id, []]));
+      groups.forEach((group) => {
+        const id = getGroupDeviceId(group);
+        if (!buckets.has(id)) buckets.set(id, []);
+        buckets.get(id).push(group);
+      });
+      SIDEBAR_DEVICES.forEach((device) => {
+        const deviceGroups = buckets.get(device.id) || [];
+        if (!deviceGroups.length) return;
+        const section = document.createElement('section');
+        section.className = 'device-group';
+        section.dataset.deviceId = device.id;
+        if (deviceFoldedState.get(device.id)) section.classList.add('folded');
+        const head = document.createElement('button');
+        head.type = 'button';
+        head.className = 'device-group-head';
+        head.setAttribute('aria-expanded', String(!section.classList.contains('folded')));
+        if (device.fullName) head.title = device.online ? device.fullName : `${device.fullName} · 最后在线：${device.lastSeen}`;
+        else if (!device.online && device.lastSeen) head.title = `最后在线：${device.lastSeen}`;
+        const nameHtml = `<span class="device-group-name">${device.label}</span>`;
+        const statusHtml = device.online
+          ? ''
+          : `<span class="device-status-offline" title="最后在线：${device.lastSeen || '未知'}"><span class="device-dot is-offline" aria-hidden="true"></span><span class="device-offline-tag">离线</span></span>`;
+        head.innerHTML = `${DEVICE_ICONS[device.kind] || DEVICE_ICONS.laptop}${nameHtml}<svg viewBox="0 0 24 24" class="ic device-chevron" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>${statusHtml}`;
+        head.addEventListener('click', () => {
+          const folded = section.classList.toggle('folded');
+          deviceFoldedState.set(device.id, folded);
+          head.setAttribute('aria-expanded', String(!folded));
+          updateToggleAllFolders();
+          requestAnimationFrame(refreshClipped);
+        });
+        const body = document.createElement('div');
+        body.className = 'device-group-body';
+        const list = document.createElement('div');
+        list.className = 'device-group-list';
+        deviceGroups.forEach((group) => list.appendChild(group));
+        body.appendChild(list);
+        section.append(head, body);
+        folderGroupsEl.appendChild(section);
+      });
+    } else {
+      groups.forEach((group) => folderGroupsEl.appendChild(group));
+    }
     // 时间列表脱离文件夹标题，按示例任务所显示的相对时间排序；无时间的任务保持原顺序。
     let taskIndex = 0;
     folderGroupsEl.querySelectorAll('.group .task').forEach((task) => {
@@ -1554,14 +1668,22 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
     folderSortMenu.querySelectorAll('[data-folder-layout]').forEach((item) => item.setAttribute('aria-checked', String(item.dataset.folderLayout === folderLayout)));
     folderSortMenu.querySelectorAll('[data-folder-order]').forEach((item) => item.setAttribute('aria-checked', String(item.dataset.folderOrder === folderOrder)));
     folderSortMenu.querySelector('[data-folder-show-all]').setAttribute('aria-checked', String(showAllFolderTasks));
+    updateToggleAllFolders();
     requestAnimationFrame(refreshClipped);
   }
   folderSortMenu.addEventListener('click', (e) => {
     const option = e.target.closest('.folder-sort-option');
     if (!option) return;
+    const prevLayout = folderLayout;
     if (option.dataset.folderLayout) folderLayout = option.dataset.folderLayout;
     if (option.dataset.folderOrder) folderOrder = option.dataset.folderOrder;
     if (option.hasAttribute('data-folder-show-all')) showAllFolderTasks = !showAllFolderTasks;
+    if (folderLayout === 'device' && prevLayout !== 'device') {
+      groups.forEach((group) => {
+        group.classList.add('folded');
+        group.querySelector('[data-toggle-group]')?.setAttribute('aria-expanded', 'false');
+      });
+    }
     applyFolderSort();
     closeFolderSort();
     folderSortButton.focus();
@@ -1575,6 +1697,12 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
   window.addEventListener('resize', closeFolderSort);
   window.addEventListener('scroll', closeFolderSort, true);
 
+  if (folderLayout === 'device') {
+    groups.forEach((group) => {
+      group.classList.add('folded');
+      group.querySelector('[data-toggle-group]')?.setAttribute('aria-expanded', 'false');
+    });
+  }
   updateToggleAllFolders();
   applyFolderSort();
 
@@ -1679,14 +1807,6 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
   let nextTaskId = 1;
   document.querySelectorAll('.task').forEach((task) => {
     if (!taskHomes.has(task)) taskHomes.set(task, { parent: task.parentElement, next: task.nextSibling });
-    if (task.id === 'storeChecklistsTask') {
-      taskIds.set(task, 'demo-conversation-store-checklists');
-      return;
-    }
-    if (task.id === 'batchArtifactsTask') {
-      taskIds.set(task, 'demo-conversation-quarterly-materials');
-      return;
-    }
     taskIds.set(task, task.id === 'demoConversationTask' ? 'demo-conversation-store-fulfillment' : `demo-conversation-${nextTaskId++}`);
   });
 
@@ -5516,6 +5636,8 @@ const mainView = document.querySelector('.main');
   const recoveryTask = document.getElementById('recoveryTask');
   const retryRecoveryTask=document.getElementById('retryRecoveryTask');
   const failureRecoveryTask=document.getElementById('failureRecoveryTask');
+  const artifactShowcaseTask = document.getElementById('artifactShowcaseTask');
+  const scheduledCardTask = document.getElementById('scheduledCardTask');
   const browserControlTask=document.getElementById('browserControlTask');
   const browserTasks = new Set(document.querySelectorAll('[data-browser-presentation]'));
   const extraRecoveryCases = [
@@ -5544,6 +5666,42 @@ const mainView = document.querySelector('.main');
     [backgroundMixedTask, {folderId:backgroundMixedTask.closest('[data-folder]').dataset.folder,files:[],turns:[{prompt:'先汇总本周门店履约概况，让一个子智能体交叉核查明细，同时在后台导出完整文件。',reply:''}]}],
     // 回复结尾提示已停用：[backgroundAgentInlineTask,{folderId:'default',files:[],turns:[{prompt:'先汇总本周门店履约情况，明细的交叉核查交给子智能体在后台继续。',reply:''}]}],
     [backgroundAgentTask, {folderId:backgroundAgentTask.closest('[data-folder]').dataset.folder,files:[],turns:[{prompt:'先汇总本周门店履约情况，明细的交叉核查交给子智能体在后台继续。',reply:''}]}],
+    [artifactShowcaseTask, {
+      folderId: 'chat-components',
+      files: chatComponentArtifactNames,
+      turns: [
+        {
+          minutesAgo: 26,
+          prompt: '先帮我生成一份本周门店履约异常看板，方便我快速核对重点门店。',
+          reply: '已生成门店履约异常看板，汇总整体异常分布、高优先级门店与跟进建议。点击卡片即可在右侧工作区预览。',
+          files: ['门店履约异常看板.html'],
+        },
+        {
+          minutesAgo: 12,
+          prompt: '再把本季度经营复盘的演示稿、复盘说明、数据明细、分析文档和异常趋势图一并交付给我。',
+          reply: '已整理好全部 5 份季度经营复盘产物，按交付组收拢展示，默认显示前 3 项，可展开查看完整清单。',
+          files: ['季度经营复盘.pptx', '季度经营复盘说明.docx', '季度经营数据.xlsx', '门店履约分析.docx', '履约异常趋势.png'],
+        },
+      ],
+    }],
+    [scheduledCardTask, {
+      folderId: 'chat-components',
+      files: [],
+      turns: [
+        {
+          minutesAgo: 8,
+          prompt: '把这次 Desktop 发布的有效经验整理成发布流程记录，再帮我建一条定时任务，每天 19:00 检查 visual_design 是否有新提交，有更新再同步发布。',
+          replyHtml: '<p>我已经把这次 Desktop 发布的有效经验整理成发布流程记录和一条建议的定时任务：每天 19:00 (Asia/Shanghai) 检查 <code>visual_design</code> 是否有新提交，只有在有新提交时才按 <button type="button" class="conversation-inline-file-link" data-open-chat-file="catpaw-desktop-deploy-playbook.md"><img src="assets/artifact-markdown.svg" alt="" aria-hidden="true"><span>desk_default_workspace/catpaw-desktop-deploy-playbook.md</span></button> 执行；如果没有更新，则直接汇报「已是最新，未发布」。同时已将核心经验写入长期记忆。</p>',
+          scheduledCard: {
+            taskKey: 'desktop-demo-sync',
+            schedule: '每日 19:00',
+            title: 'Catpaw 电脑端 Demo 同步发布',
+            description: '先完整读取并严格按 /Users/alix/.catpaw/desk_default_workspace/catpaw-desktop-deploy-playbook.md 执行，检查 git@github.com:tianyiliu1905/catpaw-redesign.git 的 visual_design 最新代码，若相对 catpaw-desktop-last-deployed.json 有新提交则按流程完成发布并汇报结果；如果没有更新，则直接汇报「已是最新，未发布」。',
+          },
+          afterReply: '任务名称定为「Catpaw 电脑端 Demo 同步发布」。如果你希望调整执行时间，比如与手机端任务错开，或改成每周执行，告诉我即可调整。',
+        },
+      ],
+    }],
     ...[...browserTasks].map(task=>[task,{folderId:task.closest('[data-folder]')?.dataset.folder || 'default',files:[],turns:[
       {minutesAgo:38,prompt:'我在准备周末的到店提醒，需要跟门店确认哪些信息？',reply:'先确认门店名称和周六、周日各自的营业时间。如果有临时调整，再把调整日期写进提醒。'},
       {minutesAgo:24,prompt:'这次只看湖滨店，两天的时间分开核对。',reply:'好的，我会分别核对湖滨店周六和周日的记录。两天一致时，提醒里可以合并写成一句话。'},
@@ -5683,61 +5841,17 @@ const mainView = document.querySelector('.main');
     });
     return { ...run, task, artifactNode };
   });
-  conversationExamples.set(document.getElementById('batchArtifactsTask'), {
-    folderId: 'default',
-    prompt: '帮我整理季度经营复盘会的材料。会上用演示稿，门店履约分析和 9 月的周报也一起交付，方便会后查数。',
-    reply: '会上先看《季度经营复盘》。需要解释门店履约波动时，可以打开异常看板，再用明细表和周报核对。',
-    files: [
-      '季度经营复盘.pptx', '季度经营复盘说明.docx', '季度经营数据.xlsx', '门店履约异常看板.html',
-      '门店履约分析.docx', '履约异常趋势.png', '门店履约异常明细.xlsx',
-      ...scheduledRuns.map(run => run.artifactNode.name),
-    ],
-    showArtifactOpenButton: true,
-  });
-  const checklistFiles = [
-    ["开店交接", "接过钥匙后核对交接本，把昨晚未处理的事项圈出来。"],
-    ["营业时间", "核对今天的营业时间，并同步到店门口和线上门店。"],
-    ["门头照明", "站到街对面看一次招牌，记录不亮的灯位。"],
-    ["入口通道", "走一遍顾客进店路线，把挡路的周转箱移回库房。"],
-    ["排班到岗", "按班表点名，给空缺岗位安排临时接替人。"],
-    ["收银签到", "用当班账号登录，确认小票上的门店名称正确。"],
-    ["备用零钱", "两人清点钱箱，按面额记录开班余额。"],
-    ["价签核对", "抽查三件促销商品，对比货架价和收银价。"],
-    ["货架补位", "先补齐入口陈列缺口，再把后排商品向前整理。"],
-    ["临期检查", "查看首排商品日期，将临期品移到指定位置。"],
-    ["库存盘点", "选一个高周转货位实点数量，记下账实差异。"],
-    ["到货验收", "对照送货单逐箱核对，破损货品拍照留存。"],
-    ["冷柜记录", "读取冷柜温度并记入巡检表，异常时通知值班经理。"],
-    ["试单打印", "打印一张测试单，检查字迹和切纸是否完整。"],
-    ["外卖接单", "确认接单设备在线，核对预计备餐时长。"],
-    ["打包备料", "按午高峰用量补齐纸袋、封签和餐具。"],
-    ["取货分区", "检查自提和配送两个取货区的标识是否清楚。"],
-    ["客诉交接", "逐条核对待回复事项，给每条记录指定跟进人。"],
-    ["闭店清点", "核对当日收款汇总，把差额和复核人写入交班本。"],
-    ["离店锁门", "沿离店路线核对门窗，将最后离店时间记入日志。"],
-  ].map(([title, instruction], index) => ({
-    name: `${String(index + 1).padStart(2, '0')}-${title}.md`,
-    type: 'code',
-    artifact: true,
-    preview: { kind: 'markdown', text: `# ${title}\n\n${instruction}\n` },
-  }));
-  const storeChecklistsTask = document.getElementById('storeChecklistsTask');
-  conversationExamples.set(storeChecklistsTask, {
-    folderId: 'default',
-    prompt: '从开店到闭店，帮我写 20 张巡检便签。每张只写一件事，单独存成一个小文件。',
-    reply: '20 张便签已按巡检顺序编号，从开店交接到离店锁门。点文件名就能查看对应的操作。',
-    files: checklistFiles.map(file => file.name),
-    fileNodes: checklistFiles,
-  });
   const scheduledRunTasks = new Set(scheduledRuns.map(run => run.task));
   const createdScheduledTasks = new Map();
   // 总览页的示例任务沿用现有定时任务数据结构，因此卡片、侧栏和对话指向同一任务。
   const scheduledPageSeedSpecs = [
+    { key:'desktop-demo-sync', name:'Catpaw 电脑端 Demo 同步发布', schedule:'每日 19:00', folderId:'chat-components', description:'先完整读取并严格按 /Users/alix/.catpaw/desk_default_workspace/catpaw-desktop-deploy-playbook.md 执行，检查 git@github.com:tianyiliu1905/catpaw-redesign.git 的 visual_design 最新代码，若相对 catpaw-desktop-last-deployed.json 有新提交则按流程完成发布并汇报结果；如果没有更新，则直接汇报「已是最新，未发布」。', reply:'已检查 visual_design 分支最新提交：当前已是最新，未发布。', runDate:'10月22日 19:00', sentAt:'2026-10-22T19:00:00+08:00' },
     { name:'整理门店异常跟进日报', schedule:'工作日 19:00', description:'整理今天的工作日志、对话和产物，汇总已完成事项与明日待办，生成简洁的工作日报。', reply:'今天的工作日报已生成：已整理门店履约数据与异常跟进记录，明日继续核对晚高峰订单。', state:'running', runDate:'10月21日 19:00', sentAt:'2026-10-21T19:00:00+08:00' },
     { name:'提醒今日会议与待办', schedule:'每日 08:30', description:'每天早上汇总今日日程、临近截止的任务和需要提前准备的资料，给出一份简短提醒。', reply:'今日日程已整理：优先处理门店履约复盘、供应商报价确认与下午的项目沟通。', runDate:'10月22日 08:30', sentAt:'2026-10-22T08:30:00+08:00' },
     { name:'汇总供应链项目进展', schedule:'每周一 10:00', description:'每周汇总各项目的完成进度、阻塞问题与下一步行动，列出需要我确认的事项。', reply:'本周项目进展已整理：门店履约复盘进入核验阶段，供应链预案待评审。', state:'warning', runDate:'10月19日 10:00', sentAt:'2026-10-19T10:00:00+08:00' },
     { name:'提醒核对上月经营数据', schedule:'每月 1 日 09:00', description:'每月提醒我核对上月经营数据、待完成事项和本月关键节点。', reply:'月度经营提醒已准备，待启用后按月运行。', paused:true },
   ];
+  const scheduledCardTasksByKey = new Map();
   scheduledPageSeedSpecs.forEach((spec) => {
     const task = document.createElement('a');
     task.className = 'task flush scheduled-page-seed';
@@ -5751,11 +5865,12 @@ const mainView = document.querySelector('.main');
     taskIds.set(task, `demo-scheduled-${nextTaskId++}`);
     createdScheduledTasks.set(task, {
       name:spec.name, description:spec.description, schedule:spec.schedule,
-      folderId:'default', push:false, channels:[], paused:Boolean(spec.paused), demoState:spec.state || '', demoRunDate:spec.runDate || '',
+      folderId:spec.folderId || 'default', push:false, channels:[], paused:Boolean(spec.paused), demoState:spec.state || '', demoRunDate:spec.runDate || '',
     });
+    if (spec.key) scheduledCardTasksByKey.set(spec.key, task);
     scheduledRunTasks.add(task);
     conversationExamples.set(task, {
-      folderId:'default', turns:[{ prompt:spec.description, reply:spec.reply, sentAt:spec.sentAt }], files:[],
+      folderId:spec.folderId || 'default', turns:[{ prompt:spec.description, reply:spec.reply, sentAt:spec.sentAt }], files:[],
     });
   });
   const weeklyReportPrompt = '请以本周一至周日为统计周期，汇总与门店经营、履约、供应商协作相关的任务、对话和产物，生成工作周报。先按项目列出已完成事项、关键进展和结果，注明数据口径与来源；再整理未完成事项、异常订单、延期原因和责任人，区分已解决、待跟进与需要我确认的项目。对同比或环比变化给出解释，不要凭空补全缺失数据。提出下周三项优先行动，写明完成时间、依赖条件和风险应对。附上一页摘要，将明细整理为可查看的表格，保持表达简洁。';
@@ -6276,6 +6391,7 @@ const mainView = document.querySelector('.main');
       conversationExamples.get(selectedScheduledTask).folderId = config.folderId;
       showScheduledTaskDetails(selectedScheduledTask);
       if (activeConversationTask === selectedScheduledTask) updateConversationTaskTitle(selectedScheduledTask);
+      syncConversationScheduledCards(selectedScheduledTask, config);
       setScheduledEditing(false);
       renderScheduledOverview();
       refreshClipped();
@@ -6321,8 +6437,8 @@ const mainView = document.querySelector('.main');
   }
   // Seed the undated examples once. Relative sidebar times and recorded messages take precedence.
   const sampleHistory = new Map([
-    ['storeChecklistsTask', pastWorkdayTime(1, 16, 25)],
-    ['batchArtifactsTask', pastWorkdayTime(2, 14, 40)],
+    ['artifactShowcaseTask', pastWorkdayTime(0, 15, 10)],
+    ['scheduledCardTask', pastWorkdayTime(0, 15, 30)],
     ['backgroundAgentTask', pastWorkdayTime(1, 10, 18)],
     ['backgroundProcessTask', pastWorkdayTime(3, 17, 12)],
     ['backgroundMixedTask', pastWorkdayTime(4, 15, 32)],
@@ -7998,6 +8114,49 @@ const mainView = document.querySelector('.main');
     if (event.detail === 0) overflow.querySelector('[data-artifact-open]').focus();
   });
 
+  function renderConversationScheduledCard(card) {
+    const linkedTask = card.taskKey ? scheduledCardTasksByKey.get(card.taskKey) : null;
+    const config = linkedTask ? createdScheduledTasks.get(linkedTask) : null;
+    const schedule = config?.schedule || card.schedule || '';
+    const title = config?.name || card.title || '';
+    const description = config?.description || card.description || '';
+    return `<section class="conversation-scheduled-card" data-scheduled-card-key="${esc(card.taskKey || '')}" aria-label="定时任务：${esc(title)}">` +
+      `<div class="conversation-scheduled-card-schedule">${esc(schedule)}</div>` +
+      `<div class="conversation-scheduled-card-body">` +
+      `<div class="conversation-scheduled-card-copy">` +
+      `<h3 class="conversation-scheduled-card-title">${esc(title)}</h3>` +
+      `<p class="conversation-scheduled-card-desc">${esc(description)}</p>` +
+      `</div>` +
+      `<button class="conversation-scheduled-card-open" type="button" data-open-scheduled-card="${esc(card.taskKey || '')}" aria-label="打开定时任务：${esc(title)}">打开</button>` +
+      `</div>` +
+      `</section>`;
+  }
+
+  function syncConversationScheduledCards(task, config) {
+    let matchedKey = '';
+    scheduledCardTasksByKey.forEach((entry, key) => {
+      if (entry === task) matchedKey = key;
+    });
+    if (!matchedKey) return;
+    conversationThread.querySelectorAll(`.conversation-scheduled-card[data-scheduled-card-key="${matchedKey}"]`).forEach((card) => {
+      card.querySelector('.conversation-scheduled-card-schedule').textContent = config.schedule;
+      card.querySelector('.conversation-scheduled-card-title').textContent = config.name;
+      card.querySelector('.conversation-scheduled-card-desc').textContent = config.description;
+      card.setAttribute('aria-label', `定时任务：${config.name}`);
+      card.querySelector('.conversation-scheduled-card-open')?.setAttribute('aria-label', `打开定时任务：${config.name}`);
+    });
+    const example = conversationExamples.get(scheduledCardTask);
+    const cardSpec = example?.turns?.[0]?.scheduledCard;
+    if (cardSpec && cardSpec.taskKey === matchedKey) {
+      cardSpec.schedule = config.schedule;
+      cardSpec.title = config.name;
+      cardSpec.description = config.description;
+    }
+    if (activeConversationTask !== scheduledCardTask && conversationThreads.has(scheduledCardTask)) {
+      conversationThreads.delete(scheduledCardTask);
+    }
+  }
+
   function renderConversationArtifacts(task) {
     const example = conversationExamples.get(task);
     const conversationArtifacts = conversationThread.querySelector('#conversationArtifacts');
@@ -8911,6 +9070,14 @@ const mainView = document.querySelector('.main');
       }
     }
     closeSubagentConversation();
+    if (open) {
+      if (task === scheduledReportTask) {
+        scheduledRuns.forEach(run => { if (run.status === 'new') run.status = ''; });
+      } else {
+        const openedRun = scheduledRuns.find(run => run.task === task);
+        if (openedRun?.status === 'new') openedRun.status = '';
+      }
+    }
     if (open && scheduledRunTasks.has(task)) showScheduledTaskDetails(task);
     closeAccessMenus();
     closeConversationArtifactMenu();
@@ -8936,26 +9103,33 @@ const mainView = document.querySelector('.main');
         const allTurns = example.turns || [example];
         const turns = awaitingDemoPrompt(task) ? allTurns.slice(0, -1) : allTurns;
         conversationThread.innerHTML = turns.map((turn, index) => {
-          const { prompt, reply, isGoal, attachments = [] } = turn;
+          const { prompt, reply, replyHtml, afterReply, isGoal, attachments = [] } = turn;
           const mixedRound = task === expertAgentTask ? teamDemo.mixedReview : task === expertAgentProcessTask ? teamDemo.mixedProcessReview : null;
           const timestamp = initialConversationTime(task, turn, index);
           const date = timestamp ? new Date(timestamp) : mixedRound ? new Date(historyAnchor) : null;
+          const hasReplyContent = Boolean(reply || replyHtml || afterReply || turn.scheduledCard);
+          const turnArtifactsHtml = turn.files?.length
+            ? `<div class="conversation-artifacts${turn.files.length === 1 ? ' is-single' : ''}" aria-label="对话产物">${renderArtifactCardList(turn.files.map(name => renderConversationArtifact(name, example.files.indexOf(name))))}</div>`
+            : '';
           return (date ? renderConversationTurnTime(date) : '') +
           renderUserMessage(prompt, attachments.map(name => {
             const folder = FOLDERS.find(entry => entry.id === example.folderId);
             const node = folder?.files.find(file => file.name === name);
             return node ? { node, chain: [folder, node] } : null;
           }).filter(Boolean), isGoal) +
-          `<div class="conversation-message assistant-message${mixedRound ? ' et-turn' : ''}"><div class="assistant-content">${reply ? `<article class="md conversation-reply">${renderMarkdown(reply)}</article>` : ''}` +
+          `<div class="conversation-message assistant-message${mixedRound ? ' et-turn' : ''}"><div class="assistant-content">${replyHtml ? `<article class="md conversation-reply">${replyHtml}</article>` : reply ? `<article class="md conversation-reply">${renderMarkdown(reply)}</article>` : ''}` +
+          (turn.scheduledCard ? renderConversationScheduledCard(turn.scheduledCard) : '') +
+          (afterReply ? `<article class="md conversation-reply conversation-reply-followup">${renderMarkdown(afterReply)}</article>` : '') +
           (browserTasks.has(task) && index === turns.length - 1 ? browserControlDemo.initial(!reducedMotion.matches) : '') +
           (task === supplierComparisonTask && index === 0 ? supplierDemo.initial() : '') +
           (widgetCases.has(task) && index === 0 ? window.CatPawWidgetCases.renderReply(widgetCases.get(task).id) : '') +
           (task === interventionTask && index === 0 ? queueDemo.initial() : '') +
           (recoveryDemos.has(task) && index === 0 ? recoveryDemos.get(task).initial() : '') +
           (task === conversationTask ? renderEarlierTurnArtifacts(index) : '') +
-          (!(task === conversationTask && hasVersionDemoHistory()) && example.files.length && index === (task === conversationTask ? allTurns.length - 2 : turns.length - 1) ? '<div class="conversation-artifacts" id="conversationArtifacts" aria-label="对话产物"></div>' : '') +
+          turnArtifactsHtml +
+          (!(task === conversationTask && hasVersionDemoHistory()) && example.files.length && !turns.some(item => item.files?.length) && index === (task === conversationTask ? allTurns.length - 2 : turns.length - 1) ? '<div class="conversation-artifacts" id="conversationArtifacts" aria-label="对话产物"></div>' : '') +
           (task === conversationTask && startedConversationDemos.has(task) && index === turns.length - 1 ? renderConversationStage() : '') +
-          (reply ? renderMessageMeta('assistant', date, mixedRound ? mixedWorkPoints(mixedRound) : '') : '') +
+          (hasReplyContent ? renderMessageMeta('assistant', date, mixedRound ? mixedWorkPoints(mixedRound) : '') : '') +
           '</div></div>';
         }).join('');
       }
@@ -9756,6 +9930,24 @@ function beginConversationTurn(message) {
     details.setAttribute('aria-hidden', String(!expanded));
   });
   conversationThread.addEventListener('click', (event) => {
+    const openScheduled = event.target.closest('[data-open-scheduled-card]');
+    if (openScheduled && conversationThread.contains(openScheduled)) {
+      const targetTask = scheduledCardTasksByKey.get(openScheduled.dataset.openScheduledCard);
+      if (targetTask) {
+        selectedScheduledTask = targetTask;
+        showScheduledTaskDetails(targetTask);
+        setScheduledEditing(true, 'edit');
+      }
+      return;
+    }
+    const openChatFile = event.target.closest('[data-open-chat-file]');
+    if (openChatFile && conversationThread.contains(openChatFile)) {
+      const example = conversationExamples.get(activeConversationTask);
+      const folder = FOLDERS.find((entry) => entry.id === example?.folderId);
+      const node = folder?.files.find((file) => file.name === openChatFile.dataset.openChatFile);
+      if (node) openArtifactPreview(node, [folder, node], { fromConversation: true });
+      return;
+    }
     const button = event.target.closest('[data-read-file]');
     if (!button || activeConversationTask !== conversationTask) return;
     const example = conversationExamples.get(activeConversationTask);
@@ -12678,8 +12870,6 @@ function beginConversationTurn(message) {
     setConversationOpen(true, expertTeamTask);
   } else if (refreshingFailureDemo || startupParams.has('browserControl')) {
     setConversationOpen(true, browserControlTask);
-  } else if (startupParams.has('storeChecklists')) {
-    setConversationOpen(true, storeChecklistsTask);
   } else if (linkedRecoveryTask) {
     setConversationOpen(true, linkedRecoveryTask);
   }
