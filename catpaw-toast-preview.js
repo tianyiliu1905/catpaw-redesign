@@ -8,12 +8,13 @@
     run:()=>toast.details('连接诊断',['连接超时，未能访问服务。','请检查网络连接后重试。'])};
   const bin = {label:'回收站',run:()=>toast.details('本次移入回收站',['门店巡检记录.md'])};
   const error = {icon:'error',message:'连接失败',actions:[diagnostics,retry],close:true};
+  const linkOnly = {message:'文件已保存至',link:{label:'资料库',
+    run:()=>toast.details('已上传的文件',['门店巡检记录.md'])}};
   const {sourceNotice} = window.CatPawConversationFork;
   const samples = [
     ['普通单行提示',{message:'复制成功'}],
     ['普通信息提示',{icon:'info',message:'暂无新通知'}],
-    ['仅内联链接提示',{message:'文件已保存至',link:{label:'资料库',
-      run:()=>toast.details('已上传的文件',['门店巡检记录.md'])}}],
+    ['仅内联链接提示',linkOnly],
     ['单操作提示',{icon:'error',message:'发送失败',actions:[retry],close:true}],
     ['多操作提示',error],
     ['内联链接加操作按钮',{message:'已移入',link:bin,actions:[{label:'恢复',run:()=>({message:'已恢复'})}]}],
@@ -23,12 +24,16 @@
     ['持续状态提示',{icon:'offline',message:'网络连接已断开',actions:[retry],persistent:true}],
     ['处理中提示',{icon:'loading',message:'正在同步文件…'}],
     ['宽度上限 · 480px',{...error,message:'文件上传失败，请检查网络连接后重试，或打开诊断。'}],
+    ['悬停 · 灰底按钮',error,'filled'],
+    ['悬停 · 描边按钮',error,'outline'],
+    ['悬停 · 关闭按钮',error,'close'],
     ['按钮加载中',{...error,actions:[diagnostics,{...retry,busy:true}]}],
+    ['悬停 · 内联链接',linkOnly,'link'],
     ['Fork · 原对话已归档',sourceNotice('archived',()=>({message:'已取消归档'}))],
     ['Fork · 原对话已移入回收站',sourceNotice('trashed',()=>({message:'已恢复'}),bin.run)],
     ['Fork · 原对话已永久删除',sourceNotice('deleted')]
   ];
-  for (const [name,options] of samples) {
+  for (const [name,options,previewHover] of samples) {
     const row = document.createElement('div');
     row.className='toast-example';
     const header = document.createElement('div');
@@ -40,6 +45,7 @@
     header.append(name,trigger);
     const slot = document.createElement('div');
     slot.className = 'toast-specimen';
+    if (previewHover) slot.dataset.toastPreviewHover = previewHover;
     row.append(header,slot);
     list.append(row);
     let simulation;

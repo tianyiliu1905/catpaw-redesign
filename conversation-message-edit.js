@@ -138,6 +138,18 @@
       });
       if (active) active.send.disabled = Boolean(reason) || !canSend(active.original, active.input.value);
     }
+    function handleOutsideInteraction(event) {
+      if (!active || active.form.contains(event.target)) return;
+      if (normalize(active.input.value) === active.original.rawText) {
+        if (event.type === 'click') cancel(false);
+        return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    doc.addEventListener('pointerdown', handleOutsideInteraction, true);
+    doc.addEventListener('click', handleOutsideInteraction, true);
+
     thread.addEventListener('click', event => {
       const trigger = event.target.closest('[data-message-action="edit"]');
       if (trigger && thread.contains(trigger)) start(trigger.closest('.user-message'), trigger);

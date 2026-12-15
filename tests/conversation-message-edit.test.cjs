@@ -141,7 +141,7 @@ test('a second edit uses the new message record and still preserves earlier hist
 
 function controllerHarness() {
   const {createController}=require('../conversation-message-edit.js');
-  const handlers={},calls=[];
+  const handlers={},documentHandlers={},calls=[];
   let blocked='',form;
   const classes=()=>({contains:()=>false,add(){},remove(){},toggle(){}});
   const control=()=>({listeners:{},classList:classes(),style:{},dataset:{},scrollHeight:70,clientHeight:70,value:'',
@@ -155,9 +155,10 @@ function controllerHarness() {
   const trigger={dataset:{},hidden:false,isConnected:true,title:'',
     getAttribute:name=>attributes[name]??null,setAttribute(name,value){attributes[name]=value;},removeAttribute(name){delete attributes[name];},
     closest:()=>node,focus(){calls.push('trigger-focus');}};
-  const thread={ownerDocument:{defaultView:{getComputedStyle:()=>({lineHeight:'22px',paddingTop:'2px',paddingBottom:'2px'})},
+  const thread={ownerDocument:{addEventListener(type,fn,capture){assert.equal(capture,true);documentHandlers[type]=fn;},defaultView:{getComputedStyle:()=>({lineHeight:'22px',paddingTop:'2px',paddingBottom:'2px'})},
     createElement(){form={className:'',listeners:{},setAttribute(){},innerHTML:'',
       querySelector:selector=>selector==='textarea'?input:selector==='[data-edit-send]'?send:cancelButton,
+      contains:target=>target===form || [input,send,cancelButton].includes(target),
       addEventListener(type,fn){this.listeners[type]=fn;},remove(){calls.push('remove-form');}};return form;},
   },contains:()=>true,querySelectorAll:()=>[trigger],addEventListener:(type,fn)=>handlers[type]=fn};
   const original={rawText:'原内容',text:'原内容',attachments:[],references:[]};
@@ -166,8 +167,37 @@ function controllerHarness() {
   return {controller,input,send,cancelButton,trigger,calls,get form(){return form;},setBlocked:value=>blocked=value,
     open(){handlers.click({target:{closest:()=>trigger}});},
     type(value){input.value=value;input.listeners.input();},
+    interact(type,target={}){
+      const result={prevented:false,stopped:false};
+      documentHandlers[type]({type,target,preventDefault(){result.prevented=true;},stopPropagation(){result.stopped=true;}});
+      return result;
+    },
   };
 }
+
+test('an outside click closes an unchanged editor, including after reverting the text', () => {
+  const h=controllerHarness();h.open();
+  assert.deepEqual(h.interact('pointerdown'),{prevented:false,stopped:false});
+  assert.equal(h.controller.editing,true,'pointer down alone should not dismiss the editor');
+  assert.deepEqual(h.interact('click'),{prevented:false,stopped:false});
+  assert.equal(h.controller.editing,false);
+  h.open();h.type('修改后');h.type('原内容');
+  h.interact('click');
+  assert.equal(h.controller.editing,false);
+  assert.ok(!h.calls.includes('trigger-focus'),'allow the outside click to choose focus');
+});
+
+test('a changed draft blocks outside interactions even when the draft cannot be sent', () => {
+  const h=controllerHarness();h.open();h.type('');
+  assert.equal(h.send.disabled,true);
+  assert.deepEqual(h.interact('pointerdown'),{prevented:true,stopped:true});
+  assert.deepEqual(h.interact('click'),{prevented:true,stopped:true});
+  assert.deepEqual(h.interact('click',h.input),{prevented:false,stopped:false});
+  assert.equal(h.controller.editing,true);
+  assert.equal(h.input.value,'');
+  h.cancelButton.listeners.click();
+  assert.equal(h.controller.editing,false);
+});
 
 test('Send click commits once without relying on native form submission', () => {
   const h=controllerHarness();h.open();h.type('通过鼠标发送的新内容');

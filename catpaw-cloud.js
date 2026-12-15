@@ -37,7 +37,7 @@
     './library-upload-demo.js',
     './library-page.js?v=20261214-toast',
     './widget-value-cases.js?v=20261110-current',
-    './conversation-message-edit.js?v=20261211-hide-busy-edit',
+    './conversation-message-edit.js?v=20261215-edit-outside',
     './conversation-fork.js?v=20261215-fork-source',
     './app.js?v=20261215-fork-title',
     './credits-demo.js',
