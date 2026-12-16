@@ -36,10 +36,10 @@
     './nocode-editor.js?v=20261207-site-menu',
     './nocode-composer.js?v=20261207-fullscreen-add',
     './library-upload-demo.js?v=20261214-cloud-output-upload',
-    './library-page.js?v=20261214-wiki-sources-expand-copy',
+    './library-page.js?v=20261216-search-right-panel',
     './widget-value-cases.js?v=20261110-current',
-    './sidebar-conversation-search.js?v=20261208-grouped-search',
-    './app.js?v=20261210-ppt-annotation-editing',
+    './sidebar-conversation-search.js?v=20261216-search-sidebar-sync',
+    './app.js?v=20261216-pcd-dashed-dropzone',
     './credits-demo.js?v=20261209-team-flow',
   ];
 

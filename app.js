@@ -532,7 +532,7 @@ function renderGroups() {
 
   const FOLDERS = [
     {
-      id: 'default', name: '默认文件夹', scope: null, isDefault: true,
+      id: 'default', name: '默认文件夹', scope: null, isDefault: true, device: 'local',
       path: '~/CatPaw/默认文件夹',
       files: [
         ...window.ArtifactEditingDemo.files(),
@@ -617,7 +617,7 @@ function renderGroups() {
       ],
     },
     {
-      id: 'retail', name: '服务零售', scope: 'office',
+      id: 'retail', name: '服务零售', scope: 'office', device: 'local',
       path: '~/CatPaw/服务零售',
       files: [
         { name: 'AI 工具约束配置报告.docx', type: 'word', artifact: true, sizeBytes: 21500, preview: {
@@ -636,13 +636,13 @@ function renderGroups() {
         { name: '封面图-终稿.png',           type: 'image' },
       ],
     },
-    { id: 'expert-team', name: '专家团', scope: 'office', path: '~/CatPaw/专家团', files: [] },
-    { id: 'background-work', name: '子智能体和后台进程', scope: 'office', path: '~/CatPaw/子智能体和后台进程', files: [] },
-    { id: 'chat-components', name: '对话内组件', scope: 'office', path: '~/CatPaw/对话内组件', files: [] },
-    { id: 'visual-cases', name: '可视化', scope: 'office', path: '~/CatPaw/可视化', files: [] },
-    { id: 'exception-cases', name: '异常处理', scope: 'office', path: '~/CatPaw/异常处理', files: [] },
+    { id: 'expert-team', name: '专家团', scope: 'office', device: 'cloud', path: '~/CatPaw/专家团', files: [] },
+    { id: 'background-work', name: '子智能体和后台进程', scope: 'office', device: 'cloud', path: '~/CatPaw/子智能体和后台进程', files: [] },
+    { id: 'chat-components', name: '对话内组件', scope: 'office', device: 'cloud', path: '~/CatPaw/对话内组件', files: [] },
+    { id: 'visual-cases', name: '可视化', scope: 'office', device: 'remote-mbp', path: '~/CatPaw/可视化', files: [] },
+    { id: 'exception-cases', name: '异常处理', scope: 'office', device: 'remote-offline', path: '~/CatPaw/异常处理', files: [] },
     {
-      id: 'reports', name: '经营月报', scope: 'office',
+      id: 'reports', name: '经营月报', scope: 'office', device: 'local',
       path: '~/CatPaw/经营月报',
       files: [
         { name: '2026-Q1',                  type: 'folder' },
@@ -692,6 +692,24 @@ function renderGroups() {
       },
     },
   ];
+
+  const SIDEBAR_DEVICES = [
+    { id: 'local', label: '本机', kind: 'laptop', online: true },
+    { id: 'cloud', label: '云电脑', kind: 'cloud', online: true },
+    { id: 'remote-mbp', label: 'MBP-JYD7H6THQ9', fullName: 'MBP-JYD7H6THQ9-1950.local', kind: 'laptop', online: true },
+    { id: 'remote-offline', label: 'L-82249', fullName: 'L-82249-1832', kind: 'laptop', online: false, lastSeen: '今天 11:20' },
+  ];
+
+  function renderFolderGlyph(deviceId, online = true, cls = 'ic') {
+    if (deviceId === 'cloud') {
+      return `<svg viewBox="0 0 18 18" class="${cls}" style="stroke-width:1.125" fill="none" aria-hidden="true"><path d="M7.3125 15.75C4.94247 15.75 3.75745 15.75 2.9062 15.1812C2.53768 14.935 2.22128 14.6186 1.97504 14.25C1.40625 13.3988 1.40625 12.2138 1.40625 9.84375V8.71875V6.32344C1.40625 5.15031 1.40625 4.56375 1.55051 4.08631C1.87729 3.0048 2.72355 2.15854 3.80506 1.83176C4.2825 1.6875 4.86906 1.6875 6.04219 1.6875H7.03125C8.07548 1.6875 9.04039 2.24459 9.5625 3.14892C10.0846 4.05325 11.0495 4.61034 12.0937 4.61034H13.2779C14.2708 4.61034 14.7672 4.61034 15.1617 4.76428C15.7477 4.99294 16.2111 5.45643 16.4398 6.04238C16.5938 6.43687 16.5938 6.93332 16.5938 7.92621V8.71875V9.98438" stroke-linecap="round" stroke="currentColor"/><path d="M10.7719 15.8345C10.1156 15.8345 9 15.5392 9 14.3579C9 12.9798 10.3781 12.6845 10.7719 12.6845C10.9688 11.9954 11.3625 10.9126 12.9375 10.9126C14.3156 10.9126 14.9063 11.7001 15.1031 12.3892C15.1031 12.3892 16.875 12.586 16.875 14.2595C16.875 15.4407 15.8906 15.8345 15.1031 15.8345H12.5438H10.7719Z" stroke-linejoin="round" stroke="currentColor"/></svg>`;
+    }
+    if (deviceId && deviceId !== 'local') {
+      const accent = online ? 'var(--brand-green)' : 'var(--text-4)';
+      return `<svg viewBox="0 0 18 18" class="${cls}" style="stroke-width:1.125" fill="none" aria-hidden="true"><path d="M16.5938 8.71875V7.92621C16.5938 6.93332 16.5938 6.43687 16.4398 6.04238C16.2111 5.45643 15.7477 4.99294 15.1617 4.76428C14.7672 4.61034 14.2708 4.61034 13.2779 4.61034H12.0937C11.0495 4.61034 10.0846 4.05325 9.5625 3.14892C9.04039 2.24459 8.07548 1.6875 7.03125 1.6875H6.04219C4.86906 1.6875 4.2825 1.6875 3.80506 1.83176C2.72355 2.15854 1.87729 3.0048 1.55051 4.08631C1.40625 4.56375 1.40625 5.15031 1.40625 6.32344V8.71875V9C1.40625 12.182 1.40625 13.773 2.39476 14.7615C3.38328 15.75 4.97465 15.75 8.15739 15.75C8.25415 15.75 8.34766 15.75 8.4375 15.75" stroke-linecap="round" stroke="currentColor"/><path d="M10.6875 10.125H15.1875C15.4982 10.125 15.75 10.3768 15.75 10.6875V13.5C15.75 13.8107 15.4982 14.0625 15.1875 14.0625H10.6875C10.3768 14.0625 10.125 13.8107 10.125 13.5V10.6875C10.125 10.3768 10.3768 10.125 10.6875 10.125Z" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M10.6875 15.75H15.1875" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></svg>`;
+    }
+    return `<svg viewBox="0 0 18 18" class="${cls}" style="stroke-width:1.125" fill="none" aria-hidden="true"><path d="M1.40625 8.71875V9C1.40625 12.182 1.40625 13.773 2.39476 14.7615C3.38328 15.75 4.97427 15.75 8.15625 15.75H9.84375C13.0257 15.75 14.6167 15.75 15.6052 14.7615C16.5938 13.773 16.5938 12.182 16.5938 9V8.71875M1.40625 8.71875V6.32344C1.40625 5.15031 1.40625 4.56375 1.55051 4.08631C1.87729 3.0048 2.72355 2.15854 3.80506 1.83176C4.2825 1.6875 4.86906 1.6875 6.04219 1.6875H7.03125C8.07548 1.6875 9.04039 2.24459 9.5625 3.14892C10.0846 4.05325 11.0495 4.61034 12.0938 4.61034H13.2779C14.2708 4.61034 14.7672 4.61034 15.1617 4.76428C15.7477 4.99294 16.2111 5.45643 16.4398 6.04238C16.5938 6.43687 16.5938 6.93332 16.5938 7.92621V8.71875M1.40625 8.71875H16.5938" stroke="currentColor"/></svg>`;
+  }
 
   /* 拍平后展示全部文件夹，默认文件夹仍恒在首位。 */
   function foldersForScope(scope) {
@@ -1303,17 +1321,107 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
     renderSummaryContents();
   }
 
-  /* ---------- 1.8 归属文件夹选择器 ---------- */
+  /* ---------- 1.8 运行设备 & 归属文件夹选择器 ---------- */
+  const devicePicker  = document.getElementById('devicePicker');
+  const deviceBtn     = document.getElementById('deviceBtn');
+  const deviceBtnIcon = document.getElementById('deviceBtnIcon');
+  const deviceBtnName = document.getElementById('deviceBtnName');
+  const deviceMenu    = document.getElementById('deviceMenu');
   const folderPicker  = document.getElementById('folderPicker');
   const folderBtn     = document.getElementById('folderBtn');
   const folderBtnName = document.getElementById('folderBtnName');
   const folderMenu    = document.getElementById('folderMenu');
+  const composerAccessPicker = folderPicker?.closest('.composer-foot')?.querySelector('[data-access-picker]') || null;
 
-  // 拍平后的通用列表共享一份文件夹选择状态
+  // 拍平后的通用列表共享一份设备与文件夹选择状态
+  let activeComposerDeviceId = 'local';
   const folderByScope = { all: 'default' };
 
+  function renderDeviceIconSvg(kind, cls = 'composer-device-svg') {
+    return kind === 'cloud'
+      ? `<svg viewBox="0 0 24 24" class="${cls}" fill="none" aria-hidden="true"><path d="M12.4762 4.75C9.7261 4.75 7.5119 6.95083 7.5119 9.64706C7.5119 10.1092 7.5766 10.5555 7.69729 10.9781C8.19449 11.1216 8.65991 11.3389 9.08045 11.6171C9.42592 11.8456 9.52072 12.3109 9.29219 12.6564C9.06366 13.0019 8.59835 13.0967 8.25288 12.8681C7.87207 12.6162 7.43917 12.4355 6.97329 12.3451C6.75148 12.3021 6.52165 12.2794 6.28571 12.2794C4.3246 12.2794 2.75 13.8482 2.75 15.7647C2.75 17.6812 4.3246 19.25 6.28571 19.25H16.2857C19.0358 19.25 21.25 17.0492 21.25 14.3529C21.25 12.2162 19.8607 10.3909 17.9124 9.72463C17.4038 9.55072 16.8568 9.45588 16.2857 9.45588C15.7031 9.45588 15.1455 9.55458 14.6283 9.73526C14.2372 9.87185 13.8095 9.66557 13.6729 9.27453C13.5363 8.88348 13.7426 8.45575 14.1336 8.31916C14.8079 8.08364 15.5326 7.95588 16.2857 7.95588C16.5812 7.95588 16.8723 7.97555 17.1577 8.01367C16.477 6.11631 14.6422 4.75 12.4762 4.75ZM18.8314 8.47127C18.2724 5.49369 15.6343 3.25 12.4762 3.25C8.91446 3.25 6.0119 6.10572 6.0119 9.64706C6.0119 10.0341 6.04673 10.4136 6.11351 10.7823C3.41987 10.8721 1.25 13.0605 1.25 15.7647C1.25 18.5264 3.51296 20.75 6.28571 20.75H16.2857C19.8474 20.75 22.75 17.8943 22.75 14.3529C22.75 11.7093 21.1313 9.44751 18.8314 8.47127Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>`
+      : `<svg viewBox="0 0 24 24" class="${cls}" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="4.25" stroke-width="1.5" stroke="currentColor"/><path d="M17 20.2002C17.4418 20.2002 17.7998 20.5581 17.7998 21C17.7998 21.4418 17.4418 21.7998 17 21.7998H7C6.55815 21.7998 6.2002 21.4418 6.2002 21C6.2002 20.5581 6.55815 20.2002 7 20.2002H17Z" fill="currentColor"/></svg>`;
+  }
+
+  function setDeviceOpen(open) {
+    if (!devicePicker || !deviceMenu || !deviceBtn) return;
+    if (open) fitUpwardMenu(deviceMenu, deviceBtn);
+    devicePicker.classList.toggle('open', open);
+    deviceBtn.setAttribute('aria-expanded', String(open));
+  }
+
+  function renderDevicePicker() {
+    if (!devicePicker || !deviceBtnName || !deviceMenu) return;
+    const currentDevice = SIDEBAR_DEVICES.find((d) => d.id === activeComposerDeviceId) || SIDEBAR_DEVICES[0];
+    deviceBtnName.textContent = currentDevice.label;
+    if (deviceBtnIcon) {
+      deviceBtnIcon.className = `composer-device-badge ${currentDevice.online ? 'is-online' : 'is-offline'}`;
+      deviceBtnIcon.innerHTML = renderDeviceIconSvg(currentDevice.kind);
+    }
+    if (composerAccessPicker) composerAccessPicker.hidden = currentDevice.id === 'cloud';
+    deviceMenu.innerHTML = SIDEBAR_DEVICES.map((device) => {
+      const selected = device.id === currentDevice.id;
+      const disabled = !device.online;
+      return (
+        `<button type="button" class="folder-opt device-opt${selected ? ' active' : ''}${disabled ? ' is-offline' : ''}"` +
+        ` role="option" aria-selected="${selected}"${disabled ? ' disabled aria-disabled="true"' : ''}` +
+        ` data-device-id="${device.id}">` +
+        `<span class="composer-device-badge ${device.online ? 'is-online' : 'is-offline'}" aria-hidden="true">${renderDeviceIconSvg(device.kind)}</span>` +
+        `<span class="folder-opt-name">${device.label}</span>` +
+        (disabled
+          ? `<span class="folder-opt-offline">离线</span>`
+          : `<svg viewBox="0 0 24 24" class="ic tick"><path d="m5 12 4.5 4.5L19 7"/></svg>`) +
+        `</button>`
+      );
+    }).join('');
+  }
+
+  function selectComposerDevice(deviceId) {
+    const device = SIDEBAR_DEVICES.find((d) => d.id === deviceId && d.online);
+    if (!device) return;
+    activeComposerDeviceId = device.id;
+    const scopeFolders = foldersForScope(currentScope).filter((f) => (f.device || 'local') === device.id && f.id !== 'retail');
+    if (scopeFolders.length && !scopeFolders.some((f) => f.id === folderByScope[currentScope])) {
+      folderByScope[currentScope] = scopeFolders[0].id;
+    }
+    renderDevicePicker();
+    renderFolderPicker(currentScope);
+    renderBranchPicker();
+    resetFilePane();
+    if (typeof renderToolTree === 'function') {
+      toolTreeExpanded.clear();
+      toolTreeExpanded.add('root');
+      renderToolTree();
+    }
+    setDeviceOpen(false);
+  }
+
+  if (deviceBtn && deviceMenu) {
+    deviceBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setFolderOpen(false);
+      setBranchOpen(false);
+      setFolderStorageOpen(false);
+      setDeviceOpen(!devicePicker.classList.contains('open'));
+    });
+    deviceMenu.addEventListener('click', (e) => {
+      const opt = e.target.closest('.device-opt');
+      if (!opt || opt.disabled) return;
+      e.stopPropagation();
+      selectComposerDevice(opt.dataset.deviceId);
+    });
+    document.addEventListener('click', (e) => {
+      if (!devicePicker.contains(e.target)) setDeviceOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setDeviceOpen(false);
+    });
+  }
+
   function fitUpwardMenu(menu, trigger) {
-    menu.style.maxHeight = `${Math.max(0, trigger.getBoundingClientRect().top - 16)}px`;
+    const winTop = document.querySelector('.window')?.getBoundingClientRect().top ?? 0;
+    const available = trigger.getBoundingClientRect().top - Math.max(0, winTop) - 16;
+    menu.style.maxHeight = `${Math.max(140, Math.min(300, available))}px`;
   }
 
   function setFolderOpen(open) {
@@ -1340,54 +1448,73 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
   /* 重建选项列表并同步按钮文案；选中项失效时回落到默认文件夹。 */
   function renderFolderPicker(scope) {
     const list = foldersForScope(scope);
+    const deviceFolders = list.filter((f) => (f.device || 'local') === activeComposerDeviceId && f.id !== 'retail');
+    const visibleList = deviceFolders.length ? deviceFolders : list.filter((f) => f.id !== 'retail');
     let activeId = folderByScope[scope];
-    if (!list.some((f) => f.id === activeId)) {
-      activeId = 'default';
+    if (!visibleList.some((f) => f.id === activeId)) {
+      activeId = visibleList[0]?.id || 'default';
       folderByScope[scope] = activeId;
     }
 
-    folderBtnName.textContent = list.find((f) => f.id === activeId).name;
+    const activeFolder = visibleList.find((f) => f.id === activeId) || list[0];
+    activeComposerDeviceId = activeFolder.device || 'local';
+    renderDevicePicker();
+    folderBtnName.textContent = activeFolder.name;
+    const activeDevice = SIDEBAR_DEVICES.find((d) => d.id === activeComposerDeviceId) || SIDEBAR_DEVICES[0];
+    const btnIcon = folderBtn.querySelector(':scope > svg:first-child');
+    if (btnIcon) btnIcon.outerHTML = renderFolderGlyph(activeDevice.id, activeDevice.online, 'ic');
+
+    const rowsHtml = visibleList.map((f) => (
+      `<button class="folder-opt${f.id === activeId ? ' active' : ''}"` +
+      ` role="option" aria-selected="${f.id === activeId}"` +
+      ` data-folder-id="${f.id}">` +
+      renderFolderGlyph(activeDevice.id, activeDevice.online, 'ic') +
+      `<span class="folder-opt-name">${f.name}</span>` +
+      `<svg viewBox="0 0 24 24" class="ic tick"><path d="m5 12 4.5 4.5L19 7"/></svg>` +
+      `</button>`
+    )).join('');
 
     folderMenu.innerHTML =
-      list
-        .map(
-          (f, i) =>
-            `<button class="folder-opt${f.id === activeId ? ' active' : ''}"` +
-            ` role="option" aria-selected="${f.id === activeId}"` +
-            ` data-folder-id="${f.id}"${f.isDefault && i === 0 ? ' data-divider' : ''}>` +
-            `<svg viewBox="0 0 24 24" class="ic"><path d="M3 9V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v6.7a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z"/><path d="M3 10.5h18"/></svg>` +
-            `<span class="folder-opt-name">${f.name}</span>` +
-            `<svg viewBox="0 0 24 24" class="ic tick"><path d="m5 12 4.5 4.5L19 7"/></svg>` +
-            `</button>`
-        )
-        .join('') +
+      rowsHtml +
       /* 列表之外的两个出口：
          「选择文件夹」通向系统目录，用于把外部已有目录纳入进来；
          「新建文件夹」就地造一个新的。
          两者都不是「选中某项」，故与上方列表用分隔线断开，且不参与选中态。
          具体交互后续再补。 */
       `<div class="folder-menu-foot">` +
-      `<button class="folder-act" data-folder-act="pick">` +
-      `<svg viewBox="0 0 24 24" class="ic"><path d="M3 11.2V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v1.4"/><path d="M3.2 11.2h17.6c1.2 0 1.7.8 1.4 2l-.8 5c-.3 1.8-1.1 2.6-2.7 2.6H5.3c-1.6 0-2.4-.8-2.7-2.6l-.8-5c-.3-1.2.2-2 1.4-2Z"/><path d="M9.5 16h5"/></svg>` +
-      `<span>选择文件夹…</span>` +
-      `</button>` +
-      `<button class="folder-act" data-folder-act="create">` +
-      `<svg viewBox="0 0 24 24" class="ic"><path d="M13 20H6.5A3.5 3.5 0 0 1 3 16.5v-9A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8V13"/><path d="M3 10.5h18"/><path d="M19 15.5v6m-3-3h6"/></svg>` +
-      `<span>新建文件夹</span>` +
+      `<button type="button" class="folder-act" data-folder-act="create">` +
+      `<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M11.25 20C11.25 20.4142 11.5858 20.75 12 20.75C12.4142 20.75 12.75 20.4142 12.75 20V12.75H20C20.4142 12.75 20.75 12.4142 20.75 12C20.75 11.5858 20.4142 11.25 20 11.25H12.75V4C12.75 3.58579 12.4142 3.25 12 3.25C11.5858 3.25 11.25 3.58579 11.25 4V11.25H4C3.58579 11.25 3.25 11.5858 3.25 12C3.25 12.4142 3.58579 12.75 4 12.75H11.25V20Z" fill="currentColor" stroke="none"/></svg>` +
+      `<span>新建项目</span>` +
       `</button>` +
       `</div>`;
   }
 
   folderBtn.addEventListener('click', (e) => {
     e.stopPropagation();
+    setDeviceOpen(false);
     setBranchOpen(false);
     setFolderStorageOpen(false);
     setFolderOpen(!folderPicker.classList.contains('open'));
   });
 
+  let folderMenuScrollTimer;
+  folderMenu.addEventListener('scroll', () => {
+    folderMenu.classList.add('is-scrolling');
+    clearTimeout(folderMenuScrollTimer);
+    folderMenuScrollTimer = setTimeout(() => folderMenu.classList.remove('is-scrolling'), 650);
+  }, { passive: true });
   folderMenu.addEventListener('click', (e) => {
+    const createBtn = e.target.closest('[data-folder-act="create"]');
+    if (createBtn) {
+      e.stopPropagation();
+      setFolderOpen(false);
+      if (typeof openCreateProjectDialog === 'function') {
+        openCreateProjectDialog({ lockedDeviceId: activeComposerDeviceId, selectOnCreate: true });
+      }
+      return;
+    }
     const opt = e.target.closest('.folder-opt');
-    if (!opt) return;
+    if (!opt || opt.disabled) return;
     e.stopPropagation();
     selectFolder(opt.dataset.folderId);
   });
@@ -1535,12 +1662,6 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
   const folderSequence = new Map(groups.map((group, index) => [group, index]));
   const folderUpdateSequence = new Map(groups.map((group, index) => [group, index]));
 
-  const SIDEBAR_DEVICES = [
-    { id: 'cloud', label: '云电脑', kind: 'cloud', online: true },
-    { id: 'local', label: '本机', kind: 'laptop', online: true },
-    { id: 'remote-mbp', label: 'MBP-JYD7H6THQ9', fullName: 'MBP-JYD7H6THQ9-1950.local', kind: 'laptop', online: true },
-    { id: 'remote-offline', label: 'L-82249', fullName: 'L-82249-1832', kind: 'laptop', online: false, lastSeen: '今天 11:20' },
-  ];
   const FOLDER_DEVICE_MAP = {
     'expert-team': 'cloud',
     'background-work': 'cloud',
@@ -1552,8 +1673,8 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
   };
   const deviceFoldedState = new Map();
   const DEVICE_ICONS = {
-    cloud: '<svg viewBox="0 0 24 24" class="ic device-kind-icon" aria-hidden="true"><path d="M7.5 18h9.2a4.3 4.3 0 0 0 .8-8.5A5.5 5.5 0 0 0 6.8 8.3 4.1 4.1 0 0 0 7.5 18Z"/></svg>',
-    laptop: '<svg viewBox="0 0 24 24" class="ic device-kind-icon" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2.5 19h19"/></svg>',
+    cloud: '<span class="device-kind-badge" aria-hidden="true"><svg viewBox="0 0 24 24" class="device-kind-svg is-filled" fill="none"><path d="M12.4762 4.75C9.7261 4.75 7.5119 6.95083 7.5119 9.64706C7.5119 10.1092 7.5766 10.5555 7.69729 10.9781C8.19449 11.1216 8.65991 11.3389 9.08045 11.6171C9.42592 11.8456 9.52072 12.3109 9.29219 12.6564C9.06366 13.0019 8.59835 13.0967 8.25288 12.8681C7.87207 12.6162 7.43917 12.4355 6.97329 12.3451C6.75148 12.3021 6.52165 12.2794 6.28571 12.2794C4.3246 12.2794 2.75 13.8482 2.75 15.7647C2.75 17.6812 4.3246 19.25 6.28571 19.25H16.2857C19.0358 19.25 21.25 17.0492 21.25 14.3529C21.25 12.2162 19.8607 10.3909 17.9124 9.72463C17.4038 9.55072 16.8568 9.45588 16.2857 9.45588C15.7031 9.45588 15.1455 9.55458 14.6283 9.73526C14.2372 9.87185 13.8095 9.66557 13.6729 9.27453C13.5363 8.88348 13.7426 8.45575 14.1336 8.31916C14.8079 8.08364 15.5326 7.95588 16.2857 7.95588C16.5812 7.95588 16.8723 7.97555 17.1577 8.01367C16.477 6.11631 14.6422 4.75 12.4762 4.75ZM18.8314 8.47127C18.2724 5.49369 15.6343 3.25 12.4762 3.25C8.91446 3.25 6.0119 6.10572 6.0119 9.64706C6.0119 10.0341 6.04673 10.4136 6.11351 10.7823C3.41987 10.8721 1.25 13.0605 1.25 15.7647C1.25 18.5264 3.51296 20.75 6.28571 20.75H16.2857C19.8474 20.75 22.75 17.8943 22.75 14.3529C22.75 11.7093 21.1313 9.44751 18.8314 8.47127Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg></span>',
+    laptop: '<span class="device-kind-badge" aria-hidden="true"><svg viewBox="0 0 24 24" class="device-kind-svg" fill="none"><rect x="3" y="4" width="18" height="14" rx="4.25" stroke-width="1.5" stroke="currentColor"/><path d="M17 20.2002C17.4418 20.2002 17.7998 20.5581 17.7998 21C17.7998 21.4418 17.4418 21.7998 17 21.7998H7C6.55815 21.7998 6.2002 21.4418 6.2002 21C6.2002 20.5581 6.55815 20.2002 7 20.2002H17Z" fill="currentColor"/></svg></span>',
   };
 
   function getGroupDeviceId(group) {
@@ -1575,7 +1696,7 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
       folderGroupsEl.querySelectorAll('.device-group').forEach((el) => {
         el.classList.remove('folded');
         deviceFoldedState.set(el.dataset.deviceId, false);
-        el.querySelector('.device-group-head')?.setAttribute('aria-expanded', 'true');
+        el.querySelector('.device-group-toggle')?.setAttribute('aria-expanded', 'true');
       });
     }
     groups.forEach((group) => {
@@ -1601,10 +1722,12 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
     folderSortButton.setAttribute('aria-expanded', 'true');
   });
   function applyFolderSort() {
+    const createSidebarFolderBtn = document.getElementById('createSidebarFolder');
+    if (createSidebarFolderBtn) createSidebarFolderBtn.hidden = false;
     folderGroupsEl.classList.toggle('time-list', folderLayout === 'time');
     folderGroupsEl.classList.toggle('device-list', folderLayout === 'device');
     folderGroupsEl.classList.toggle('show-all', showAllFolderTasks);
-    if (labelFolders) labelFolders.textContent = folderLayout === 'time' ? '会话' : folderLayout === 'device' ? '设备' : '项目';
+    if (labelFolders) labelFolders.textContent = folderLayout === 'time' ? '会话' : '项目';
     groups.sort((a, b) => folderOrder === 'created'
       ? folderSequence.get(b) - folderSequence.get(a)
       : folderUpdateSequence.get(a) - folderUpdateSequence.get(b));
@@ -1620,27 +1743,40 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
         const deviceGroups = buckets.get(device.id) || [];
         if (!deviceGroups.length) return;
         const section = document.createElement('section');
-        section.className = 'device-group';
+        section.className = `device-group ${device.online ? 'is-online' : 'is-offline'}`;
         section.dataset.deviceId = device.id;
         if (deviceFoldedState.get(device.id)) section.classList.add('folded');
-        const head = document.createElement('button');
-        head.type = 'button';
+        const head = document.createElement('div');
         head.className = 'device-group-head';
-        head.setAttribute('aria-expanded', String(!section.classList.contains('folded')));
-        if (device.fullName) head.title = device.online ? device.fullName : `${device.fullName} · 最后在线：${device.lastSeen}`;
-        else if (!device.online && device.lastSeen) head.title = `最后在线：${device.lastSeen}`;
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'device-group-toggle';
+        toggle.setAttribute('aria-expanded', String(!section.classList.contains('folded')));
+        if (device.fullName) toggle.title = device.online ? `${device.fullName} · 在线` : `${device.fullName} · 离线（最后在线：${device.lastSeen}）`;
+        else toggle.title = device.online ? `${device.label} · 在线` : `${device.label} · 离线（最后在线：${device.lastSeen || '未知'}）`;
         const nameHtml = `<span class="device-group-name">${device.label}</span>`;
-        const statusHtml = device.online
-          ? ''
-          : `<span class="device-status-offline" title="最后在线：${device.lastSeen || '未知'}"><span class="device-dot is-offline" aria-hidden="true"></span><span class="device-offline-tag">离线</span></span>`;
-        head.innerHTML = `${DEVICE_ICONS[device.kind] || DEVICE_ICONS.laptop}${nameHtml}<svg viewBox="0 0 24 24" class="ic device-chevron" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>${statusHtml}`;
-        head.addEventListener('click', () => {
+        toggle.innerHTML = `${DEVICE_ICONS[device.kind] || DEVICE_ICONS.laptop}${nameHtml}<svg viewBox="0 0 24 24" class="ic device-chevron" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>`;
+        toggle.addEventListener('click', () => {
           const folded = section.classList.toggle('folded');
           deviceFoldedState.set(device.id, folded);
-          head.setAttribute('aria-expanded', String(!folded));
+          toggle.setAttribute('aria-expanded', String(!folded));
           updateToggleAllFolders();
           requestAnimationFrame(refreshClipped);
         });
+        head.appendChild(toggle);
+        if (device.online) {
+          const addBtn = document.createElement('button');
+          addBtn.type = 'button';
+          addBtn.className = 'device-group-add';
+          addBtn.title = '新建项目';
+          addBtn.setAttribute('aria-label', `在${device.label}新建项目`);
+          addBtn.innerHTML = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><use href="#folder-plus-glyph"/></svg>';
+          addBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openCreateProjectDialog({ lockedDeviceId: device.id });
+          });
+          head.appendChild(addBtn);
+        }
         const body = document.createElement('div');
         body.className = 'device-group-body';
         const list = document.createElement('div');
@@ -1683,6 +1819,11 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
         group.classList.add('folded');
         group.querySelector('[data-toggle-group]')?.setAttribute('aria-expanded', 'false');
       });
+    } else if (folderLayout === 'project' && prevLayout !== 'project') {
+      groups.forEach((group) => {
+        group.classList.remove('folded');
+        group.querySelector('[data-toggle-group]')?.setAttribute('aria-expanded', 'true');
+      });
     }
     applyFolderSort();
     closeFolderSort();
@@ -1705,6 +1846,426 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
   }
   updateToggleAllFolders();
   applyFolderSort();
+
+  /* ---------- 2.5 项目悬浮详情卡 ---------- */
+  const FOLDER_SOURCE_MAP = {
+    'reports': '/Users/alix/Documents/CatPaw/经营月报',
+    'retail': '/Users/alix/Documents/CatPaw/默认文件夹',
+  };
+  const projectHoverCard = document.createElement('div');
+  projectHoverCard.className = 'project-hover-card';
+  projectHoverCard.setAttribute('role', 'dialog');
+  projectHoverCard.setAttribute('aria-label', '项目详情');
+  projectHoverCard.hidden = true;
+  document.body.appendChild(projectHoverCard);
+
+  let hoverCardGroup = null;
+  let hoverCardShowTimer = null;
+  let hoverCardHideTimer = null;
+
+  function hideProjectHoverCard() {
+    clearTimeout(hoverCardShowTimer);
+    clearTimeout(hoverCardHideTimer);
+    hoverCardGroup = null;
+    projectHoverCard.classList.remove('open');
+    projectHoverCard.hidden = true;
+  }
+
+  function scheduleHideProjectHoverCard() {
+    clearTimeout(hoverCardShowTimer);
+    clearTimeout(hoverCardHideTimer);
+    hoverCardHideTimer = setTimeout(hideProjectHoverCard, 130);
+  }
+
+  function renderProjectHoverCard(group) {
+    const name = group.querySelector('[data-folder-name]')?.textContent?.trim() || '未命名项目';
+    const taskCount = group.querySelectorAll('.task').length;
+    const deviceId = getGroupDeviceId(group);
+    const device = SIDEBAR_DEVICES.find((d) => d.id === deviceId) || SIDEBAR_DEVICES[0];
+    const deviceLabel = device.fullName || device.label;
+    const isCloud = device.id === 'cloud';
+    const sourcePath = group.dataset.sourcePath ?? FOLDER_SOURCE_MAP[group.dataset.folder] ?? '';
+    const displaySourcePath = sourcePath.replace(/^\/Users\/[^/]+\//, '~/');
+    const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const isRemote = device.id !== 'cloud' && device.id !== 'local';
+    const remoteAccent = device.online ? 'var(--brand-green)' : 'var(--text-4)';
+    const folderSvg = isCloud
+      ? '<svg viewBox="0 0 18 18" class="phc-icon" fill="none" aria-hidden="true"><path d="M7.3125 15.75C4.94247 15.75 3.75745 15.75 2.9062 15.1812C2.53768 14.935 2.22128 14.6186 1.97504 14.25C1.40625 13.3988 1.40625 12.2138 1.40625 9.84375V8.71875V6.32344C1.40625 5.15031 1.40625 4.56375 1.55051 4.08631C1.87729 3.0048 2.72355 2.15854 3.80506 1.83176C4.2825 1.6875 4.86906 1.6875 6.04219 1.6875H7.03125C8.07548 1.6875 9.04039 2.24459 9.5625 3.14892C10.0846 4.05325 11.0495 4.61034 12.0937 4.61034H13.2779C14.2708 4.61034 14.7672 4.61034 15.1617 4.76428C15.7477 4.99294 16.2111 5.45643 16.4398 6.04238C16.5938 6.43687 16.5938 6.93332 16.5938 7.92621V8.71875V9.98438" stroke-width="1.125" stroke-linecap="round" stroke="currentColor"/><path d="M10.7719 15.8345C10.1156 15.8345 9 15.5392 9 14.3579C9 12.9798 10.3781 12.6845 10.7719 12.6845C10.9688 11.9954 11.3625 10.9126 12.9375 10.9126C14.3156 10.9126 14.9063 11.7001 15.1031 12.3892C15.1031 12.3892 16.875 12.586 16.875 14.2595C16.875 15.4407 15.8906 15.8345 15.1031 15.8345H12.5438H10.7719Z" stroke-width="1.125" stroke-linejoin="round" stroke="currentColor"/></svg>'
+      : isRemote
+        ? `<svg viewBox="0 0 18 18" class="phc-icon" fill="none" aria-hidden="true"><path d="M16.5938 8.71875V7.92621C16.5938 6.93332 16.5938 6.43687 16.4398 6.04238C16.2111 5.45643 15.7477 4.99294 15.1617 4.76428C14.7672 4.61034 14.2708 4.61034 13.2779 4.61034H12.0937C11.0495 4.61034 10.0846 4.05325 9.5625 3.14892C9.04039 2.24459 8.07548 1.6875 7.03125 1.6875H6.04219C4.86906 1.6875 4.2825 1.6875 3.80506 1.83176C2.72355 2.15854 1.87729 3.0048 1.55051 4.08631C1.40625 4.56375 1.40625 5.15031 1.40625 6.32344V8.71875V9C1.40625 12.182 1.40625 13.773 2.39476 14.7615C3.38328 15.75 4.97465 15.75 8.15739 15.75C8.25415 15.75 8.34766 15.75 8.4375 15.75" stroke-width="1.125" stroke-linecap="round" stroke="currentColor"/><path d="M10.6875 10.125H15.1875C15.4982 10.125 15.75 10.3768 15.75 10.6875V13.5C15.75 13.8107 15.4982 14.0625 15.1875 14.0625H10.6875C10.3768 14.0625 10.125 13.8107 10.125 13.5V10.6875C10.125 10.3768 10.3768 10.125 10.6875 10.125Z" stroke-width="1.125" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M10.6875 15.75H15.1875" stroke-width="1.125" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></svg>`
+        : '<svg viewBox="0 0 18 18" class="phc-icon" fill="none" aria-hidden="true"><path d="M1.40625 8.71875V9C1.40625 12.182 1.40625 13.773 2.39476 14.7615C3.38328 15.75 4.97427 15.75 8.15625 15.75H9.84375C13.0257 15.75 14.6167 15.75 15.6052 14.7615C16.5938 13.773 16.5938 12.182 16.5938 9V8.71875M1.40625 8.71875V6.32344C1.40625 5.15031 1.40625 4.56375 1.55051 4.08631C1.87729 3.0048 2.72355 2.15854 3.80506 1.83176C4.2825 1.6875 4.86906 1.6875 6.04219 1.6875H7.03125C8.07548 1.6875 9.04039 2.24459 9.5625 3.14892C10.0846 4.05325 11.0495 4.61034 12.0938 4.61034H13.2779C14.2708 4.61034 14.7672 4.61034 15.1617 4.76428C15.7477 4.99294 16.2111 5.45643 16.4398 6.04238C16.5938 6.43687 16.5938 6.93332 16.5938 7.92621V8.71875M1.40625 8.71875H16.5938" stroke-width="1.125" stroke="currentColor"/></svg>';
+    const plainFolderSvg = '<svg viewBox="0 0 18 18" class="phc-icon phc-icon-muted" fill="none" aria-hidden="true"><path d="M1.40625 8.71875V9C1.40625 12.182 1.40625 13.773 2.39476 14.7615C3.38328 15.75 4.97427 15.75 8.15625 15.75H9.84375C13.0257 15.75 14.6167 15.75 15.6052 14.7615C16.5938 13.773 16.5938 12.182 16.5938 9V8.71875M1.40625 8.71875V6.32344C1.40625 5.15031 1.40625 4.56375 1.55051 4.08631C1.87729 3.0048 2.72355 2.15854 3.80506 1.83176C4.2825 1.6875 4.86906 1.6875 6.04219 1.6875H7.03125C8.07548 1.6875 9.04039 2.24459 9.5625 3.14892C10.0846 4.05325 11.0495 4.61034 12.0938 4.61034H13.2779C14.2708 4.61034 14.7672 4.61034 15.1617 4.76428C15.7477 4.99294 16.2111 5.45643 16.4398 6.04238C16.5938 6.43687 16.5938 6.93332 16.5938 7.92621V8.71875M1.40625 8.71875H16.5938" stroke-width="1.125" stroke="currentColor"/></svg>';
+    const taskSvg = '<svg viewBox="0 0 24 24" class="phc-icon phc-icon-muted" fill="none" aria-hidden="true"><path d="M1.25 12C1.25 6.06294 6.06294 1.25 12 1.25C17.9371 1.25 22.75 6.06294 22.75 12C22.75 17.9371 17.9371 22.75 12 22.75C9.9584 22.75 8.04768 22.1802 6.42072 21.1905L4.27015 21.9725C2.8736 22.4804 1.51963 21.1264 2.02746 19.7298L2.80949 17.5793C1.81985 15.9523 1.25 14.0416 1.25 12ZM12 2.75C6.89137 2.75 2.75 6.89137 2.75 12C2.75 13.7933 3.25957 15.4653 4.14147 16.8817C4.34132 17.2027 4.39535 17.6074 4.2592 17.9818L3.43715 20.2425C3.3646 20.442 3.55803 20.6354 3.75754 20.5628L6.01816 19.7408C6.39258 19.6047 6.79731 19.6587 7.11828 19.8585C8.53471 20.7404 10.2067 21.25 12 21.25C17.1086 21.25 21.25 17.1086 21.25 12C21.25 6.89137 17.1086 2.75 12 2.75Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>';
+    const gearSvg = '<svg viewBox="0 0 24 24" class="ic phc-icon phc-icon-muted" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>';
+    const deviceBadge = `<span class="phc-device-badge ${device.online ? 'is-online' : 'is-offline'}" aria-hidden="true">${device.kind === 'cloud'
+      ? '<svg viewBox="0 0 24 24" class="phc-icon phc-icon-muted" fill="none"><path d="M12.4762 4.75C9.7261 4.75 7.5119 6.95083 7.5119 9.64706C7.5119 10.1092 7.5766 10.5555 7.69729 10.9781C8.19449 11.1216 8.65991 11.3389 9.08045 11.6171C9.42592 11.8456 9.52072 12.3109 9.29219 12.6564C9.06366 13.0019 8.59835 13.0967 8.25288 12.8681C7.87207 12.6162 7.43917 12.4355 6.97329 12.3451C6.75148 12.3021 6.52165 12.2794 6.28571 12.2794C4.3246 12.2794 2.75 13.8482 2.75 15.7647C2.75 17.6812 4.3246 19.25 6.28571 19.25H16.2857C19.0358 19.25 21.25 17.0492 21.25 14.3529C21.25 12.2162 19.8607 10.3909 17.9124 9.72463C17.4038 9.55072 16.8568 9.45588 16.2857 9.45588C15.7031 9.45588 15.1455 9.55458 14.6283 9.73526C14.2372 9.87185 13.8095 9.66557 13.6729 9.27453C13.5363 8.88348 13.7426 8.45575 14.1336 8.31916C14.8079 8.08364 15.5326 7.95588 16.2857 7.95588C16.5812 7.95588 16.8723 7.97555 17.1577 8.01367C16.477 6.11631 14.6422 4.75 12.4762 4.75ZM18.8314 8.47127C18.2724 5.49369 15.6343 3.25 12.4762 3.25C8.91446 3.25 6.0119 6.10572 6.0119 9.64706C6.0119 10.0341 6.04673 10.4136 6.11351 10.7823C3.41987 10.8721 1.25 13.0605 1.25 15.7647C1.25 18.5264 3.51296 20.75 6.28571 20.75H16.2857C19.8474 20.75 22.75 17.8943 22.75 14.3529C22.75 11.7093 21.1313 9.44751 18.8314 8.47127Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>'
+      : '<svg viewBox="0 0 24 24" class="phc-icon phc-icon-muted" fill="none"><rect x="3" y="4" width="18" height="14" rx="4.25" stroke-width="1.5" stroke="currentColor"/><path d="M17 20.2002C17.4418 20.2002 17.7998 20.5581 17.7998 21C17.7998 21.4418 17.4418 21.7998 17 21.7998H7C6.55815 21.7998 6.2002 21.4418 6.2002 21C6.2002 20.5581 6.55815 20.2002 7 20.2002H17Z" fill="currentColor"/></svg>'
+    }</span>`;
+    const sourceHtml = isCloud ? '' : `<div class="phc-section phc-source">${plainFolderSvg}<span class="phc-path${sourcePath ? '' : ' is-empty'}" title="${escapeHtml(sourcePath || '未设置源文件夹')}">${escapeHtml(displaySourcePath || '未设置源文件夹')}</span></div>`;
+    projectHoverCard.innerHTML =
+      `<div class="phc-section phc-meta">` +
+        `<div class="phc-row phc-title-row">${folderSvg}<span class="phc-title" title="${escapeHtml(name)}">${escapeHtml(name)}</span></div>` +
+        `<div class="phc-row">${taskSvg}<span>${taskCount} 个任务</span></div>` +
+        `<div class="phc-row">${deviceBadge}<span class="phc-device" title="${escapeHtml(deviceLabel)}">${escapeHtml(deviceLabel)}</span>${device.online ? '' : '<span class="phc-status is-offline">离线</span>'}</div>` +
+      `</div>` +
+      sourceHtml +
+      `<div class="phc-section phc-actions"><button type="button" class="phc-edit-btn" data-phc-edit>${gearSvg}<span>编辑项目</span></button></div>`;
+  }
+
+  function showProjectHoverCard(group, head) {
+    if (!group || !head || folderLayout === 'time' || head.classList.contains('menu-open') || !folderSortMenu.hidden) return;
+    hoverCardGroup = group;
+    renderProjectHoverCard(group);
+    projectHoverCard.hidden = false;
+    const headRect = head.getBoundingClientRect();
+    const sidebarEl = document.querySelector('.sidebar');
+    const anchorRight = sidebarEl ? sidebarEl.getBoundingClientRect().right : headRect.right;
+    const cardRect = projectHoverCard.getBoundingClientRect();
+    const left = Math.min(anchorRight + 8, window.innerWidth - cardRect.width - 12);
+    const top = Math.max(12, Math.min(headRect.top - 10, window.innerHeight - cardRect.height - 12));
+    projectHoverCard.style.left = `${left}px`;
+    projectHoverCard.style.top = `${top}px`;
+    requestAnimationFrame(() => {
+      if (hoverCardGroup === group) projectHoverCard.classList.add('open');
+    });
+  }
+
+  folderGroupsEl.addEventListener('mouseover', (e) => {
+    const head = e.target.closest('.group-head');
+    if (!head || !folderGroupsEl.contains(head)) return;
+    if (e.relatedTarget && head.contains(e.relatedTarget)) return;
+    const group = head.closest('.group');
+    clearTimeout(hoverCardHideTimer);
+    clearTimeout(hoverCardShowTimer);
+    const delay = projectHoverCard.hidden ? 160 : 40;
+    hoverCardShowTimer = setTimeout(() => showProjectHoverCard(group, head), delay);
+  });
+  folderGroupsEl.addEventListener('mouseout', (e) => {
+    const head = e.target.closest('.group-head');
+    if (!head || !folderGroupsEl.contains(head)) return;
+    if (e.relatedTarget && (head.contains(e.relatedTarget) || projectHoverCard.contains(e.relatedTarget))) return;
+    scheduleHideProjectHoverCard();
+  });
+  folderGroupsEl.addEventListener('pointerdown', hideProjectHoverCard);
+  projectHoverCard.addEventListener('mouseenter', () => {
+    clearTimeout(hoverCardHideTimer);
+  });
+  projectHoverCard.addEventListener('mouseleave', (e) => {
+    if (e.relatedTarget && hoverCardGroup?.querySelector('.group-head')?.contains(e.relatedTarget)) return;
+    scheduleHideProjectHoverCard();
+  });
+  const projectEditDialog = document.createElement('dialog');
+  projectEditDialog.className = 'project-edit-dialog';
+  projectEditDialog.setAttribute('aria-labelledby', 'projectEditDialogTitle');
+  document.body.appendChild(projectEditDialog);
+
+  let editingProjectGroup = null;
+  let editingSourceFolders = [];
+
+  function renderProjectEditSources() {
+    const listEl = projectEditDialog.querySelector('[data-ped-sources]');
+    if (!listEl) return;
+    const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const folderIcon = '<svg viewBox="0 0 18 18" class="ped-row-icon" fill="none" aria-hidden="true"><path d="M1.40625 8.71875V9C1.40625 12.182 1.40625 13.773 2.39476 14.7615C3.38328 15.75 4.97427 15.75 8.15625 15.75H9.84375C13.0257 15.75 14.6167 15.75 15.6052 14.7615C16.5938 13.773 16.5938 12.182 16.5938 9V8.71875M1.40625 8.71875V6.32344C1.40625 5.15031 1.40625 4.56375 1.55051 4.08631C1.87729 3.0048 2.72355 2.15854 3.80506 1.83176C4.2825 1.6875 4.86906 1.6875 6.04219 1.6875H7.03125C8.07548 1.6875 9.04039 2.24459 9.5625 3.14892C10.0846 4.05325 11.0495 4.61034 12.0938 4.61034H13.2779C14.2708 4.61034 14.7672 4.61034 15.1617 4.76428C15.7477 4.99294 16.2111 5.45643 16.4398 6.04238C16.5938 6.43687 16.5938 6.93332 16.5938 7.92621V8.71875M1.40625 8.71875H16.5938" stroke-width="1.125" stroke="currentColor"/></svg>';
+    const folderPlusIcon = '<svg viewBox="0 0 24 24" class="ic ped-row-icon" aria-hidden="true"><use href="#folder-plus-glyph"/></svg>';
+    const closeIcon = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    const rows = editingSourceFolders.map((path, index) => {
+      const display = path.split('/').filter(Boolean).pop() || path;
+      return `<div class="ped-source-row">${folderIcon}<span class="ped-source-name" title="${escapeHtml(path)}">${escapeHtml(display)}</span><button type="button" class="ped-source-remove" data-ped-remove-source="${index}" aria-label="移除文件夹 ${escapeHtml(display)}" title="移除">${closeIcon}</button></div>`;
+    }).join('');
+    listEl.innerHTML = `${rows}<button type="button" class="ped-source-add" data-ped-add-source>${folderPlusIcon}<span>添加文件夹</span></button>`;
+  }
+
+  function openProjectEditDialog(group) {
+    if (!group) return;
+    editingProjectGroup = group;
+    const currentName = group.querySelector('[data-folder-name]')?.textContent?.trim() || '';
+    const deviceId = getGroupDeviceId(group);
+    const isCloud = deviceId === 'cloud';
+    const rawPath = group.dataset.sourcePath ?? FOLDER_SOURCE_MAP[group.dataset.folder] ?? '';
+    editingSourceFolders = rawPath ? rawPath.split('\n').filter(Boolean) : [];
+    const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const device = SIDEBAR_DEVICES.find((d) => d.id === deviceId) || SIDEBAR_DEVICES[0];
+    const isRemote = deviceId !== 'cloud' && deviceId !== 'local';
+    const remoteAccent = device.online ? 'var(--brand-green)' : 'var(--text-4)';
+    const folderIcon = isCloud
+      ? '<svg viewBox="0 0 18 18" class="ped-name-svg" fill="none" aria-hidden="true"><path d="M7.3125 15.75C4.94247 15.75 3.75745 15.75 2.9062 15.1812C2.53768 14.935 2.22128 14.6186 1.97504 14.25C1.40625 13.3988 1.40625 12.2138 1.40625 9.84375V8.71875V6.32344C1.40625 5.15031 1.40625 4.56375 1.55051 4.08631C1.87729 3.0048 2.72355 2.15854 3.80506 1.83176C4.2825 1.6875 4.86906 1.6875 6.04219 1.6875H7.03125C8.07548 1.6875 9.04039 2.24459 9.5625 3.14892C10.0846 4.05325 11.0495 4.61034 12.0937 4.61034H13.2779C14.2708 4.61034 14.7672 4.61034 15.1617 4.76428C15.7477 4.99294 16.2111 5.45643 16.4398 6.04238C16.5938 6.43687 16.5938 6.93332 16.5938 7.92621V8.71875V9.98438" stroke-width="1.125" stroke-linecap="round" stroke="currentColor"/><path d="M10.7719 15.8345C10.1156 15.8345 9 15.5392 9 14.3579C9 12.9798 10.3781 12.6845 10.7719 12.6845C10.9688 11.9954 11.3625 10.9126 12.9375 10.9126C14.3156 10.9126 14.9063 11.7001 15.1031 12.3892C15.1031 12.3892 16.875 12.586 16.875 14.2595C16.875 15.4407 15.8906 15.8345 15.1031 15.8345H12.5438H10.7719Z" stroke-width="1.125" stroke-linejoin="round" stroke="currentColor"/></svg>'
+      : isRemote
+        ? `<svg viewBox="0 0 18 18" class="ped-name-svg" fill="none" aria-hidden="true"><path d="M16.5938 8.71875V7.92621C16.5938 6.93332 16.5938 6.43687 16.4398 6.04238C16.2111 5.45643 15.7477 4.99294 15.1617 4.76428C14.7672 4.61034 14.2708 4.61034 13.2779 4.61034H12.0937C11.0495 4.61034 10.0846 4.05325 9.5625 3.14892C9.04039 2.24459 8.07548 1.6875 7.03125 1.6875H6.04219C4.86906 1.6875 4.2825 1.6875 3.80506 1.83176C2.72355 2.15854 1.87729 3.0048 1.55051 4.08631C1.40625 4.56375 1.40625 5.15031 1.40625 6.32344V8.71875V9C1.40625 12.182 1.40625 13.773 2.39476 14.7615C3.38328 15.75 4.97465 15.75 8.15739 15.75C8.25415 15.75 8.34766 15.75 8.4375 15.75" stroke-width="1.125" stroke-linecap="round" stroke="currentColor"/><path d="M10.6875 10.125H15.1875C15.4982 10.125 15.75 10.3768 15.75 10.6875V13.5C15.75 13.8107 15.4982 14.0625 15.1875 14.0625H10.6875C10.3768 14.0625 10.125 13.8107 10.125 13.5V10.6875C10.125 10.3768 10.3768 10.125 10.6875 10.125Z" stroke-width="1.125" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/><path d="M10.6875 15.75H15.1875" stroke-width="1.125" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/></svg>`
+        : '<svg viewBox="0 0 18 18" class="ped-name-svg" fill="none" aria-hidden="true"><path d="M1.40625 8.71875V9C1.40625 12.182 1.40625 13.773 2.39476 14.7615C3.38328 15.75 4.97427 15.75 8.15625 15.75H9.84375C13.0257 15.75 14.6167 15.75 15.6052 14.7615C16.5938 13.773 16.5938 12.182 16.5938 9V8.71875M1.40625 8.71875V6.32344C1.40625 5.15031 1.40625 4.56375 1.55051 4.08631C1.87729 3.0048 2.72355 2.15854 3.80506 1.83176C4.2825 1.6875 4.86906 1.6875 6.04219 1.6875H7.03125C8.07548 1.6875 9.04039 2.24459 9.5625 3.14892C10.0846 4.05325 11.0495 4.61034 12.0938 4.61034H13.2779C14.2708 4.61034 14.7672 4.61034 15.1617 4.76428C15.7477 4.99294 16.2111 5.45643 16.4398 6.04238C16.5938 6.43687 16.5938 6.93332 16.5938 7.92621V8.71875M1.40625 8.71875H16.5938" stroke-width="1.125" stroke="currentColor"/></svg>';
+    const closeIcon = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    projectEditDialog.innerHTML =
+      `<form class="ped-form" method="dialog">` +
+        `<header class="ped-header"><h2 id="projectEditDialogTitle">编辑项目</h2><button type="button" class="ped-close" data-ped-close aria-label="关闭">${closeIcon}</button></header>` +
+        `<div class="ped-name-field"><span class="ped-name-icon" aria-hidden="true">${folderIcon}</span><input type="text" class="ped-name-input" data-ped-name value="${escapeHtml(currentName)}" placeholder="输入项目名称" required></div>` +
+        (isCloud ? '' : `<div class="ped-source-section"><label class="ped-section-label">源文件夹</label><div class="ped-source-box" data-ped-sources></div></div>`) +
+        `<footer class="ped-footer">` +
+          `<button type="button" class="ds-button destructive ped-remove-btn" data-ped-delete>移除项目</button>` +
+          `<div class="ped-footer-actions">` +
+            `<button type="button" class="ds-button ghost" data-ped-close>取消</button>` +
+            `<button type="submit" class="ds-button primary" data-ped-save>保存</button>` +
+          `</div>` +
+        `</footer>` +
+      `</form>`;
+    if (!isCloud) renderProjectEditSources();
+    projectEditDialog.showModal();
+    const input = projectEditDialog.querySelector('[data-ped-name]');
+    if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+  }
+
+  projectEditDialog.addEventListener('click', (e) => {
+    if (e.target === projectEditDialog || e.target.closest('[data-ped-close]')) {
+      projectEditDialog.close();
+      return;
+    }
+    const removeBtn = e.target.closest('[data-ped-remove-source]');
+    if (removeBtn) {
+      const idx = Number(removeBtn.dataset.pedRemoveSource);
+      if (!Number.isNaN(idx)) {
+        editingSourceFolders.splice(idx, 1);
+        renderProjectEditSources();
+      }
+      return;
+    }
+    if (e.target.closest('[data-ped-add-source]')) {
+      const defaultPath = `/Users/alix/Documents/CatPaw/${editingProjectGroup?.querySelector('[data-folder-name]')?.textContent?.trim() || '新文件夹'}`;
+      const nextPath = window.prompt('添加源文件夹路径', defaultPath)?.trim();
+      if (nextPath && !editingSourceFolders.includes(nextPath)) {
+        editingSourceFolders.push(nextPath);
+        renderProjectEditSources();
+      }
+      return;
+    }
+    if (e.target.closest('[data-ped-delete]')) {
+      if (editingProjectGroup) {
+        const idx = groups.indexOf(editingProjectGroup);
+        if (idx !== -1) groups.splice(idx, 1);
+        editingProjectGroup.remove();
+        editingProjectGroup = null;
+        applyFolderSort();
+      }
+      projectEditDialog.close();
+    }
+  });
+  projectEditDialog.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!editingProjectGroup) { projectEditDialog.close(); return; }
+    const input = projectEditDialog.querySelector('[data-ped-name]');
+    const nextName = input?.value?.trim();
+    if (!nextName) { input?.focus(); return; }
+    const nameEl = editingProjectGroup.querySelector('[data-folder-name]');
+    if (nameEl) nameEl.textContent = nextName;
+    if (getGroupDeviceId(editingProjectGroup) !== 'cloud') {
+      editingProjectGroup.dataset.sourcePath = editingSourceFolders.join('\n');
+    }
+    projectEditDialog.close();
+  });
+
+  projectHoverCard.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-phc-edit]');
+    if (!btn || !hoverCardGroup) return;
+    const group = hoverCardGroup;
+    hideProjectHoverCard();
+    openProjectEditDialog(group);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !projectHoverCard.hidden) hideProjectHoverCard();
+  });
+  window.addEventListener('scroll', hideProjectHoverCard, true);
+  window.addEventListener('resize', hideProjectHoverCard);
+
+  /* ---------- 2.6 创建项目弹窗（支持设备可选态 / 设备锁定态） ---------- */
+  const projectCreateDialog = document.createElement('dialog');
+  projectCreateDialog.className = 'project-create-dialog';
+  projectCreateDialog.setAttribute('aria-labelledby', 'projectCreateDialogTitle');
+  document.body.appendChild(projectCreateDialog);
+
+  let createProjectOptions = { lockedDeviceId: null, selectOnCreate: false };
+  let createSelectedDeviceId = 'cloud';
+
+  function createSidebarProject({ name, deviceId, sourcePath = '', selectOnCreate = false }) {
+    const device = SIDEBAR_DEVICES.find((d) => d.id === deviceId) || SIDEBAR_DEVICES[0];
+    const folderId = `custom-${Date.now()}`;
+    const newGroup = document.createElement('section');
+    newGroup.className = 'group folded';
+    newGroup.setAttribute('data-group', '');
+    newGroup.dataset.scope = 'office';
+    newGroup.dataset.folder = folderId;
+    newGroup.dataset.device = device.id;
+    if (device.id !== 'cloud' && sourcePath) newGroup.dataset.sourcePath = sourcePath;
+    const glyph = renderFolderGlyph(device.id, device.online, 'folder folder-closed');
+    const openGlyph = device.id === 'local'
+      ? '<svg viewBox="0 0 18 18" class="folder folder-open" fill="none" aria-hidden="true"><path d="M1.875 7.875V6.02626C1.875 5.13038 1.875 4.68244 1.95953 4.31189C2.24792 3.04764 3.23514 2.06042 4.49939 1.77203C4.86994 1.6875 5.31788 1.6875 6.21376 1.6875H7.03125C8.07548 1.6875 9.04039 2.24459 9.5625 3.14892C10.0846 4.05325 11.0495 4.61034 12.0937 4.61034H13.0603C13.8182 4.61034 14.1971 4.61034 14.5063 4.7007C15.2431 4.91607 15.8193 5.49225 16.0346 6.22909C16.125 6.53824 16.125 6.91716 16.125 7.675V7.875H1.875Z" stroke-width="1.125" stroke="currentColor"/><path d="M6.15283 15.75H11.8472C13.708 15.75 14.6384 15.75 15.2728 15.1998C15.9072 14.6495 16.0388 13.7285 16.3019 11.8864L16.3858 11.2993C16.6134 9.70602 16.7272 8.90939 16.2787 8.3922C15.8301 7.875 15.0254 7.875 13.416 7.875H4.58403C2.97461 7.875 2.1699 7.875 1.72133 8.3922C1.27277 8.90939 1.38657 9.70602 1.61418 11.2993L1.69806 11.8864C1.96121 13.7285 2.09279 14.6495 2.72721 15.1998C3.36163 15.75 4.29203 15.75 6.15283 15.75Z" stroke-width="1.125" stroke="currentColor"/><path d="M7.3125 12.1875H10.5" stroke-width="1.125" stroke-linecap="round" stroke="currentColor"/></svg>'
+      : renderFolderGlyph(device.id, device.online, 'folder folder-open');
+    const escName = name.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    newGroup.innerHTML = `<div class="group-head"><button class="group-head-main" data-toggle-group>${openGlyph}${glyph}<span class="group-name" data-folder-name>${escName}</span></button><span class="row-acts">${makeAct('folder-new-task', '新建任务', PLUS_SVG)}${makeAct('folder-more', '更多', DOTS_SVG)}</span></div><div class="group-body"></div>`;
+    initSidebarGroup(newGroup);
+    const nextSeq = groups.length;
+    groups.push(newGroup);
+    folderSequence.set(newGroup, nextSeq);
+    folderUpdateSequence.set(newGroup, nextSeq);
+    FOLDERS.push({
+      id: folderId,
+      name,
+      scope: 'office',
+      device: device.id,
+      path: device.id === 'cloud' ? `云电脑/${name}` : (sourcePath || `~/Documents/CatPaw/${name}`),
+      files: [],
+    });
+    deviceFoldedState.set(device.id, false);
+    applyFolderSort();
+    if (selectOnCreate) {
+      activeComposerDeviceId = device.id;
+      folderByScope[currentScope] = folderId;
+      renderDevicePicker();
+      renderFolderPicker(currentScope);
+      renderBranchPicker();
+      resetFilePane();
+    } else {
+      renderFolderPicker(currentScope);
+    }
+  }
+
+  const DEMO_SOURCE_FOLDERS = ['CatPaw-Confirmation-Design-Trial', 'review', 'design-assets', 'weekly-reports'];
+  let createProjectFolders = [];
+
+  function renderCreateProjectFolders() {
+    const host = projectCreateDialog.querySelector('[data-pcd-folders-host]');
+    if (!host) return;
+    const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const plusSvg = '<svg viewBox="0 0 24 24" class="pcd-folder-plus-icon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+    const folderPath = '<path d="M1.40625 8.71875V9C1.40625 12.182 1.40625 13.773 2.39476 14.7615C3.38328 15.75 4.97427 15.75 8.15625 15.75H9.84375C13.0257 15.75 14.6167 15.75 15.6052 14.7615C16.5938 13.773 16.5938 12.182 16.5938 9V8.71875M1.40625 8.71875V6.32344C1.40625 5.15031 1.40625 4.56375 1.55051 4.08631C1.87729 3.0048 2.72355 2.15854 3.80506 1.83176C4.2825 1.6875 4.86906 1.6875 6.04219 1.6875H7.03125C8.07548 1.6875 9.04039 2.24459 9.5625 3.14892C10.0846 4.05325 11.0495 4.61034 12.0938 4.61034H13.2779C14.2708 4.61034 14.7672 4.61034 15.1617 4.76428C15.7477 4.99294 16.2111 5.45643 16.4398 6.04238C16.5938 6.43687 16.5938 6.93332 16.5938 7.92621V8.71875M1.40625 8.71875H16.5938" stroke-width="1.25" stroke="currentColor"/>';
+    const dropzoneFolderSvg = `<svg viewBox="0 0 18 18" class="pcd-folder-plus-icon" fill="none" aria-hidden="true">${folderPath}</svg>`;
+    const folderSvg = `<svg viewBox="0 0 18 18" class="pcd-folder-row-icon" fill="none" aria-hidden="true">${folderPath}</svg>`;
+    const removeSvg = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    if (!createProjectFolders.length) {
+      host.innerHTML = `<button type="button" class="pcd-folder-dropzone" data-pcd-add-folder>${dropzoneFolderSvg}<span class="pcd-dropzone-label">${plusSvg}<span>添加文件夹</span></span></button>`;
+      return;
+    }
+    const rows = createProjectFolders.map((folderName, index) => (
+      `<div class="pcd-folder-row">` +
+        folderSvg +
+        `<span class="pcd-folder-row-name">${escapeHtml(folderName)}</span>` +
+        (index === 0 ? `<span class="pcd-folder-primary-badge">主要</span>` : '') +
+        `<button type="button" class="pcd-folder-remove" data-pcd-remove-folder="${index}" aria-label="移除 ${escapeHtml(folderName)}">${removeSvg}</button>` +
+      `</div>`
+    )).join('');
+    host.innerHTML =
+      `<div class="pcd-folder-list">` +
+        rows +
+        `<button type="button" class="pcd-folder-add-row" data-pcd-add-folder>${plusSvg}<span>添加文件夹</span></button>` +
+      `</div>`;
+  }
+
+  function syncCreateProjectWorkdir() {
+    const workdirSection = projectCreateDialog.querySelector('[data-pcd-workdir-section]');
+    if (workdirSection) workdirSection.hidden = createSelectedDeviceId === 'cloud';
+    const submitBtn = projectCreateDialog.querySelector('[data-pcd-submit]');
+    const nameInput = projectCreateDialog.querySelector('[data-pcd-name]');
+    if (submitBtn && nameInput) submitBtn.disabled = !nameInput.value.trim();
+  }
+
+  function openCreateProjectDialog(options = {}) {
+    createProjectOptions = {
+      lockedDeviceId: options.lockedDeviceId || null,
+      selectOnCreate: Boolean(options.selectOnCreate),
+    };
+    createSelectedDeviceId = createProjectOptions.lockedDeviceId || 'cloud';
+    createProjectFolders = [];
+    const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const closeIcon = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+    const deviceSectionHtml = createProjectOptions.lockedDeviceId
+      ? ''
+      : `<div class="pcd-field"><label class="ped-section-label">在哪里执行任务？</label>` +
+          `<div class="pcd-device-grid" role="radiogroup" aria-label="在哪里执行任务？">` +
+            `<button type="button" class="pcd-device-card is-selected" role="radio" aria-checked="true" data-pcd-device="cloud">` +
+              `<div class="pcd-card-head"><span class="composer-device-badge is-online" aria-hidden="true">${renderDeviceIconSvg('cloud')}</span><span class="pcd-radio" aria-hidden="true"></span></div>` +
+              `<div class="pcd-card-title">云电脑</div>` +
+              `<div class="pcd-card-desc">全天候运行，不占用本机</div>` +
+              `<div class="pcd-card-foot">电脑关机也能继续运行</div>` +
+            `</button>` +
+            `<button type="button" class="pcd-device-card" role="radio" aria-checked="false" data-pcd-device="local">` +
+              `<div class="pcd-card-head"><span class="composer-device-badge is-online" aria-hidden="true">${renderDeviceIconSvg('laptop')}</span><span class="pcd-radio" aria-hidden="true"></span></div>` +
+              `<div class="pcd-card-title">我的电脑</div>` +
+              `<div class="pcd-card-desc">在本机运行，处理本地文件</div>` +
+              `<div class="pcd-card-foot">运行时需保持开机并联网</div>` +
+            `</button>` +
+          `</div>` +
+        `</div>`;
+
+    projectCreateDialog.innerHTML =
+      `<form class="pcd-form" method="dialog">` +
+        `<header class="ped-header"><h2 id="projectCreateDialogTitle">创建项目</h2><button type="button" class="ped-close" data-pcd-close aria-label="关闭">${closeIcon}</button></header>` +
+        `<div class="pcd-field"><label class="ped-section-label" for="pcdNameInput">项目名称</label><input id="pcdNameInput" type="text" class="pcd-input" data-pcd-name placeholder="输入项目名称" maxlength="60" required></div>` +
+        deviceSectionHtml +
+        `<div class="pcd-field" data-pcd-workdir-section><label class="ped-section-label">源文件夹 <span class="pcd-optional">（可选）</span></label><div data-pcd-folders-host></div></div>` +
+        `<footer class="pcd-footer"><button type="button" class="ds-button ghost" data-pcd-close>取消</button><button type="submit" class="ds-button primary" data-pcd-submit disabled>创建</button></footer>` +
+      `</form>`;
+
+    renderCreateProjectFolders();
+    syncCreateProjectWorkdir();
+    projectCreateDialog.showModal();
+    projectCreateDialog.querySelector('[data-pcd-name]')?.focus();
+  }
+
+  projectCreateDialog.addEventListener('click', (e) => {
+    if (e.target === projectCreateDialog || e.target.closest('[data-pcd-close]')) {
+      projectCreateDialog.close();
+      return;
+    }
+    const removeBtn = e.target.closest('[data-pcd-remove-folder]');
+    if (removeBtn) {
+      const idx = Number(removeBtn.dataset.pcdRemoveFolder);
+      if (Number.isInteger(idx) && idx >= 0 && idx < createProjectFolders.length) {
+        createProjectFolders.splice(idx, 1);
+        renderCreateProjectFolders();
+      }
+      return;
+    }
+    if (e.target.closest('[data-pcd-add-folder]')) {
+      const next = DEMO_SOURCE_FOLDERS.find((name) => !createProjectFolders.includes(name))
+        || `workspace-${createProjectFolders.length + 1}`;
+      createProjectFolders.push(next);
+      renderCreateProjectFolders();
+      return;
+    }
+    const devBtn = e.target.closest('[data-pcd-device]');
+    if (devBtn && !devBtn.disabled) {
+      createSelectedDeviceId = devBtn.dataset.pcdDevice;
+      projectCreateDialog.querySelectorAll('[data-pcd-device]').forEach((el) => {
+        const active = el.dataset.pcdDevice === createSelectedDeviceId;
+        el.classList.toggle('is-selected', active);
+        el.setAttribute('aria-checked', String(active));
+      });
+      syncCreateProjectWorkdir();
+    }
+  });
+  projectCreateDialog.addEventListener('input', (e) => {
+    if (e.target.matches('[data-pcd-name]')) syncCreateProjectWorkdir();
+  });
+  projectCreateDialog.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nameInput = projectCreateDialog.querySelector('[data-pcd-name]');
+    const name = nameInput?.value?.trim();
+    if (!name) { nameInput?.focus(); return; }
+    const sourcePath = createSelectedDeviceId === 'cloud'
+      ? ''
+      : (createProjectFolders[0] ? `~/Documents/${createProjectFolders[0]}` : '');
+    createSidebarProject({
+      name,
+      deviceId: createSelectedDeviceId,
+      sourcePath,
+      selectOnCreate: createProjectOptions.selectOnCreate,
+    });
+    projectCreateDialog.close();
+  });
+
+  const createSidebarFolderTrigger = document.getElementById('createSidebarFolder');
+  if (createSidebarFolderTrigger) {
+    createSidebarFolderTrigger.addEventListener('click', () => {
+      openCreateProjectDialog();
+    });
+  }
 
   /* ---------- 3. 展开显示 / 收起 ----------
      附加任务自身也采用网格轨道动画；收起时内容不会先消失再留下空白。 */
@@ -1730,7 +2291,7 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
      只给真正被裁切的文本加右侧渐隐；未溢出的保持完整收尾。
      容差 1px 用于规避亚像素导致的误判。 */
   function refreshClipped() {
-    document.querySelectorAll('.task-name').forEach((el) => {
+    document.querySelectorAll('.task-name, .group-name, .device-group-name').forEach((el) => {
       el.classList.toggle('is-clipped', el.scrollWidth - el.clientWidth > 1);
     });
   }
@@ -1791,7 +2352,7 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
     { act: 'rename', label: '重命名',
       svg: '<path d="M5 21h14M6 14l9.5-9.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4Z"/>' },
     { act: 'copy-directory', label: '复制工作目录', divider: true,
-      svg: '<path d="M3 9V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v6.7a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z"/><path d="M3 10.5h18"/>' },
+      svg: '<g transform="scale(1.3333)" style="stroke-width:1.125"><path d="M1.40625 8.71875V9C1.40625 12.182 1.40625 13.773 2.39476 14.7615C3.38328 15.75 4.97427 15.75 8.15625 15.75H9.84375C13.0257 15.75 14.6167 15.75 15.6052 14.7615C16.5938 13.773 16.5938 12.182 16.5938 9V8.71875M1.40625 8.71875V6.32344C1.40625 5.15031 1.40625 4.56375 1.55051 4.08631C1.87729 3.0048 2.72355 2.15854 3.80506 1.83176C4.2825 1.6875 4.86906 1.6875 6.04219 1.6875H7.03125C8.07548 1.6875 9.04039 2.24459 9.5625 3.14892C10.0846 4.05325 11.0495 4.61034 12.0938 4.61034H13.2779C14.2708 4.61034 14.7672 4.61034 15.1617 4.76428C15.7477 4.99294 16.2111 5.45643 16.4398 6.04238C16.5938 6.43687 16.5938 6.93332 16.5938 7.92621V8.71875M1.40625 8.71875H16.5938"/></g>' },
     { act: 'copy-id', label: '复制会话 ID',
       svg: '<path d="M3 15.5V5.8A2.8 2.8 0 0 1 5.8 3h8.4A2.8 2.8 0 0 1 17 5.8V6M3 15.5A2.5 2.5 0 0 0 5.5 18H8"/><rect x="8" y="9" width="13" height="12" rx="3"/>' },
     { act: 'delete', label: '删除', divider: true, danger: true,
@@ -1802,6 +2363,14 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
     { act: 'edit-scheduled', label: '编辑定时任务', svg: TASK_MENU[1].svg },
     TASK_MENU[4],
   ];
+  const FOLDER_MENU = [
+    { act: 'folder-pin', label: '置顶项目', svg: TASK_MENU[0].svg },
+    { act: 'folder-rename', label: '重命名', svg: TASK_MENU[1].svg },
+    { act: 'folder-batch', label: '批量操作', danger: true, svg: TASK_MENU[4].svg },
+    { act: 'folder-remove', label: '移除工作项目',
+      svg: '<path d="M3 9V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v6.7a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z"/><path d="m10 11 4 4m0-4-4 4"/>' },
+  ];
+  const folderHomes = new WeakMap();
   const taskHomes = new WeakMap();
   const taskIds = new WeakMap();
   let nextTaskId = 1;
@@ -1843,8 +2412,17 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
     menuRow = row;
     row.classList.add('menu-open');
 
-    rowMenu.innerHTML = renderTaskMenu(row.dataset.taskType === 'scheduled' ? SCHEDULED_TASK_MENU : TASK_MENU, 'data-menu-act');
-    rowMenu.querySelector('[data-menu-act="pin"] span').textContent = row.dataset.pinned === 'true' ? '取消置顶' : '置顶';
+    const isFolder = row.classList.contains('group-head');
+    if (isFolder) {
+      hideProjectHoverCard();
+      const group = row.closest('.group');
+      rowMenu.innerHTML = renderTaskMenu(FOLDER_MENU, 'data-menu-act');
+      rowMenu.querySelector('[data-menu-act="folder-pin"] span').textContent =
+        group?.dataset.pinned === 'true' ? '取消置顶项目' : '置顶项目';
+    } else {
+      rowMenu.innerHTML = renderTaskMenu(row.dataset.taskType === 'scheduled' ? SCHEDULED_TASK_MENU : TASK_MENU, 'data-menu-act');
+      rowMenu.querySelector('[data-menu-act="pin"] span').textContent = row.dataset.pinned === 'true' ? '取消置顶' : '置顶';
+    }
     rowMenu.hidden = false;
     rowMenu.style.visibility = 'hidden';
     rowMenu.style.left = '0px';
@@ -1866,6 +2444,43 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
     requestAnimationFrame(() => rowMenu.classList.add('open'));
   }
 
+  function runFolderMenuAction(action, head) {
+    const group = head?.closest('.group');
+    if (!group) return;
+    const nameEl = group.querySelector('[data-folder-name]');
+    const currentName = nameEl?.textContent?.trim() || '未命名项目';
+    if (action === 'folder-pin') {
+      const parent = group.parentElement;
+      if (!parent) return;
+      const pinned = group.dataset.pinned !== 'true';
+      group.dataset.pinned = pinned ? 'true' : 'false';
+      if (pinned) {
+        if (!folderHomes.has(group)) folderHomes.set(group, { parent, next: group.nextSibling });
+        parent.insertBefore(group, parent.firstChild);
+      } else {
+        const home = folderHomes.get(group);
+        if (home && home.parent === parent) {
+          parent.insertBefore(group, home.next && home.next.parentElement === parent ? home.next : null);
+        }
+      }
+      return;
+    }
+    if (action === 'folder-rename') {
+      const nextName = window.prompt('重命名项目', currentName)?.trim();
+      if (nextName && nameEl) nameEl.textContent = nextName;
+      return;
+    }
+    if (action === 'folder-batch') {
+      console.log('[CatPaw] 项目批量操作：', currentName);
+      return;
+    }
+    if (action === 'folder-remove') {
+      if (window.confirm(`移除工作项目「${currentName}」？`)) {
+        group.remove();
+      }
+    }
+  }
+
   /* 统一在容器上接管：操作按钮位于任务链接与文件夹折叠区之内，
      必须拦住冒泡，否则点三点会顺带触发「打开任务 / 折叠文件夹」。 */
   function handleRowAct(e) {
@@ -1876,7 +2491,7 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
 
     const row = act.closest('.task, .group-head');
 
-    if (act.dataset.act === 'task-more') {
+    if (act.dataset.act === 'task-more' || act.dataset.act === 'folder-more') {
       // 再点一次已展开的那行即收起，与绝大多数菜单的行为一致
       if (menuRow === row) { closeRowMenu(); return; }
       closeRowMenu();
@@ -1894,9 +2509,13 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
   rowMenu.addEventListener('click', (e) => {
     const item = e.target.closest('[data-menu-act]');
     if (!item || !menuRow) return;
-    const task = menuRow;
+    const target = menuRow;
     closeRowMenu();
-    void runTaskMenuAction(item.dataset.menuAct, task);
+    if (target.classList.contains('group-head')) {
+      runFolderMenuAction(item.dataset.menuAct, target);
+      return;
+    }
+    void runTaskMenuAction(item.dataset.menuAct, target);
   });
 
   /* 点别处关闭。走捕获阶段：handleRowAct 会 stopPropagation，
@@ -1961,6 +2580,7 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
       const opening = menu.hidden;
       closeAccessMenus();
       if (opening) {
+        setDeviceOpen(false);
         setFolderOpen(false);
         setBranchOpen(false);
         setFolderStorageOpen(false);
@@ -3011,7 +3631,7 @@ const fileDetailsContent = document.getElementById('fileDetailsContent');
     },
     files: {
       title: '文件夹',
-      icon: '<path d="M3 9V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v6.7a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z"/><path d="M3 10.5h18"/>',
+      icon: '<g transform="scale(1.3333)" style="stroke-width:1.125"><path d="M1.40625 8.71875V9C1.40625 12.182 1.40625 13.773 2.39476 14.7615C3.38328 15.75 4.97427 15.75 8.15625 15.75H9.84375C13.0257 15.75 14.6167 15.75 15.6052 14.7615C16.5938 13.773 16.5938 12.182 16.5938 9V8.71875M1.40625 8.71875V6.32344C1.40625 5.15031 1.40625 4.56375 1.55051 4.08631C1.87729 3.0048 2.72355 2.15854 3.80506 1.83176C4.2825 1.6875 4.86906 1.6875 6.04219 1.6875H7.03125C8.07548 1.6875 9.04039 2.24459 9.5625 3.14892C10.0846 4.05325 11.0495 4.61034 12.0938 4.61034H13.2779C14.2708 4.61034 14.7672 4.61034 15.1617 4.76428C15.7477 4.99294 16.2111 5.45643 16.4398 6.04238C16.5938 6.43687 16.5938 6.93332 16.5938 7.92621V8.71875M1.40625 8.71875H16.5938"/></g>',
     },
     file: {
       title: '打开文件',
@@ -4204,7 +4824,7 @@ function setScheduledPanelOpen(open) {
   let activeFilePath = null;
   let toolTreeQuery = '';
   const TREE_ICONS = {
-    folder: '<path d="M3 9V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v6.7a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z"/><path d="M3 10.5h18"/>',
+    folder: '<g transform="scale(1.3333)" style="stroke-width:1.125"><path d="M1.40625 8.71875V9C1.40625 12.182 1.40625 13.773 2.39476 14.7615C3.38328 15.75 4.97427 15.75 8.15625 15.75H9.84375C13.0257 15.75 14.6167 15.75 15.6052 14.7615C16.5938 13.773 16.5938 12.182 16.5938 9V8.71875M1.40625 8.71875V6.32344C1.40625 5.15031 1.40625 4.56375 1.55051 4.08631C1.87729 3.0048 2.72355 2.15854 3.80506 1.83176C4.2825 1.6875 4.86906 1.6875 6.04219 1.6875H7.03125C8.07548 1.6875 9.04039 2.24459 9.5625 3.14892C10.0846 4.05325 11.0495 4.61034 12.0938 4.61034H13.2779C14.2708 4.61034 14.7672 4.61034 15.1617 4.76428C15.7477 4.99294 16.2111 5.45643 16.4398 6.04238C16.5938 6.43687 16.5938 6.93332 16.5938 7.92621V8.71875M1.40625 8.71875H16.5938"/></g>',
     file: '<path d="M13 3H7a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-8a2 2 0 0 0-.6-1.4l-5-5A2 2 0 0 0 13 3Z"/><path d="M14 3.5V7a2 2 0 0 0 2 2h3.5"/>',
   };
 
@@ -4461,7 +5081,7 @@ const preview = node.preview;
   const FILE_ACTION_ICONS = {
     preview: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 5.5 4-5.5 4V8Z"/>',
     chat: '<path d="M12 3C7 3 3 6.8 3 11.5c0 1.5.42 2.92 1.15 4.15L3.57 19q-.27 1.55 1.16 1.13l3.97-.71c1.04.38 2.15.58 3.3.58 5 0 9-3.8 9-8.5S17 3 12 3Z"/><path d="M12 8.5v6M9 11.5h6"/>',
-    reveal: '<path d="M3 9V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v6.7a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 16.5Z"/><path d="M3 10.5h18"/>',
+    reveal: '<g transform="scale(1.3333)" style="stroke-width:1.125"><path d="M1.40625 8.71875V9C1.40625 12.182 1.40625 13.773 2.39476 14.7615C3.38328 15.75 4.97427 15.75 8.15625 15.75H9.84375C13.0257 15.75 14.6167 15.75 15.6052 14.7615C16.5938 13.773 16.5938 12.182 16.5938 9V8.71875M1.40625 8.71875V6.32344C1.40625 5.15031 1.40625 4.56375 1.55051 4.08631C1.87729 3.0048 2.72355 2.15854 3.80506 1.83176C4.2825 1.6875 4.86906 1.6875 6.04219 1.6875H7.03125C8.07548 1.6875 9.04039 2.24459 9.5625 3.14892C10.0846 4.05325 11.0495 4.61034 12.0938 4.61034H13.2779C14.2708 4.61034 14.7672 4.61034 15.1617 4.76428C15.7477 4.99294 16.2111 5.45643 16.4398 6.04238C16.5938 6.43687 16.5938 6.93332 16.5938 7.92621V8.71875M1.40625 8.71875H16.5938"/></g>',
     default: '<path d="M13 3H7a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-8a2 2 0 0 0-.6-1.4l-5-5A2 2 0 0 0 13 3Z"/><path d="M14 3.5V7a2 2 0 0 0 2 2h3.5"/>',
     open: '<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M3 9h18"/>',
   };
@@ -5998,8 +6618,30 @@ const mainView = document.querySelector('.main');
   let feishuConnected = true;
   let scheduledDrawerMode = 'edit';
   let scheduledEditReturnFocus = null;
+  const scheduledDeviceSelect = scheduledEditForm.elements.namedItem('device');
   const scheduledProjectSelect = scheduledEditForm.elements.namedItem('project');
-  scheduledProjectSelect.innerHTML = FOLDERS.map(folder => `<option value="${esc(folder.id)}">${esc(folder.name)}</option>`).join('');
+  function syncScheduledDeviceOptions(selectedDeviceId) {
+    if (!scheduledDeviceSelect) return;
+    scheduledDeviceSelect.innerHTML = SIDEBAR_DEVICES.map(device => {
+      const label = device.online ? device.label : `${device.label}（离线）`;
+      return `<option value="${esc(device.id)}"${device.online ? '' : ' disabled'}>${esc(label)}</option>`;
+    }).join('');
+    const fallback = SIDEBAR_DEVICES.find(d => d.online)?.id || 'local';
+    const valid = SIDEBAR_DEVICES.some(d => d.id === selectedDeviceId && d.online);
+    scheduledDeviceSelect.value = valid ? selectedDeviceId : fallback;
+  }
+  function syncScheduledProjectOptions(deviceId, preferredFolderId) {
+    const deviceFolders = FOLDERS.filter(folder => (folder.device || 'local') === deviceId && folder.id !== 'retail');
+    const list = deviceFolders.length ? deviceFolders : FOLDERS.filter(folder => folder.id !== 'retail');
+    scheduledProjectSelect.innerHTML = list.map(folder => `<option value="${esc(folder.id)}">${esc(folder.name)}</option>`).join('');
+    const nextId = list.some(folder => folder.id === preferredFolderId) ? preferredFolderId : (list[0]?.id || 'default');
+    scheduledProjectSelect.value = nextId;
+  }
+  syncScheduledDeviceOptions('local');
+  syncScheduledProjectOptions(scheduledDeviceSelect?.value || 'local', 'default');
+  scheduledDeviceSelect?.addEventListener('change', () => {
+    syncScheduledProjectOptions(scheduledDeviceSelect.value, scheduledProjectSelect.value);
+  });
   function updateScheduledFieldCounts() {
     document.getElementById('scheduledNameCount').textContent = `${scheduledEditForm.elements.namedItem('name').value.length}/100`;
     document.getElementById('scheduledPromptCount').textContent = `${scheduledEditForm.elements.namedItem('prompt').value.length}/20000`;
@@ -6149,7 +6791,12 @@ const mainView = document.querySelector('.main');
       document.getElementById('scheduledDrawerSubmit').textContent = creating ? '创建' : '保存';
       scheduledEditForm.elements.namedItem('name').value = creating ? '' : config?.name || document.getElementById('scheduledName').textContent;
       scheduledEditForm.elements.namedItem('prompt').value = creating ? '' : config?.description || legacyScheduledConfig.description;
-      scheduledProjectSelect.value = creating ? 'default' : config?.folderId || conversationExamples.get(scheduledReportTask).folderId || 'default';
+      const initialFolderId = creating ? 'default' : config?.folderId || conversationExamples.get(scheduledReportTask).folderId || 'default';
+      const initialDeviceId = creating
+        ? (activeComposerDeviceId || 'local')
+        : (config?.deviceId || FOLDERS.find(folder => folder.id === initialFolderId)?.device || 'local');
+      syncScheduledDeviceOptions(initialDeviceId);
+      syncScheduledProjectOptions(scheduledDeviceSelect?.value || initialDeviceId, initialFolderId);
       const timeText = creating ? '每日 09:00' : config?.schedule || legacyScheduledConfig.schedule;
       scheduledEditForm.elements.namedItem('repeat').value = creating || timeText.startsWith('自定义') ? '自定义' : timeText.match(/每日|工作日|每周|每月/)?.[0] || '每日';
       scheduledEditForm.elements.namedItem('cadence').value = config?.cadence || '每天';
@@ -6174,13 +6821,17 @@ const mainView = document.querySelector('.main');
       scheduledEditDrawer.inert = false;
       scheduledEditDrawer.setAttribute('aria-hidden', 'false');
       scheduledEditBackdrop.hidden = false;
-      scheduledEditDrawer.querySelector('.scheduled-drawer-scroll').scrollTop = 0;
+      resetScheduledDrawerScrollState();
+      resetScheduledPromptScrollState();
+      scheduledDrawerScroll.scrollTop = 0;
       requestAnimationFrame(() => {
         if (scheduledEditDrawer.inert) return;
         scheduledEditDrawer.classList.add('open');
         scheduledEditForm.elements.namedItem('name').focus({ preventScroll: true });
       });
     } else {
+      resetScheduledDrawerScrollState();
+      resetScheduledPromptScrollState();
       scheduledEditDrawer.classList.remove('open');
       scheduledEditDrawer.inert = true;
       scheduledEditDrawer.setAttribute('aria-hidden', 'true');
@@ -6189,6 +6840,24 @@ const mainView = document.querySelector('.main');
       scheduledEditReturnFocus = null;
     }
   }
+  const scheduledDrawerScroll = scheduledEditDrawer.querySelector('.scheduled-drawer-scroll');
+  const scheduledPromptTextarea = document.getElementById('scheduledEditPrompt');
+  const bindScheduledScrollVisibility = element => {
+    if (!element) return () => {};
+    let timer;
+    element.addEventListener('scroll', () => {
+      if (!scheduledEditDrawer.classList.contains('open')) return;
+      element.classList.add('is-scrolling');
+      clearTimeout(timer);
+      timer = setTimeout(() => element.classList.remove('is-scrolling'), 650);
+    }, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      element.classList.remove('is-scrolling');
+    };
+  };
+  const resetScheduledDrawerScrollState = bindScheduledScrollVisibility(scheduledDrawerScroll);
+  const resetScheduledPromptScrollState = bindScheduledScrollVisibility(scheduledPromptTextarea);
   scheduledEdit.addEventListener('click', () => {
     setScheduledMoreOpen(false);
     setScheduledEditing(!scheduledEditDrawer.classList.contains('open'));
@@ -6360,13 +7029,13 @@ const mainView = document.querySelector('.main');
       task.href = '#';
       task.dataset.taskType = 'scheduled';
       task.dataset.openConversation = '';
-      task.innerHTML = `<span class="task-name"></span><span class="task-state" title="定时任务"><svg class="task-schedule-icon" viewBox="0 0 24 24" role="img" aria-label="定时任务"><path d="m5.5 5.5-2 2M18.5 5.5l2 2"/><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.8 2"/></svg></span>`;
+      task.innerHTML = `<span class="task-name"></span><span class="task-state" title="定时任务"><svg class="task-schedule-icon" viewBox="0 0 24 24" role="img" aria-label="定时任务"><path d="M8.13602 1.6026C8.35556 1.95386 8.24877 2.41657 7.89752 2.6361L3.8975 5.1361C3.54624 5.35563 3.08353 5.24885 2.864 4.8976C2.64447 4.54634 2.75125 4.08363 3.1025 3.8641L7.10253 1.3641C7.45378 1.14457 7.91649 1.25135 8.13602 1.6026ZM15.864 1.6026C16.0835 1.25135 16.5462 1.14457 16.8975 1.3641L20.8975 3.8641C21.2488 4.08363 21.3555 4.54635 21.136 4.8976C20.9165 5.24885 20.4538 5.35563 20.1025 5.1361L16.1025 2.6361C15.7512 2.41657 15.6445 1.95385 15.864 1.6026ZM12 4.7501C7.44365 4.7501 3.75 8.44375 3.75 13.0001C3.75 17.5564 7.44365 21.2501 12 21.2501C16.5563 21.2501 20.25 17.5564 20.25 13.0001C20.25 8.44375 16.5563 4.7501 12 4.7501ZM2.25 13.0001C2.25 7.61532 6.61522 3.2501 12 3.2501C17.3848 3.2501 21.75 7.61532 21.75 13.0001C21.75 18.3849 17.3848 22.7501 12 22.7501C6.61522 22.7501 2.25 18.3849 2.25 13.0001ZM12 8.2501C12.4142 8.2501 12.75 8.58589 12.75 9.0001V12.6894L15.0303 14.9698C15.3232 15.2627 15.3232 15.7375 15.0303 16.0304C14.7374 16.3233 14.2626 16.3233 13.9697 16.0304L11.4697 13.5304C11.329 13.3898 11.25 13.199 11.25 13.0001V9.0001C11.25 8.58589 11.5858 8.2501 12 8.2501Z" fill-rule="evenodd" clip-rule="evenodd"/></svg></span>`;
       attachTaskActions(task);
       task.querySelector('.task-name').textContent = name;
       scheduledReportTask.after(task);
       taskHomes.set(task, { parent: task.parentElement, next: task.nextSibling });
       taskIds.set(task, `demo-conversation-${nextTaskId++}`);
-      const config = { name, description, schedule, cadence, interval, folderId: scheduledProjectSelect.value, ...deliveryConfig };
+      const config = { name, description, schedule, cadence, interval, deviceId: scheduledDeviceSelect?.value || 'local', folderId: scheduledProjectSelect.value, ...deliveryConfig };
       createdScheduledTasks.set(task, config);
       scheduledRunTasks.add(task);
       conversationExamples.set(task, { folderId: config.folderId, turns: [{ sentAt:new Date().toISOString(), prompt: description, reply: '定时任务已创建。首次运行后，结果会显示在这条对话中。' }], files: [] });
@@ -6385,7 +7054,7 @@ const mainView = document.querySelector('.main');
       return;
     }
     if (createdScheduledTasks.has(selectedScheduledTask)) {
-      const config = { ...createdScheduledTasks.get(selectedScheduledTask), name, description, schedule, cadence, interval, folderId: scheduledProjectSelect.value, ...deliveryConfig };
+      const config = { ...createdScheduledTasks.get(selectedScheduledTask), name, description, schedule, cadence, interval, deviceId: scheduledDeviceSelect?.value || 'local', folderId: scheduledProjectSelect.value, ...deliveryConfig };
       createdScheduledTasks.set(selectedScheduledTask, config);
       selectedScheduledTask.querySelector('.task-name').textContent = name;
       conversationExamples.get(selectedScheduledTask).folderId = config.folderId;
@@ -6400,7 +7069,7 @@ const mainView = document.querySelector('.main');
     document.getElementById('scheduledName').textContent = name;
     setScheduledPrompt(description);
     document.getElementById('scheduledTime').textContent = schedule;
-    Object.assign(legacyScheduledConfig, { description, schedule, folderId: scheduledProjectSelect.value, ...deliveryConfig });
+    Object.assign(legacyScheduledConfig, { description, schedule, deviceId: scheduledDeviceSelect?.value || 'local', folderId: scheduledProjectSelect.value, ...deliveryConfig });
     document.getElementById('scheduledProjectSummary').textContent = scheduledProjectSelect.selectedOptions[0]?.textContent || '默认文件夹';
     scheduledRuns.forEach(run => { run.task.querySelector('.task-name').textContent = name; });
     const previousFolder = FOLDERS.find(folder => folder.id === conversationExamples.get(scheduledReportTask).folderId);
@@ -12822,23 +13491,108 @@ function beginConversationTurn(message) {
     return { task, title, messages, updatedAt };
   }
 
+  const searchFileNodes = new Map();
+  function getWorkspaceSearchFiles() {
+    const defaultFolder = FOLDERS.find(entry => entry.id === 'default') || FOLDERS[0];
+    const now = Date.now();
+    const results = [];
+    const pptNode = defaultFolder?.files?.find(entry => entry.name === '季度经营复盘.pptx');
+    if (pptNode) {
+      results.push({
+        id: 'workspace-ppt-quarterly-review',
+        title: pptNode.name,
+        location: defaultFolder.name,
+        iconSrc: 'assets/artifact-ppt.svg',
+        updatedAt: now + 30000,
+        node: pptNode,
+        folder: defaultFolder,
+      });
+    }
+    const pngNode = defaultFolder?.files?.find(entry => entry.name === '履约异常趋势.png');
+    if (pngNode) {
+      results.push({
+        id: 'workspace-png-fulfillment-trend',
+        title: pngNode.name,
+        location: defaultFolder.name,
+        iconSrc: 'assets/artifact-image.svg',
+        updatedAt: now + 20000,
+        node: pngNode,
+        folder: defaultFolder,
+      });
+    }
+    const drawnImages = [
+      { id: 'workspace-img-expansion', title: '门店选址热力图.jpg', src: 'assets/case-covers/expansion.jpg', offset: 10000 },
+      { id: 'workspace-img-trends', title: 'Q3经营趋势图.jpg', src: 'assets/case-covers/trends.jpg', offset: -60000 },
+    ];
+    for (const img of drawnImages) {
+      let node = searchFileNodes.get(img.id);
+      if (!node) {
+        node = {
+          name: img.title,
+          type: 'png',
+          preview: {
+            kind: 'image',
+            art: `<img src="${img.src}" alt="${img.title}" style="display:block;max-width:100%;max-height:100%;border-radius:12px;object-fit:contain">`,
+          },
+        };
+        searchFileNodes.set(img.id, node);
+      }
+      results.push({
+        id: img.id,
+        title: img.title,
+        location: defaultFolder?.name || '默认文件夹',
+        iconSrc: 'assets/artifact-image.svg',
+        updatedAt: now + img.offset,
+        node,
+        folder: defaultFolder,
+      });
+    }
+    return results;
+  }
   window.CatPawConversationSearch.bind({
     getConversations() {
       const tasks = document.querySelectorAll('#looseTasks .task, #folderGroups .task');
       return Array.from(tasks, getSearchConversation);
     },
     getFiles() {
-      return (libraryPage?.getSearchFiles() || []).map(file => {
-        const extension = (file.name.match(/\.([^.]+)$/)?.[1] || file.kind || '').toLowerCase();
-        const icon = Object.hasOwn(artifactIconByExtension, extension) ? artifactIconByExtension[extension] : 'doc';
-        return {
-          id: file.id, title: file.name,
-          location: file.location, iconSrc: `assets/artifact-${icon}.svg`, updatedAt: file.visited || 0,
-        };
-      });
+      const workspaceFiles = getWorkspaceSearchFiles();
+      const seenTitles = new Set(workspaceFiles.map(file => file.title));
+      const libraryFiles = (libraryPage?.getSearchFiles() || [])
+        .filter(file => !seenTitles.has(file.name))
+        .map(file => {
+          const extension = (file.name.match(/\.([^.]+)$/)?.[1] || file.kind || '').toLowerCase();
+          const icon = Object.hasOwn(artifactIconByExtension, extension) ? artifactIconByExtension[extension] : 'doc';
+          return {
+            id: file.id, title: file.name, content: file.content || '',
+            location: file.location, iconSrc: `assets/artifact-${icon}.svg`, updatedAt: file.visited || 0,
+          };
+        });
+      return [...workspaceFiles, ...libraryFiles];
     },
-    openFile(file, onReturn) {
-      return libraryPage?.openSearchFile(file.id, onReturn) ?? false;
+    openFile(file) {
+      if (!file) return false;
+      showSidebarPage(null);
+      if (scheduledPageMode) setScheduledPageMode(false);
+      if (file.node) {
+        const chain = [file.folder || { name: file.location || '默认文件夹', type: 'dir' }, file.node];
+        openFileWorkspace(file.node, chain, { path: file.location || file.title, previewMode: 'rendered' });
+        return true;
+      }
+      const ext = (file.title.match(/\.([^.]+)$/)?.[1] || '').toLowerCase();
+      const preview = ext === 'html' || ext === 'htm'
+        ? { kind: 'html', html: file.content || '' }
+        : { kind: 'markdown', text: ext === 'md' ? (file.content || `# ${file.title}\n`) : `# ${file.title}\n\n${file.content || '暂无预览内容'}` };
+      let node = searchFileNodes.get(file.id);
+      if (!node) {
+        node = { name: file.title, type: 'file', preview };
+        searchFileNodes.set(file.id, node);
+      } else {
+        node.name = file.title;
+        node.preview = preview;
+      }
+      const chain = [{ name: file.location || '文件', type: 'dir' }, node];
+      openFileWorkspace(node, chain, { path: file.location || file.title, previewMode: 'rendered' });
+      return true;
     },
     openConversation(task) {
       if (!task.isConnected) return;
@@ -12847,6 +13601,46 @@ function beginConversationTurn(message) {
       ensureSearchableThread(task);
       task.click();
       conversationPrompt.focus({ preventScroll: true });
+    },
+    onHighlight(task) {
+      document.querySelectorAll('.task.is-search-hover').forEach(el => {
+        if (el !== task) el.classList.remove('is-search-hover');
+      });
+      if (!task || !task.isConnected) return;
+      let expanded = false;
+      const deviceSection = task.closest('.device-group.folded');
+      if (deviceSection) {
+        deviceSection.classList.remove('folded');
+        deviceFoldedState.set(deviceSection.dataset.deviceId, false);
+        deviceSection.querySelector('.device-group-toggle')?.setAttribute('aria-expanded', 'true');
+        expanded = true;
+      }
+      const group = task.closest('.group.folded');
+      if (group) {
+        group.classList.remove('folded');
+        group.querySelector('[data-toggle-group]')?.setAttribute('aria-expanded', 'true');
+        expanded = true;
+      }
+      const moreWrap = task.closest('[data-more].hidden');
+      if (moreWrap) {
+        moreWrap.classList.remove('hidden');
+        const expandBtn = moreWrap.parentElement?.querySelector('[data-expand]');
+        if (expandBtn) {
+          expandBtn.textContent = '收起';
+          expandBtn.setAttribute('aria-expanded', 'true');
+        }
+        expanded = true;
+      }
+      if (task.closest('#folderGroups') && toggleFoldersSection?.getAttribute('aria-expanded') !== 'true') {
+        setSectionExpanded(toggleFoldersSection, folderGroupsEl, true);
+        expanded = true;
+      }
+      if (expanded) {
+        updateToggleAllFolders();
+        requestAnimationFrame(refreshClipped);
+      }
+      task.classList.add('is-search-hover');
+      task.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     },
   });
 

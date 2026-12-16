@@ -1488,7 +1488,7 @@
    const byId=new Map(items.map(file=>[file.id,file]));
    return items.flatMap(file=>{
     const location=searchFileLocation(file,byId);
-    return location?[{id:file.id,name:file.name,kind:file.kind,visited:file.visited,location}]:[];
+    return location?[{id:file.id,name:file.name,kind:file.kind,visited:file.visited,location,content:file.content||''}]:[];
    });
   }
   function openSearchFile(id,onReturn){

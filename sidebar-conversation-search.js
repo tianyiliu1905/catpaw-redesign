@@ -48,7 +48,7 @@
     return node;
   }
 
-  function bind({getConversations, openConversation, getFiles, openFile}) {
+  function bind({getConversations, openConversation, getFiles, openFile, onHighlight}) {
     const triggers = [...document.querySelectorAll('#searchSidebar, [data-conversation-search-trigger]')];
     const panel = document.getElementById('sidebarSearchPanel');
     const input = document.getElementById('sidebarSearchInput');
@@ -89,6 +89,7 @@
       } else {
         input.removeAttribute('aria-activedescendant');
       }
+      onHighlight?.(row?._searchTask || null);
     }
 
     function group(id, title) {
@@ -143,7 +144,7 @@
       const query = input.value.trim();
       const recent = !query;
       list.classList.toggle('shows-recents', recent);
-      list.setAttribute('aria-label', recent ? '最近对话' : '搜索结果');
+      list.setAttribute('aria-label', recent ? '最近对话和文件' : '搜索结果');
       const filePattern = literalPattern(query);
       const conversationPattern = literalPattern(query.replace(/\s+/g, ' '));
       const today = new Date();
@@ -151,21 +152,23 @@
       options = [];
       const chats = group('conversations', recent ? '最近对话' : '对话');
       let chatCount = 0;
-      for (const conversation of conversations) {
-        if (recent && !conversation.updatedAt) continue;
+      const recentConversations = recent ? conversations.filter(c => c.updatedAt).slice(0, 4) : conversations;
+      for (const conversation of recentConversations) {
         const preview = recent ? '' : findPreview(conversation, conversationPattern);
         if (preview === null) continue;
         chatCount++;
         const snippet = recent ? null : span('sidebar-search-snippet', preview, conversationPattern);
-        chats.append(result(conversation, snippet, chatIcon.content.cloneNode(true), today, conversationPattern, () => {
+        const row = result(conversation, snippet, chatIcon.content.cloneNode(true), today, conversationPattern, () => {
           close();
           openConversation(conversation.task);
-        }));
+        });
+        row._searchTask = conversation.task;
+        chats.append(row);
       }
       if (chatCount) fragment.append(chats);
 
-      const documents = group('files', '文件');
-      const fileMatches = recent ? [] : files.filter(file => file.title.search(filePattern) !== -1);
+      const documents = group('files', recent ? '最近文件' : '文件');
+      const fileMatches = recent ? files.slice(0, 5) : files.filter(file => file.title.search(filePattern) !== -1);
       for (const file of fileMatches) {
         const icon = span('sidebar-search-icon', '');
         icon.setAttribute('aria-hidden', 'true');
@@ -173,7 +176,7 @@
         image.alt = '';
         image.src = file.iconSrc;
         icon.append(image);
-        const path = span('sidebar-search-snippet', file.location);
+        const path = recent ? null : span('sidebar-search-snippet', file.location);
         documents.append(result(file, path, icon, today, filePattern, () => openFileResult(file)));
       }
       if (fileMatches.length) fragment.append(documents);
@@ -182,10 +185,13 @@
       clearScrollState();
       activeIndex = -1;
       input.removeAttribute('aria-activedescendant');
+      onHighlight?.(null);
       select(Math.min(nextIndex ?? (recent ? -1 : 0), options.length - 1));
       delete status.dataset.notice;
       if (recent) {
-        status.textContent = chatCount ? '最近对话 ' + chatCount + ' 条' : '暂无最近对话';
+        status.textContent = (chatCount || fileMatches.length)
+          ? '最近对话 ' + chatCount + ' 条，最近文件 ' + fileMatches.length + ' 个'
+          : '暂无最近对话或文件';
       } else {
         status.textContent = options.length ? '找到 ' + chatCount + ' 个对话，' + fileMatches.length + ' 个文件' : '未找到相关对话或文件';
       }
@@ -193,6 +199,7 @@
 
     function close() {
       clearScrollState();
+      onHighlight?.(null);
       panel.close();
       for (const button of triggers) button.setAttribute('aria-expanded', 'false');
       const visible = button => button.getClientRects().length && getComputedStyle(button).visibility === 'visible';
@@ -261,6 +268,16 @@
     list.addEventListener('pointermove', event => {
       const row = event.target.closest('[role="option"]');
       if (row && event.pointerType === 'mouse') select(Number(row.dataset.index));
+    });
+    panel.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse' || activeIndex === -1) return;
+      const rect = panel.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) {
+        select(-1);
+      }
+    });
+    panel.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'mouse') select(-1);
     });
     closeButton.addEventListener('click', close);
     panel.addEventListener('keydown', event => {
