@@ -1,5 +1,5 @@
 @import url("./tool-icon-motion.css");
-@import url("./catpaw-action-menu.css");
+@import url("./catpaw-action-menu.css?v=20261217-divider-4px");
 
 /* ============================================================
    CatPaw Desktop — 视觉还原
@@ -5762,7 +5762,7 @@ transition:box-shadow .16s ease;
   background:transparent;
 }
 body:has(> :is(#caseDialog, #browserTakeover)[open]) .window::after,
-.window:has(> :is(.sidebar-search-panel,.library-search-file-preview):modal)::after,
+.window:has(> :is(.sidebar-search-panel,.library-search-file-preview,.library-wecom-dialog):modal)::after,
 .window:has(.market-detail:modal)::after{
   content:"";
   position:absolute;
@@ -5773,6 +5773,8 @@ body:has(> :is(#caseDialog, #browserTakeover)[open]) .window::after,
 }
 .window:has(> .library-search-file-preview:modal)::after{ background:rgb(0 0 0 / 72%); }
 .window:has(> .sidebar-search-panel:modal)::after{ background:rgb(0 0 0 / 16%); }
+.window:has(> .library-wecom-dialog:modal)::after{ background:rgb(0 0 0 / 42%); }
+:root[data-theme="dark"] .window:has(> .library-wecom-dialog:modal)::after{ background:rgb(0 0 0 / 60%); }
 .window:has(.market-detail:modal)::after{ background:rgb(0 0 0 / 50%); }
 body:has(> #caseDialog[open]) .window::after{backdrop-filter:blur(3px)}
 .case-dialog[open]{ animation:caseDialogIn .24s cubic-bezier(.22,.68,0,1) both; }

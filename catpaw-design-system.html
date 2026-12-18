@@ -77,9 +77,11 @@
   --accent-amber: #f5a623;
 
   /* 绿色色板：浅底 / 描边 / 状态标记 / 浅底文字；标记色也供轮次刻度使用。 */
-  --brand-green:var(--ds-primary-3);
-  --brand-green-strong:var(--ds-primary-6);
-  --green-action:var(--ds-primary-6);
+  --brand-green:#00A72D;
+  --brand-green-strong:#00A72D;
+  --green-action:#00A72D;
+  --tag-green-bg:#E5FBEB;
+  --tag-green-text:#00A72D;
   --resize-guide:linear-gradient(to bottom, transparent, var(--brand-green) 50%, transparent);
 
   /* 主区装饰仍沿用原有语义色；左侧能力入口统一使用中性灰。 */
@@ -187,6 +189,8 @@
   --ds-border-2:#181818; --ds-border-3:#2b2b2b; --ds-border-4:#505050;
   --ds-primary-1:#163620; --ds-primary-2:#184829; --ds-primary-3:#5ed586;
   --ds-primary-4:#6dde92; --ds-primary-5:#4bcc7a; --ds-primary-6:#85e5a1;
+  --brand-green:var(--ds-primary-3); --brand-green-strong:var(--ds-primary-6); --green-action:var(--ds-primary-6);
+  --tag-green-bg:var(--ds-primary-1); --tag-green-text:var(--ds-primary-6);
   --gray-0:var(--ds-background-1);
   --gray-1:var(--ds-background-2);
   --gray-2:var(--ds-background-3);
@@ -355,7 +359,7 @@ body{font-weight:var(--weight-body)}
 :root[data-theme="light"] body{background:var(--paper)}
 a{color:var(--accent)}button,input,select,textarea{font:inherit}button{font-weight:var(--weight-button)}h1,h2,h3,p{margin:0}.hero h1{font-size:clamp(22px,4.5vw,44px);line-height:1.12;letter-spacing:-.035em}h2{font-size:27px;letter-spacing:-.03em}h3{font-size:16px}small,code{font-size:12px}code{overflow-wrap:anywhere}
 :root { --header-height: 56px; --sidebar-width: 216px; }
-.catalog-header { position: sticky; top: 0; z-index: 3; background: var(--paper); border-bottom: 1px solid var(--line); }
+.catalog-header { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--line); }
 .bar { height: calc(var(--header-height) - 1px); padding-inline: 24px; display: flex; align-items: center; gap: 10px; }
 .wordmark { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: var(--weight-emphasis, 500); text-decoration: none; white-space: nowrap; }
 .wordmark b { color: var(--accent); font-size: 12px; }
@@ -445,8 +449,42 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
 body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedback {
   display: flex; pointer-events: auto; z-index: auto;
 }
-.checkbox-sample{display:grid;gap:12px}
-.checkbox-sample label{display:flex;align-items:center;gap:8px;cursor:pointer}
+.checkbox-sample{display:grid;gap:10px}
+.checkbox-sample-group{display:grid;gap:6px}
+.checkbox-sample-caption{color:var(--muted);font:var(--weight-body) var(--type-sm)/var(--line-sm) var(--font)}
+.checkbox-sample label{display:flex;align-items:center;gap:8px;color:var(--text-1);cursor:pointer}
+.checkbox-sample label.is-compact-row{font:var(--weight-body) var(--type-md)/var(--line-md) var(--font)}
+.checkbox-sample label.is-page-row{font:var(--weight-body) var(--type-lg)/var(--line-lg) var(--font)}
+.checkbox-sample .library-file-icon{width:18px;height:18px;flex:none}
+.checkbox-specs{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:8px 0 0;color:var(--muted);font-size:12px;line-height:19px}
+.checkbox-specs dt{color:var(--text-2);font-weight:var(--weight-emphasis)}
+.checkbox-specs dd{margin:0}
+.upload-progress-catalog{margin-top:16px}
+.upload-progress-catalog h4{margin:20px 0 10px;font:var(--weight-emphasis) 14px/22px var(--font);color:var(--text-1)}
+.upload-progress-catalog h4:first-of-type{margin-top:12px}
+.upload-progress-specimens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
+.upload-progress-well{margin:0;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--ds-background-3);display:flex;flex-direction:column;gap:12px}
+.upload-progress-well figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;line-height:18px}
+.upload-progress-well figcaption strong{color:var(--text-1);font-size:13px;font-weight:var(--weight-emphasis)}
+.upload-progress-well .library-upload-progress{position:static;z-index:auto;inset:auto;width:min(420px,100%);max-height:none;margin-inline:auto}
+.toast-catalog{margin-top:16px}
+.toast-spec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px}
+.toast-spec-card{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--ds-background-3)}
+.toast-spec-card h4{margin:0 0 8px;font:var(--weight-emphasis) 13px/20px var(--font);color:var(--text-1)}
+.toast-spec-card dl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;margin:0;font-size:12px;line-height:19px;color:var(--muted)}
+.toast-spec-card dt{color:var(--text-2);font-weight:var(--weight-emphasis);white-space:nowrap}
+.toast-spec-card dd{margin:0}
+.toast-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:16px;margin-top:16px;align-items:start}
+.toast-group{padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:#f3f4f3;display:grid;gap:14px;min-width:0}
+:root[data-theme="dark"] .toast-group{background:#171817}
+.toast-group-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.toast-group-head h4{margin:0;font:600 15px/22px var(--font);color:var(--text-1)}
+.toast-group-head span{font-size:12px;line-height:18px;color:var(--muted)}
+.toast-specimens{display:grid;gap:12px;justify-items:start;min-width:0}
+.toast-specimen-item{display:grid;gap:6px;justify-items:start;width:100%;min-width:0}
+.toast-specimen-label{font:400 12px/20px var(--font);color:var(--muted)}
+.toast-demo-feedback{margin:12px 0 0;font-size:12px;line-height:18px;color:var(--muted)}
+.toast-demo-feedback[hidden]{display:none}
 .menu-specimens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
 .menu-specimens figure{margin:0;padding:16px 16px 24px;background:var(--ds-background-3);border:1px solid var(--line);border-radius:14px}
 .menu-specimens figcaption{margin-bottom:20px;color:var(--muted);font-size:13px}
@@ -463,9 +501,10 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
 .menu-result{color:var(--muted);margin-top:8px}
 </style><link rel="stylesheet" href="./tooltip.css">
 <link rel="stylesheet" href="./catpaw-primary-button.css">
-<link rel="stylesheet" href="./catpaw-action-menu.css">
-<link rel="stylesheet" href="./catpaw-checkbox.css">
-<link rel="stylesheet" href="./library-page.css">
+<link rel="stylesheet" href="./catpaw-action-menu.css?v=20261217-divider-4px">
+<link rel="stylesheet" href="./catpaw-checkbox.css?v=20261217-14px-checkbox">
+<link rel="stylesheet" href="./catpaw-toast.css?v=20261217-global-toast">
+<link rel="stylesheet" href="./library-page.css?v=20261218-upload-green">
 <link rel="stylesheet" href="./catpaw-design-inspector.css">
 <script defer src="./catpaw-design-measurements.js"></script>
 <script defer src="./catpaw-design-inspector.js"></script>
@@ -588,7 +627,7 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
       <dl>
         <dt>容器</dt><dd>最小宽 144px，圆角 12px，四周内边距均为 4px。使用浮层底色与菜单阴影，文件树和产物菜单最小宽 180px。</dd>
         <dt>菜单项</dt><dd>最小高度 32px，圆角 8px，左右各留 8px。图标 14px，图文间距 8px；文字 12px / 22px，常规字重 400。</dd>
-        <dt>分组</dt><dd>分隔线粗 0.5px，距菜单项两侧各 8px。删除操作独立成组，图标和文字均使用危险色。</dd>
+        <dt>分组</dt><dd>分隔线粗 0.5px，距菜单项两侧各 8px，上下距相邻菜单项悬停热区各 4px。删除操作独立成组，图标和文字均使用危险色。</dd>
         <dt>定位</dt><dd>侧栏菜单距触发器 4px，默认向下展开、右缘对齐；下方空间不足时向上展开。</dd>
       </dl>
     </div>
@@ -606,12 +645,23 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
 </section>
 <section id="controls"><h2>控件</h2><p class="lead">以下示例取自 Demo 侧栏、任务对话和输入栏。可以悬停、按下或用 Tab 查看状态。</p>
 <div class="grid">
-<article class="example" id="checkbox" data-topic=""><h3>复选框</h3>
+<article class="example" id="checkbox" data-topic="复选框与字体搭配"><h3>复选框</h3>
   <div class="sample checkbox-sample">
-    <label><input type="checkbox" class="ds-checkbox" checked>周末午市接待指引.md</label>
-    <label><input type="checkbox" class="ds-checkbox">高峰候位登记模板.md</label>
+    <div class="checkbox-sample-group">
+      <span class="checkbox-sample-caption">弹窗与紧凑列表，14 / 22px（Regular 400）</span>
+      <label class="is-compact-row"><input type="checkbox" class="ds-checkbox" checked><img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">华东区门店排班与交接规范</label>
+      <label class="is-compact-row"><input type="checkbox" class="ds-checkbox"><img class="library-file-icon" src="./assets/artifact-excel.svg" alt="">夏季冰饮原料损耗核算表</label>
+    </div>
+    <div class="checkbox-sample-group">
+      <span class="checkbox-sample-caption">页面主文件列表，15 / 26px（Regular 400）与表头半选</span>
+      <label class="is-compact-row"><input type="checkbox" class="ds-checkbox" data-indeterminate>已部分选择（表头半选态）</label>
+      <label class="is-page-row"><input type="checkbox" class="ds-checkbox" checked><img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">2026Q2 门店巡检 SOP</label>
+    </div>
   </div>
-  <small>文件多选 · 16 × 16px · 圆角 4px · 边框 1px。点击文件名或聚焦后按空格可切换选中状态。</small>
+  <dl class="checkbox-specs">
+    <dt>控件规格</dt><dd>14 × 14px，圆角 4px（<code>--checkbox-radius</code>），1px 描边。未选透明底 + <code>--ds-text-5</code> 浅灰框；选中与半选填充 <code>--ds-primary-3</code>，对勾 7 × 3px（线宽 1.5px）、半选横线 8 × 2px，前景色 <code>--ds-text-7</code>。</dd>
+    <dt>字体搭配</dt><dd>统一搭配常规字重 400（<code>--weight-body</code>），选中不加粗。弹窗与紧凑列表配 <code>14 / 22px</code>（<code>--type-md</code> / <code>--line-md</code>），页面主列表文件名配 <code>15 / 26px</code>（<code>--type-lg</code> / <code>--line-lg</code>）；复选框、18px 文件图标与文字横向间距 <code>8px</code>（<code>--space-2</code>），垂直居中对齐。</dd>
+  </dl>
 </article>
 <article class="example" id="dialog-layout" data-topic="弹窗"><h3>内容弹窗</h3><p>高度随内容增长，最大 720px，同时不超过应用窗口高度减 64px，上下至少各留 32px。</p><p>超出高度时正文滚动，底部操作区保持可见。遮罩仅覆盖应用窗口内部，并沿窗口圆角裁切。</p><small>最大高度使用 --dialog-max-height，窗口内留白使用 --dialog-window-inset。</small></article>
 <article class="example" id="dialog-name-field" data-topic=""><h3><label for="name-field-demo">文件名称</label></h3><div class="sample"><input class="ds-name-field" id="name-field-demo" value="无标题文档"></div><small>单行名称输入框 · 圆角 8px · 左右内边距 10px · 上下内边距 8px</small></article>
@@ -633,7 +683,685 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
 </article>
 <article class="example" id="capability-entry" data-topic=""><h3>能力入口</h3><div class="sample demo-shell"><button class="composer-quick-add-trigger">专家</button><button class="composer-quick-add-trigger">知识库</button><button class="composer-quick-add-trigger">技能</button></div><small>输入栏内的次级操作。示例展示入口外观。</small></article>
 <article class="example" id="task-list-item" data-topic=""><h3>任务列表项</h3><div class="demo-shell specimen-list" id="task-samples"><button class="task" aria-current="page"><span class="task-name">整理本周门店履约异常明细</span></button><button class="task"><span class="task-name">把季度复盘要点汇总成幻灯片</span></button></div><small>点击可切换当前项，查看侧栏选中底色。</small></article>
-</div></section>
+</div>
+<article class="panel upload-progress-catalog" id="upload-progress" data-topic="上传与导入进度浮层">
+  <h3>上传与导入进度浮层</h3>
+  <p class="lead" style="margin:4px 0 0">资料库右下角共用同一 <code>420px</code> 浮层容器（距右边与底边各 <code>16px</code>，圆角 <code>16px</code>）。本地与云端文件展示字节速率和环形百分比进度；企微文档无字节流进度，展示不确定导入态与「成功 / 跳过 / 失败」结果汇总。点击任一卡片右上角箭头可预览收起态。</p>
+
+  <h4>一、企微文档导入（<code>data-mode="wecom"</code>，共 6 种形态）</h4>
+  <div class="upload-progress-specimens">
+    <!-- 1. 企微：导入进行中 -->
+    <figure class="upload-progress-well">
+      <figcaption><strong>1. 导入进行中</strong><span>不确定进度条 + 环形 Loading，无速度与百分比</span></figcaption>
+      <section class="library-upload-progress" data-mode="wecom" data-state="importing" aria-label="企微导入进行中示例">
+        <header class="upload-progress-header">
+          <span class="upload-progress-title">正在导入企微文档 1/3</span>
+          <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
+          <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
+        </header>
+        <div class="upload-progress-body">
+          <div class="upload-progress-summary">
+            <span class="upload-progress-fill" role="progressbar" aria-label="正在导入企微文档"></span>
+            <span class="upload-progress-info">导入至 烤棠总部资料库<span class="upload-progress-subinfo">正在同步文档快照</span></span>
+            <button type="button" class="upload-progress-action">取消导入</button>
+          </div>
+          <div class="upload-progress-files">
+            <div class="upload-progress-file wecom-progress-file" data-state="complete">
+              <img class="library-file-icon" src="./assets/artifact-excel.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name">门店冷链温控每日巡查表</button>
+                <span class="upload-progress-detail">已导入至 烤棠总部资料库</span>
+              </div>
+              <div class="upload-progress-trailing"><span class="wecom-result-badge is-success"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.2 3 3 6-6.2"/></svg>已导入</span></div>
+            </div>
+            <div class="upload-progress-file wecom-progress-file" data-state="importing">
+              <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name" disabled>华东区门店排班与交接规范</button>
+                <span class="upload-progress-detail">正在导入…</span>
+              </div>
+              <div class="upload-progress-trailing"><span class="wecom-importing-spinner" aria-hidden="true"></span></div>
+            </div>
+            <div class="upload-progress-file wecom-progress-file" data-state="importing">
+              <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name" disabled>2026Q2 门店巡检 SOP</button>
+                <span class="upload-progress-detail">正在导入…</span>
+              </div>
+              <div class="upload-progress-trailing"><span class="wecom-importing-spinner" aria-hidden="true"></span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </figure>
+
+    <!-- 2. 企微：全部导入成功 -->
+    <figure class="upload-progress-well">
+      <figcaption><strong>2. 全部导入成功</strong><span>标题可点击定位，区分是否开启自动更新</span></figcaption>
+      <section class="library-upload-progress" data-mode="wecom" data-state="complete" aria-label="企微全部导入成功示例">
+        <header class="upload-progress-header">
+          <span class="upload-progress-title">导入成功 3/3</span>
+          <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
+          <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
+        </header>
+        <div class="upload-progress-body">
+          <div class="upload-progress-summary">
+            <span class="upload-progress-fill" style="width:0%"></span>
+            <span class="upload-progress-info"><span class="wecom-summary-chips"><span class="wecom-count-chip is-success"><i aria-hidden="true"></i>成功 3</span></span></span>
+          </div>
+          <div class="upload-progress-files">
+            <div class="upload-progress-file wecom-progress-file" data-state="complete">
+              <img class="library-file-icon" src="./assets/artifact-excel.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name">门店冷链温控每日巡查表</button>
+                <span class="upload-progress-detail">已导入至 烤棠总部资料库</span>
+              </div>
+              <div class="upload-progress-trailing"><span class="wecom-result-badge is-success"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.2 3 3 6-6.2"/></svg>已导入</span></div>
+            </div>
+            <div class="upload-progress-file wecom-progress-file" data-state="complete">
+              <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name">华东区门店排班与交接规范</button>
+                <span class="upload-progress-detail">已导入至 烤棠总部资料库，自动更新已开启</span>
+              </div>
+              <div class="upload-progress-trailing"><span class="wecom-result-badge is-success"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.2 3 3 6-6.2"/></svg>已导入</span></div>
+            </div>
+            <div class="upload-progress-file wecom-progress-file" data-state="complete">
+              <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name">2026Q2 门店巡检 SOP</button>
+                <span class="upload-progress-detail">已导入至 烤棠总部资料库，自动更新已开启</span>
+              </div>
+              <div class="upload-progress-trailing"><span class="wecom-result-badge is-success"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.2 3 3 6-6.2"/></svg>已导入</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </figure>
+
+    <!-- 3. 企微：混合结果汇总（成功 + 跳过 + 失败） -->
+    <figure class="upload-progress-well">
+      <figcaption><strong>3. 混合结果汇总</strong><span>跳过与失败项不入库，分条展示原因</span></figcaption>
+      <section class="library-upload-progress" data-mode="wecom" data-state="mixed" aria-label="企微混合结果汇总示例">
+        <header class="upload-progress-header">
+          <span class="upload-progress-title">企微文档导入完成</span>
+          <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
+          <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
+        </header>
+        <div class="upload-progress-body">
+          <div class="upload-progress-summary">
+            <span class="upload-progress-fill" style="width:0%"></span>
+            <span class="upload-progress-info"><span class="wecom-summary-chips"><span class="wecom-count-chip is-success"><i aria-hidden="true"></i>成功 1</span><span class="wecom-count-chip is-skipped"><i aria-hidden="true"></i>跳过 1</span><span class="wecom-count-chip is-error"><i aria-hidden="true"></i>失败 1</span></span></span>
+          </div>
+          <div class="upload-progress-files">
+            <div class="upload-progress-file wecom-progress-file" data-state="complete">
+              <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name">华东区门店排班与交接规范</button>
+                <span class="upload-progress-detail">已导入至 烤棠总部资料库，自动更新已开启</span>
+              </div>
+              <div class="upload-progress-trailing"><span class="wecom-result-badge is-success"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.2 3 3 6-6.2"/></svg>已导入</span></div>
+            </div>
+            <div class="upload-progress-file wecom-progress-file" data-state="skipped">
+              <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name" disabled>2026Q2 门店巡检 SOP</button>
+                <span class="upload-progress-detail">已跳过，当前资料库已存在该文档</span>
+              </div>
+              <div class="upload-progress-trailing"><span class="wecom-result-badge is-skipped">已跳过</span></div>
+            </div>
+            <div class="upload-progress-file wecom-progress-file" data-state="error">
+              <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name" disabled>区域督导暗访原始记录</button>
+                <span class="upload-progress-detail">导入失败，原文档已关闭导出权限</span>
+              </div>
+              <div class="upload-progress-trailing"><span class="wecom-result-badge is-error">失败</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </figure>
+
+    <!-- 4. 企微：全部跳过（重复项） -->
+    <figure class="upload-progress-well">
+      <figcaption><strong>4. 全部跳过（均已存在）</strong><span>无新增入库项，仅展示跳过统计</span></figcaption>
+      <section class="library-upload-progress" data-mode="wecom" data-state="mixed" aria-label="企微全部跳过示例">
+        <header class="upload-progress-header">
+          <span class="upload-progress-title">企微文档导入完成</span>
+          <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
+          <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
+        </header>
+        <div class="upload-progress-body">
+          <div class="upload-progress-summary">
+            <span class="upload-progress-fill" style="width:0%"></span>
+            <span class="upload-progress-info"><span class="wecom-summary-chips"><span class="wecom-count-chip is-skipped"><i aria-hidden="true"></i>跳过 3</span></span></span>
+          </div>
+          <div class="upload-progress-files">
+            <div class="upload-progress-file wecom-progress-file" data-state="skipped">
+              <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name" disabled>2026Q2 门店巡检 SOP</button>
+                <span class="upload-progress-detail">已跳过，当前资料库已存在该文档</span>
+              </div>
+              <div class="upload-progress-trailing"><span class="wecom-result-badge is-skipped">已跳过</span></div>
+            </div>
+            <div class="upload-progress-file wecom-progress-file" data-state="skipped">
+              <img class="library-file-icon" src="./assets/artifact-excel.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name" disabled>2026 冬季新品原料报价表</button>
+                <span class="upload-progress-detail">已跳过，当前资料库已存在该文档</span>
+              </div>
+              <div class="upload-progress-trailing"><span class="wecom-result-badge is-skipped">已跳过</span></div>
+            </div>
+            <div class="upload-progress-file wecom-progress-file" data-state="skipped">
+              <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name" disabled>华东区门店排班与交接规范</button>
+                <span class="upload-progress-detail">已跳过，当前资料库已存在该文档</span>
+              </div>
+              <div class="upload-progress-trailing"><span class="wecom-result-badge is-skipped">已跳过</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </figure>
+
+    <!-- 5. 企微：全部导入失败 -->
+    <figure class="upload-progress-well">
+      <figcaption><strong>5. 全部导入失败</strong><span>标题切换危险红，分条列出权限或审核失败原因</span></figcaption>
+      <section class="library-upload-progress" data-mode="wecom" data-state="error" aria-label="企微全部导入失败示例">
+        <header class="upload-progress-header">
+          <span class="upload-progress-title">企微文档导入失败</span>
+          <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
+          <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
+        </header>
+        <div class="upload-progress-body">
+          <div class="upload-progress-summary">
+            <span class="upload-progress-fill" style="width:0%"></span>
+            <span class="upload-progress-info"><span class="wecom-summary-chips"><span class="wecom-count-chip is-error"><i aria-hidden="true"></i>失败 2</span></span></span>
+          </div>
+          <div class="upload-progress-files">
+            <div class="upload-progress-file wecom-progress-file" data-state="error">
+              <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name" disabled>区域督导暗访原始记录</button>
+                <span class="upload-progress-detail">导入失败，原文档已关闭导出权限</span>
+              </div>
+              <div class="upload-progress-trailing"><span class="wecom-result-badge is-error">失败</span></div>
+            </div>
+            <div class="upload-progress-file wecom-progress-file" data-state="error">
+              <img class="library-file-icon" src="./assets/artifact-excel.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name" disabled>供应商返点结算草稿</button>
+                <span class="upload-progress-detail">导入失败，内容安全审核未通过，已记入操作日志</span>
+              </div>
+              <div class="upload-progress-trailing"><span class="wecom-result-badge is-error">失败</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </figure>
+
+    <!-- 6. 收起折叠态 -->
+    <figure class="upload-progress-well">
+      <figcaption><strong>6. 收起折叠态（Collapsed）</strong><span>保留 56px 顶栏标题，箭头旋转 180°</span></figcaption>
+      <section class="library-upload-progress" data-mode="wecom" data-state="importing" aria-label="收起折叠态示例">
+        <header class="upload-progress-header">
+          <span class="upload-progress-title">正在导入企微文档 1/3</span>
+          <button type="button" class="upload-progress-toggle" aria-expanded="false" aria-label="展开上传详情" title="展开上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
+          <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
+        </header>
+        <div class="upload-progress-body" hidden>
+          <div class="upload-progress-summary">
+            <span class="upload-progress-fill"></span>
+            <span class="upload-progress-info">导入至 烤棠总部资料库<span class="upload-progress-subinfo">正在同步文档快照</span></span>
+            <button type="button" class="upload-progress-action">取消导入</button>
+          </div>
+        </div>
+      </section>
+    </figure>
+  </div>
+
+  <h4>二、本地与云端文件上传（字节流进度模式，共 3 种对照形态）</h4>
+  <div class="upload-progress-specimens">
+    <!-- 7. 本地文件：上传进行中 -->
+    <figure class="upload-progress-well">
+      <figcaption><strong>7. 本地文件，上传进行中</strong><span>总进度绿条 + 传输速率 + 单文件环形百分比</span></figcaption>
+      <section class="library-upload-progress" data-state="uploading" aria-label="本地文件上传进行中示例">
+        <header class="upload-progress-header">
+          <span class="upload-progress-title">上传中 1/2</span>
+          <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
+          <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
+        </header>
+        <div class="upload-progress-body">
+          <div class="upload-progress-summary">
+            <span class="upload-progress-fill" style="width:68%" role="progressbar" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100" aria-label="总上传进度"></span>
+            <span class="upload-progress-info">速度：1.8 KB/s</span>
+            <button type="button" class="upload-progress-action">取消全部上传</button>
+          </div>
+          <div class="upload-progress-files">
+            <div class="upload-progress-file" data-state="complete">
+              <img class="library-file-icon" src="./assets/library-page/5eca5.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name" disabled>周末午市接待指引.md</button>
+                <span class="upload-progress-detail">上传完成</span>
+              </div>
+            </div>
+            <div class="upload-progress-file" data-state="uploading">
+              <img class="library-file-icon" src="./assets/library-page/5eca5.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name" disabled>高峰候位登记模板.md</button>
+                <span class="upload-progress-detail">1.1 KB / 2.4 KB</span>
+              </div>
+              <div class="upload-progress-trailing">
+                <span class="upload-progress-value" aria-hidden="true">46%</span>
+                <span class="upload-progress-ring" style="--progress:46%" role="progressbar" aria-valuenow="46" aria-valuemin="0" aria-valuemax="100" aria-label="高峰候位登记模板.md上传进度"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </figure>
+
+    <!-- 8. 本地文件：全部上传成功 -->
+    <figure class="upload-progress-well">
+      <figcaption><strong>8. 本地文件，全部上传成功</strong><span>汇总任务数与总字节，点击文件名定位</span></figcaption>
+      <section class="library-upload-progress" data-state="complete" aria-label="本地文件全部上传成功示例">
+        <header class="upload-progress-header">
+          <span class="upload-progress-title">全部上传成功</span>
+          <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
+          <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
+        </header>
+        <div class="upload-progress-body">
+          <div class="upload-progress-summary">
+            <span class="upload-progress-fill" style="width:100%"></span>
+            <span class="upload-progress-info">已上传 2 个任务，共 3.8 KB</span>
+          </div>
+          <div class="upload-progress-files">
+            <div class="upload-progress-file" data-state="complete">
+              <img class="library-file-icon" src="./assets/library-page/5eca5.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name">周末午市接待指引.md</button>
+                <span class="upload-progress-detail">上传完成</span>
+              </div>
+            </div>
+            <div class="upload-progress-file" data-state="complete">
+              <img class="library-file-icon" src="./assets/library-page/5eca5.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name">高峰候位登记模板.md</button>
+                <span class="upload-progress-detail">上传完成</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </figure>
+
+    <!-- 9. 本地文件：上传失败 -->
+    <figure class="upload-progress-well">
+      <figcaption><strong>9. 本地文件，上传失败</strong><span>红字标题 + 右侧「重试上传」操作</span></figcaption>
+      <section class="library-upload-progress" data-state="error" aria-label="本地文件上传失败示例">
+        <header class="upload-progress-header">
+          <span class="upload-progress-title">上传失败</span>
+          <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
+          <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
+        </header>
+        <div class="upload-progress-body">
+          <div class="upload-progress-summary">
+            <span class="upload-progress-fill"></span>
+            <span class="upload-progress-info">文件保存失败</span>
+            <button type="button" class="upload-progress-action">重试上传</button>
+          </div>
+          <div class="upload-progress-files">
+            <div class="upload-progress-file" data-state="error">
+              <img class="library-file-icon" src="./assets/library-page/5eca5.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name" disabled>周末午市接待指引.md</button>
+                <span class="upload-progress-detail">保存失败</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </figure>
+  </div>
+</article>
+<article class="panel toast-catalog" id="global-toast" data-topic="全局 Toast">
+  <h3>全局 Toast（Toast / R16）</h3>
+  <p class="lead" style="margin:4px 0 0">统一轻量反馈与持续状态提示组件（<code>.ds-toast</code>，样式定义于 <code>catpaw-toast.css</code>，对应 Figma <code>6808:789</code>）。覆盖短时反馈、可操作反馈、持续通知、<code>480px</code> 宽度上限折行、按钮/链接交互态及业务异常组合。可点击示例中的「重试」或操作按钮预览反馈。</p>
+
+  <div class="toast-spec-grid">
+    <section class="toast-spec-card" aria-label="容器与间距规格">
+      <h4>容器与动态边距</h4>
+      <dl>
+        <dt>尺寸圆角</dt><dd>圆角 <code>16px</code>，最小高 <code>44px</code>；宽度随内容自适应，上限 <code>480px</code>（超长正文折行，操作区不压缩）。</dd>
+        <dt>表面阴影</dt><dd>亮色 <code>#FFFFFF</code> + <code>0.8px solid #E5E5E5</code> + <code>0 0 20px rgba(0,0,0,0.08)</code>；暗色 <code>#252525</code> + <code>12%</code> 白描边。</dd>
+        <dt>左右边距</dt><dd>上下 <code>8px</code>、左侧 <code>16px</code>；无关闭入口时右侧 <code>16px</code>，显示关闭按钮时右侧收紧为 <code>8px</code>。</dd>
+        <dt>内部间距</dt><dd>图标与文字 <code>8px</code>；图文区与操作区 <code>16px</code>；双按钮间距 <code>8px</code>；按钮与关闭热区间距 <code>4px</code>。</dd>
+      </dl>
+    </section>
+    <section class="toast-spec-card" aria-label="图文与操作控件规格">
+      <h4>图文、链接与按钮</h4>
+      <dl>
+        <dt>前导图标</dt><dd><code>18 × 18px</code>，含成功 <code>#2EA043</code>、错误 <code>#F85149</code>、警告/断网 <code>#FD8C11</code>、信息铃铛 <code>#181818</code>、加载/归档/垃圾桶 <code>#737373</code>。</dd>
+        <dt>正文链接</dt><dd>正文 <code>14 / 22px</code> Regular（<code>400</code>）<code>#181818</code>；内联链接紧贴前文，常规 <code>#0285FF</code>，悬停 <code>#0070D9</code> 加下划线，按压 <code>#0759AC</code>。</dd>
+        <dt>业务按钮</dt><dd>高 <code>24px</code>（<code>2 × 8px</code>），圆角 <code>8px</code>，<code>13 / 20px</code> Medium（<code>500</code>）。主操作灰底 <code>#F2F2F2</code>（悬停 <code>#E5E5E5</code>；加载前置 <code>14px</code> 菊花 + <code>#737373</code>）；次操作置左，<code>0.6px #E5E5E5</code> 描边 + <code>#505050</code>（悬停补 <code>#F2F2F2</code> 底）。</dd>
+        <dt>关闭热区</dt><dd><code>24 × 24px</code> 圆形按钮（圆角 <code>14px</code>），居中 <code>14 × 14px</code> 关闭叉，悬停底色 <code>#F2F2F2</code>。</dd>
+      </dl>
+    </section>
+    <section class="toast-spec-card" aria-label="停留时长与关闭规则">
+      <h4>分类与停留规则</h4>
+      <dl>
+        <dt>短时反馈</dt><dd>默认 <code>3s</code> 自动消失，无关闭按钮；含内联链接或多行短时提示可延至 <code>5s</code>，悬停/聚焦链接暂停计时。</dd>
+        <dt>可操作反馈</dt><dd>默认 <code>8s</code>，悬停或按需展示关闭入口；悬停、聚焦或按钮进入 Loading 时暂停计时；无其他兜底入口时持续展示。</dd>
+        <dt>持续通知</dt><dd>断网、同步处理中及需确认的长错误不自动计时，状态解除或处理完成后消失；关闭入口按业务可忽略性配置。</dd>
+      </dl>
+    </section>
+  </div>
+
+  <p class="toast-demo-feedback" id="toast-demo-feedback" aria-live="polite" hidden></p>
+
+  <div class="toast-groups">
+    <!-- 01 短时反馈 -->
+    <section class="toast-group" aria-labelledby="toast-group-01">
+      <header class="toast-group-head">
+        <h4 id="toast-group-01">01 短时反馈</h4>
+        <span>3s 自动消失，无关闭入口（链接可延至 5s）</span>
+      </header>
+      <div class="toast-specimens">
+        <div class="toast-specimen-item">
+          <span class="toast-specimen-label">普通单行提示</span>
+          <div class="ds-toast" role="region" aria-label="普通单行提示">
+            <div class="ds-toast-content">
+              <span class="ds-toast-icon"><img src="./assets/toast/success.svg" alt=""></span>
+              <p class="ds-toast-message">复制成功</p>
+            </div>
+          </div>
+        </div>
+        <div class="toast-specimen-item">
+          <span class="toast-specimen-label">普通信息提示</span>
+          <div class="ds-toast" role="region" aria-label="普通信息提示">
+            <div class="ds-toast-content">
+              <span class="ds-toast-icon is-dark-ink"><img src="./assets/toast/info.svg" alt=""></span>
+              <p class="ds-toast-message">暂无新通知</p>
+            </div>
+          </div>
+        </div>
+        <div class="toast-specimen-item">
+          <span class="toast-specimen-label">内联链接提示</span>
+          <div class="ds-toast" role="region" aria-label="内联链接提示">
+            <div class="ds-toast-content">
+              <span class="ds-toast-icon"><img src="./assets/toast/success.svg" alt=""></span>
+              <p class="ds-toast-message">文件已保存至<a href="#global-toast" class="ds-toast-link" data-toast-action="打开资料库">资料库</a></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 可操作反馈 -->
+    <section class="toast-group" aria-labelledby="toast-group-02">
+      <header class="toast-group-head">
+        <h4 id="toast-group-02">02 可操作反馈</h4>
+        <span>默认 8s，悬停/聚焦/加载暂停计时</span>
+      </header>
+      <div class="toast-specimens">
+        <div class="toast-specimen-item">
+          <span class="toast-specimen-label">单操作提示</span>
+          <div class="ds-toast" role="region" aria-label="单操作提示">
+            <div class="ds-toast-content">
+              <span class="ds-toast-icon"><img src="./assets/toast/error.svg" alt=""></span>
+              <p class="ds-toast-message">发送失败</p>
+            </div>
+            <div class="ds-toast-actions">
+              <div class="ds-toast-buttons">
+                <button type="button" class="ds-toast-btn" data-toast-retry>重试</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="toast-specimen-item">
+          <span class="toast-specimen-label">多操作提示（次操作描边置左 + 主操作灰底置右）</span>
+          <div class="ds-toast" role="region" aria-label="多操作提示">
+            <div class="ds-toast-content">
+              <span class="ds-toast-icon"><img src="./assets/toast/error.svg" alt=""></span>
+              <p class="ds-toast-message">连接失败</p>
+            </div>
+            <div class="ds-toast-actions">
+              <div class="ds-toast-buttons">
+                <button type="button" class="ds-toast-btn ds-toast-btn-outline" data-toast-action="打开连接诊断">诊断</button>
+                <button type="button" class="ds-toast-btn" data-toast-retry>重试</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="toast-specimen-item">
+          <span class="toast-specimen-label">内联链接加操作按钮</span>
+          <div class="ds-toast" role="region" aria-label="内联链接加操作按钮">
+            <div class="ds-toast-content">
+              <span class="ds-toast-icon"><img src="./assets/toast/success.svg" alt=""></span>
+              <p class="ds-toast-message">已移入<a href="#global-toast" class="ds-toast-link" data-toast-action="前往回收站">回收站</a></p>
+            </div>
+            <div class="ds-toast-actions">
+              <div class="ds-toast-buttons">
+                <button type="button" class="ds-toast-btn" data-toast-action="恢复已删除项">恢复</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="toast-specimen-item">
+          <span class="toast-specimen-label">批量结果提示</span>
+          <div class="ds-toast" role="region" aria-label="批量结果提示">
+            <div class="ds-toast-content">
+              <span class="ds-toast-icon"><img src="./assets/toast/warning.svg" alt=""></span>
+              <p class="ds-toast-message">成功归档 18 项，2 项失败</p>
+            </div>
+            <div class="ds-toast-actions">
+              <div class="ds-toast-buttons">
+                <button type="button" class="ds-toast-btn" data-toast-action="查看归档失败明细">查看</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 持续通知 -->
+    <section class="toast-group" aria-labelledby="toast-group-03">
+      <header class="toast-group-head">
+        <h4 id="toast-group-03">03 持续通知</h4>
+        <span>状态解除或处理完成后消失，多行短提示可配 5s</span>
+      </header>
+      <div class="toast-specimens">
+        <div class="toast-specimen-item">
+          <span class="toast-specimen-label">普通多行提示（480px 正文优先折行）</span>
+          <div class="ds-toast is-full-width" role="region" aria-label="普通多行提示">
+            <div class="ds-toast-content">
+              <span class="ds-toast-icon"><img src="./assets/toast/error.svg" alt=""></span>
+              <p class="ds-toast-message">文件预览失败，当前文件格式暂不支持在线预览，请下载文件后使用本地应用打开。</p>
+            </div>
+          </div>
+        </div>
+        <div class="toast-specimen-item">
+          <span class="toast-specimen-label">持续状态提示</span>
+          <div class="ds-toast" role="region" aria-label="持续状态提示">
+            <div class="ds-toast-content">
+              <span class="ds-toast-icon"><img src="./assets/toast/offline.svg" alt=""></span>
+              <p class="ds-toast-message">网络连接已断开</p>
+            </div>
+            <div class="ds-toast-actions">
+              <div class="ds-toast-buttons">
+                <button type="button" class="ds-toast-btn" data-toast-retry>重试</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="toast-specimen-item">
+          <span class="toast-specimen-label">处理中提示</span>
+          <div class="ds-toast" role="region" aria-label="处理中提示">
+            <div class="ds-toast-content">
+              <span class="ds-toast-icon is-spinning is-muted-ink"><img src="./assets/toast/loading.svg" alt=""></span>
+              <p class="ds-toast-message">正在同步文件…</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 宽度上限 & 06 Fork 来源对话异常 -->
+    <section class="toast-group" aria-labelledby="toast-group-04">
+      <header class="toast-group-head">
+        <h4 id="toast-group-04">04 宽度上限，480px</h4>
+        <span>正文两行折行，右侧双按钮保持单行不压缩</span>
+      </header>
+      <div class="toast-specimens">
+        <div class="toast-specimen-item">
+          <span class="toast-specimen-label">最大宽度，双操作</span>
+          <div class="ds-toast is-full-width" role="region" aria-label="最大宽度双操作提示">
+            <div class="ds-toast-content">
+              <span class="ds-toast-icon"><img src="./assets/toast/error.svg" alt=""></span>
+              <p class="ds-toast-message">文件上传失败，请检查网络连接后重试，或打开诊断。</p>
+            </div>
+            <div class="ds-toast-actions">
+              <div class="ds-toast-buttons">
+                <button type="button" class="ds-toast-btn ds-toast-btn-outline" data-toast-action="打开上传网络诊断">诊断</button>
+                <button type="button" class="ds-toast-btn" data-toast-retry>重试</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <header class="toast-group-head" style="margin-top:6px">
+        <h4 id="toast-group-06">06 业务组合，Fork 来源对话异常</h4>
+        <span>对象图标 + 内联链接 + 复合恢复动作</span>
+      </header>
+      <div class="toast-specimens">
+        <div class="toast-specimen-item">
+          <span class="toast-specimen-label">A，原对话已归档</span>
+          <div class="ds-toast" role="region" aria-label="原对话已归档提示">
+            <div class="ds-toast-content">
+              <span class="ds-toast-icon is-muted-ink"><img src="./assets/toast/archive.svg" alt=""></span>
+              <p class="ds-toast-message">原对话已归档</p>
+            </div>
+            <div class="ds-toast-actions">
+              <div class="ds-toast-buttons">
+                <button type="button" class="ds-toast-btn" data-toast-action="取消归档并打开原对话">取消归档并打开</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="toast-specimen-item">
+          <span class="toast-specimen-label">B，原对话已移入回收站</span>
+          <div class="ds-toast" role="region" aria-label="原对话已移入回收站提示">
+            <div class="ds-toast-content">
+              <span class="ds-toast-icon is-muted-ink"><img src="./assets/toast/trash.svg" alt=""></span>
+              <p class="ds-toast-message">原对话已移入<a href="#global-toast" class="ds-toast-link" data-toast-action="前往回收站查看原对话">回收站</a></p>
+            </div>
+            <div class="ds-toast-actions">
+              <div class="ds-toast-buttons">
+                <button type="button" class="ds-toast-btn" data-toast-action="恢复并打开原对话">恢复并打开</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="toast-specimen-item">
+          <span class="toast-specimen-label">C，原对话已永久删除</span>
+          <div class="ds-toast" role="region" aria-label="原对话已永久删除提示">
+            <div class="ds-toast-content">
+              <span class="ds-toast-icon"><img src="./assets/toast/error.svg" alt=""></span>
+              <p class="ds-toast-message">原对话已删除，无法打开</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 按钮状态 -->
+    <section class="toast-group" aria-labelledby="toast-group-05">
+      <header class="toast-group-head">
+        <h4 id="toast-group-05">05 按钮状态</h4>
+        <span>含关闭按钮时右侧内边距 8px，锁定态视觉对照</span>
+      </header>
+      <div class="toast-specimens">
+        <div class="toast-specimen-item">
+          <span class="toast-specimen-label">Hover，悬停（主操作底色 #E5E5E5 + 显示关闭入口）</span>
+          <div class="ds-toast" role="region" aria-label="主操作按钮悬停态">
+            <div class="ds-toast-content">
+              <span class="ds-toast-icon"><img src="./assets/toast/error.svg" alt=""></span>
+              <p class="ds-toast-message">连接失败</p>
+            </div>
+            <div class="ds-toast-actions">
+              <div class="ds-toast-buttons">
+                <button type="button" class="ds-toast-btn ds-toast-btn-outline" data-toast-action="打开连接诊断">诊断</button>
+                <button type="button" class="ds-toast-btn is-hovered" data-toast-action="重试连接">重试</button>
+              </div>
+              <button type="button" class="ds-toast-close" aria-label="关闭提示" data-toast-action="关闭 Toast"><img src="./assets/toast/close.svg" alt=""></button>
+            </div>
+          </div>
+        </div>
+        <div class="toast-specimen-item">
+          <span class="toast-specimen-label">Hover，描边按钮（保留 0.6px 边框 + #F2F2F2 底色）</span>
+          <div class="ds-toast" role="region" aria-label="描边按钮悬停态">
+            <div class="ds-toast-content">
+              <span class="ds-toast-icon"><img src="./assets/toast/error.svg" alt=""></span>
+              <p class="ds-toast-message">连接失败</p>
+            </div>
+            <div class="ds-toast-actions">
+              <div class="ds-toast-buttons">
+                <button type="button" class="ds-toast-btn ds-toast-btn-outline is-hovered" data-toast-action="打开连接诊断">诊断</button>
+                <button type="button" class="ds-toast-btn" data-toast-action="重试连接">重试</button>
+              </div>
+              <button type="button" class="ds-toast-close" aria-label="关闭提示" data-toast-action="关闭 Toast"><img src="./assets/toast/close.svg" alt=""></button>
+            </div>
+          </div>
+        </div>
+        <div class="toast-specimen-item">
+          <span class="toast-specimen-label">Hover，关闭按钮（24 × 24px 圆形热区 #F2F2F2）</span>
+          <div class="ds-toast" role="region" aria-label="关闭按钮悬停态">
+            <div class="ds-toast-content">
+              <span class="ds-toast-icon"><img src="./assets/toast/error.svg" alt=""></span>
+              <p class="ds-toast-message">连接失败</p>
+            </div>
+            <div class="ds-toast-actions">
+              <div class="ds-toast-buttons">
+                <button type="button" class="ds-toast-btn ds-toast-btn-outline" data-toast-action="打开连接诊断">诊断</button>
+                <button type="button" class="ds-toast-btn" data-toast-action="重试连接">重试</button>
+              </div>
+              <button type="button" class="ds-toast-close is-hovered" aria-label="关闭提示" data-toast-action="关闭 Toast"><img src="./assets/toast/close.svg" alt=""></button>
+            </div>
+          </div>
+        </div>
+        <div class="toast-specimen-item">
+          <span class="toast-specimen-label">Loading，加载中（暂停计时防重提 + 14px 菊花 + 弱化文字 #737373）</span>
+          <div class="ds-toast" role="region" aria-label="操作按钮加载中态">
+            <div class="ds-toast-content">
+              <span class="ds-toast-icon"><img src="./assets/toast/error.svg" alt=""></span>
+              <p class="ds-toast-message">连接失败</p>
+            </div>
+            <div class="ds-toast-actions">
+              <div class="ds-toast-buttons">
+                <button type="button" class="ds-toast-btn ds-toast-btn-outline" data-toast-action="打开连接诊断">诊断</button>
+                <button type="button" class="ds-toast-btn is-loading" disabled><span class="ds-toast-btn-spinner" aria-hidden="true"><img src="./assets/toast/loading-sm.svg" alt=""></span>重试中</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="toast-specimen-item">
+          <span class="toast-specimen-label">Link Hover，链接悬停（#0070D9 + 下划线）</span>
+          <div class="ds-toast" role="region" aria-label="内联链接悬停态">
+            <div class="ds-toast-content">
+              <span class="ds-toast-icon"><img src="./assets/toast/success.svg" alt=""></span>
+              <p class="ds-toast-message">文件已保存至<a href="#global-toast" class="ds-toast-link is-hovered" data-toast-action="打开资料库">资料库</a></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</article>
+</section>
 <section id="conversation"><h2 id="patterns">对话</h2><p class="lead">对话区域、对话动画效果、输入栏、问答卡与待办进度。</p>
 <div class="grid"><article class="example" id="task-composer" data-topic=""><h3>任务对话输入栏</h3><div class="demo-shell compose"><textarea id="compose-input" aria-label="任务" placeholder="描述你要完成的任务"></textarea><div><button class="round-btn" aria-label="添加信息"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="send-btn" aria-label="演示发送" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div></div><small role="status" id="compose-status"></small><small>输入后可试按钮状态，点击在本页反馈。</small></article>
 <article class="example" id="conversation-area" data-topic="对话区域"><h3>对话区域</h3><div id="conversation-flow"></div>
@@ -800,6 +1528,51 @@ theme.addEventListener('click', () => {
   updateColors();
 });
 updateColors();
+document.querySelectorAll('[data-indeterminate]').forEach(box => {
+  box.indeterminate = true;
+  box.addEventListener('change', () => { box.indeterminate = false; });
+});
+document.querySelector('#upload-progress')?.addEventListener('click', event => {
+  const toggleBtn = event.target.closest('.upload-progress-toggle');
+  if (!toggleBtn) return;
+  const card = toggleBtn.closest('.library-upload-progress');
+  const body = card?.querySelector('.upload-progress-body');
+  if (!body) return;
+  const expanded = body.hidden;
+  body.hidden = !expanded;
+  toggleBtn.setAttribute('aria-expanded', String(expanded));
+  toggleBtn.title = expanded ? '收起上传详情' : '展开上传详情';
+  toggleBtn.setAttribute('aria-label', toggleBtn.title);
+});
+document.querySelector('#global-toast')?.addEventListener('click', event => {
+  const feedback = document.querySelector('#toast-demo-feedback');
+  const retryBtn = event.target.closest('[data-toast-retry]');
+  if (retryBtn && !retryBtn.disabled) {
+    const originalLabel = retryBtn.textContent.trim();
+    retryBtn.disabled = true;
+    retryBtn.classList.add('is-loading');
+    retryBtn.innerHTML = '<span class="ds-toast-btn-spinner" aria-hidden="true"><img src="./assets/toast/loading-sm.svg" alt=""></span>重试中';
+    if (feedback) {
+      feedback.hidden = false;
+      feedback.textContent = '已触发「' + originalLabel + '」：按钮进入 Loading 态并暂停自动消失计时…';
+    }
+    setTimeout(() => {
+      retryBtn.disabled = false;
+      retryBtn.classList.remove('is-loading');
+      retryBtn.textContent = originalLabel;
+      if (feedback) feedback.textContent = '「' + originalLabel + '」演示完成，已恢复默认态。';
+    }, 1200);
+    return;
+  }
+  const actionNode = event.target.closest('[data-toast-action]');
+  if (actionNode) {
+    event.preventDefault();
+    if (feedback) {
+      feedback.hidden = false;
+      feedback.textContent = '已触发 Toast 示例交互：' + actionNode.dataset.toastAction;
+    }
+  }
+});
 const notificationSample = document.querySelector('.notification-sample');
 let notificationTimeout;
 function previewNotification() {

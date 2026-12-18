@@ -10,12 +10,19 @@
   folder:{label:'文件夹',name:'新建文件夹',ext:''}
  };
  function fileIcon(file){
+  if(file.source==='wecom'){
+   const sheet=file.wecomKind==='sheet';
+   return `<img class="library-file-icon" src="assets/artifact-${sheet?'excel':'doc'}.svg" alt="${sheet?'企微表格':'企微文档'}">`;
+  }
   const folder=file.kind==='folder';
   const art=folder?'folder.svg':/\.pdf$/i.test(file.name)?'e4605.svg':/\.html?$/i.test(file.name)?'2a917.svg':'5eca5.svg';
   return `<img class="library-file-icon" src="${(!folder&&createTypes[file.name.split('.').pop().toLowerCase()]?.asset)||base+art}" alt="${folder?'文件夹':''}">`;
  }
+ const wecomLinkGlyph='<svg class="library-wecom-link-svg" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-45 12 12)"><path d="M10.2 6H8.5a6 6 0 0 0 0 12h1.7M13.8 6h1.7a6 6 0 0 1 0 12h-1.7M8 12h8"/></g></svg>';
  function itemButton(file){
-  return `<button type="button" class="library-file" data-library-open="${escape(file.id)}">${fileIcon(file)}<span>${escape(file.name)}</span></button>`;
+  const btn=`<button type="button" class="library-file${file.source==='wecom'?' is-wecom-file':''}" data-library-open="${escape(file.id)}">${fileIcon(file)}<span>${escape(file.name)}</span></button>`;
+  if(file.source!=='wecom')return btn;
+  return `<div class="library-wecom-file-cell">${btn}<button type="button" class="library-wecom-origin-link" data-wecom-origin="${escape(file.id)}" data-tooltip="打开企业微信原文档" data-tooltip-placement="top" aria-label="打开企业微信原文档：${escape(file.name)}">${wecomLinkGlyph}</button></div>`;
  }
  function scrollLabel(text){
   return `<span class="library-scroll-label"><span>${escape(text)}</span></span>`;
@@ -56,6 +63,8 @@
  const sections={quick:'快速访问',outputs:'我的产物',personal:'我的资料',headquarters:'烤棠总部资料库',supply:'采购与供应链',training:'门店培训与服务',opening:'新店筹备资料库'};
  const viewOnlySpace=section=>section==='training'||section==='opening';
  const fileActions={
+  wecomSyncNow:['立即更新','<g transform="translate(0 -.5)"><path d="M20.5 10a9 9 0 1 0 .5 4M20.5 5.5V10H16"/></g>'],
+  wecomToggleAuto:['自动更新','<circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/>'],
   task:['添加到任务','<circle cx="12" cy="12" r="9.5"/><path d="M12 8v8m-4-4h8"/>'],
   rename:['重命名','<path d="m14.8 4.8 4.4 4.4M3.5 20.5l4.8-1.2L20 7.6a2.6 2.6 0 0 0-3.7-3.7L4.6 15.6Z"/>'],
   share:['分享给好友','<path d="m14 3.5 7 6.5-7 6.5v-4c-5.5 0-9 2.2-11 6.5.4-7.5 4.1-11.4 11-12Z"/>'],
@@ -64,18 +73,30 @@
   download:['下载','<path d="M12 3.5v10.8m-4.5-3.3 3.8 3.8a1 1 0 0 0 1.4 0l3.8-3.8M3 15.5v2.2a2.8 2.8 0 0 0 2.8 2.8h12.4a2.8 2.8 0 0 0 2.8-2.8v-2.2"/>'],
   remove:['删除','<path d="M3 6h18m-2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-6 4v7m4-7v7"/>']
  };
+ const wecomAutoEnableDrawing='<circle cx="12" cy="12" r="9"/><path d="M12 6.7v5.7l3.8 2.3"/>';
  function fileMenuGroups(file){
   const editable=!viewOnlySpace(file.section);
-  return [
+  const isWecom=file.source==='wecom';
+  const canControlSync=editable&&isWecom&&file.wecomImporter==='self';
+  const groups=[
    ['task'],
-   editable?['rename','share','move','favorite']:['share','favorite'],
+   editable?(isWecom?['share','move','favorite']:['rename','share','move','favorite']):['share','favorite'],
    [file.kind!=='folder'&&'download',editable&&'remove'].filter(Boolean)
   ];
+  if(canControlSync)groups.unshift(['wecomSyncNow','wecomToggleAuto']);
+  return groups;
  }
  function fileMenuMarkup(file){
   return fileMenuGroups(file).map((group,index)=>group.map((key,row)=>{
-   const [label,drawing]=fileActions[key];
-   return `<button class="row-menu-item${key==='remove'?' danger':''}" type="button" role="menuitem" data-library-action="${key}"${index>0&&row===0?' data-divider':''}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${drawing}</svg><span>${key==='favorite'&&file.favorite?'取消收藏':label}</span></button>`;
+   let [label,drawing]=fileActions[key];
+   if(key==='favorite'&&file.favorite)label='取消收藏';
+   if(key==='wecomSyncNow'&&file.wecomSyncing)label='更新中…';
+   if(key==='wecomToggleAuto'){
+    label=file.wecomAutoSync?'关闭自动更新':'开启自动更新';
+    if(!file.wecomAutoSync)drawing=wecomAutoEnableDrawing;
+   }
+   const syncDisabled=(key==='wecomSyncNow'||key==='wecomToggleAuto')&&Boolean(file.wecomSyncing);
+   return `<button class="row-menu-item${key==='remove'?' danger':''}" type="button" role="menuitem" data-library-action="${key}"${index>0&&row===0?' data-divider':''}${syncDisabled?' disabled aria-disabled="true"':''}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${drawing}</svg><span>${label}</span></button>`;
   }).join('')).join('');
  }
  const teamSpaces=['headquarters','supply','training','opening'];
@@ -229,7 +250,26 @@
  ].map(([key,name,author,stamp,heading,text])=>{
   const content='## '+heading+'\n\n'+text;
   return {id:'team-'+key,section:'headquarters',name,author,content,source:'upload',size:new Blob([content]).size,updated:Date.parse(stamp),visited:0};
- }));
+ })).concat([
+  {
+   id:'wecom-hq-sop',section:'headquarters',source:'wecom',wecomKind:'doc',
+   name:'2026Q2 门店巡检 SOP',author:'我',wecomImporter:'self',wecomAutoSync:true,wecomHasRemoteUpdate:true,
+   wecomUrl:'https://doc.weixin.qq.com/doc/w3_AQkA8wbaACcSOP2026Q2',
+   content:'# 2026Q2 门店巡检 SOP\n\n## 巡检频次与评分机制\n区域督导每双周执行一次全项到店巡检，满分 100 分。低于 85 分的门店须在 48 小时内通过企微提交整改前后对比照片。\n\n## 重点核查项\n- **前厅接待与动线**：候位叫号屏播报正常、菜单灯箱无缺货漏贴、餐桌翻台清洁不超过 3 分钟。\n- **后厨食安与留样**：开封原料效期贴完整、生熟砧板按色标分区存放、每餐次留样不少于 125g 并记录专册。\n',
+   size:25190,updated:Date.parse('2026-12-14T08:30:00'),visited:0
+  },
+  {
+   id:'wecom-hq-quote',section:'headquarters',source:'wecom',wecomKind:'sheet',
+   name:'2026 冬季新品原料报价表',author:'陈清',wecomImporter:'other',wecomAutoSync:true,
+   wecomUrl:'https://doc.weixin.qq.com/sheet/e3_AQkA8wbaACcQuote2026',
+   content:'# 2026 冬季新品原料报价表\n\n| 原料编码 | 原料名称 | 规格 | 核定集采价 | 主供方 | 生效周期 |\n| --- | --- | --- | --- | --- | --- |\n| RM-2601 | 高山手作黑糖浆 | 2.5 kg/桶 | ¥42.00 | 青禾风味供应链 | 2026Q4–2027Q1 |\n| RM-2604 | 冷藏厚椰乳 | 1 L × 12 盒/箱 | ¥138.00 | 华东乳品直配中心 | 2026Q4–2027Q1 |\n| RM-2609 | 宁夏枸杞桂圆基底包 | 500 g/袋 | ¥29.50 | 绿源草本配料厂 | 2026Q4–2027Q1 |\n',
+   size:19840,updated:Date.parse('2026-12-13T16:15:00'),visited:0
+  },
+  {
+   id:'folder-hq-sop',kind:'folder',section:'headquarters',source:'upload',
+   name:'门店巡检归档',author:'林一',content:'',size:0,updated:Date.parse('2026-11-27T09:00:00'),visited:0
+  }
+ ]);
  // Demo topic that cites more sources than the collapsed source list shows.
  const topicSourceOrder={
   'subtopic:team-operations':['team-operations','team-checklist','team-food-safety','team-equipment','team-hygiene','team-service','team-handover']
@@ -298,7 +338,7 @@
    const paragraphs=sources.map((file,index)=>{
     const lines=file.content.split(/\n+/).filter(Boolean);
     const heading=lines[0]?.startsWith('#')?lines.shift().replace(/^#+\s*/, ''):file.name;
-    const text=/\.(md|txt)$/i.test(file.name)||file.id==='team-service'?lines.join('\n'):'';
+    const text=/\.(md|txt)$/i.test(file.name)||file.source==='wecom'||file.id==='team-service'?lines.join('\n'):'';
     if(withSubtopics){
      const id='subtopic:'+file.id;
      const ordered=topicSourceOrder[id]?.map(sourceId=>documents.find(doc=>doc.id===sourceId)).filter(Boolean).map(({id,name})=>({id,name}));
@@ -350,6 +390,12 @@
   for(const [index,sample] of [...personalSamples,...teamDocuments,meetingFolder].entries()){
    const existing=items.find(file=>file.id===sample.id);
    if(existing&&sample.source&&!existing.source)existing.source=sample.source;
+   if(existing&&sample.source==='wecom'){
+    existing.wecomKind??=sample.wecomKind;
+    existing.wecomImporter??=sample.wecomImporter;
+    existing.wecomUrl??=sample.wecomUrl;
+    if(existing.wecomAutoSync===undefined)existing.wecomAutoSync=sample.wecomAutoSync;
+   }
    if(sample.conversationTitle&&existing?.source==='conversation'&&existing.section===sample.section&&existing.kind!=='folder'&&!existing.conversationTitle){
     existing.conversationTitle=sample.conversationTitle;
    }
@@ -374,7 +420,8 @@
   const state={section:'quick',tab:'viewed',outputStorage:'local',personalSource:'all',quickSpace:'all',quickSource:'all',query:''};const icon=file=>`<img src="${base+file}" alt="" class="library-control-icon">`;
   const page=document.createElement('section');page.className='library-page';page.hidden=true;page.setAttribute('aria-label','资料库');host.appendChild(page);
   const nav=document.getElementById('libraryPageNav');
-  page.innerHTML=`<div class="library-nav-track"><div class="library-nav-clip">${navigation}</div></div><div class="library-main"><div class="sidebar-panel-actions library-collapsed-head" hidden>${sidebarButton(false)}${notificationButton}</div><header class="nocode-toolbar"><div class="library-heading-group"><h1 data-library-heading>快速访问</h1><span class="team-access-tag" hidden>仅查看</span></div><div class="library-header-actions"><button type="button" class="team-manage" data-team-manage aria-label="管理" aria-description="前往企业管理后台" data-tooltip="前往企业管理后台" hidden>管理</button><span class="library-toolbar-divider" aria-hidden="true"></span>${searchButton}<button type="button" class="library-new-folder" data-output-folder aria-label="新建文件夹" data-tooltip="新建文件夹" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#folder-plus-glyph"/></svg></button><div class="nocode-tools"><div class="library-upload"><button type="button" class="library-upload-trigger" data-library-upload aria-expanded="false" aria-controls="libraryUploadPanel">${icon('upload.svg')}<span>上传</span></button><div class="compact-action-menu library-upload-panel" id="libraryUploadPanel" hidden><button type="button" class="row-menu-item" data-upload-kind="file">${icon('bd52f.svg')}上传文件</button><button type="button" class="row-menu-item" data-upload-kind="folder"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3l2 2h6a2 2 0 0 1 2 2v1M2 8h14M14 17v-6m-3 3 3-3 3 3"/></svg>上传文件夹</button></div></div><div class="library-create"><button type="button" class="nocode-create" data-library-create aria-expanded="false" aria-controls="libraryCreatePanel">${icon('97bb6.svg')}创建</button><div id="libraryCreatePanel" class="compact-action-menu library-upload-panel library-create-panel" hidden>${Object.entries(createTypes).map(([type,entry])=>`<button type="button" class="row-menu-item" data-create-kind="${type}">${fileIcon({name:entry.ext,kind:type})}<span>${entry.label}</span><small>${entry.ext}</small></button>`).join('')}</div></div></div></div></header><div class="library-scroll"><div class="library-team-view" hidden></div><div class="team-switch quick-switch">${filterPicker('source','筛选资料来源',sourceLabels)}<div class="library-tabs quick-tabs" role="tablist" aria-label="资料库分类">${[['viewed','最近浏览'],['shared','与我共享'],['favorites','我收藏的']].map(([id,name])=>`<button type="button" role="tab" data-library-tab="${id}">${name}</button>`).join('')}</div><div class="library-tabs output-tabs" role="tablist" aria-label="产物位置" hidden><button type="button" role="tab" data-output-storage="local">本地</button><button type="button" role="tab" data-output-storage="cloud">云端</button></div><div class="quick-view-actions">${filterPicker('space','筛选归属资料',spaceLabels)}${filterPicker('quickSource','筛选资料来源',sourceLabels)}${columnPicker()}</div></div><p class="library-cloud-banner" data-cloud-outputs-banner hidden>${cloudUploadIcon}<span>上传到云端后，可在其他设备登录同一账号继续使用。本地文件会保留。</span></p><table class="library-table"><thead><tr><th scope="col">名称</th><th scope="col" class="library-space">归属资料</th><th scope="col" class="library-source">来源</th><th scope="col" class="library-location">定位</th>${sortHeader('visited','最近浏览时间')}${sortHeader('size','大小')}<th scope="col"><span class="library-visually-hidden">操作</span></th></tr></thead><tbody></tbody></table><p class="library-empty" hidden></p></div></div><div id="libraryFileMenu" class="library-menu compact-action-menu" role="menu" hidden></div><p class="library-feedback" role="status" hidden></p>`;
+  const wecomMenuIcon='<svg class="wecom-menu-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3.5" fill="#267EF0"/><path d="M4.6 5.3h6.8M4.6 8h6.8M4.6 10.7h4.3" stroke="#fff" stroke-width="1.35" stroke-linecap="round"/></svg>';
+  page.innerHTML=`<div class="library-nav-track"><div class="library-nav-clip">${navigation}</div></div><div class="library-main"><div class="sidebar-panel-actions library-collapsed-head" hidden>${sidebarButton(false)}${notificationButton}</div><header class="nocode-toolbar"><div class="library-heading-group"><h1 data-library-heading>快速访问</h1><span class="team-access-tag" hidden>仅查看</span></div><div class="library-header-actions"><button type="button" class="team-manage" data-team-manage aria-label="管理" aria-description="前往企业管理后台" data-tooltip="前往企业管理后台" hidden>管理</button><span class="library-toolbar-divider" aria-hidden="true"></span>${searchButton}<button type="button" class="library-new-folder" data-output-folder aria-label="新建文件夹" data-tooltip="新建文件夹" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#folder-plus-glyph"/></svg></button><div class="nocode-tools"><div class="library-upload"><button type="button" class="library-upload-trigger" data-library-upload aria-expanded="false" aria-controls="libraryUploadPanel">${icon('upload.svg')}<span>上传</span></button><div class="compact-action-menu library-upload-panel" id="libraryUploadPanel" hidden><button type="button" class="row-menu-item" data-upload-kind="file">${icon('bd52f.svg')}上传文件</button><button type="button" class="row-menu-item" data-upload-kind="folder"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3l2 2h6a2 2 0 0 1 2 2v1M2 8h14M14 17v-6m-3 3 3-3 3 3"/></svg>上传文件夹</button><button type="button" class="row-menu-item" data-upload-kind="wecom" data-divider hidden>${wecomMenuIcon}企业微信文档</button></div></div><div class="library-create"><button type="button" class="nocode-create" data-library-create aria-expanded="false" aria-controls="libraryCreatePanel">${icon('97bb6.svg')}创建</button><div id="libraryCreatePanel" class="compact-action-menu library-upload-panel library-create-panel" hidden>${Object.entries(createTypes).map(([type,entry])=>`<button type="button" class="row-menu-item" data-create-kind="${type}">${fileIcon({name:entry.ext,kind:type})}<span>${entry.label}</span><small>${entry.ext}</small></button>`).join('')}</div></div></div></div></header><div class="library-scroll"><div class="library-team-view" hidden></div><div class="team-switch quick-switch">${filterPicker('source','筛选资料来源',sourceLabels)}<div class="library-tabs quick-tabs" role="tablist" aria-label="资料库分类">${[['viewed','最近浏览'],['shared','与我共享'],['favorites','我收藏的']].map(([id,name])=>`<button type="button" role="tab" data-library-tab="${id}">${name}</button>`).join('')}</div><div class="library-tabs output-tabs" role="tablist" aria-label="产物位置" hidden><button type="button" role="tab" data-output-storage="local">本地</button><button type="button" role="tab" data-output-storage="cloud">云端</button></div><div class="quick-view-actions">${filterPicker('space','筛选归属资料',spaceLabels)}${filterPicker('quickSource','筛选资料来源',sourceLabels)}${columnPicker()}</div></div><p class="library-cloud-banner" data-cloud-outputs-banner hidden>${cloudUploadIcon}<span>上传到云端后，可在其他设备登录同一账号继续使用。本地文件会保留。</span></p><table class="library-table"><thead><tr><th scope="col">名称</th><th scope="col" class="library-space">归属资料</th><th scope="col" class="library-source">来源</th><th scope="col" class="library-location">定位</th>${sortHeader('visited','最近浏览时间')}${sortHeader('size','大小')}<th scope="col"><span class="library-visually-hidden">操作</span></th></tr></thead><tbody></tbody></table><p class="library-empty" hidden></p></div></div><div id="libraryFileMenu" class="library-menu compact-action-menu" role="menu" hidden></div><p class="library-feedback" role="status" hidden></p>`;
   const searchPanel=document.createElement('dialog');
   searchPanel.id='librarySearchPanel';
   searchPanel.className='library-search-dialog';
@@ -685,6 +732,106 @@
    });
    return uploadDemo;
   }
+  let activeFolderId=null;
+  function commitWeComTask(task){
+   const updated=Date.now();
+   const entry={
+    id:'wecom-'+crypto.randomUUID(),
+    section:task.section||state.section,
+    parentId:task.parentId||null,
+    source:'wecom',
+    wecomKind:task.wecomKind||'doc',
+    wecomUrl:task.wecomUrl||'',
+    wecomImporter:'self',
+    wecomAutoSync:Boolean(task.wecomAutoSync),
+    wecomHasRemoteUpdate:false,
+    name:task.name,
+    author:'我',
+    content:task.content||`# ${task.name}\n`,
+    size:task.size||new Blob([task.content||'']).size,
+    updated,
+    visited:0,
+    favorite:false,
+    shared:false
+   };
+   addUploadedFiles([entry]);
+   if(!page.hidden){
+    if(activeFolderId&&activeFolderId===entry.parentId&&!editor.hidden){
+     const folder=items.find(item=>item.id===activeFolderId&&!item.deleted);
+     if(folder)openFile(folder);
+    }else if(state.section===entry.section||state.section==='quick'){
+     render();
+    }
+   }
+   return entry;
+  }
+  function locateWeComEntries(entries){
+   const first=entries?.[0];
+   if(!first)return;
+   state.section=first.section||'headquarters';
+   teamTab='files';state.query='';search.value='';
+   if(first.parentId){
+    const folder=items.find(item=>item.id===first.parentId&&!item.deleted);
+    if(folder){
+     openFile(folder);
+     editor.querySelector(`[data-library-open="${CSS.escape(first.id)}"]`)?.focus();
+     return;
+    }
+   }
+   closePreview();
+   render();
+   teamView.querySelector(`[data-library-open="${CSS.escape(first.id)}"]`)?.focus();
+  }
+  const wecomController=root.CatPawLibraryWeCom?.create({
+   host,
+   getSpaceInfo:sectionKey=>({key:sectionKey,label:sections[sectionKey]||'团队资料库'}),
+   getFolders:sectionKey=>items.filter(item=>!item.deleted&&item.kind==='folder'&&item.section===sectionKey),
+   hasDuplicateInSpace(sectionKey,url,name){
+    const cleanUrl=String(url||'').trim();
+    const cleanName=String(name||'').trim().toLowerCase();
+    return items.some(item=>!item.deleted&&item.section===sectionKey&&item.source==='wecom'&&((cleanUrl&&item.wecomUrl===cleanUrl)||(cleanName&&item.name.toLowerCase()===cleanName)));
+   },
+   onImportBatch(tasks,meta){
+    ensureUploadDemo().importWeComDocs?.(tasks,{
+     opener:meta?.opener,
+     destinationLabel:meta?.destinationLabel||sections[meta?.section||state.section],
+     commitTask:commitWeComTask,
+     viewFiles:locateWeComEntries
+    });
+   },
+   onAuthChanged(){
+    if(!page.hidden)render();
+   },
+   onFeedback(msg){
+    feedback(msg);
+   }
+  });
+  function runWeComManualSync(file){
+   if(file.wecomSyncing)return;
+   file.wecomSyncing=true;
+   render();
+   feedback(`正在同步「${file.name}」最新快照…`);
+   setTimeout(()=>{
+    file.wecomSyncing=false;
+    if(file.wecomHasRemoteUpdate){
+     file.wecomHasRemoteUpdate=false;
+     file.content=file.content.trimEnd()+'\n\n## 最新同步补充（刚刚更新）\n- 已根据企业微信原文档最新修订同步快照，并通过内容安全审核。\n';
+     file.size=new Blob([file.content]).size;
+     file.updated=Date.now();
+     save();
+     if(!editor.hidden&&editor.querySelector('#libraryPreviewTitle')?.textContent===file.name)openFile(file);
+     else render();
+     feedback('已同步企业微信最新版本并通过审核');
+    }else{
+     render();
+     feedback('当前已是最新版本，无需更新');
+    }
+   },620);
+  }
+  function openWeComOrigin(file){
+   if(!file)return;
+   feedback(`已在新窗口打开企业微信原文档：${file.name}`);
+  }
   function shareWithFriend(file){
    const friends=[...new Set(teamDocuments.map(item=>item.author))];
    const dialog=document.createElement('dialog');
@@ -775,6 +922,7 @@
   let previewOrigin=null;
   let returnToSearch=null;
   function closePreview(restoreFocus=false){
+   activeFolderId=null;
    editor.hidden=true;
    editor.innerHTML='';
    if(searchFilePreview.open){
@@ -986,9 +1134,13 @@
    const status=reading?`${pending.has(state.section)?'更新中 · ':''}上次更新 ${visitFormat.format(snapshot.time)}`:'';
    const content=reading?knowledgeMarkup(snapshot,status):teamFileMarkup();
    const statusInMenu=reading&&content.includes('class="team-wiki"');
+   const editableSpace=!viewOnlySpace(state.section);
+   const hasSelfAutoSync=editableSpace&&items.some(file=>!file.deleted&&file.section===state.section&&file.source==='wecom'&&file.wecomImporter==='self'&&file.wecomAutoSync);
+   const showWecomAlert=!reading&&selectedFiles.size===0&&Boolean(wecomController?.shouldShowAlert(hasSelfAutoSync));
+   const wecomAlertMarkup=showWecomAlert?`<div class="library-wecom-alert" role="status"><svg class="library-wecom-alert-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="library-wecom-alert-text">${escape(wecomController.alertMessage())}，自动更新已暂停</span><button type="button" class="library-wecom-alert-fix" data-wecom-fix>去处理</button><button type="button" class="library-wecom-alert-close" data-wecom-dismiss-alert aria-label="关闭企微授权失效提示" title="本会话不再提示"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5m0-11-11 11"/></svg></button></div>`:'';
    teamView.innerHTML=`<div class="team-intro"><p>${escape(descriptions[state.section])}</p></div>
     <div class="team-switch"><div class="library-tabs" role="tablist" aria-label="资料库内容"><button role="tab" data-team-tab="files" aria-selected="${!reading}">资料</button><button role="tab" data-team-tab="wiki" aria-selected="${reading}">AI 知识</button></div>
-    ${reading?(statusInMenu?'':`<small>${status}</small>`):`<div class="library-batch-actions">${batchMarkup()}</div>`}</div>
+    ${reading?(statusInMenu?'':`<small>${status}</small>`):`${wecomAlertMarkup}<div class="library-batch-actions">${batchMarkup()}</div>`}</div>
     ${content}`;
    syncSelectionCheckboxes(focusId);
    if(reading)observeScrollLabels(teamView);
@@ -1039,10 +1191,13 @@
    quickTable.querySelector('th.library-space').hidden=outputs;
    quickTable.querySelector('th.library-location').hidden=!showLocation;
    const inTeam=teamSpaces.includes(state.section);
-   const showFolderShortcut=outputs||personal||(inTeam&&!viewOnlySpace(state.section));
+   const editableTeam=inTeam&&!viewOnlySpace(state.section);
+   const showFolderShortcut=outputs||personal||editableTeam;
    page.querySelector('.library-header-actions').hidden=quick;
    page.querySelector('[data-output-folder]').hidden=!showFolderShortcut;
    createPanel.querySelector('[data-create-kind="folder"]').hidden=showFolderShortcut;
+   uploadPanel.querySelector('[data-upload-kind="wecom"]').hidden=!editableTeam;
+   wecomController?.setDemoContext({visible:!page.hidden&&editableTeam,section:state.section});
    page.querySelector('.quick-switch').hidden=inTeam;
    page.querySelector('.quick-tabs').hidden=!quick;
    page.querySelector('.output-tabs').hidden=!outputs;
@@ -1078,7 +1233,7 @@
    body.innerHTML=list.map(file=>{
     const locationCell=showLocation?`<td class="library-location">${conversationLocation(file)}</td>`:'';
     const spaceCell=outputs?'':`<td class="library-space">${sections[ownerSpace(file)]}</td>`;
-    const sourceCell=showSource?`<td class="library-source">${sourceLabels[fileSource(file)]||'—'}</td>`:'';
+    const sourceCell=showSource?`<td class="library-source">${file.source==='wecom'?'企业微信':(sourceLabels[fileSource(file)]||'—')}</td>`:'';
     const nameControl=showCloudHint&&file.kind!=='folder'?itemButtonWithCloudStatus(file,uploadedNames.has(file.name)):itemButton(file);
     return `<tr><td>${selectionCheckbox(file)}${nameControl}</td>${spaceCell}${sourceCell}${locationCell}<td class="library-visited">${visitCell(file.visited,file.sampleToday)}</td><td class="library-size">${file.kind==='folder'?'—':formatSize(file.size)}</td>
      <td><div class="library-row-actions">${showCloudHint?cloudUploadButton(file):''}<button type="button" class="library-more" data-library-more="${escape(file.id)}" aria-label="${escape(file.name)}的更多操作" aria-controls="libraryFileMenu" aria-haspopup="menu" aria-expanded="false">${icon('d8037.svg')}</button></div></td></tr>`;
@@ -1133,7 +1288,7 @@
    event.preventDefault();rows[index].focus();
   });
   function open(){onOpen();page.hidden=false;host.classList.add('library-view');document.querySelectorAll('.sidebar-rail [aria-current]').forEach(el=>el.removeAttribute('aria-current'));nav.setAttribute('aria-current','page');render();}
-  function close(){uploadDemo?.closePicker();showCreatePanel(false);if(createDialog.open)createDialog.close();closePreview();showUploadPanel(false);Object.values(filters).forEach(filter=>filter.close());columns.open=false;closeSearch();page.hidden=true;host.classList.remove('library-view');nav.removeAttribute('aria-current');closeMenu();}
+  function close(){wecomController?.closeDialog(false);wecomController?.setDemoContext({visible:false});uploadDemo?.closePicker();showCreatePanel(false);if(createDialog.open)createDialog.close();closePreview();showUploadPanel(false);Object.values(filters).forEach(filter=>filter.close());columns.open=false;closeSearch();page.hidden=true;host.classList.remove('library-view');nav.removeAttribute('aria-current');closeMenu();}
   nav.addEventListener('click',event=>{event.preventDefault();open()});
   let matches=[],selected=0;
   function selectResult(index){
@@ -1205,9 +1360,13 @@
    if(!editor.contains(document.activeElement))previewOrigin=`[data-${readOnly?'source':'library-open'}="${CSS.escape(file.id)}"]`;
    file.sampleToday=false;file.sampleVisit=false;file.visited=Date.now();save();
    const folder=file.kind==='folder';
+   activeFolderId=folder?file.id:null;
+   const isWecom=file.source==='wecom';
    const office=file.kind==='docx'||file.kind==='xlsx';
-   const html=!folder&&/\.html?$/i.test(file.name),pdf=!folder&&/\.pdf$/i.test(file.name),editable=!folder&&!office&&!readOnly&&!viewOnlySpace(file.section)&&!html&&!pdf;
-   const header=`<header class="tool-file-preview-head"><div class="workspace-tabs" role="tablist" aria-label="文件页签"><div class="workspace-tab active" role="tab" tabindex="0" id="libraryPreviewTab" aria-controls="libraryPreviewPanel" aria-labelledby="libraryPreviewTitle" aria-selected="true" title="${escape(file.name)}">${fileIcon(file)}<span class="workspace-tab-title" id="libraryPreviewTitle">${escape(file.name)}</span><button type="button" class="workspace-tab-close" data-library-close aria-label="关闭 ${escape(file.name)}" title="关闭"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5m0-11-11 11"/></svg></button></div></div>${editable?'<button type="button" class="file-mode-toggle" data-library-edit>编辑</button><button type="button" class="file-edit-save" data-library-save hidden>保存</button><button type="button" class="file-edit-discard" data-library-discard hidden>取消</button>':''}</header>`;
+   const html=!folder&&/\.html?$/i.test(file.name),pdf=!folder&&/\.pdf$/i.test(file.name),editable=!isWecom&&!folder&&!office&&!readOnly&&!viewOnlySpace(file.section)&&!html&&!pdf;
+   const wecomHeaderAction=isWecom?`<button type="button" class="library-wecom-preview-origin" data-wecom-origin="${escape(file.id)}"><span>打开原文档</span><span aria-hidden="true">↗</span></button>`:'';
+   const folderUploadAction=folder&&teamSpaces.includes(file.section)&&!viewOnlySpace(file.section)&&wecomController?`<button type="button" class="library-wecom-preview-origin" data-wecom-folder-import="${escape(file.id)}"><span>导入企微文档至此目录</span></button>`:'';
+   const header=`<header class="tool-file-preview-head"><div class="workspace-tabs" role="tablist" aria-label="文件页签"><div class="workspace-tab active" role="tab" tabindex="0" id="libraryPreviewTab" aria-controls="libraryPreviewPanel" aria-labelledby="libraryPreviewTitle" aria-selected="true" title="${escape(file.name)}">${fileIcon(file)}<span class="workspace-tab-title" id="libraryPreviewTitle">${escape(file.name)}</span><button type="button" class="workspace-tab-close" data-library-close aria-label="关闭 ${escape(file.name)}" title="关闭"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5m0-11-11 11"/></svg></button></div></div>${wecomHeaderAction}${folderUploadAction}${editable?'<button type="button" class="file-mode-toggle" data-library-edit>编辑</button><button type="button" class="file-edit-save" data-library-save hidden>保存</button><button type="button" class="file-edit-discard" data-library-discard hidden>取消</button>':''}</header>`;
    editor.innerHTML=header+(folder?`<div class="library-folder-contents">${items.filter(child=>child.parentId===file.id&&!child.deleted).map(itemButton).join('')||'暂无文件'}</div>`:html?'<iframe title="网页文件预览" sandbox></iframe>':(pdf||office)?`<div class="library-pdf-info"><p>${office?createTypes[file.kind].label:'PDF 文档'}</p><button type="button" data-library-download>下载文件</button></div>`:'<div class="tool-file-preview-body word-canvas"><div class="library-document-sheet" data-library-document></div></div>');
    const panel=editor.lastElementChild;
    panel.id='libraryPreviewPanel';
@@ -1233,7 +1392,7 @@
       const input=documentBody.querySelector('textarea');
       input.value=file.content;input.focus();
      }else{
-      documentBody.innerHTML=/\.md$/i.test(file.name)?`<article class="md">${renderMarkdown(file.content)}</article>`:`<pre class="library-plain-text">${escape(file.content)}</pre>`;
+      documentBody.innerHTML=(/\.md$/i.test(file.name)||isWecom)?`<article class="md">${renderMarkdown(file.content)}</article>`:`<pre class="library-plain-text">${escape(file.content)}</pre>`;
      }
     }
     displayDocument(false);
@@ -1257,6 +1416,27 @@
   }
   function downloadFile(file){if(/\.pdf$/i.test(file.name)&&!file.data){feedback('此示例文件尚未上传原件');return;}const url=file.data||URL.createObjectURL(new Blob([file.content],{type:/\.html?$/i.test(file.name)?'text/html':'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=file.name;a.click();if(!file.data)URL.revokeObjectURL(url);}
   page.addEventListener('click',event=>{
+   const wecomOriginBtn=event.target.closest('[data-wecom-origin]');
+   if(wecomOriginBtn){
+    const file=items.find(item=>!item.deleted&&item.id===wecomOriginBtn.dataset.wecomOrigin);
+    openWeComOrigin(file);
+    return;
+   }
+   const wecomFolderImportBtn=event.target.closest('[data-wecom-folder-import]');
+   if(wecomFolderImportBtn){
+    const folder=items.find(item=>!item.deleted&&item.id===wecomFolderImportBtn.dataset.wecomFolderImport);
+    if(folder)wecomController?.openDialog({section:folder.section,folderId:folder.id,trigger:wecomFolderImportBtn});
+    return;
+   }
+   const wecomFixBtn=event.target.closest('[data-wecom-fix]');
+   if(wecomFixBtn){
+    wecomController?.openDialog({section:state.section,trigger:wecomFixBtn});
+    return;
+   }
+   if(event.target.closest('[data-wecom-dismiss-alert]')){
+    wecomController?.dismissAlertForSession();
+    return;
+   }
    const batch=event.target.closest('[data-library-batch]');
    if(batch){
     if(batch.disabled)return;
@@ -1422,9 +1602,44 @@
    if(action){
     const file=items.find(item=>!item.deleted&&item.id===menuTrigger?.dataset.libraryMore);
     const key=action.dataset.libraryAction;
+    const savedTrigger=menuTrigger;
     closeMenu(true);
     if(!file||!fileMenuGroups(file).flat().includes(key))return;
     switch(key){
+     case 'wecomSyncNow':{
+      if(file.wecomSyncing)break;
+      if(wecomController&&!wecomController.isAuthorized()){
+       wecomController.openDialog({section:file.section,trigger:savedTrigger,intent:{type:'sync',file,callback:()=>runWeComManualSync(file)}});
+      }else runWeComManualSync(file);
+      break;
+     }
+     case 'wecomToggleAuto':{
+      if(file.wecomSyncing)break;
+      if(file.wecomAutoSync){
+       file.wecomAutoSync=false;
+       save();render();focusFileActions(file);
+       feedback('已关闭自动更新');
+      }else if(wecomController&&!wecomController.isAuthorized()){
+       wecomController.openDialog({
+        section:file.section,
+        trigger:savedTrigger,
+        intent:{
+         type:'enableAuto',
+         file,
+         callback:()=>{
+          file.wecomAutoSync=true;
+          save();render();focusFileActions(file);
+          feedback('已恢复企微授权并开启每日自动更新');
+         }
+        }
+       });
+      }else{
+       file.wecomAutoSync=true;
+       save();render();focusFileActions(file);
+       feedback('已开启自动更新，将纳入每日定时轮询');
+      }
+      break;
+     }
      case 'task':onAddToTask(file);break;
      case 'rename':nameDialog('重命名',file.name,name=>{file.name=name;file.author='我';file.updated=Date.now()});break;
      case 'share':shareWithFriend(file);break;
@@ -1462,7 +1677,9 @@
    const choice=event.target.closest('[data-upload-kind]');
    if(choice){
     showUploadPanel(false);uploadTrigger.focus();
-    if(state.section==='headquarters'&&choice.dataset.uploadKind==='file'){
+    if(choice.dataset.uploadKind==='wecom'){
+     wecomController?.openDialog({section:state.section,folderId:activeFolderId,trigger:uploadTrigger});
+    }else if(state.section==='headquarters'&&choice.dataset.uploadKind==='file'){
      ensureUploadDemo().open(uploadTrigger);
     }else chooseUpload(choice.dataset.uploadKind==='folder');
    }

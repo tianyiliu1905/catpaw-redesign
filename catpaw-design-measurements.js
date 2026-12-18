@@ -1,6 +1,8 @@
 (() => {
   const specimenSelector = [
-    ':is(.sample, .button-variants, .demo-shell, .menu-specimens) :is(button, input, textarea, a.ds-button)',
+    ':is(.sample, .button-variants, .demo-shell, .menu-specimens, .upload-progress-specimens, .toast-specimens) :is(button, input, textarea, a.ds-button, a.ds-toast-link)',
+    '.upload-progress-specimens .library-upload-progress',
+    '.toast-specimens .ds-toast',
     '.menu-specimens [role="group"]', '.compose', '.stage-plan-step',
     '.notification-sample .library-feedback', '.swatch', '#type-scale td > span', '.scale i'
   ].join(', ');
@@ -28,6 +30,7 @@
   function textElement(element) {
     if (element.matches('input[type="checkbox"]')) return element.labels[0];
     if (element.matches('input, textarea')) return element;
+    if (element.matches('.ds-toast')) return element.querySelector('.ds-toast-message');
     if (element.matches('.compose')) return element.querySelector('textarea');
     if (element.matches('.stage-plan-step')) return element.lastElementChild;
     if (element.matches('.swatch')) return element.querySelector('strong');

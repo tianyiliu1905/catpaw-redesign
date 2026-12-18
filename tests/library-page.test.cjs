@@ -689,3 +689,49 @@ test('Local output cloud upload button starts upload progress panel and copies f
  const reuploaded=started.overrides.commit(started.files);
  assert.equal(reuploaded[0].id,entries[0].id);
 });
+
+test('Client WeCom documents enforce editable-team scope, read-only preview, importer sync menu, and lightweight expired alert',()=>{
+ const storage=new Map(),nodes=[],children={};
+ function node(){return {children:[],showModal(){this.open=true},close(){this.open=false},hidden:false,value:'',innerHTML:'',attrs:{},style:{},listeners:{},offsetHeight:150,classList:{add(){},remove(){},toggle(){}},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},addEventListener(k,v){this.listeners[k]=v},appendChild(){},focus(){},querySelectorAll:()=>[],querySelector:s=>children[s]||(children[s]=node()),getBoundingClientRect:()=>({left:0,top:0,width:900,height:700})}}
+ const nav=node(),rail=node(),host=node(),body=node();
+ const ctx={Blob,CSS:{escape:v=>v},crypto:require('node:crypto').webcrypto,localStorage:{getItem:k=>storage.get(k)??null,setItem(k,v){storage.set(k,v)}},setTimeout:()=>1,clearTimeout(){},document:{body,addEventListener(){},getElementById:()=>nav,querySelector:()=>rail,querySelectorAll:()=>[],createElement(){const n=node();nodes.push(n);return n}}};
+ vm.createContext(ctx);
+ vm.runInContext(fs.readFileSync('library-wecom-demo.js','utf8'),ctx);
+ vm.runInContext(fs.readFileSync('library-page.js','utf8'),ctx);
+ const api=ctx.CatPawLibraryPage.create({host}),page=nodes.find(n=>n.className==='library-page');
+ const click=(selector,dataset)=>{const control=Object.assign(node(),{dataset,getBoundingClientRect:()=>({right:150,bottom:90})});page.listeners.click({target:{closest:s=>s===selector?control:null}});return control;};
+ api.open();
+
+ const wecomUploadOption=children['[data-upload-kind="wecom"]'];
+ assert.equal(wecomUploadOption.hidden,true,'hidden in Quick Access');
+ click('[data-library-section]',{librarySection:'personal'});
+ assert.equal(wecomUploadOption.hidden,true,'hidden in Personal Space');
+ click('[data-library-section]',{librarySection:'training'});
+ assert.equal(wecomUploadOption.hidden,true,'hidden in read-only team space');
+
+ click('[data-library-section]',{librarySection:'headquarters'});
+ assert.equal(wecomUploadOption.hidden,false,'visible in editable team space');
+
+ const teamView=children['.library-team-view'];
+ assert.match(teamView.innerHTML,/2026Q2 门店巡检 SOP/);
+ assert.match(teamView.innerHTML,/data-wecom-origin="wecom-hq-sop"[^>]*data-tooltip="打开企业微信原文档"/);
+ assert.match(teamView.innerHTML,/class="library-wecom-alert"[\s\S]*?企微授权已失效，自动更新已暂停[\s\S]*?data-wecom-fix/);
+
+ const menuActions=id=>{
+  click('[data-library-more]',{libraryMore:id});
+  return Array.from(children['.library-menu'].innerHTML.matchAll(/data-library-action="([^"]+)"/g),m=>m[1]);
+ };
+ assert.deepEqual(menuActions('wecom-hq-sop'),['wecomSyncNow','wecomToggleAuto','task','share','move','favorite','download','remove']);
+ assert.deepEqual(menuActions('wecom-hq-quote'),['task','share','move','favorite','download','remove']);
+
+ /* Dismissing the lightweight alert hides it across team spaces for the session */
+ click('[data-wecom-dismiss-alert]',{wecomDismissAlert:''});
+ assert.doesNotMatch(teamView.innerHTML,/class="library-wecom-alert"/);
+
+ /* Opening a WeCom document opens read-only snapshot preview with 打开原文档 ↗ and no 编辑 button */
+ const editor=nodes.find(n=>n.className==='library-preview');
+ editor.contains=()=>true;editor.lastElementChild={setAttribute(){}};
+ click('[data-library-open]',{libraryOpen:'wecom-hq-sop'});
+ assert.match(editor.innerHTML,/打开原文档[\s\S]*?↗/);
+ assert.doesNotMatch(editor.innerHTML,/data-library-edit/);
+});

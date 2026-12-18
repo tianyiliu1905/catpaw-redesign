@@ -53,8 +53,7 @@
 
 .row-menu-item[data-divider] {
   position: relative;
-  margin-top: var(--space-1);
-  padding-top: var(--space-1);
+  margin-top: calc(var(--space-2) + .5px);
 }
 
 .row-menu-item[data-divider]::before {
@@ -62,7 +61,7 @@
   position: absolute;
   left: var(--space-2);
   right: var(--space-2);
-  top: -3px;
+  top: calc(var(--space-1) * -1 - .5px);
   height: .5px;
   background: var(--ds-border-4);
 }

@@ -4,7 +4,7 @@ Use this dictionary for the controls, screen regions, and design tokens in the d
 
 | Category | Entries |
 | --- | --- |
-| [Component](#component) | [Button](#button) · [Checkbox](#checkbox) · [Composer](#composer) · [Dialog](#dialog) · [Icon](#icon) · [Menu](#menu) · [Tooltip](#tooltip) |
+| [Component](#component) | [Button](#button) · [Checkbox](#checkbox) · [Composer](#composer) · [Dialog](#dialog) · [Icon](#icon) · [Menu](#menu) · [Toast](#toast) · [Tooltip](#tooltip) |
 | [Layout](#layout) | [Sidebar](#sidebar) · [Main area](#main-area) · [Conversation area](#conversation-area) · [Summary](#summary) · [Workspace](#workspace) |
 | [Design token](#design-token) | [Color](#color) · [Typography](#typography) · [Spacing](#spacing) · [Radius](#radius) · [Shadow](#shadow) |
 
@@ -21,7 +21,7 @@ Use this dictionary for the controls, screen regions, and design tokens in the d
 
 ### Checkbox
 
-In “上传文件（模拟）”, use a 16 × 16 px checkbox with a 4 px corner radius (`--checkbox-radius`) and a 1 px border. Clicking the file label or pressing Space on the focused checkbox toggles that file’s selection. See the [interactive checkbox example](./catpaw-design-system.html#checkbox) and [shared checkbox styles](./catpaw-checkbox.css).
+Use the shared **14 × 14 px** `.ds-checkbox` across file lists, picker dialogs, and multi-select rows, with a 4 px corner radius (`--checkbox-radius`) and a 1 px border. An unchecked checkbox uses a transparent fill and `--ds-text-5` border so row hover surfaces show through cleanly. Checked and indeterminate states use `--ds-primary-3` for both fill and border, with a `--ds-text-7` indicator (`7 × 3 px`, `1.5 px` stroke checkmark; `8 × 2 px` minus bar). Pair the 14 px checkbox with regular-weight (`400`, `--weight-body`) labels and keep the weight unchanged when checked: use **14 / 22 px** (`--type-md` / `--line-md`) in dialogs and compact selection lists (such as “导入企业微信文档” and “上传文件（模拟）”), and **15 / 26 px** (`--type-lg` / `--line-lg`) in full-page Library file tables, with an **8 px** (`--space-2`) horizontal gap between the checkbox, 18 px file icon, and label, vertically centered. See the [interactive checkbox example](./catpaw-design-system.html#checkbox) and [shared checkbox styles](./catpaw-checkbox.css).
 
 ### Composer
 
@@ -71,13 +71,21 @@ Also called the **large panel**. Use it to browse, search, and select content or
 The sidebar task’s “更多” menu defines the **small panel** for a short list of commands. The sidebar, conversation header, conversation artifact cards, workspace file tree, and Library upload, create, source-filter, and column-visibility menus share its visual styles. See the [menu examples](./catpaw-design-system.html#compact-action-menu) and [shared stylesheet](./catpaw-action-menu.css).
 
 - **Surface.** Start at 144 px wide (`--menu-min-width`) with 4 px of padding on all sides (`--menu-small-padding`), a 12 px radius (`--menu-radius`), `--menu-bg`, and `--menu-shadow`. Allow width for longer labels and trailing details. The file-tree and conversation artifact menus start at 180 px.
-- **Rows.** Use a minimum height of 32 px, 8 px side padding, and an 8 px hover radius. Pair a 14 px icon with a 12/22 px regular label (400) and an 8 px gap. Keep the same weight on hover and keyboard focus. Where actions form groups, use a 0.5 px divider inset 8 px from each row edge. Place “删除” in the final group with its icon and label in `--ds-danger-6`.
+- **Rows.** Use a minimum height of 32 px, 8 px side padding, and an 8 px hover radius. Pair a 14 px icon with a 12/22 px regular label (400) and an 8 px gap. Keep the same weight on hover and keyboard focus. Where actions form groups, use a 0.5 px divider inset 8 px from each row edge with 4 px clearance above and below. Place “删除” in the final group with its icon and label in `--ds-danger-6`.
 - **Placement.** The sidebar menu opens 4 px below the trigger, aligned to its right edge. In Quick Access, “全部资料” and “设置显示列” each align to their own trigger’s right edge and open 8 px below the shared toolbar row. Flip upward or adjust horizontal alignment to fit the window.
 - **Other applications.** Use this reference for Library file-row actions, workspace tab creation and file-preview actions, NoCode site-card actions, scheduled-task actions, and the PPT text toolbar’s “更多操作”. Library creation rows retain their file-type icons and right-aligned extensions.
 
 #### Workspace creation menu
 
 The plus button in the right workspace tab bar opens this menu to create file, browser, or terminal tabs. Content selected in the composer’s picker belongs to the conversation.
+
+### Toast
+
+Global feedback toasts (`.ds-toast` in [catpaw-toast.css](./catpaw-toast.css), Figma `6808:789`, see [all Toast variants](./catpaw-design-system.html#global-toast)) use a **16 px** corner radius (`--toast-radius`), a **44 px** minimum height, and a **480 px** maximum width (`--toast-max-width`). Use `--ds-background-2` (`#ffffff` in light mode, `#252525` in dark mode) with a `0.8 px` `--ds-border-3` border and a `0 0 20px rgb(0 0 0 / 8%)` shadow. Apply **8 px** vertical padding and **16 px** left padding; set right padding to **16 px** without a close control, or **8 px** when a close button is shown.
+
+- **Icon and message.** Pair an **18 × 18 px** leading status or object icon (success, error, warning, info/bell, offline, loading, archive, trash) with a **14 / 22 px** regular (`400`) message in `#181818` (`--ds-text-2` in dark mode) and an **8 px** gap. At 480 px, wrap the message while keeping action buttons unsplit, separated by a **16 px** gap. Inline links use `--ds-link-4` (`#0285ff`), switching to `--ds-link-5` (`#0070d9`) with an underline on hover.
+- **Actions and close.** Action pills use an **8 px** radius, **2 × 8 px** padding (**24 px** height), and **13 / 20 px** medium (`500`) labels, spaced **8 px** apart. Primary toast actions use a `--ds-fill-2` (`#f2f2f2`) fill and `#181818` text (`--ds-fill-4` `#e5e5e5` on hover; **14 px** leading spinner and `--ds-text-4` `#737373` text while loading). Secondary actions sit on the left with a `0.6 px` `--ds-border-3` outline and `--ds-text-3` (`#505050`) text, adding a `--ds-fill-2` fill on hover. Leave **4 px** before the **24 × 24 px** circular close button (**14 px** icon, `--ds-fill-2` hover fill).
+- **Duration.** Ephemeral feedback auto-dismisses after **3 s** without a close button (extendable to **5 s** for multi-line messages or inline links; pause on hover or focus). Actionable feedback stays for **8 s**, exposes a close trigger on hover or by default, and pauses its timer on hover, focus, or button loading; omit auto-dismiss when no fallback entry exists. Persistent status or global loading toasts do not auto-dismiss until resolved or manually closed.
 
 ### Tooltip
 
@@ -101,7 +109,7 @@ The sidebar (`.sidebar` in `index.html`) contains capabilities, tasks, and folde
 
 The main area shows the home page (`.hero`) or the active conversation (`.conversation-page`). Both contain a [composer](#composer). Conversation turn markers help users revisit earlier turns. At the end of the scroll range, keep the latest turn and its outputs clearly visible.
 
-In “烤棠总部资料库”, “开始上传” closes the file picker and opens a collapsible upload panel in the lower-right corner of the Library content area. Use a 420 px panel with 16 px edge insets on desktop. On small screens, fit the available width and clear the theme controls. Show the completed file count in the header, transfer speed over a green progress strip, and bytes transferred and a percentage for each active file. After the files are saved, show “全部上传成功”, the task count and total size. Selecting a completed filename locates it in the headquarters file list.
+In “烤棠总部资料库”, “开始上传” closes the file picker and opens a collapsible upload panel in the lower-right corner of the Library content area (`.library-upload-progress`, see [all upload and WeCom import states](./catpaw-design-system.html#upload-progress)). Use a 420 px panel with 16 px edge insets on desktop. On small screens, fit the available width and clear the theme controls. For local and cloud file uploads, show the completed file count in the header, transfer speed over a green progress strip, and bytes transferred and a percentage for each active file; after saving, show “全部上传成功”, the task count and total size, or “上传失败” with “重试上传”. For WeCom document imports (`data-mode="wecom"`), omit transfer speed, byte counts, and percentage rings: show an indeterminate progress strip and per-row spinner while importing, then summarize “成功 / 跳过 / 失败” counts (omitting zero counts when other outcomes exist) with per-row result pills (“✓ 已导入”, “已跳过”, “失败”) and explicit skip or failure reasons. Selecting a completed filename locates it in the target Library space or folder.
 
 Library file lists expose a 14 × 14 px checkbox to the left of the file icon on row hover or keyboard focus. An unchecked checkbox has a transparent fill. The 32 px gutter to the left of the first cell participates in row and header hover, including when the pointer enters directly from outside the table. Hovering the table header exposes “选择当前列表全部资料”. Selecting any row keeps all checkboxes visible, and the header shows a mixed state for partial selection. Selection replaces the filters with “已选择 N 项”, “下载”, “移动到”, and “删除”. The count clears selection. Select-all covers the current filtered list, and changing the view or filters clears selection. Batch moves include folder descendants and save together. Batch deletion asks for confirmation and offers undo. Read-only team files disable move and delete. Download stays enabled whenever the list has a selection. Selected folders include their non-deleted descendant files, and duplicate files are downloaded once. Empty folders and unavailable demo originals show feedback when activated.
 
