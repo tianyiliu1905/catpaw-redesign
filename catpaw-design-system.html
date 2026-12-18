@@ -457,6 +457,7 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
 .upload-progress-well figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;line-height:18px}
 .upload-progress-well figcaption strong{color:var(--text-1);font-size:13px;font-weight:var(--weight-emphasis);white-space:nowrap;flex:none}
 .upload-progress-well .library-upload-progress{position:static;z-index:auto;inset:auto;width:min(420px,100%);max-height:none;margin-inline:auto}
+.upload-progress-well .library-upload-progress.is-max-height{max-height:384px}
 .toast-catalog{margin-top:16px}
 .toast-spec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px}
 .toast-spec-card{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--ds-background-3)}
@@ -558,7 +559,7 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
 }
 .dialog-specimens :is(.market-detail,.library-wecom-dialog){display:flex;flex-direction:column}
 .dialog-specimens .market-detail{
-  width:min(540px,100%);
+  width:min(588px,100%);
   max-height:min(var(--dialog-max-height,720px),calc(var(--window-height,760px) - 2 * var(--dialog-window-inset,32px)));
 }
 :root[data-theme="dark"] .dialog-specimens :is(.market-detail,.nocode-rename.library-create-dialog,.library-demo-upload){
@@ -584,7 +585,7 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
 .dialog-specimens .nocode-rename.library-create-dialog[data-mode="move"]{
   width:min(460px,100%);height:auto;max-height:460px;overflow:hidden;
 }
-.dialog-specimens .library-demo-upload{width:min(440px,100%);max-height:none}
+.dialog-specimens .library-demo-upload{width:min(360px,100%);max-height:none}
 /* 创建项目弹窗同步 styles.css 规范 */
 .dialog-specimens .project-create-dialog{
   width:min(460px,100%);padding:20px 24px;border:1px solid var(--gray-4);border-radius:20px;
@@ -662,9 +663,9 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
 <link rel="stylesheet" href="./catpaw-action-menu.css?v=20261217-divider-4px">
 <link rel="stylesheet" href="./catpaw-checkbox.css?v=20261217-14px-checkbox">
 <link rel="stylesheet" href="./catpaw-toast.css?v=20261218-global-toast">
-<link rel="stylesheet" href="./capability-market.css?v=20261218-dialog-specimens">
+<link rel="stylesheet" href="./capability-market.css?v=20261218-detail-588">
 <link rel="stylesheet" href="./nocode-page.css?v=20261218-dialog-specimens">
-<link rel="stylesheet" href="./library-page.css?v=20261218-checkbox-14px">
+<link rel="stylesheet" href="./library-page.css?v=20261218-action-pad2">
 <link rel="stylesheet" href="./catpaw-primary-button.css">
 <link rel="stylesheet" href="./catpaw-design-inspector.css">
 <script defer src="./catpaw-design-measurements.js?v=20261218-inline-banner"></script>
@@ -825,7 +826,7 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
     <section class="toast-spec-card" aria-label="容器尺寸与高度规则">
       <h4>容器尺寸与自适应高度</h4>
       <dl>
-        <dt>宽度档位</dt><dd>最小轻量输入与操作确认 <code>360px</code>，文件勾选 <code>440px</code>，目录移动与创建项目 <code>460px</code>，详情 <code>540px</code>，文档导入 <code>588px</code>。</dd>
+        <dt>宽度档位</dt><dd>最小轻量输入与操作确认 <code>360px</code>，目录移动与创建项目 <code>460px</code>，专家详情与文档导入 <code>588px</code>。</dd>
         <dt>高度约束</dt><dd><code>min(720px, var(--window-height) - 64px)</code>，短内容按实际高度包裹。</dd>
         <dt>表面圆角</dt><dd>圆角 <code>20px</code>（<code>--radius-lg</code>），亮色 <code>#FFFFFF</code> + <code>1px solid var(--gray-4)</code> + <code>--soft-shadow</code>；暗色 <code>#1E1E1E</code> + <code>12%</code> 白描边。</dd>
       </dl>
@@ -849,7 +850,7 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
   </div>
 
   <div class="dialog-specimens">
-    <h4 class="dialog-section-title">一、窗口内遮罩裁切与高度增长对照（专家与专家团详情，540px）</h4>
+    <h4 class="dialog-section-title">一、窗口内遮罩裁切与高度增长对照（专家与专家团详情，588px）</h4>
     <div class="dialog-specimens-wide">
       <figure class="dialog-well">
         <div class="dialog-well-head">
@@ -1186,10 +1187,10 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
         </div>
       </figure>
 
-      <!-- 4. 模拟上传文件选择弹窗 (440px) -->
+      <!-- 4. 模拟上传文件选择弹窗（演示用，360px） -->
       <figure class="dialog-well">
         <div class="dialog-well-copy">
-          <strong>4. 紧凑文件勾选弹窗（440px）</strong>
+          <strong>4. 紧凑文件勾选弹窗（仅演示用，360px）</strong>
           <span>14 × 14px 复选框搭配 18px 文件图标与 14 / 22px 常规字重</span>
         </div>
         <section class="library-demo-upload ds-dialog-specimen" id="dsDemoUploadDialog" role="region" aria-labelledby="dsDemoUploadTitle">
@@ -1329,14 +1330,14 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
       <dl>
         <dt>布局位置</dt><dd>独立通栏成行，距上方页签栏 <code>16px</code>，距下方表头或列表 <code>8px</code>（<code>margin: 0 0 8px</code>），不挤占页签同行。</dd>
         <dt>容器尺寸</dt><dd>最小高 <code>40px</code>，圆角 <code>8px</code>（<code>--radius-sm</code>），无外描边、无阴影；纯文本内边距 <code>9px 12px 9px 14px</code>，带右侧操作时 <code>8px 10px 8px 14px</code>。</dd>
-        <dt>图文操作</dt><dd>前置图标 <code>16 × 16px</code>，间距 <code>8px</code>，正文 <code>14 / 22px</code>（Regular <code>400</code>）；右侧操作胶囊与关闭热区均为 <code>24px</code> 高、圆角 <code>6px</code>，间距 <code>4px</code>。</dd>
+        <dt>图文操作</dt><dd>前置图标 <code>16 × 16px</code>，间距 <code>8px</code>，正文 <code>14 / 22px</code>（Regular <code>400</code>）；右侧线性操作按钮（透明底 + <code>1px</code> 同色系描边，悬停补淡底）与关闭热区均为 <code>24px</code> 高、圆角 <code>6px</code>，间距 <code>4px</code>。</dd>
       </dl>
     </section>
     <section class="toast-spec-card" aria-label="页内提示条设计系统色板映射">
       <h4>色板映射（100% 设计系统 Token）</h4>
       <dl>
-        <dt>阶梯规则</dt><dd>容器底色取 <code>1</code> 阶淡底，前置图标取 <code>4</code> 阶常规色，正文与操作文字取 <code>6</code> 阶深色，操作胶囊底色与关闭悬停取 <code>2</code> 阶浅底。</dd>
-        <dt>中性说明</dt><dd>底色 <code>--ds-background-3</code>（<code>#F9F9F9</code>），图标与文字 <code>--ds-text-3</code>（<code>#505050</code>），胶囊与悬停 <code>--ds-fill-4</code>（<code>#E5E5E5</code>）。</dd>
+        <dt>阶梯规则</dt><dd>容器底色取 <code>1</code> 阶淡底，前置图标与正文、操作文字同取 <code>6</code> 阶深色，操作按钮以 <code>6</code> 阶文字色混出线性描边、悬停补 <code>2</code> 阶浅底，关闭悬停取 <code>2</code> 阶浅底。</dd>
+        <dt>中性说明</dt><dd>底色 <code>--ds-background-3</code>（<code>#F9F9F9</code>），图标与文字 <code>--ds-text-3</code>（<code>#505050</code>），悬停底与关闭悬停 <code>--ds-fill-4</code>（<code>#E5E5E5</code>）。</dd>
         <dt>功能四态</dt><dd>信息 <code>--ds-link-1 / 2 / 4 / 6</code>；警告 <code>--ds-warning-1 / 2 / 4 / 6</code>；成功 <code>--ds-success-1 / 2 / 4 / 6</code>；错误 <code>--ds-danger-1 / 2 / 4 / 6</code>。</dd>
       </dl>
     </section>
@@ -1353,7 +1354,7 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
       </div>
 
       <div class="banner-specimen-item">
-        <div class="banner-specimen-head"><strong>2. 警告提醒（带操作胶囊与关闭）</strong><span>场景：团队资料库，企微授权失效提醒（<code>--ds-warning-1 / 2 / 4 / 6</code>）</span></div>
+        <div class="banner-specimen-head"><strong>2. 警告提醒（带线性操作按钮与关闭）</strong><span>场景：团队资料库，企微授权失效提醒（<code>--ds-warning-1 / 2 / 4 / 6</code>）</span></div>
         <div class="ds-inline-banner is-warning" role="status" aria-label="警告提醒页内提示条示例">
           <svg class="ds-inline-banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/></svg>
           <span class="ds-inline-banner-text">企微授权已失效，自动更新已暂停</span>
@@ -1411,17 +1412,17 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
   <div class="upload-progress-specimens">
     <!-- 1. 企微：上传进行中 -->
     <figure class="upload-progress-well">
-      <figcaption><strong>1. 上传进行中</strong><span>不确定进度条 + 环形 Loading，无速度与百分比</span></figcaption>
+      <figcaption><strong>1. 上传进行中</strong><span>不确定进度条 + 当前项环形 Loading，等待项以轻量文案「排队中」提示，无速度与百分比</span></figcaption>
       <section class="library-upload-progress" data-mode="wecom" data-state="importing" aria-label="企微上传进行中示例">
         <header class="upload-progress-header">
-          <span class="upload-progress-title">上传中 1/3</span>
+          <span class="upload-progress-title">上传中</span>
           <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
           <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
         </header>
         <div class="upload-progress-body">
           <div class="upload-progress-summary">
             <span class="upload-progress-fill" role="progressbar" aria-label="正在上传文档"></span>
-            <span class="upload-progress-info">上传至 烤棠总部资料库</span>
+            <span class="upload-progress-info">已上传 1/3 个任务，共 18.8 KB</span>
             <button type="button" class="upload-progress-action">全部取消上传</button>
           </div>
           <div class="upload-progress-files">
@@ -1440,11 +1441,11 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
               </div>
               <div class="upload-progress-trailing"><span class="wecom-importing-spinner" aria-hidden="true"></span><button type="button" class="upload-progress-cancel" data-tooltip="取消上传" data-tooltip-placement="left" aria-label="取消上传"><svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4.25 4.25 7.5 7.5m0-7.5-7.5 7.5"/></svg></button></div>
             </div>
-            <div class="upload-progress-file wecom-progress-file" data-state="importing">
+            <div class="upload-progress-file wecom-progress-file" data-state="queued">
               <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
               <div class="upload-progress-copy">
                 <button type="button" class="upload-progress-name" disabled>2026Q2 门店巡检 SOP</button>
-                <span class="upload-progress-detail">正在上传…</span>
+                <span class="upload-progress-detail">排队中</span>
               </div>
               <div class="upload-progress-trailing"><span class="wecom-importing-spinner" aria-hidden="true"></span><button type="button" class="upload-progress-cancel" data-tooltip="取消上传" data-tooltip-placement="left" aria-label="取消上传"><svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4.25 4.25 7.5 7.5m0-7.5-7.5 7.5"/></svg></button></div>
             </div>
@@ -1458,14 +1459,14 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
       <figcaption><strong>2. 全部上传成功</strong><span>点击文件名可直接定位至目标目录</span></figcaption>
       <section class="library-upload-progress" data-mode="wecom" data-state="complete" aria-label="企微全部上传成功示例">
         <header class="upload-progress-header">
-          <span class="upload-progress-title">上传完成 3/3</span>
+          <span class="upload-progress-title">全部上传成功</span>
           <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
           <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
         </header>
         <div class="upload-progress-body">
           <div class="upload-progress-summary">
             <span class="upload-progress-fill" style="width:100%"></span>
-            <span class="upload-progress-info">已上传 3 个任务，共 63.2 KB</span>
+            <span class="upload-progress-info">已上传 3/3 个任务，共 63.2 KB</span>
           </div>
           <div class="upload-progress-files">
             <div class="upload-progress-file wecom-progress-file" data-state="complete">
@@ -1499,14 +1500,15 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
       <figcaption><strong>3. 混合结果汇总</strong><span>跳过与失败项不入库，分条展示原因</span></figcaption>
       <section class="library-upload-progress" data-mode="wecom" data-state="mixed" aria-label="企微混合结果汇总示例">
         <header class="upload-progress-header">
-          <span class="upload-progress-title">上传完成 1/3</span>
+          <span class="upload-progress-title">上传失败</span>
           <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
           <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
         </header>
         <div class="upload-progress-body">
           <div class="upload-progress-summary">
             <span class="upload-progress-fill" style="width:0%"></span>
-            <span class="upload-progress-info"><span class="wecom-summary-chips"><span class="wecom-count-chip is-success"><i aria-hidden="true"></i>成功 1</span><span class="wecom-count-chip is-skipped"><i aria-hidden="true"></i>跳过 1</span><span class="wecom-count-chip is-error"><i aria-hidden="true"></i>失败 1</span></span></span>
+            <span class="upload-progress-info">已上传 1/3 个任务，共 20.4 KB</span>
+            <button type="button" class="upload-progress-action">全部重试</button>
           </div>
           <div class="upload-progress-files">
             <div class="upload-progress-file wecom-progress-file" data-state="complete">
@@ -1529,7 +1531,7 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
                 <button type="button" class="upload-progress-name" disabled>区域督导暗访原始记录</button>
                 <span class="upload-progress-detail">上传失败，原文档已关闭导出权限</span>
               </div>
-              <div class="upload-progress-trailing"><span class="wecom-result-badge is-error">失败</span></div>
+              <div class="upload-progress-trailing"><button type="button" class="upload-progress-retry">重试</button></div>
             </div>
           </div>
         </div>
@@ -1538,17 +1540,17 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
 
     <!-- 4. 企微：全部跳过（重复项） -->
     <figure class="upload-progress-well">
-      <figcaption><strong>4. 全部跳过（均已存在）</strong><span>无新增入库项，仅展示跳过统计</span></figcaption>
-      <section class="library-upload-progress" data-mode="wecom" data-state="mixed" aria-label="企微全部跳过示例">
+      <figcaption><strong>4. 全部跳过（均已存在）</strong><span>无新增入库项，逐条展示跳过原因</span></figcaption>
+      <section class="library-upload-progress" data-mode="wecom" data-state="complete" aria-label="企微全部跳过示例">
         <header class="upload-progress-header">
-          <span class="upload-progress-title">上传完成 0/3</span>
+          <span class="upload-progress-title">上传完成</span>
           <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
           <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
         </header>
         <div class="upload-progress-body">
           <div class="upload-progress-summary">
-            <span class="upload-progress-fill" style="width:0%"></span>
-            <span class="upload-progress-info"><span class="wecom-summary-chips"><span class="wecom-count-chip is-skipped"><i aria-hidden="true"></i>跳过 3</span></span></span>
+            <span class="upload-progress-fill" style="width:100%"></span>
+            <span class="upload-progress-info">已上传 0/3 个任务</span>
           </div>
           <div class="upload-progress-files">
             <div class="upload-progress-file wecom-progress-file" data-state="skipped">
@@ -1582,14 +1584,15 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
       <figcaption><strong>5. 全部上传失败</strong><span>分条红字列出权限或审核失败原因</span></figcaption>
       <section class="library-upload-progress" data-mode="wecom" data-state="error" aria-label="企微全部上传失败示例">
         <header class="upload-progress-header">
-          <span class="upload-progress-title">上传完成 0/2</span>
+          <span class="upload-progress-title">上传失败</span>
           <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
           <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
         </header>
         <div class="upload-progress-body">
           <div class="upload-progress-summary">
             <span class="upload-progress-fill" style="width:0%"></span>
-            <span class="upload-progress-info"><span class="wecom-summary-chips"><span class="wecom-count-chip is-error"><i aria-hidden="true"></i>失败 2</span></span></span>
+            <span class="upload-progress-info">已上传 0/2 个任务</span>
+            <button type="button" class="upload-progress-action">全部重试</button>
           </div>
           <div class="upload-progress-files">
             <div class="upload-progress-file wecom-progress-file" data-state="error">
@@ -1598,7 +1601,7 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
                 <button type="button" class="upload-progress-name" disabled>区域督导暗访原始记录</button>
                 <span class="upload-progress-detail">上传失败，原文档已关闭导出权限</span>
               </div>
-              <div class="upload-progress-trailing"><span class="wecom-result-badge is-error">失败</span></div>
+              <div class="upload-progress-trailing"><button type="button" class="upload-progress-retry">重试</button></div>
             </div>
             <div class="upload-progress-file wecom-progress-file" data-state="error">
               <img class="library-file-icon" src="./assets/artifact-excel.svg" alt="">
@@ -1606,7 +1609,7 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
                 <button type="button" class="upload-progress-name" disabled>供应商返点结算草稿</button>
                 <span class="upload-progress-detail">上传失败，内容安全审核未通过</span>
               </div>
-              <div class="upload-progress-trailing"><span class="wecom-result-badge is-error">失败</span></div>
+              <div class="upload-progress-trailing"><button type="button" class="upload-progress-retry">重试</button></div>
             </div>
           </div>
         </div>
@@ -1618,17 +1621,17 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
   <div class="upload-progress-specimens">
     <!-- 6. 本地文件：上传进行中 -->
     <figure class="upload-progress-well">
-      <figcaption><strong>6. 本地文件，上传进行中</strong><span>总进度绿条 + 传输速率 + 单文件环形百分比</span></figcaption>
+      <figcaption><strong>6. 本地文件，上传进行中</strong><span>总进度绿条 + 已上传任务数与字节 + 单文件环形百分比</span></figcaption>
       <section class="library-upload-progress" data-state="uploading" aria-label="本地文件上传进行中示例">
         <header class="upload-progress-header">
-          <span class="upload-progress-title">上传中 1/2</span>
+          <span class="upload-progress-title">上传中</span>
           <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
           <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
         </header>
         <div class="upload-progress-body">
           <div class="upload-progress-summary">
             <span class="upload-progress-fill" style="width:68%" role="progressbar" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100" aria-label="总上传进度"></span>
-            <span class="upload-progress-info">速度：1.8 KB/s</span>
+            <span class="upload-progress-info">已上传 1/2 个任务，共 2.5 KB</span>
             <button type="button" class="upload-progress-action">全部取消上传</button>
           </div>
           <div class="upload-progress-files">
@@ -1661,14 +1664,14 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
       <figcaption><strong>7. 本地文件，全部上传成功</strong><span>汇总任务数与总字节，点击文件名定位</span></figcaption>
       <section class="library-upload-progress" data-state="complete" aria-label="本地文件全部上传成功示例">
         <header class="upload-progress-header">
-          <span class="upload-progress-title">上传完成 2/2</span>
+          <span class="upload-progress-title">全部上传成功</span>
           <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
           <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
         </header>
         <div class="upload-progress-body">
           <div class="upload-progress-summary">
             <span class="upload-progress-fill" style="width:100%"></span>
-            <span class="upload-progress-info">已上传 2 个任务，共 3.8 KB</span>
+            <span class="upload-progress-info">已上传 2/2 个任务，共 3.8 KB</span>
           </div>
           <div class="upload-progress-files">
             <div class="upload-progress-file" data-state="complete">
@@ -1698,14 +1701,14 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
       <figcaption><strong>8. 混合队列，同时进行中</strong><span>追加至同一队列，共用计数并保留各自进度形态</span></figcaption>
       <section class="library-upload-progress" data-mode="mixed" data-state="uploading" aria-label="混合队列上传进行中示例">
         <header class="upload-progress-header">
-          <span class="upload-progress-title">上传中 1/4</span>
+          <span class="upload-progress-title">上传中</span>
           <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
           <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
         </header>
         <div class="upload-progress-body">
           <div class="upload-progress-summary">
             <span class="upload-progress-fill" style="width:54%" role="progressbar" aria-valuenow="54" aria-valuemin="0" aria-valuemax="100" aria-label="总上传进度"></span>
-            <span class="upload-progress-info">速度：1.8 KB/s</span>
+            <span class="upload-progress-info">已上传 1/4 个任务，共 21.9 KB</span>
             <button type="button" class="upload-progress-action">全部取消上传</button>
           </div>
           <div class="upload-progress-files">
@@ -1755,17 +1758,17 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
 
     <!-- 9. 混合并发：处理完成汇总 -->
     <figure class="upload-progress-well">
-      <figcaption><strong>9. 混合队列，处理完成汇总</strong><span>全部任务结束后统一汇总成功、跳过、失败计数</span></figcaption>
-      <section class="library-upload-progress" data-mode="mixed" data-state="mixed" aria-label="混合队列上传完成示例">
+      <figcaption><strong>9. 混合队列，处理完成汇总</strong><span>标题只表达成败，摘要条统一展示已上传 X/Y 个任务与总字节</span></figcaption>
+      <section class="library-upload-progress" data-mode="mixed" data-state="complete" aria-label="混合队列上传完成示例">
         <header class="upload-progress-header">
-          <span class="upload-progress-title">上传完成 3/4</span>
+          <span class="upload-progress-title">全部上传成功</span>
           <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
           <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
         </header>
         <div class="upload-progress-body">
           <div class="upload-progress-summary">
-            <span class="upload-progress-fill" style="width:0%"></span>
-            <span class="upload-progress-info"><span class="wecom-summary-chips"><span class="wecom-count-chip is-success"><i aria-hidden="true"></i>成功 3</span><span class="wecom-count-chip is-skipped"><i aria-hidden="true"></i>跳过 1</span></span></span>
+            <span class="upload-progress-fill" style="width:100%"></span>
+            <span class="upload-progress-info">已上传 3/4 个任务，共 22.6 KB</span>
           </div>
           <div class="upload-progress-files">
             <div class="upload-progress-file wecom-progress-file" data-state="complete">
@@ -1797,6 +1800,90 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
               </div>
             </div>
           </div>
+        </div>
+      </section>
+    </figure>
+  </div>
+
+  <h4>四、长队列达到高度上限（共 1 种形态）</h4>
+  <div class="upload-progress-specimens">
+    <!-- 10. 长队列：达到 384px 最大高度 -->
+    <figure class="upload-progress-well">
+      <figcaption><strong>10. 长队列，达到最大高度</strong><span>面板最高 384px，标题与摘要条固定，文件列表内部滚动并渐显右侧细滚动条</span></figcaption>
+      <section class="library-upload-progress is-max-height" data-mode="mixed" data-state="uploading" aria-label="长队列达到最大高度示例">
+        <header class="upload-progress-header">
+          <span class="upload-progress-title">上传中</span>
+          <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
+          <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
+        </header>
+        <div class="upload-progress-body">
+          <div class="upload-progress-summary">
+            <span class="upload-progress-fill" style="width:54%" role="progressbar" aria-valuenow="54" aria-valuemin="0" aria-valuemax="100" aria-label="总上传进度"></span>
+            <span class="upload-progress-info">已上传 3/8 个任务，共 21.9 KB</span>
+            <button type="button" class="upload-progress-action">全部取消上传</button>
+          </div>
+          <div class="upload-progress-files">
+            <div class="upload-progress-file wecom-progress-file" data-state="complete">
+              <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name">门店冷链温控每日巡查表</button>
+                <span class="upload-progress-detail">上传完成</span>
+              </div>
+              
+            </div>
+            <div class="upload-progress-file" data-state="complete">
+              <img class="library-file-icon" src="./assets/artifact-excel.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name">2026 冬季新品原料报价表</button>
+                <span class="upload-progress-detail">上传完成</span>
+              </div>
+            </div>
+            <div class="upload-progress-file wecom-progress-file" data-state="importing">
+              <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name" disabled>华东区门店排班与交接规范</button>
+                <span class="upload-progress-detail">正在上传…</span>
+              </div>
+              <div class="upload-progress-trailing"><span class="wecom-importing-spinner" aria-hidden="true"></span><button type="button" class="upload-progress-cancel" data-tooltip="取消上传" data-tooltip-placement="left" aria-label="取消上传"><svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4.25 4.25 7.5 7.5m0-7.5-7.5 7.5"/></svg></button></div>
+            </div>
+            <div class="upload-progress-file wecom-progress-file" data-state="queued">
+              <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name" disabled>2026Q2 门店巡检 SOP</button>
+                <span class="upload-progress-detail">排队中</span>
+              </div>
+              <div class="upload-progress-trailing"><span class="wecom-importing-spinner" aria-hidden="true"></span><button type="button" class="upload-progress-cancel" data-tooltip="取消上传" data-tooltip-placement="left" aria-label="取消上传"><svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4.25 4.25 7.5 7.5m0-7.5-7.5 7.5"/></svg></button></div>
+            </div>
+            <div class="upload-progress-file" data-state="uploading">
+              <img class="library-file-icon" src="./assets/library-page/5eca5.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name" disabled>高峰候位登记模板.md</button>
+                <span class="upload-progress-detail">1.1 KB / 2.4 KB</span>
+              </div>
+            </div>
+            <div class="upload-progress-file" data-state="uploading">
+              <img class="library-file-icon" src="./assets/library-page/5eca5.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name" disabled>周末午市接待指引.md</button>
+                <span class="upload-progress-detail">0.4 KB / 1.4 KB</span>
+              </div>
+            </div>
+            <div class="upload-progress-file" data-state="complete">
+              <img class="library-file-icon" src="./assets/artifact-pdf.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name">门店巡检整改通知_7月.pdf</button>
+                <span class="upload-progress-detail">上传完成</span>
+              </div>
+            </div>
+            <div class="upload-progress-file" data-state="uploading">
+              <img class="library-file-icon" src="./assets/artifact-ppt.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name" disabled>新品试吃活动复盘.pptx</button>
+                <span class="upload-progress-detail">1.2 MB / 3.6 MB</span>
+              </div>
+            </div>
+          </div>
+          <span class="upload-progress-scroll-thumb" aria-hidden="true" hidden></span>
         </div>
       </section>
     </figure>
@@ -2391,6 +2478,45 @@ const input = composer.querySelector('textarea');
 const send = composer.querySelector('.send-btn');
 input.addEventListener('input', () => { send.disabled = !input.value.trim(); });
 send.addEventListener('click', () => { document.querySelector('#compose-status').textContent = '已触发演示发送'; });
+
+(() => {
+  const panels = document.querySelectorAll('.upload-progress-well .library-upload-progress');
+  const syncThumb = (scroller, thumb, body) => {
+    const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+    if (maxScroll <= 1) {
+      thumb.hidden = true;
+      return;
+    }
+    thumb.hidden = false;
+    const trackTop = (scroller.offsetTop || 40) + 3;
+    const trackHeight = Math.max(24, scroller.clientHeight - 6);
+    const thumbHeight = Math.max(28, Math.round(trackHeight * (scroller.clientHeight / scroller.scrollHeight)));
+    const travel = Math.max(0, trackHeight - thumbHeight);
+    const y = Math.round((scroller.scrollTop / maxScroll) * travel);
+    thumb.style.top = trackTop + 'px';
+    thumb.style.height = thumbHeight + 'px';
+    thumb.style.transform = 'translateY(' + y + 'px)';
+  };
+  panels.forEach(panel => {
+    const scroller = panel.querySelector('.upload-progress-files');
+    const thumb = panel.querySelector('.upload-progress-scroll-thumb');
+    const body = panel.querySelector('.upload-progress-body');
+    if (!scroller || !thumb || !body) return;
+    let timer;
+    scroller.addEventListener('scroll', () => {
+      body.classList.add('is-scrolling');
+      syncThumb(scroller, thumb, body);
+      clearTimeout(timer);
+      timer = setTimeout(() => body.classList.remove('is-scrolling'), 650);
+    }, { passive: true });
+    const draw = () => {
+      if (scroller.scrollHeight > scroller.clientHeight + 1) syncThumb(scroller, thumb, body);
+    };
+    window.addEventListener('resize', draw);
+    if ('ResizeObserver' in window) new ResizeObserver(draw).observe(scroller);
+    draw();
+  });
+})();
 
 (() => {
   const dialogRoot = document.querySelector('#dialog-layout');

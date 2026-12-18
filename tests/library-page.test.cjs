@@ -690,7 +690,7 @@ test('Local output cloud upload button starts upload progress panel and copies f
  assert.equal(reuploaded[0].id,entries[0].id);
 });
 
-test('Client WeCom documents enforce editable-team scope, read-only preview, importer sync menu, and lightweight expired alert',()=>{
+test('Client WeCom documents and upload entry are available in editable team spaces, with read-only preview, importer sync menu, and lightweight expired alert',()=>{
  const storage=new Map(),nodes=[],children={};
  function node(){return {children:[],showModal(){this.open=true},close(){this.open=false},hidden:false,value:'',innerHTML:'',attrs:{},style:{},listeners:{},offsetHeight:150,classList:{add(){},remove(){},toggle(){}},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},addEventListener(k,v){this.listeners[k]=v},appendChild(){},focus(){},querySelectorAll:()=>[],querySelector:s=>children[s]||(children[s]=node()),getBoundingClientRect:()=>({left:0,top:0,width:900,height:700})}}
  const nav=node(),rail=node(),host=node(),body=node();
@@ -790,48 +790,52 @@ test('Upload progress panel merges concurrent WeCom imports and local file uploa
  ],{destinationLabel:'烤棠总部资料库',commitTask:t=>{committedWeCom.push(t);return t}});
  assert.equal(panel.dataset.mode,'wecom');
  assert.equal(panel.dataset.state,'importing');
- assert.equal(title.textContent,'上传中 0/2');
- assert.equal(info.textContent,'上传至 烤棠总部资料库');
+ assert.equal(title.textContent,'上传中');
+ assert.equal(info.textContent,'已上传 0/2 个任务');
  assert.equal(panel.querySelector('.upload-progress-action').textContent,'全部取消上传');
+ assert.equal(files.children[0].dataset.state,'importing','first WeCom row is the active one');
+ assert.equal(files.children[0].querySelector('.upload-progress-detail').textContent,'正在上传…');
+ assert.equal(files.children[1].dataset.state,'queued','waiting WeCom rows use lightweight queued copy');
+ assert.equal(files.children[1].querySelector('.upload-progress-detail').textContent,'排队中');
 
  clock+=500;
  demo.uploadFiles([{name:'高峰候位登记模板.md',size:2400}]);
  assert.equal(panel.dataset.mode,'mixed');
  assert.equal(panel.dataset.state,'uploading');
- assert.equal(title.textContent,'上传中 0/3');
+ assert.equal(title.textContent,'上传中');
  assert.equal(files.children.length,3);
- assert.match(info.textContent,/^速度：/);
+ assert.match(info.textContent,/^已上传 \d+\/\d+ 个任务/);
 
  /* Advance past WeCom completions while local file is still uploading */
  clock+=1500;
  for(const t of timeouts){if(!t.cleared&&t.at<=clock){t.cleared=true;t.fn();}}
  intervalFn();
  assert.equal(panel.dataset.mode,'mixed');
- assert.equal(title.textContent,'上传中 2/3');
+ assert.equal(title.textContent,'上传中');
  assert.equal(committedWeCom.length,1);
  assert.equal(files.children[0].querySelector('.upload-progress-trailing').hidden,true,'imported WeCom row hides trailing badge');
  assert.equal(files.children[0].querySelector('.upload-progress-detail').textContent,'上传完成');
  assert.equal(files.children[1].querySelector('.upload-progress-trailing').hidden,true,'skipped WeCom row hides trailing badge');
 
- /* Finish local file upload -> unified summary */
+ /* Finish local file upload -> unified summary (skipped items are not counted as failures) */
  clock+=2000;
  intervalFn();
  assert.equal(panel.dataset.mode,'mixed');
- assert.equal(panel.dataset.state,'mixed');
- assert.equal(title.textContent,'上传完成 2/3');
- assert.match(info.innerHTML,/成功 2[\s\S]*?跳过 1/);
+ assert.equal(panel.dataset.state,'complete');
+ assert.equal(title.textContent,'全部上传成功');
+ assert.equal(info.textContent,'已上传 2/3 个任务，共 2.3 KB');
  assert.equal(committedLocal.length,1);
 
  /* Direction 2: Local file upload in progress -> user starts WeCom import */
  demo.uploadFiles([{name:'新店开业清单.md',size:2000}]);
  assert.equal(panel.dataset.mode,undefined);
- assert.equal(title.textContent,'上传中 0/1');
+ assert.equal(title.textContent,'上传中');
  assert.equal(files.children.length,1,'new batch clears previously finished batch');
 
  clock+=400;
  demo.importWeComDocs([{name:'冷链巡查表',outcome:'success'}],{destinationLabel:'烤棠总部资料库',commitTask:t=>t});
  assert.equal(panel.dataset.mode,'mixed');
- assert.equal(title.textContent,'上传中 0/2');
+ assert.equal(title.textContent,'上传中');
  assert.equal(files.children.length,2);
 
  clock+=4000;
@@ -839,18 +843,126 @@ test('Upload progress panel merges concurrent WeCom imports and local file uploa
  if(intervalFn)intervalFn();
  assert.equal(panel.dataset.mode,'mixed');
  assert.equal(panel.dataset.state,'complete');
- assert.equal(title.textContent,'上传完成 2/2');
+ assert.equal(title.textContent,'全部上传成功');
  assert.equal(panel.querySelector('.upload-progress-fill').style.width,'100%');
- assert.match(info.textContent,/^已上传 2 个任务，共 /);
+ assert.match(info.textContent,/^已上传 2\/2 个任务，共 /);
+
+ /* WeCom failed count ignores skipped items; summary strip reports uploaded count only */
+ demo.importWeComDocs([
+  {name:'权限受限文档',outcome:'error',reason:'原文档已关闭导出权限'},
+  {name:'重复文档',outcome:'skipped',reason:'当前资料库已存在该文档'},
+  {name:'可导入文档',outcome:'success',size:1024}
+ ],{destinationLabel:'烤棠总部资料库',commitTask:t=>t});
+ assert.equal(title.textContent,'上传中');
+ clock+=3000;
+ for(const t of timeouts){if(!t.cleared&&t.at<=clock){t.cleared=true;t.fn();}}
+ assert.equal(panel.dataset.mode,'wecom');
+ assert.equal(panel.dataset.state,'mixed');
+ assert.equal(title.textContent,'上传失败');
+ assert.equal(info.textContent,'已上传 1/3 个任务，共 1 KB');
+
+ /* WeCom all-skipped batch has no failures -> completed title and zero uploaded count */
+ demo.importWeComDocs([
+  {name:'已存在A',outcome:'skipped'},
+  {name:'已存在B',outcome:'skipped'}
+ ],{destinationLabel:'烤棠总部资料库',commitTask:t=>t});
+ clock+=1500;
+ for(const t of timeouts){if(!t.cleared&&t.at<=clock){t.cleared=true;t.fn();}}
+ assert.equal(panel.dataset.state,'complete');
+ assert.equal(title.textContent,'上传完成');
+ assert.equal(info.textContent,'已上传 0/2 个任务');
 
  /* Per-row hover cancel removes individual active task and closes panel if last task is cancelled */
  demo.uploadFiles([{name:'待取消A.md',size:2000},{name:'待保留B.md',size:2000}]);
- assert.equal(title.textContent,'上传中 0/2');
+ assert.equal(title.textContent,'上传中');
  files.children[0].querySelector('.upload-progress-cancel').onclick();
  assert.equal(files.children.length,1);
- assert.equal(title.textContent,'上传中 0/1');
+ assert.equal(title.textContent,'上传中');
  files.children[0].querySelector('.upload-progress-cancel').onclick();
  assert.equal(panel.hidden,true);
+});
+
+test('Failed upload rows and the summary strip both expose text-style retry actions',()=>{
+ let clock=1000,intervalFn=null;
+ const timeouts=[];
+ function makeEl(){
+  const sub={};
+  let text='';
+  return {
+   dataset:{},attrs:{},style:{setProperty(k,v){this[k]=v}},listeners:{},children:[],hidden:false,open:false,disabled:false,innerHTML:'',
+   get textContent(){return text},
+   set textContent(v){text=String(v);this.children=[]},
+   classList:{add(){},remove(){},toggle(){}},
+   setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},
+   addEventListener(k,v){this.listeners[k]=v},
+   appendChild(c){this.children.push(c);return c},
+   replaceChildren(){this.children=[];this.innerHTML=''},
+   contains(){return false},focus(){},blur(){},showModal(){this.open=true},close(){this.open=false},
+   querySelector(s){return sub[s]||(sub[s]=makeEl())}
+  };
+ }
+ const host=makeEl(),progressHost=makeEl();
+ const ctx={
+  performance:{now:()=>clock},
+  setInterval(fn){intervalFn=fn;return 77},
+  clearInterval(){intervalFn=null},
+  setTimeout(fn,ms){const t={fn,at:clock+ms,cleared:false};timeouts.push(t);return t},
+  clearTimeout(t){if(t)t.cleared=true},
+  document:{activeElement:null,createElement:()=>makeEl()}
+ };
+ vm.createContext(ctx);
+ vm.runInContext(fs.readFileSync('library-upload-demo.js','utf8'),ctx);
+ const demo=ctx.CatPawLibraryUploadDemo.create({
+  host,progressHost,fileIcon:()=>'<img alt="">',
+  samples:[{name:'本地.md',size:1200}],
+  commit(list){return list},viewFiles(){}
+ });
+ const panel=progressHost.children[0];
+ const title=panel.querySelector('.upload-progress-title');
+ const info=panel.querySelector('.upload-progress-info');
+ const files=panel.querySelector('.upload-progress-files');
+ const action=panel.querySelector('.upload-progress-action');
+
+ /* WeCom failed item shows a row-level 重试 text button plus summary 重试 action */
+ demo.importWeComDocs([{name:'权限受限文档',outcome:'error',reason:'原文档已关闭导出权限'}],{commitTask:t=>t});
+ clock+=2000;
+ for(const t of timeouts){if(!t.cleared&&t.at<=clock){t.cleared=true;t.fn();}}
+ assert.equal(panel.dataset.state,'error');
+ assert.equal(title.textContent,'上传失败');
+ assert.equal(action.hidden,false);
+ assert.equal(action.textContent,'全部重试');
+ const trailing=files.children[0].querySelector('.upload-progress-trailing');
+ assert.equal(trailing.hidden,false);
+ assert.match(trailing.innerHTML,/class="upload-progress-retry">重试</);
+
+ /* Row-level retry puts the failed doc back into uploading and finishes it */
+ trailing.querySelector('.upload-progress-retry').onclick();
+ assert.equal(panel.dataset.state,'importing');
+ assert.equal(title.textContent,'上传中');
+ clock+=2000;
+ for(const t of timeouts){if(!t.cleared&&t.at<=clock){t.cleared=true;t.fn();}}
+ assert.equal(panel.dataset.state,'complete');
+ assert.equal(title.textContent,'全部上传成功');
+ assert.equal(action.hidden,true);
+
+ /* Local save failure exposes the same row retry + summary retry actions */
+ let failOnce=true;
+ demo.uploadFiles([{name:'本地.md',size:1200}],{commit(list){
+  if(failOnce){failOnce=false;throw new Error('quota');}
+  return list;
+ }});
+ clock+=4000;
+ intervalFn();
+ assert.equal(panel.dataset.state,'error');
+ assert.equal(title.textContent,'上传失败');
+ assert.equal(info.textContent,'已上传 0/1 个任务');
+ assert.equal(action.hidden,false);
+ assert.equal(action.textContent,'全部重试');
+ const localTrailing=files.children[0].querySelector('.upload-progress-trailing');
+ assert.match(localTrailing.innerHTML,/class="upload-progress-retry">重试</);
+ localTrailing.querySelector('.upload-progress-retry').onclick();
+ assert.equal(panel.dataset.state,'complete');
+ assert.equal(title.textContent,'全部上传成功');
 });
 
 test('Team spaces expose column visibility picker on files tab and preserve hidden columns',()=>{

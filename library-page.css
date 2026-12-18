@@ -115,16 +115,16 @@
  --banner-icon:var(--ds-danger-4);--banner-text:var(--ds-danger-2);
  --banner-chip:color-mix(in srgb,var(--ds-danger-4) 36%,var(--ds-background-3));
 }
-.ds-inline-banner-icon,.library-cloud-banner-icon{display:block;flex:none;width:16px;height:16px;color:var(--banner-icon)}
+.ds-inline-banner-icon,.library-cloud-banner-icon{display:block;flex:none;width:16px;height:16px;color:var(--banner-text)}
 .ds-inline-banner-text{flex:1 1 auto;min-width:0}
 .ds-inline-banner-actions{display:inline-flex;align-items:center;gap:4px;flex:none;margin-inline-start:auto}
 .ds-inline-banner-action{
  display:inline-flex;align-items:center;justify-content:center;flex:none;height:24px;padding:0 8px;
- border:0;border-radius:6px;background:var(--banner-chip);color:inherit;
+ border:1px solid color-mix(in srgb,var(--banner-text) 28%,transparent);border-radius:6px;background:transparent;color:inherit;
  font:var(--weight-emphasis) var(--type-sm)/20px var(--font);white-space:nowrap;cursor:pointer;
- transition:background-color .14s ease;
+ transition:background-color .14s ease,border-color .14s ease;
 }
-.ds-inline-banner-action:hover{background:color-mix(in srgb,var(--banner-chip) 84%,var(--banner-text))}
+.ds-inline-banner-action:hover{background:var(--banner-chip);border-color:color-mix(in srgb,var(--banner-text) 44%,transparent)}
 .ds-inline-banner-close{
  display:inline-grid;place-items:center;flex:none;width:24px;height:24px;padding:0;
  border:0;border-radius:6px;background:transparent;color:currentColor;cursor:pointer;
@@ -296,7 +296,7 @@
 .team-files th:first-child{width:clamp(220px,30cqi,380px)}
 .team-files th.library-updated{width:148px}
 .team-files th.library-size{width:88px}
-.team-files th:last-child{width:28px}
+.team-files th:last-child{width:40px}
 .team-switch:has([data-team-column="author"]:not(:checked)) ~ .team-files th:first-child{width:auto}
 .team-files td:not(:first-child):not(:last-child){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :is(.library-table,.team-files) th:first-child{padding-inline-start:0}
@@ -314,7 +314,7 @@
 .team-files th,.team-files td{padding:12px 6px;border-bottom:1px solid var(--gray-4)}
 .team-files th{font-size:12px;font-weight:400;color:var(--text-3)}
 .team-files th button,.team-wiki footer button,.wiki-topic-card button{background:none;border:0;color:inherit;padding:0;font:inherit;text-align:left}
-.team-files td:last-child{width:28px}
+.team-files td:last-child{width:40px}
 .library-scroll:has(>.library-team-view:not([hidden]) .team-wiki){flex:1;display:flex;flex-direction:column;overflow:hidden;padding-bottom:16px}
 .library-team-view:not([hidden]):has(.team-wiki){display:flex;flex-direction:column;min-height:0;flex:1}
 .library-team-view:has(.team-wiki)>:is(.team-intro,.team-switch){flex:none}
@@ -561,7 +561,7 @@
 @media(forced-colors:active){.library-page .library-filter-trigger:focus-visible,.library-filter-menu .row-menu-item:focus-visible{outline:2px solid Highlight;outline-offset:-2px}}
 
 .library-demo-upload{
- width:min(440px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;
+ width:min(360px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;
  padding:20px;border:1px solid var(--ds-border-3);border-radius:var(--radius-lg);
  background:var(--surface-bg);color:var(--text-1);box-shadow:var(--soft-shadow);
  font:var(--weight-body) var(--type-md)/var(--line-md) var(--font);
@@ -610,7 +610,7 @@
  display:grid;place-items:center;flex:none;width:32px;height:32px;padding:0;
  border:0;border-radius:var(--radius-sm);background:transparent;color:var(--text-2);cursor:pointer;
 }
-.upload-progress-header button:hover,.upload-progress-action:hover{background:var(--hover)}
+.upload-progress-header button:hover,.upload-progress-action:hover,.upload-progress-retry:hover{background:var(--hover)}
 .upload-progress-header svg{width:18px;height:18px}
 .upload-progress-toggle[aria-expanded=false] svg{transform:rotate(180deg)}
 .upload-progress-body{position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden}
@@ -633,11 +633,12 @@
 .upload-progress-info{font-variant-numeric:tabular-nums}
 .library-upload-progress[data-state="complete"] .upload-progress-info,
 .library-upload-progress:not([data-mode="wecom"])[data-state="uploading"] .upload-progress-info{color:var(--green-action,#00a72d)}
-.upload-progress-action{
- min-height:28px;margin-inline-start:auto;padding-inline:4px;border:0;border-radius:6px;
+.upload-progress-action,.upload-progress-retry{
+ min-height:28px;margin-inline-start:auto;padding-inline:8px;border:0;border-radius:6px;
  color:inherit;background:transparent;font:var(--weight-button) var(--type-md)/var(--line-md) var(--font);
  white-space:nowrap;cursor:pointer;
 }
+.upload-progress-trailing .upload-progress-retry{margin-inline-start:0}
 .upload-progress-file{
  display:flex;align-items:center;gap:var(--space-4);min-height:64px;padding:10px 16px;
 }
@@ -654,6 +655,7 @@
 .upload-progress-detail,.upload-progress-value{color:var(--text-3);font:var(--weight-body) var(--type-sm)/var(--line-sm) var(--font);font-variant-numeric:tabular-nums}
 :root[data-theme="dark"] .library-upload-progress :is(.upload-progress-detail,.upload-progress-value){color:var(--text-2)}
 .upload-progress-trailing{display:flex;align-items:center;flex:none;gap:var(--space-2)}
+.upload-progress-trailing :is(.wecom-importing-spinner,.upload-progress-ring){margin-inline:4px}
 .upload-progress-ring{
  width:20px;height:20px;border-radius:50%;
  background:conic-gradient(var(--upload-progress-accent) var(--progress),var(--ds-border-3) 0);
@@ -661,15 +663,17 @@
 }
 .upload-progress-cancel{
  display:none;place-items:center;flex:none;width:28px;height:28px;padding:0;
- border:0;border-radius:50%;background:var(--ds-fill-2);color:var(--text-1);cursor:pointer;
+ border:0;border-radius:6px;background:var(--ds-fill-2);color:var(--text-1);cursor:pointer;
  transition:background-color .14s ease;
 }
 .upload-progress-cancel:hover{background:var(--ds-fill-4)}
 :root[data-theme="dark"] .upload-progress-cancel{background:rgba(255,255,255,.1)}
 :root[data-theme="dark"] .upload-progress-cancel:hover{background:rgba(255,255,255,.18)}
 :root[data-theme="dark"] .upload-progress-cancel[data-tooltip]::after{background:#2f2f2f;color:#f5f5f5;box-shadow:0 4px 14px rgb(0 0 0 / 45%)}
-.upload-progress-file:is([data-state="uploading"],[data-state="importing"]):is(:hover,:has(.upload-progress-cancel:focus-visible)) :is(.upload-progress-value,.upload-progress-ring,.wecom-importing-spinner){display:none}
-.upload-progress-file:is([data-state="uploading"],[data-state="importing"]):is(:hover,:has(.upload-progress-cancel:focus-visible)) .upload-progress-cancel{display:grid}
+.upload-progress-file:is([data-state="uploading"],[data-state="importing"],[data-state="queued"]):is(:hover,:has(.upload-progress-cancel:focus-visible)) :is(.upload-progress-value,.upload-progress-ring,.wecom-importing-spinner){display:none}
+.upload-progress-file:is([data-state="uploading"],[data-state="importing"],[data-state="queued"]):is(:hover,:has(.upload-progress-cancel:focus-visible)) .upload-progress-cancel{display:grid}
+.upload-progress-file[data-state="queued"] .wecom-importing-spinner{display:none}
+.upload-progress-file[data-state="queued"] .upload-progress-trailing{width:28px}
 .library-upload-progress[data-state="error"] .upload-progress-fill{background:transparent}
 .upload-progress-file[data-state="error"] .upload-progress-detail{color:var(--ds-danger-6)}
 :root[data-theme="dark"] .library-upload-progress .upload-progress-file[data-state="error"] .upload-progress-detail{color:var(--ds-danger-3)}
@@ -851,18 +855,18 @@
 :root[data-theme="dark"] .wecom-form-error{background:rgba(248,81,73,.16);color:var(--ds-danger-3)}
 .wecom-inline-notice{
  margin:12px 0 0;padding:8px 12px;border-radius:var(--radius-sm);
- background:var(--ds-link-1);color:var(--ds-link-6);font-size:12px;line-height:18px;text-align:left;
+ background:var(--ds-success-1);color:var(--ds-success-6);font-size:12px;line-height:18px;text-align:left;
 }
-:root[data-theme="dark"] .wecom-inline-notice{background:var(--info-bg);color:var(--info-text)}
+:root[data-theme="dark"] .wecom-inline-notice{background:var(--ds-primary-1);color:var(--ds-success-2)}
 
 .wecom-grant-body{
  display:flex;flex-direction:column;align-items:center;text-align:center;padding:32px 28px 28px;
 }
 .wecom-grant-illus{
  display:grid;place-items:center;width:48px;height:48px;margin-bottom:14px;
- border-radius:14px;background:var(--ds-warning-1);color:var(--ds-warning-4);
+ border-radius:14px;background:var(--ds-fill-2);color:var(--ds-text-3);
 }
-:root[data-theme="dark"] .wecom-grant-illus{background:var(--warning-bg);color:var(--ds-warning-4)}
+:root[data-theme="dark"] .wecom-grant-illus{background:var(--ds-fill-3);color:var(--ds-text-3)}
 .wecom-grant-title{margin:0 0 6px;font:var(--weight-emphasis) 16px/24px var(--font);color:var(--text-1)}
 .wecom-grant-desc{margin:0;max-width:340px;color:var(--text-3);font-size:13px;line-height:20px}
 
@@ -983,23 +987,11 @@
  animation:wecom-indeterminate-slide 1.5s ease-in-out infinite;
 }
 .wecom-importing-spinner{
- display:block;width:18px;height:18px;border-radius:50%;
- border:2px solid var(--ds-border-3);border-top-color:var(--upload-progress-accent);
+ display:block;width:20px;height:20px;border-radius:50%;
+ background:conic-gradient(var(--upload-progress-accent) 25%,var(--ds-border-3) 0);
+ mask:radial-gradient(farthest-side,transparent calc(100% - 3px),black 0);
  animation:button-spin .85s linear infinite;
 }
-.wecom-summary-chips{display:inline-flex;align-items:center;flex-wrap:wrap;gap:12px;font-size:12.5px;line-height:18px}
-.wecom-count-chip{display:inline-flex;align-items:center;gap:5px;font-weight:var(--weight-emphasis);font-variant-numeric:tabular-nums}
-.wecom-count-chip i{display:inline-block;width:6px;height:6px;border-radius:50%}
-.wecom-count-chip.is-success{color:var(--green-action,#00a72d)}
-.wecom-count-chip.is-success i{background:var(--green-action,#00a72d)}
-:root[data-theme="dark"] .wecom-count-chip.is-success{color:var(--ds-primary-3)}
-:root[data-theme="dark"] .wecom-count-chip.is-success i{background:var(--ds-primary-3)}
-.wecom-count-chip.is-skipped{color:var(--text-2)}
-.wecom-count-chip.is-skipped i{background:var(--ds-text-5)}
-.wecom-count-chip.is-error{color:var(--ds-danger-6)}
-.wecom-count-chip.is-error i{background:var(--ds-danger-4)}
-:root[data-theme="dark"] .wecom-count-chip.is-error{color:var(--ds-danger-3)}
-
 .wecom-result-badge{
  font:var(--weight-body) var(--type-sm)/var(--line-sm) var(--font);white-space:nowrap;
 }

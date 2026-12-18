@@ -131,7 +131,7 @@
 
 .market-detail {
   --detail-inset:24px;
-  box-sizing:border-box; margin:auto; width:min(540px,calc(var(--window-width,100vw) - 2 * var(--dialog-window-inset,32px)));
+  box-sizing:border-box; margin:auto; width:min(588px,calc(var(--window-width,100vw) - 2 * var(--dialog-window-inset,32px)));
   max-height:min(var(--dialog-max-height,720px),calc(var(--window-height,100dvh) - 2 * var(--dialog-window-inset,32px))); padding:0; overflow:hidden;
   color:var(--text-1); background:var(--surface-bg); border:1px solid var(--gray-4);
   border-radius:20px; box-shadow:0 8px 24px rgb(0 0 0 / 14%); font:14px/1.5 var(--font);
