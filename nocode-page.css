@@ -46,9 +46,6 @@
 .nocode-card-menu[hidden]{display:none}
 .nocode-card-menu button{border:0;border-radius:6px;padding:7px 12px;background:none;color:var(--text-2);font:13px var(--font);text-align:left;cursor:pointer}
 .nocode-card-menu button:hover{background:var(--hover)}
-.nocode-feedback{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;max-width:90%;padding:8px 16px;border:1px solid var(--gray-5);border-radius:10px;background:var(--surface-bg);box-shadow:var(--menu-shadow);font:13px var(--font)}
-.nocode-feedback[hidden]{display:none}
-.nocode-feedback button{border:0;background:none;color:var(--accent-blue);font:inherit;cursor:pointer}
 .nocode-empty{grid-column:1/-1;padding:60px;text-align:center;font:14px var(--font);color:var(--text-3)}
 .nocode-rename{margin:auto;width:min(400px,90vw);padding:24px;border:1px solid var(--gray-5);border-radius:16px;background:var(--surface-bg);color:var(--text-1);font-family:var(--font);overflow:hidden}
 .nocode-rename::backdrop{background:#0005}
@@ -57,7 +54,7 @@
 .nocode-rename form{display:flex;flex-direction:column;gap:16px}
 .nocode-rename input{width:100%;border:1px solid var(--gray-5);border-radius:6px;background:var(--surface-bg);color:inherit;padding:8px;font:14px var(--font)}
 .nocode-rename form>div{display:flex;justify-content:flex-end;gap:8px}
-.nocode-page button:focus-visible,.nocode-page select:focus-visible,.nocode-rename input:focus-visible{outline:2px solid var(--brand-green);outline-offset:2px}
+.nocode-page button:not(.ds-toast-btn):not(.ds-toast-close):focus-visible,.nocode-page select:focus-visible,.nocode-rename input:focus-visible{outline:2px solid var(--brand-green);outline-offset:2px}
 @media(max-width:1050px){.nocode-toolbar{padding:24px 24px 0}.nocode-scroll{padding-inline:24px}.nocode-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.nocode-toolbar{padding:20px 20px 0;flex-wrap:wrap}.nocode-tools{width:100%}.nocode-search{flex:1}.nocode-scroll{padding-inline:20px}.nocode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.nocode-grid{grid-template-columns:1fr}}

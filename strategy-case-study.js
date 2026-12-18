@@ -28,6 +28,202 @@
         comparison.append(routeMap,design);
       }
     });
+    const carouselRows=[];
+    const slideToCarousel=new Map();
+    const PLAYBACK_RATE=window.CatPawStrategyScenes?.playbackRate||1;
+    const END_HOLD_MS=Math.round(2200/PLAYBACK_RATE);
+    function sceneDuration(sceneName){
+      const steps=window.CatPawStrategyScenes?.scenes?.[sceneName];
+      if(!Array.isArray(steps)||steps.length<=1)return 0;
+      const scale=window.CatPawStrategyScenes?.stepHold||(ms=>Math.round(ms/PLAYBACK_RATE));
+      const base=steps.reduce((total,step)=>total+(step.hold?scale(Number(step.hold)):0),0);
+      return base>0?base+END_HOLD_MS:0;
+    }
+    function slidePlaybackDuration(page){
+      const frames=[...page.querySelectorAll('.demo-viewport iframe[data-scene]')];
+      if(!frames.length)return 0;
+      return Math.max(0,...frames.map(frame=>sceneDuration(frame.dataset.scene)));
+    }
+    function stopCarouselProgress(ctrl,{keepCurrent=false}={}){
+      if(!ctrl)return;
+      if(ctrl.animation){ctrl.animation.cancel();ctrl.animation=null;}
+      clearTimeout(ctrl.timer);ctrl.timer=0;
+      ctrl.playing=false;
+      ctrl.playingPage=null;
+      ctrl.barEl.classList.remove('is-playing');
+      ctrl.fills.forEach(fill=>{fill.style.transform='';});
+      if(!keepCurrent){
+        ctrl.segments.forEach(seg=>seg.classList.remove('is-current'));
+      }
+    }
+    function syncCarouselActive(activePage){
+      carouselRows.forEach(ctrl=>{
+        ctrl.manualSeek=false;
+        const idx=ctrl.items.indexOf(activePage);
+        if(idx<0){
+          stopCarouselProgress(ctrl,{keepCurrent:false});
+          return;
+        }
+        stopCarouselProgress(ctrl,{keepCurrent:true});
+        ctrl.segments.forEach((seg,i)=>seg.classList.toggle('is-current',i===idx));
+      });
+    }
+    function startSlideProgress(page){
+      const ctrl=slideToCarousel.get(page);
+      if(!ctrl||document.hidden)return;
+      const idx=ctrl.items.indexOf(page);
+      const duration=slidePlaybackDuration(page);
+      if(idx<0||duration<=0)return;
+      stopCarouselProgress(ctrl,{keepCurrent:true});
+      ctrl.segments.forEach((seg,i)=>seg.classList.toggle('is-current',i===idx));
+      const fill=ctrl.fills[idx];
+      ctrl.playing=true;
+      ctrl.playingPage=page;
+      ctrl.barEl.classList.add('is-playing');
+      function finishAndAdvance(){
+        ctrl.animation=null;
+        ctrl.timer=0;
+        ctrl.playing=false;
+        ctrl.playingPage=null;
+        ctrl.barEl.classList.remove('is-playing');
+        fill.style.transform='';
+        if(pages[active]!==page||document.hidden||ctrl.items.length<2||!ctrl.row)return;
+        const nextIdx=(idx+1)%ctrl.items.length;
+        const nextPage=ctrl.items[nextIdx];
+        const targetLeft=Math.max(0,nextPage.offsetLeft-ctrl.items[0].offsetLeft);
+        releaseWheelRow();
+        ctrl.row.scrollTo({left:targetLeft,behavior:'smooth'});
+      }
+      if(typeof fill.animate==='function'){
+        const animation=fill.animate(
+          [{transform:'scaleX(0)'},{transform:'scaleX(1)'}],
+          {duration,easing:'linear',fill:'forwards'}
+        );
+        ctrl.animation=animation;
+        animation.onfinish=()=>{
+          if(ctrl.animation!==animation)return;
+          animation.cancel();
+          finishAndAdvance();
+        };
+      }else{
+        fill.style.transform='scaleX(1)';
+        ctrl.timer=setTimeout(finishAndAdvance,duration);
+      }
+    }
+    function mountCarouselBars(){
+      const processSlide=canvas.querySelector('#slide-2\\.1');
+      if(processSlide){
+        const processHeader=processSlide.querySelector('.process-pair > .process-header');
+        if(processHeader){
+          const barEl=document.createElement('div');
+          barEl.className='case-carousel-bar';
+          barEl.setAttribute('role','group');
+          barEl.setAttribute('aria-label','按任务阶段切换信息重点 播放进度');
+          const segment=document.createElement('button');
+          segment.type='button';
+          segment.className='case-carousel-segment';
+          segment.setAttribute('aria-label','重播三阶段同步演示');
+          segment.title='重播三阶段同步演示';
+          const track=document.createElement('span');
+          track.className='case-carousel-track';
+          const fill=document.createElement('span');
+          fill.className='case-carousel-fill';
+          track.append(fill);
+          segment.append(track);
+          barEl.append(segment);
+          processHeader.prepend(barEl);
+          const ctrl={
+            row:null,
+            items:[processSlide],
+            barEl,
+            segments:[segment],
+            fills:[fill],
+            playing:false,
+            playingPage:null,
+            manualSeek:false,
+            animation:null,
+            timer:0,
+          };
+          segment.addEventListener('click',()=>{
+            ctrl.manualSeek=false;
+            const frame=processSlide.querySelector('.demo-viewport iframe[data-scene]');
+            if(frame?.dataset.connected==='true'){
+              frame.contentWindow?.postMessage({type:'catpaw:scene-activate',scene:frame.dataset.scene},'*');
+            }else if(slidePlaybackDuration(processSlide)>0){
+              startSlideProgress(processSlide);
+            }
+          });
+          processSlide.addEventListener('click',event=>{
+            if(!event.target.closest('[data-process-frame]'))return;
+            ctrl.manualSeek=true;
+            stopCarouselProgress(ctrl,{keepCurrent:true});
+          });
+          carouselRows.push(ctrl);
+          slideToCarousel.set(processSlide,ctrl);
+        }
+      }
+      carouselRows.forEach(ctrl=>{
+        const {row,items}=ctrl;
+        if(!row||items.length<2)return;
+        const barEl=document.createElement('div');
+        barEl.className='case-carousel-bar';
+        barEl.setAttribute('role','group');
+        barEl.setAttribute('aria-label',`${row.getAttribute('aria-label')||'演示轮播'} 播放进度`);
+        const segments=[];
+        const fills=[];
+        items.forEach((targetPage,segIndex)=>{
+          targetPage.querySelectorAll('.action-detail > .label').forEach(label=>{
+            if(/设计动作\s*\d+(?:\.\d+)*/.test(label.textContent))label.remove();
+          });
+          targetPage.querySelectorAll('.mainline > span').forEach(span=>{
+            if(/设计动作\s*\d+(?:\.\d+)*/.test(span.textContent)){
+              const cleaned=span.textContent.replace(/\s*·\s*设计动作\s*\d+(?:\.\d+)*/,'').replace(/设计动作\s*\d+(?:\.\d+)*/,'').trim();
+              if(cleaned)span.textContent=cleaned;
+              else span.remove();
+            }
+          });
+          const segment=document.createElement('button');
+          segment.type='button';
+          segment.className='case-carousel-segment';
+          const targetTitle=targetPage.querySelector('.action-detail h3')?.textContent?.trim()
+            ||targetPage.querySelector('.mainline span')?.textContent?.trim()
+            ||`第 ${segIndex+1} 项`;
+          segment.setAttribute('aria-label',`第 ${segIndex+1} / ${items.length} 项：${targetTitle}`);
+          segment.title=targetTitle;
+          const track=document.createElement('span');
+          track.className='case-carousel-track';
+          const fill=document.createElement('span');
+          fill.className='case-carousel-fill';
+          track.append(fill);
+          segment.append(track);
+          segment.addEventListener('click',()=>{
+            releaseWheelRow();
+            if(pages[active]===targetPage){
+              const frames=[...targetPage.querySelectorAll('.demo-viewport iframe[data-scene]')];
+              let sent=false;
+              frames.forEach(frame=>{
+                if(frame.dataset.connected==='true'){
+                  sent=true;
+                  frame.contentWindow?.postMessage({type:'catpaw:scene-activate',scene:frame.dataset.scene},'*');
+                }
+              });
+              if(!sent&&slidePlaybackDuration(targetPage)>0)startSlideProgress(targetPage);
+              return;
+            }
+            const targetLeft=Math.max(0,targetPage.offsetLeft-items[0].offsetLeft);
+            row.scrollTo({left:targetLeft,behavior:'smooth'});
+          });
+          barEl.append(segment);
+          segments.push(segment);
+          fills.push(fill);
+        });
+        row.before(barEl);
+        ctrl.barEl=barEl;
+        ctrl.segments=segments;
+        ctrl.fills=fills;
+        items.forEach(page=>slideToCarousel.set(page,ctrl));
+      });
+    }
     function createActionRow(items,label){
       const row=document.createElement('div');
       row.className='case-action-row';
@@ -37,6 +233,17 @@
       items[0].before(row);
       row.append(...items);
       row.addEventListener('scroll',scheduleTrack,{passive:true});
+      carouselRows.push({
+        row,
+        items,
+        barEl:null,
+        segments:[],
+        fills:[],
+        playing:false,
+        playingPage:null,
+        animation:null,
+        timer:0,
+      });
       return row;
     }
     function createTitledActionRow(items,label){
@@ -92,9 +299,11 @@
       greetingRow.style.setProperty('--description-height',height+'px');
     });
     descriptions.forEach(node=>resizeDescriptions.observe(node));
+    mountCarouselBars();
 
     function activate(index){
       if(index===active)return;
+      syncCarouselActive(pages[index]);
       active=index;onChange(index);
       // Every section remains readable and interactive in the continuous document.
       pages.forEach(page=>{page.inert=false;page.classList.remove('preparing');});
@@ -110,6 +319,17 @@
       lenis?.reset();
       page.scrollIntoView({block:'start',inline:page.matches('#slide-context,#slide-overview')?'nearest':'start'});
       lenis?.reset();
+    }
+    const cover=canvas.querySelector('.strategy-demo-cover');
+    if(cover){
+      const themeButtons=[...cover.querySelectorAll('[data-cover-set-theme]')];
+      themeButtons.forEach(button=>{
+        button.addEventListener('click',()=>{
+          const nextTheme=button.dataset.coverSetTheme==='dark'?'dark':'light';
+          cover.dataset.coverTheme=nextTheme;
+          themeButtons.forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.coverSetTheme===nextTheme)));
+        });
+      });
     }
     const journeyInk=canvas.querySelector('.context-journey-ink');
     const journeyPhrase=canvas.querySelector('.context-journey span');
@@ -209,6 +429,18 @@
     stage.addEventListener('pointerdown',releaseWheelRow,{passive:true});
     stage.addEventListener('keydown',event=>{
       if(event.key==='ArrowLeft'||event.key==='ArrowRight')releaseWheelRow();
+    });
+    window.addEventListener('message',event=>{
+      if(event.data?.type!=='catpaw:scene-prepared')return;
+      const frame=Array.from(canvas.querySelectorAll('iframe[data-scene]')).find(item=>item.contentWindow===event.source);
+      if(!frame||frame.dataset.scene!==event.data.scene)return;
+      const page=frame.closest('.slide');
+      const ctrl=slideToCarousel.get(page);
+      if(!ctrl||ctrl.manualSeek||pages[active]!==page||document.hidden)return;
+      if(!ctrl.playing||ctrl.playingPage!==page)startSlideProgress(page);
+    });
+    document.addEventListener('visibilitychange',()=>{
+      if(document.hidden)carouselRows.forEach(ctrl=>stopCarouselProgress(ctrl,{keepCurrent:true}));
     });
     window.addEventListener('scroll',scheduleTrack,{passive:true});
     window.addEventListener('resize',fit);

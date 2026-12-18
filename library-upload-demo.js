@@ -6,8 +6,6 @@
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
 
-  const checkBadgeSvg = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.2 3 3 6-6.2"/></svg>';
-
   function create({ host, progressHost, fileIcon, samples, commit, viewFiles }) {
     const dialog = document.createElement('dialog');
     const titleId = 'library-demo-upload-title-' + ++nextTitleId;
@@ -62,6 +60,7 @@
           <button type="button" class="upload-progress-action"></button>
         </div>
         <div class="upload-progress-files"></div>
+        <span class="upload-progress-scroll-thumb" aria-hidden="true" hidden></span>
       </div>`;
     progressHost.appendChild(panel);
     const title = panel.querySelector('.upload-progress-title');
@@ -72,12 +71,13 @@
     const toggle = panel.querySelector('.upload-progress-toggle');
     const dismiss = panel.querySelector('.upload-progress-close');
     const files = panel.querySelector('.upload-progress-files');
+    const scrollThumb = panel.querySelector('.upload-progress-scroll-thumb');
     let opener;
     let timer;
     let wecomTimeouts = [];
-    let transfers = [];
-    let activeCommit = commit;
-    let activeViewFiles = viewFiles;
+    let localBatches = [];
+    let wecomRows = [];
+    let latestDestination = '团队资料库';
 
     function formatBytes(bytes) {
       return bytes < 1024 ? Math.round(bytes) + ' B' : Number((bytes / 1024).toFixed(1)) + ' KB';
@@ -90,9 +90,67 @@
       toggle.setAttribute('aria-label', toggle.title);
     }
 
-    function transferRow(sample) {
+    function renderSummaryChips(succeeded, skipped, failed) {
+      const segments = [];
+      if (succeeded > 0 || (!skipped && !failed)) {
+        segments.push(`<span class="wecom-count-chip is-success"><i aria-hidden="true"></i>成功 ${succeeded}</span>`);
+      }
+      if (skipped > 0) segments.push(`<span class="wecom-count-chip is-skipped"><i aria-hidden="true"></i>跳过 ${skipped}</span>`);
+      if (failed > 0) segments.push(`<span class="wecom-count-chip is-error"><i aria-hidden="true"></i>失败 ${failed}</span>`);
+      info.innerHTML = `<span class="wecom-summary-chips">${segments.join('')}</span>`;
+    }
+
+    function allTransfers() {
+      const list = [];
+      for (const batch of localBatches) {
+        for (const item of batch.items) list.push(item);
+      }
+      return list;
+    }
+
+    const rowCancelSvg = '<svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4.25 4.25 7.5 7.5m0-7.5-7.5 7.5"/></svg>';
+    function rowCancelButton() {
+      return `<button type="button" class="upload-progress-cancel" data-tooltip="取消上传" data-tooltip-placement="left" aria-label="取消上传">${rowCancelSvg}</button>`;
+    }
+
+    function removeRowDom(row) {
+      if (typeof row.remove === 'function') row.remove();
+      else if (Array.isArray(files.children)) {
+        const idx = files.children.indexOf(row);
+        if (idx !== -1) files.children.splice(idx, 1);
+      }
+    }
+
+    function cancelLocalItem(target) {
+      for (let bIdx = 0; bIdx < localBatches.length; bIdx++) {
+        const batch = localBatches[bIdx];
+        if (batch.committed || target.complete) continue;
+        const iIdx = batch.items.indexOf(target);
+        if (iIdx === -1) continue;
+        batch.items.splice(iIdx, 1);
+        removeRowDom(target.row);
+        if (!batch.items.length) localBatches.splice(bIdx, 1);
+        if (!allTransfers().length && !wecomRows.length) close();
+        else syncQueuePanel();
+        return;
+      }
+    }
+
+    function cancelWeComItem(record) {
+      if (record.resolved) return;
+      const idx = wecomRows.indexOf(record);
+      if (idx === -1) return;
+      clearTimeout(record.timeoutId);
+      wecomRows.splice(idx, 1);
+      removeRowDom(record.row);
+      if (!allTransfers().length && !wecomRows.length) close();
+      else syncQueuePanel();
+    }
+
+    function transferRow(sample, duration) {
       const row = document.createElement('div');
       row.className = 'upload-progress-file';
+      row.dataset.state = 'uploading';
       row.innerHTML = `${fileIcon(sample)}
         <div class="upload-progress-copy">
           <button type="button" class="upload-progress-name" disabled></button>
@@ -101,108 +159,320 @@
         <div class="upload-progress-trailing">
           <span class="upload-progress-value" aria-hidden="true"></span>
           <span class="upload-progress-ring" role="progressbar" aria-valuemin="0" aria-valuemax="100"></span>
+          ${rowCancelButton()}
         </div>`;
       const name = row.querySelector('.upload-progress-name');
       name.textContent = name.title = sample.name;
       const ring = row.querySelector('.upload-progress-ring');
       ring.setAttribute('aria-label', sample.name + '上传进度');
+      const cancelBtn = row.querySelector('.upload-progress-cancel');
+      cancelBtn.setAttribute('aria-label', '取消上传：' + sample.name);
       files.appendChild(row);
-      return {
-        sample, row, name, ring,
+      const item = {
+        sample,
+        row,
+        name,
+        ring,
+        cancelBtn,
+        duration,
+        bytes: 0,
+        complete: false,
         detail: row.querySelector('.upload-progress-detail'),
         trailing: row.querySelector('.upload-progress-trailing'),
         value: row.querySelector('.upload-progress-value')
       };
+      cancelBtn.onclick = () => cancelLocalItem(item);
+      return item;
+    }
+
+    function stopLocalInterval() {
+      clearInterval(timer);
+      timer = undefined;
     }
 
     function stopTimer() {
-      clearInterval(timer);
-      timer = undefined;
+      stopLocalInterval();
       while (wecomTimeouts.length) clearTimeout(wecomTimeouts.pop());
     }
 
-    function resetProgressRole() {
-      delete panel.dataset.mode;
-      panel.setAttribute('aria-label', '文件上传');
-      fill.setAttribute('aria-valuemin', '0');
-      fill.setAttribute('aria-valuemax', '100');
-      fill.setAttribute('aria-label', '总上传进度');
+    function clearQueueDom() {
+      stopTimer();
+      if (files.replaceChildren) files.replaceChildren();
+      else files.innerHTML = '';
+      localBatches = [];
+      wecomRows = [];
     }
 
-    function finish() {
-      stopTimer();
+    function commitLocalBatch(batch) {
+      if (batch.committed) return;
+      batch.committed = true;
       let entries;
       try {
-        entries = activeCommit(transfers.map(transfer => transfer.sample));
+        entries = batch.commitFn(batch.items.map(item => item.sample));
+        batch.failed = false;
       } catch {
-        panel.dataset.state = 'error';
-        title.textContent = '上传失败';
-        info.textContent = '文件保存失败';
-        action.textContent = '重试上传';
-        for (const { row, detail } of transfers) {
+        batch.failed = true;
+        for (const { row, detail, trailing } of batch.items) {
           row.dataset.state = 'error';
           detail.textContent = '保存失败';
+          trailing.hidden = true;
         }
         return;
       }
-      panel.dataset.state = 'complete';
-      title.textContent = '全部上传成功';
-      const totalBytes = transfers.reduce((sum, transfer) => sum + transfer.sample.size, 0);
-      info.textContent = '已上传 ' + transfers.length + ' 个任务，共 ' + formatBytes(totalBytes);
-      if (document.activeElement === action) toggle.focus({ preventScroll: true });
-      action.hidden = true;
-      transfers.forEach(({ sample, row, name, detail }, index) => {
+      batch.items.forEach(({ sample, row, name, detail, trailing }, index) => {
         const entry = entries?.[index] || sample;
         row.dataset.state = 'complete';
         detail.textContent = '上传完成';
+        trailing.hidden = true;
         name.textContent = entry.name;
         name.title = '查看资料：' + entry.name;
         name.setAttribute('aria-label', name.title);
         name.disabled = false;
         name.onclick = () => {
           close();
-          activeViewFiles?.([entry]);
+          batch.viewFn?.([entry]);
         };
       });
     }
 
-    function start() {
-      resetProgressRole();
-      panel.dataset.state = 'uploading';
+    function retryFailedLocalBatches() {
+      for (const batch of localBatches) {
+        if (batch.failed) {
+          batch.committed = false;
+          batch.failed = false;
+          commitLocalBatch(batch);
+        }
+      }
+      syncQueuePanel();
+    }
+
+    function isBusy() {
+      const localPending = localBatches.some(batch => !batch.committed);
+      const wecomPending = wecomRows.some(item => !item.resolved);
+      return localPending || wecomPending;
+    }
+
+    function syncQueuePanel() {
+      const transfers = allTransfers();
+      const hasLocal = transfers.length > 0;
+      const hasWeCom = wecomRows.length > 0;
+      if (!hasLocal && !hasWeCom) return;
+
+      const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      let totalBytes = 0;
+      let transferredBytes = 0;
+      let activeRateBytesPerSec = 0;
+      let finishedLocal = 0;
+      let localSucceeded = 0;
+      let localFailed = 0;
+
+      for (const batch of localBatches) {
+        const elapsed = Math.max(0, now - batch.startedAt);
+        let batchTransferred = 0;
+        let batchAllReached = true;
+        for (const item of batch.items) {
+          totalBytes += item.sample.size;
+          if (batch.committed) {
+            transferredBytes += item.sample.size;
+            finishedLocal++;
+            if (batch.failed) localFailed++;
+            else localSucceeded++;
+            continue;
+          }
+          const bytes = Math.min(item.sample.size, Math.floor(item.sample.size * elapsed / item.duration));
+          const complete = bytes === item.sample.size;
+          const percent = complete ? 100 : Math.floor(bytes * 100 / item.sample.size);
+          item.bytes = bytes;
+          item.complete = complete;
+          batchTransferred += bytes;
+          transferredBytes += bytes;
+          if (complete) finishedLocal++;
+          else batchAllReached = false;
+          item.row.dataset.state = complete ? 'complete' : 'uploading';
+          item.detail.textContent = complete ? '上传完成' : formatBytes(bytes) + ' / ' + formatBytes(item.sample.size);
+          item.trailing.hidden = complete;
+          item.value.textContent = percent + '%';
+          item.ring.style.setProperty('--progress', percent + '%');
+          item.ring.setAttribute('aria-valuenow', String(percent));
+        }
+        if (!batch.committed) {
+          if (batchAllReached) {
+            commitLocalBatch(batch);
+            for (const _ of batch.items) {
+              if (batch.failed) localFailed++;
+              else localSucceeded++;
+            }
+          } else if (elapsed > 0) {
+            activeRateBytesPerSec += batchTransferred * 1000 / elapsed;
+          }
+        }
+      }
+
+      const pendingLocal = localBatches.some(batch => !batch.committed);
+      if (!pendingLocal) stopLocalInterval();
+
+      let resolvedWeCom = 0;
+      let wecomSucceeded = 0;
+      let wecomSucceededBytes = 0;
+      let wecomSkipped = 0;
+      let wecomFailed = 0;
+      for (const item of wecomRows) {
+        if (!item.resolved) continue;
+        resolvedWeCom++;
+        if (item.task.outcome === 'success' && item.entry) {
+          wecomSucceeded++;
+          wecomSucceededBytes += Math.max(0, Number(item.entry?.size ?? item.task?.size) || 0);
+        }
+        else if (item.task.outcome === 'skipped') wecomSkipped++;
+        else wecomFailed++;
+      }
+      const pendingWeCom = resolvedWeCom < wecomRows.length;
+      const completeSummaryText = (count, bytes) => (
+        bytes > 0 ? `已上传 ${count} 个任务，共 ${formatBytes(bytes)}` : `已上传 ${count} 个任务`
+      );
+
+      /* 1. Pure local / cloud byte-stream upload */
+      if (hasLocal && !hasWeCom) {
+        delete panel.dataset.mode;
+        panel.setAttribute('aria-label', '文件上传');
+        fill.setAttribute('aria-valuemin', '0');
+        fill.setAttribute('aria-valuemax', '100');
+        fill.setAttribute('aria-label', '总上传进度');
+
+        if (pendingLocal) {
+          panel.dataset.state = 'uploading';
+          const percent = totalBytes ? transferredBytes * 100 / totalBytes : 100;
+          fill.style.width = percent + '%';
+          fill.setAttribute('aria-valuenow', String(Math.floor(percent)));
+          info.textContent = '速度：' + formatBytes(activeRateBytesPerSec) + '/s';
+          action.hidden = false;
+          action.textContent = '全部取消上传';
+          const heading = '上传中 ' + finishedLocal + '/' + transfers.length;
+          if (title.textContent !== heading) title.textContent = heading;
+          return;
+        }
+
+        if (localFailed > 0) {
+          panel.dataset.state = 'error';
+          fill.style.width = '0%';
+          title.textContent = `上传完成 ${localSucceeded}/${transfers.length}`;
+          info.textContent = '文件保存失败';
+          action.hidden = false;
+          action.textContent = '重试上传';
+          return;
+        }
+
+        panel.dataset.state = 'complete';
+        title.textContent = `上传完成 ${transfers.length}/${transfers.length}`;
+        fill.style.width = '100%';
+        fill.setAttribute('aria-valuenow', '100');
+        info.textContent = '已上传 ' + transfers.length + ' 个任务，共 ' + formatBytes(totalBytes);
+        if (document.activeElement === action) toggle.focus({ preventScroll: true });
+        action.hidden = true;
+        return;
+      }
+
+      /* 2. Pure WeCom document snapshot upload (shares unified 上传 copy with autonomous uploads) */
+      if (!hasLocal && hasWeCom) {
+        panel.dataset.mode = 'wecom';
+        panel.setAttribute('aria-label', '文件上传');
+        fill.removeAttribute('aria-valuenow');
+        fill.removeAttribute('aria-valuemin');
+        fill.removeAttribute('aria-valuemax');
+        fill.setAttribute('aria-label', '正在上传文档');
+
+        if (pendingWeCom) {
+          panel.dataset.state = 'importing';
+          title.textContent = `上传中 ${resolvedWeCom}/${wecomRows.length}`;
+          fill.style.width = '100%';
+          info.textContent = `上传至 ${latestDestination}`;
+          action.hidden = false;
+          action.textContent = '全部取消上传';
+          return;
+        }
+
+        if (document.activeElement === action) toggle.focus({ preventScroll: true });
+        action.hidden = true;
+        title.textContent = `上传完成 ${wecomSucceeded}/${wecomRows.length}`;
+        if (wecomSucceeded === wecomRows.length) {
+          panel.dataset.state = 'complete';
+          fill.style.width = '100%';
+          info.textContent = completeSummaryText(wecomSucceeded, wecomSucceededBytes);
+          return;
+        }
+        fill.style.width = '0%';
+        panel.dataset.state = wecomFailed === wecomRows.length ? 'error' : 'mixed';
+        renderSummaryChips(wecomSucceeded, wecomSkipped, wecomFailed);
+        return;
+      }
+
+      /* 3. Concurrent / Mixed queue (local upload + WeCom import sharing unified 上传 copy) */
+      panel.dataset.mode = 'mixed';
+      panel.setAttribute('aria-label', '文件上传');
+      const totalCount = transfers.length + wecomRows.length;
+      const doneCount = finishedLocal + resolvedWeCom;
+
+      if (pendingLocal || pendingWeCom) {
+        title.textContent = `上传中 ${doneCount}/${totalCount}`;
+        action.hidden = false;
+        action.textContent = '全部取消上传';
+        if (pendingLocal) {
+          panel.dataset.state = 'uploading';
+          const percent = totalBytes ? transferredBytes * 100 / totalBytes : 100;
+          fill.style.width = percent + '%';
+          fill.setAttribute('aria-valuemin', '0');
+          fill.setAttribute('aria-valuemax', '100');
+          fill.setAttribute('aria-valuenow', String(Math.floor(percent)));
+          fill.setAttribute('aria-label', '总上传进度');
+          info.textContent = '速度：' + formatBytes(activeRateBytesPerSec) + '/s';
+        } else {
+          panel.dataset.state = 'importing';
+          fill.style.width = '100%';
+          fill.removeAttribute('aria-valuenow');
+          fill.removeAttribute('aria-valuemin');
+          fill.removeAttribute('aria-valuemax');
+          fill.setAttribute('aria-label', '正在上传文档');
+          info.textContent = `上传至 ${latestDestination}`;
+        }
+        return;
+      }
+
+      if (document.activeElement === action) toggle.focus({ preventScroll: true });
+      action.hidden = true;
+      const totalSucceeded = localSucceeded + wecomSucceeded;
+      const totalSkipped = wecomSkipped;
+      const totalFailed = localFailed + wecomFailed;
+      title.textContent = `上传完成 ${totalSucceeded}/${totalCount}`;
+      if (totalSucceeded === totalCount) {
+        panel.dataset.state = 'complete';
+        fill.style.width = '100%';
+        info.textContent = completeSummaryText(totalSucceeded, totalBytes + wecomSucceededBytes);
+        return;
+      }
+      fill.style.width = '0%';
+      panel.dataset.state = totalFailed === totalCount ? 'error' : 'mixed';
+      renderSummaryChips(totalSucceeded, totalSkipped, totalFailed);
+    }
+
+    function enqueueLocalTransfers(selectedSamples, commitFn, viewFn) {
+      if (!isBusy()) clearQueueDom();
+      const startedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      const items = selectedSamples.map((sample, index) => transferRow(
+        { ...sample, size: Math.max(1, Number(sample.size) || 1200) },
+        2800 + index * 2600
+      ));
+      localBatches.push({
+        items,
+        startedAt,
+        commitFn: commitFn || commit,
+        viewFn: viewFn || viewFiles,
+        committed: false,
+        failed: false
+      });
       panel.hidden = false;
       setExpanded(true);
-      action.hidden = false;
-      action.textContent = '取消全部上传';
-      const totalBytes = transfers.reduce((sum, transfer) => sum + transfer.sample.size, 0);
-      const started = performance.now();
-      function update() {
-        const elapsed = performance.now() - started;
-        let transferred = 0;
-        let finished = 0;
-        transfers.forEach(({ sample, row, detail, trailing, value, ring }, index) => {
-          const duration = 2800 + index * 2600;
-          const bytes = Math.min(sample.size, Math.floor(sample.size * elapsed / duration));
-          const complete = bytes === sample.size;
-          const percent = complete ? 100 : Math.floor(bytes * 100 / sample.size);
-          transferred += bytes;
-          if (complete) finished++;
-          row.dataset.state = complete ? 'complete' : 'uploading';
-          detail.textContent = complete ? '上传完成' : formatBytes(bytes) + ' / ' + formatBytes(sample.size);
-          trailing.hidden = complete;
-          value.textContent = percent + '%';
-          ring.style.setProperty('--progress', percent + '%');
-          ring.setAttribute('aria-valuenow', String(percent));
-        });
-        const percent = totalBytes ? transferred * 100 / totalBytes : 100;
-        fill.style.width = percent + '%';
-        fill.setAttribute('aria-valuenow', String(Math.floor(percent)));
-        info.textContent = '速度：' + formatBytes(elapsed ? transferred * 1000 / elapsed : 0) + '/s';
-        const heading = '上传中 ' + finished + '/' + transfers.length;
-        if (title.textContent !== heading) title.textContent = heading;
-        if (finished === transfers.length) finish();
-      }
-      timer = setInterval(update, 100);
-      update();
+      if (!timer) timer = setInterval(syncQueuePanel, 100);
+      syncQueuePanel();
     }
 
     function closePicker() {
@@ -213,35 +483,26 @@
 
     function close() {
       const restoreFocus = dialog.open || panel.contains(document.activeElement);
-      stopTimer();
       if (dialog.open) dialog.close();
+      clearQueueDom();
       panel.hidden = true;
       delete panel.dataset.state;
       delete panel.dataset.mode;
       fill.style.width = '';
-      files.replaceChildren();
-      transfers = [];
       if (restoreFocus) opener?.focus({ preventScroll: true });
       opener = null;
     }
 
-    function isBusy() {
-      return panel.dataset.state === 'uploading' || panel.dataset.state === 'importing';
-    }
-
     function open(trigger) {
       if (dialog.open) return;
-      if (isBusy() || (panel.dataset.state === 'error' && panel.dataset.mode !== 'wecom')) {
+      if (!isBusy() && panel.dataset.state === 'error' && !panel.dataset.mode) {
         opener = trigger;
         panel.hidden = false;
         setExpanded(true);
-        (panel.dataset.state === 'error' ? action : toggle).focus({ preventScroll: true });
+        action.focus({ preventScroll: true });
         return;
       }
-      close();
       opener = trigger;
-      activeCommit = commit;
-      activeViewFiles = viewFiles;
       choices.forEach(({ checkbox }, index) => { checkbox.checked = index === 0; });
       primary.disabled = !choices.length;
       dialog.showModal();
@@ -251,113 +512,70 @@
     function uploadFiles(items, overrides = {}) {
       const selected = (items || []).filter(Boolean);
       if (!selected.length) return;
-      if (isBusy() || (panel.dataset.state === 'error' && panel.dataset.mode !== 'wecom')) {
+      if (!isBusy() && panel.dataset.state === 'error' && !panel.dataset.mode) {
         opener = overrides.opener || opener;
         panel.hidden = false;
         setExpanded(true);
-        (panel.dataset.state === 'error' ? action : toggle).focus({ preventScroll: true });
+        action.focus({ preventScroll: true });
         return;
       }
-      close();
-      opener = overrides.opener || null;
-      activeCommit = overrides.commit || commit;
-      activeViewFiles = overrides.viewFiles || viewFiles;
-      transfers = selected.map(sample => transferRow({ ...sample, size: Math.max(1, Number(sample.size) || 1200) }));
-      start();
+      opener = overrides.opener || opener || null;
+      enqueueLocalTransfers(selected, overrides.commit || commit, overrides.viewFiles || viewFiles);
     }
 
-    /* WeCom batch/link import progress & result summary (no byte speed or percentage; supports success/skip/fail). */
+    /* WeCom batch/link import progress & result summary; merges seamlessly when local uploads are already running. */
     function importWeComDocs(tasks, overrides = {}) {
       const listTasks = (tasks || []).filter(Boolean);
       if (!listTasks.length) return;
-      close();
-      opener = overrides.opener || null;
+      if (!isBusy()) clearQueueDom();
+      opener = overrides.opener || opener || null;
       const commitTask = overrides.commitTask;
       const onLocate = overrides.viewFiles || viewFiles;
       const destination = overrides.destinationLabel || '团队资料库';
+      latestDestination = destination;
 
-      panel.dataset.mode = 'wecom';
-      panel.dataset.state = 'importing';
-      panel.setAttribute('aria-label', '企业微信文档导入');
       panel.hidden = false;
       setExpanded(true);
 
-      title.textContent = `正在导入企微文档 0/${listTasks.length}`;
-      fill.style.width = '100%';
-      fill.removeAttribute('aria-valuenow');
-      fill.removeAttribute('aria-valuemin');
-      fill.removeAttribute('aria-valuemax');
-      fill.setAttribute('aria-label', '正在导入企微文档');
-      info.textContent = `导入至 ${destination}`;
-      const subinfo = document.createElement('span');
-      subinfo.className = 'upload-progress-subinfo';
-      subinfo.textContent = '正在同步文档快照';
-      info.appendChild(subinfo);
-      action.hidden = false;
-      action.textContent = '取消导入';
-
-      const rows = listTasks.map(task => {
+      const addedRows = listTasks.map(task => {
         const row = document.createElement('div');
         row.className = 'upload-progress-file wecom-progress-file';
         row.dataset.state = 'importing';
         row.innerHTML = `${fileIcon({ ...task, source: 'wecom' })}
           <div class="upload-progress-copy">
             <button type="button" class="upload-progress-name" disabled></button>
-            <span class="upload-progress-detail">正在导入…</span>
+            <span class="upload-progress-detail">正在上传…</span>
           </div>
           <div class="upload-progress-trailing">
             <span class="wecom-importing-spinner" aria-hidden="true"></span>
+            ${rowCancelButton()}
           </div>`;
         const name = row.querySelector('.upload-progress-name');
         name.textContent = name.title = task.name;
+        const cancelBtn = row.querySelector('.upload-progress-cancel');
+        cancelBtn.setAttribute('aria-label', '取消上传：' + task.name);
         files.appendChild(row);
-        return {
+        const record = {
           task,
           row,
           name,
+          cancelBtn,
+          destination,
           detail: row.querySelector('.upload-progress-detail'),
           trailing: row.querySelector('.upload-progress-trailing'),
           resolved: false,
+          timeoutId: null,
           entry: null
         };
+        cancelBtn.onclick = () => cancelWeComItem(record);
+        wecomRows.push(record);
+        return record;
       });
 
-      function finalizeSummary() {
-        let succeeded = 0;
-        let skipped = 0;
-        let failed = 0;
-        for (const item of rows) {
-          if (item.task.outcome === 'success' && item.entry) succeeded++;
-          else if (item.task.outcome === 'skipped') skipped++;
-          else failed++;
-        }
-
-        if (document.activeElement === action) toggle.focus({ preventScroll: true });
-        action.hidden = true;
-        fill.style.width = '0%';
-
-        if (failed === rows.length) {
-          panel.dataset.state = 'error';
-          title.textContent = '企微文档导入失败';
-        } else if (succeeded === rows.length) {
-          panel.dataset.state = 'complete';
-          title.textContent = `导入成功 ${succeeded}/${rows.length}`;
-        } else {
-          panel.dataset.state = 'mixed';
-          title.textContent = '企微文档导入完成';
-        }
-
-        const segments = [];
-        if (succeeded > 0 || (!skipped && !failed)) {
-          segments.push(`<span class="wecom-count-chip is-success"><i aria-hidden="true"></i>成功 ${succeeded}</span>`);
-        }
-        if (skipped > 0) segments.push(`<span class="wecom-count-chip is-skipped"><i aria-hidden="true"></i>跳过 ${skipped}</span>`);
-        if (failed > 0) segments.push(`<span class="wecom-count-chip is-error"><i aria-hidden="true"></i>失败 ${failed}</span>`);
-        info.innerHTML = `<span class="wecom-summary-chips">${segments.join('')}</span>`;
-      }
+      syncQueuePanel();
 
       /* Resolve items sequentially so succeeded docs stream into the library in real time while keeping indeterminate progress */
-      rows.forEach((item, index) => {
+      addedRows.forEach((item, index) => {
         const delay = 950 + index * 420;
         const id = setTimeout(() => {
           item.resolved = true;
@@ -365,18 +583,20 @@
           if (task.outcome === 'skipped') {
             row.dataset.state = 'skipped';
             detail.textContent = '已跳过，' + (task.reason || '当前资料库已存在该文档');
-            trailing.innerHTML = '<span class="wecom-result-badge is-skipped">已跳过</span>';
+            trailing.textContent = '';
+            trailing.hidden = true;
           } else if (task.outcome === 'error') {
             row.dataset.state = 'error';
-            detail.textContent = '导入失败，' + (task.reason || '无文档导出权限');
+            detail.textContent = '上传失败，' + (task.reason || '无文档导出权限');
             trailing.innerHTML = '<span class="wecom-result-badge is-error">失败</span>';
           } else {
             try {
               const created = commitTask ? commitTask(task) : task;
               item.entry = created;
               row.dataset.state = 'complete';
-              detail.textContent = `已导入至 ${destination}${task.wecomAutoSync ? '，自动更新已开启' : ''}`;
-              trailing.innerHTML = `<span class="wecom-result-badge is-success">${checkBadgeSvg}已导入</span>`;
+              detail.textContent = '上传完成';
+              trailing.textContent = '';
+              trailing.hidden = true;
               name.textContent = created.name;
               name.title = '查看资料：' + created.name;
               name.setAttribute('aria-label', name.title);
@@ -388,17 +608,13 @@
             } catch (_) {
               task.outcome = 'error';
               row.dataset.state = 'error';
-              detail.textContent = '导入失败，本地空间不足，未能保存快照';
+              detail.textContent = '上传失败，本地空间不足，未能保存快照';
               trailing.innerHTML = '<span class="wecom-result-badge is-error">失败</span>';
             }
           }
-          const resolvedCount = rows.filter(r => r.resolved).length;
-          if (resolvedCount < rows.length) {
-            title.textContent = `正在导入企微文档 ${resolvedCount}/${rows.length}`;
-          } else {
-            finalizeSummary();
-          }
+          syncQueuePanel();
         }, delay);
+        item.timeoutId = id;
         wecomTimeouts.push(id);
       });
     }
@@ -412,20 +628,42 @@
       if (!selected.length) return;
       dialog.close();
       opener?.focus({ preventScroll: true });
-      transfers = selected.map(({ sample }) => transferRow(sample));
-      start();
+      enqueueLocalTransfers(selected.map(({ sample }) => sample), commit, viewFiles);
     });
-    cancel.addEventListener('click', close);
+    cancel.addEventListener('click', () => {
+      if (isBusy()) closePicker();
+      else close();
+    });
     dialog.addEventListener('cancel', event => {
       event.preventDefault();
-      close();
+      if (isBusy()) closePicker();
+      else close();
     });
     action.addEventListener('click', () => {
-      if (panel.dataset.state === 'error' && panel.dataset.mode !== 'wecom') finish();
+      if (panel.dataset.state === 'error' && !panel.dataset.mode) retryFailedLocalBatches();
       else if (isBusy()) close();
     });
+    function updateProgressScrollThumb() {
+      if (!scrollThumb || !files) return;
+      const maxScroll = files.scrollHeight - files.clientHeight;
+      if (maxScroll <= 1) {
+        scrollThumb.hidden = true;
+        return;
+      }
+      scrollThumb.hidden = false;
+      const trackTop = (files.offsetTop || 40) + 3;
+      const trackHeight = Math.max(24, files.clientHeight - 6);
+      const thumbHeight = Math.max(28, Math.round(trackHeight * (files.clientHeight / files.scrollHeight)));
+      const travel = Math.max(0, trackHeight - thumbHeight);
+      const y = Math.round((files.scrollTop / maxScroll) * travel);
+      scrollThumb.style.top = `${trackTop}px`;
+      scrollThumb.style.height = `${thumbHeight}px`;
+      scrollThumb.style.transform = `translateY(${y}px)`;
+    }
+
     let progressScrollTimer;
-    body.addEventListener('scroll', () => {
+    files.addEventListener('scroll', () => {
+      updateProgressScrollThumb();
       body.classList.add('is-scrolling');
       clearTimeout(progressScrollTimer);
       progressScrollTimer = setTimeout(() => body.classList.remove('is-scrolling'), 650);
@@ -452,4 +690,4 @@
   }
 
   root.CatPawLibraryUploadDemo = { create };
-})(window);
+})(typeof globalThis !== 'undefined' ? globalThis : window);

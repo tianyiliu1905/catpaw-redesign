@@ -358,7 +358,7 @@ body{font-weight:var(--weight-body)}
 :where(h1,h2,h3,h4,h5,h6,b,strong,th){font-weight:var(--weight-emphasis)}
 :root[data-theme="light"] body{background:var(--paper)}
 a{color:var(--accent)}button,input,select,textarea{font:inherit}button{font-weight:var(--weight-button)}h1,h2,h3,p{margin:0}.hero h1{font-size:clamp(22px,4.5vw,44px);line-height:1.12;letter-spacing:-.035em}h2{font-size:27px;letter-spacing:-.03em}h3{font-size:16px}small,code{font-size:12px}code{overflow-wrap:anywhere}
-:root { --header-height: 56px; --sidebar-width: 216px; }
+:root { --header-height: 56px; --sidebar-width: 216px; --dialog-max-height: 720px; --dialog-window-inset: 32px; }
 .catalog-header { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--line); }
 .bar { height: calc(var(--header-height) - 1px); padding-inline: 24px; display: flex; align-items: center; gap: 10px; }
 .wordmark { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: var(--weight-emphasis, 500); text-decoration: none; white-space: nowrap; }
@@ -416,6 +416,8 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
 .menu-guide:not(:has([data-topic]:not([hidden]))) { display: none; }
 .topic-view .grid, .topic-view .menu-guide, .topic-view [data-topic] { margin-top: 0 !important; }
 .topic-view .grid > .example, .topic-view .grid > .panel { width: 100%; max-width: 760px; }
+#controls > .grid > .dialog-catalog { grid-column: 1 / -1; }
+.topic-view .grid > .dialog-catalog { max-width: none; }
 @media (max-width: 700px) {
   :root { --header-height: 52px; }
   .bar { padding-inline: 12px; gap: 6px; }
@@ -441,20 +443,8 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
 .ds-name-field{width:100%;padding:8px 10px;border:1px solid var(--ds-border-3);border-radius:var(--radius-sm);background:var(--ds-background-1);color:var(--text-1)}
 .ds-name-field:focus-visible{outline:0;border-color:var(--ds-text-4)}
 .tooltip-sample{justify-content:center;padding-block:16px 48px}
-.notification-sample { position: relative; display: block; min-height: 92px; padding: 14px; }
-:root[data-theme="light"] .notification-sample { --main-bg: #fefefe; }
-.notification-sample .icon-btn { width: 28px; height: 28px; padding: 0; }
-.notification-sample .icon-btn img { width: 18px; height: 18px; }
-.notification-sample:not(.is-previewing) .library-feedback { display: none; }
-body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedback {
-  display: flex; pointer-events: auto; z-index: auto;
-}
-.checkbox-sample{display:grid;gap:10px}
-.checkbox-sample-group{display:grid;gap:6px}
-.checkbox-sample-caption{color:var(--muted);font:var(--weight-body) var(--type-sm)/var(--line-sm) var(--font)}
-.checkbox-sample label{display:flex;align-items:center;gap:8px;color:var(--text-1);cursor:pointer}
-.checkbox-sample label.is-compact-row{font:var(--weight-body) var(--type-md)/var(--line-md) var(--font)}
-.checkbox-sample label.is-page-row{font:var(--weight-body) var(--type-lg)/var(--line-lg) var(--font)}
+.checkbox-sample{display:grid;gap:6px}
+.checkbox-sample label{display:flex;align-items:center;gap:8px;color:var(--text-1);font:var(--weight-body) var(--type-md)/var(--line-md) var(--font);cursor:pointer}
 .checkbox-sample .library-file-icon{width:18px;height:18px;flex:none}
 .checkbox-specs{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:8px 0 0;color:var(--muted);font-size:12px;line-height:19px}
 .checkbox-specs dt{color:var(--text-2);font-weight:var(--weight-emphasis)}
@@ -465,7 +455,7 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
 .upload-progress-specimens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
 .upload-progress-well{margin:0;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--ds-background-3);display:flex;flex-direction:column;gap:12px}
 .upload-progress-well figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;line-height:18px}
-.upload-progress-well figcaption strong{color:var(--text-1);font-size:13px;font-weight:var(--weight-emphasis)}
+.upload-progress-well figcaption strong{color:var(--text-1);font-size:13px;font-weight:var(--weight-emphasis);white-space:nowrap;flex:none}
 .upload-progress-well .library-upload-progress{position:static;z-index:auto;inset:auto;width:min(420px,100%);max-height:none;margin-inline:auto}
 .toast-catalog{margin-top:16px}
 .toast-spec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px}
@@ -499,14 +489,185 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
 .menu-guide dt{font-weight:var(--weight-emphasis)}
 .menu-guide dd{margin:0}
 .menu-result{color:var(--muted);margin-top:8px}
-</style><link rel="stylesheet" href="./tooltip.css">
-<link rel="stylesheet" href="./catpaw-primary-button.css">
+.dialog-catalog{min-width:0}
+.dialog-spec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:14px}
+.dialog-catalog h4.dialog-section-title{margin:22px 0 10px;font:var(--weight-emphasis) 14px/22px var(--font);color:var(--text-1)}
+.dialog-specimens-wide{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.dialog-specimens-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,506px),1fr));gap:16px;align-items:start}
+.dialog-well{margin:0;padding:16px;border:1px solid var(--line);border-radius:16px;background:#f3f4f3;display:flex;flex-direction:column;gap:14px;min-width:0}
+:root[data-theme="dark"] .dialog-well{background:#171817}
+.dialog-well-head{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+.dialog-well-copy{display:flex;align-items:baseline;gap:6px 10px;flex-wrap:wrap;min-width:0;color:var(--muted);font-size:12px;line-height:18px}
+.dialog-well-copy strong{color:var(--text-1);font-size:13px;font-weight:var(--weight-emphasis)}
+.dialog-mode-switch{display:inline-flex;align-items:center;padding:2px;border-radius:8px;background:var(--ds-fill-2);gap:2px}
+:root[data-theme="dark"] .dialog-mode-switch{background:#252525}
+.dialog-mode-switch button{height:26px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--text-3);font:var(--weight-body) 12px/18px var(--font);cursor:pointer}
+.dialog-mode-switch button[aria-pressed="true"]{background:var(--surface-bg);color:var(--text-1);font-weight:var(--weight-emphasis);box-shadow:0 1px 3px rgb(0 0 0 / 10%)}
+:root[data-theme="dark"] .dialog-mode-switch button[aria-pressed="true"]{background:#383838}
+.dialog-desktop-stage{
+  padding:18px;border-radius:20px;
+  background:#6c9476 url('./assets/demo-wallpaper-emerald-valley.jpg') center / cover no-repeat;
+}
+:root[data-theme="dark"] .dialog-desktop-stage{
+  background:#0b1922 url('./assets/demo-wallpaper-emerald-valley-night.jpg') center / cover no-repeat;
+}
+.dialog-window-mock{
+  --window-width:100%;
+  --window-height:540px;
+  position:relative;isolation:isolate;overflow:hidden;
+  width:min(860px,100%);height:var(--window-height);margin-inline:auto;
+  border-radius:var(--radius-window);background:var(--main-bg);
+  box-shadow:0 0 0 .5px rgba(0,0,0,.12),0 18px 44px rgba(0,0,0,.28);
+}
+.dialog-window-mock[data-height-mode="short"]{--window-height:460px}
+.dialog-window-chrome{
+  position:absolute;inset:0;z-index:0;display:grid;grid-template-columns:72px 176px minmax(0,1fr);
+  pointer-events:none;user-select:none;
+}
+.dialog-window-rail{background:var(--rail-bg);padding:16px 14px;display:flex;flex-direction:column;gap:14px}
+.dialog-window-traffic{display:flex;gap:6px}
+.dialog-window-traffic i{display:block;width:10px;height:10px;border-radius:50%;background:rgba(0,0,0,.18)}
+:root[data-theme="dark"] .dialog-window-traffic i{background:rgba(255,255,255,.22)}
+.dialog-window-rail-dots{display:grid;gap:10px;margin-top:8px;justify-items:center}
+.dialog-window-rail-dots span{display:block;width:28px;height:28px;border-radius:8px;background:rgba(0,0,0,.06)}
+:root[data-theme="dark"] .dialog-window-rail-dots span{background:rgba(255,255,255,.06)}
+.dialog-window-list{background:var(--sidebar-bg);border-right:1px solid var(--ds-border-3);padding:18px 12px;display:grid;align-content:start;gap:8px}
+.dialog-window-list i,.dialog-window-canvas i{display:block;height:10px;border-radius:5px;background:var(--ds-fill-3)}
+.dialog-window-canvas{background:var(--main-bg);padding:24px 32px;display:grid;align-content:start;gap:12px}
+.dialog-window-scrim{
+  position:relative;z-index:1;width:100%;height:100%;
+  padding:var(--dialog-window-inset) 16px;
+  display:flex;align-items:center;justify-content:center;
+  background:rgb(0 0 0 / 50%);
+}
+:root[data-theme="dark"] .dialog-window-scrim{background:rgb(0 0 0 / 60%)}
+.dialog-inset-badge{
+  position:absolute;left:50%;transform:translateX(-50%);z-index:2;
+  padding:1px 8px;border-radius:999px;background:rgba(0,0,0,.46);color:rgba(255,255,255,.92);
+  font:400 11px/16px var(--font-code);white-space:nowrap;pointer-events:none;
+}
+.dialog-inset-badge.is-top{top:7px}
+.dialog-inset-badge.is-bottom{bottom:7px}
+@media (max-width:640px){
+  .dialog-window-chrome{grid-template-columns:56px minmax(0,1fr)}
+  .dialog-window-list{display:none}
+  .dialog-desktop-stage{padding:10px}
+}
+.dialog-specimens .ds-dialog-specimen{
+  position:relative;inset:auto;z-index:auto;margin:0 auto;max-width:100%;
+}
+.dialog-specimens :is(.market-detail,.library-wecom-dialog){display:flex;flex-direction:column}
+.dialog-specimens .market-detail{
+  width:min(540px,100%);
+  max-height:min(var(--dialog-max-height,720px),calc(var(--window-height,760px) - 2 * var(--dialog-window-inset,32px)));
+}
+:root[data-theme="dark"] .dialog-specimens :is(.market-detail,.nocode-rename.library-create-dialog,.library-demo-upload){
+  background:#1e1e1e;border-color:rgba(255,255,255,.12);
+  box-shadow:0 24px 64px rgba(0,0,0,.64),0 0 0 .5px rgba(255,255,255,.08);
+}
+.dialog-specimens .library-wecom-dialog{width:min(472px,100%);max-height:none}
+.dialog-specimens .library-wecom-dialog[data-mode="confirm-unbind"]{width:min(360px,100%)}
+.dialog-specimens .library-wecom-dialog[data-mode="import"]{width:min(588px,100%)}
+.dialog-subspecimens{display:grid;gap:14px}
+.dialog-subspecimen{display:grid;gap:6px}
+.dialog-subspecimen-label{font:var(--weight-body) 12px/18px var(--font);color:var(--muted);text-align:center}
+.dialog-specimens .nocode-rename.library-create-dialog{
+  width:min(360px,100%);border-color:var(--gray-4);box-shadow:var(--soft-shadow);overflow:visible;
+}
+.dialog-specimens .nocode-rename.library-create-dialog input{
+  padding:8px 10px;border:1px solid var(--ds-border-3);border-radius:var(--radius-sm);
+  background:var(--main-bg);color:var(--text-1);
+}
+:root[data-theme="dark"] .dialog-specimens .nocode-rename.library-create-dialog input{
+  background:transparent;border-color:rgba(255,255,255,.12);
+}
+.dialog-specimens .nocode-rename.library-create-dialog[data-mode="move"]{
+  width:min(460px,100%);height:auto;max-height:460px;overflow:hidden;
+}
+.dialog-specimens .library-demo-upload{width:min(440px,100%);max-height:none}
+/* 创建项目弹窗同步 styles.css 规范 */
+.dialog-specimens .project-create-dialog{
+  width:min(460px,100%);padding:20px 24px;border:1px solid var(--gray-4);border-radius:20px;
+  background:var(--surface-bg);color:var(--text-1);box-shadow:var(--soft-shadow);font-family:var(--font);
+}
+:root[data-theme="dark"] .dialog-specimens .project-create-dialog{
+  --text-3:var(--ds-text-3);background:#1e1e1e;border-color:rgba(255,255,255,.12);
+  box-shadow:0 24px 64px rgba(0,0,0,.64),0 0 0 .5px rgba(255,255,255,.08);
+}
+.dialog-specimens .pcd-form{display:flex;flex-direction:column;gap:16px}
+.dialog-specimens .ped-header{display:flex;align-items:center;justify-content:space-between;margin:0}
+.dialog-specimens .ped-header h2{margin:0;font:var(--weight-emphasis) var(--type-title)/var(--line-title) var(--font);color:var(--text-1)}
+.dialog-specimens .ped-close{width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;border-radius:8px;background:transparent;color:var(--text-3);cursor:pointer}
+.dialog-specimens .ped-close:hover{background:var(--hover);color:var(--text-1)}
+.dialog-specimens .ped-close .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.dialog-specimens .ped-section-label{display:block;margin-bottom:8px;font-size:12px;line-height:18px;color:var(--text-3)}
+.dialog-specimens .pcd-optional{color:var(--text-4)}
+.dialog-specimens .pcd-input{
+  width:100%;height:40px;padding:0 12px;border:1px solid var(--ds-border-3);border-radius:10px;
+  background:var(--main-bg);color:var(--text-1);font:var(--weight-body) var(--type-md)/var(--line-md) var(--font);outline:none;
+}
+.dialog-specimens .pcd-input::placeholder{color:var(--text-4)}
+:root[data-theme="dark"] .dialog-specimens .pcd-input{background:transparent;border-color:rgba(255,255,255,.12)}
+.dialog-specimens .pcd-device-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dialog-specimens .pcd-device-card{
+  display:flex;flex-direction:column;align-items:stretch;padding:12px 14px;
+  border:1px solid var(--ds-border-3);border-radius:12px;background:var(--main-bg);color:var(--text-1);
+  text-align:left;cursor:pointer;transition:border-color .14s ease,background .14s ease;
+}
+.dialog-specimens .pcd-device-card:hover{border-color:var(--ds-border-4)}
+.dialog-specimens .pcd-device-card.is-selected{border-color:var(--ds-text-3);background:var(--surface-bg)}
+:root[data-theme="dark"] .dialog-specimens .pcd-device-card{background:transparent;border-color:rgba(255,255,255,.1)}
+:root[data-theme="dark"] .dialog-specimens .pcd-device-card:hover{border-color:rgba(255,255,255,.22)}
+:root[data-theme="dark"] .dialog-specimens .pcd-device-card.is-selected{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.07)}
+.dialog-specimens .pcd-card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.dialog-specimens .pcd-card-head .composer-device-badge{width:18px;height:18px;color:var(--text-2);display:inline-grid;place-items:center}
+.dialog-specimens .pcd-card-head .composer-device-svg{width:18px;height:18px}
+.dialog-specimens .pcd-radio{width:16px;height:16px;border-radius:50%;flex:none;border:1.5px solid var(--ds-border-4);display:inline-flex;align-items:center;justify-content:center}
+.dialog-specimens .is-selected .pcd-radio{border-color:var(--text-1);background:var(--text-1)}
+.dialog-specimens .is-selected .pcd-radio::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--surface-bg)}
+:root[data-theme="dark"] .dialog-specimens .is-selected .pcd-radio::after{background:#1e1e1e}
+.dialog-specimens .pcd-card-title{font:var(--weight-emphasis) var(--type-md)/var(--line-md) var(--font);color:var(--text-1)}
+.dialog-specimens .pcd-card-desc{margin-top:2px;font:var(--weight-body) var(--type-sm)/var(--line-sm) var(--font);color:var(--text-3)}
+.dialog-specimens .pcd-card-foot{margin-top:10px;padding-top:8px;border-top:1px solid var(--gray-4);font-size:11px;line-height:16px;color:var(--text-4)}
+:root[data-theme="dark"] .dialog-specimens .pcd-card-foot{border-top-color:rgba(255,255,255,.08)}
+.dialog-specimens .pcd-folder-dropzone{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  width:100%;min-height:88px;padding:14px;border:1px dashed var(--ds-border-4);border-radius:12px;
+  background:transparent;color:var(--text-3);font:var(--weight-body) var(--type-md)/var(--line-md) var(--font);cursor:pointer;
+}
+.dialog-specimens .pcd-folder-dropzone:hover{background:var(--ds-background-3);border-color:var(--text-3);color:var(--text-2)}
+:root[data-theme="dark"] .dialog-specimens .pcd-folder-dropzone{border-color:rgba(255,255,255,.16)}
+:root[data-theme="dark"] .dialog-specimens .pcd-folder-dropzone:hover{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.28)}
+.dialog-specimens .pcd-folder-dropzone .pcd-folder-plus-icon{width:20px;height:20px}
+.dialog-specimens .pcd-dropzone-label{display:inline-flex;align-items:center;gap:4px}
+.dialog-specimens .pcd-dropzone-label .pcd-folder-plus-icon{width:14px;height:14px}
+.dialog-specimens .pcd-footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:4px}
+.dialog-specimens :is(input:not([type="checkbox"]),textarea):is(:focus,:focus-visible){outline:none}
+.dialog-specimens .nocode-rename.library-create-dialog input:is(:focus,:focus-visible){outline:none;border-color:var(--ds-border-3)}
+:root[data-theme="dark"] .dialog-specimens .nocode-rename.library-create-dialog input:is(:focus,:focus-visible){border-color:rgba(255,255,255,.12)}
+.dialog-demo-feedback{margin:12px 0 0;font-size:12px;line-height:18px;color:var(--muted)}
+.inline-banner-catalog{margin-top:16px}
+.banner-well{margin-top:16px;padding:18px 20px;border:1px solid var(--line);border-radius:16px;background:var(--main-bg);display:grid;gap:14px;min-width:0}
+.banner-specimens{display:grid;gap:14px;min-width:0}
+.banner-specimen-item{display:grid;gap:6px;min-width:0}
+.banner-specimen-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;line-height:18px;color:var(--muted)}
+.banner-specimen-head strong{color:var(--text-1);font-size:13px;font-weight:var(--weight-emphasis)}
+.banner-specimens .ds-inline-banner{margin:0}
+.banner-demo-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:12px;line-height:18px;color:var(--muted)}
+.banner-demo-bar[hidden]{display:none}
+.banner-demo-reset{padding:0;border:0;background:transparent;color:var(--ds-link-4);font:inherit;cursor:pointer}
+.banner-demo-reset:hover{color:var(--ds-link-5);text-decoration:underline}
+:root[data-theme="dark"] .banner-demo-reset{color:var(--ds-link-3)}
+</style><link rel="stylesheet" href="./tooltip.css?v=20261218-left-placement">
 <link rel="stylesheet" href="./catpaw-action-menu.css?v=20261217-divider-4px">
 <link rel="stylesheet" href="./catpaw-checkbox.css?v=20261217-14px-checkbox">
-<link rel="stylesheet" href="./catpaw-toast.css?v=20261217-global-toast">
-<link rel="stylesheet" href="./library-page.css?v=20261218-upload-green">
+<link rel="stylesheet" href="./catpaw-toast.css?v=20261218-global-toast">
+<link rel="stylesheet" href="./capability-market.css?v=20261218-dialog-specimens">
+<link rel="stylesheet" href="./nocode-page.css?v=20261218-dialog-specimens">
+<link rel="stylesheet" href="./library-page.css?v=20261218-checkbox-14px">
+<link rel="stylesheet" href="./catpaw-primary-button.css">
 <link rel="stylesheet" href="./catpaw-design-inspector.css">
-<script defer src="./catpaw-design-measurements.js"></script>
+<script defer src="./catpaw-design-measurements.js?v=20261218-inline-banner"></script>
 <script defer src="./catpaw-design-inspector.js"></script>
 <link rel="stylesheet" href="./clarification-demo.css">
 <link rel="stylesheet" href="./tool-icon-motion.css">
@@ -645,25 +806,506 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
 </section>
 <section id="controls"><h2>控件</h2><p class="lead">以下示例取自 Demo 侧栏、任务对话和输入栏。可以悬停、按下或用 Tab 查看状态。</p>
 <div class="grid">
-<article class="example" id="checkbox" data-topic="复选框与字体搭配"><h3>复选框</h3>
+<article class="example" id="checkbox" data-topic=""><h3>复选框</h3>
   <div class="sample checkbox-sample">
-    <div class="checkbox-sample-group">
-      <span class="checkbox-sample-caption">弹窗与紧凑列表，14 / 22px（Regular 400）</span>
-      <label class="is-compact-row"><input type="checkbox" class="ds-checkbox" checked><img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">华东区门店排班与交接规范</label>
-      <label class="is-compact-row"><input type="checkbox" class="ds-checkbox"><img class="library-file-icon" src="./assets/artifact-excel.svg" alt="">夏季冰饮原料损耗核算表</label>
-    </div>
-    <div class="checkbox-sample-group">
-      <span class="checkbox-sample-caption">页面主文件列表，15 / 26px（Regular 400）与表头半选</span>
-      <label class="is-compact-row"><input type="checkbox" class="ds-checkbox" data-indeterminate>已部分选择（表头半选态）</label>
-      <label class="is-page-row"><input type="checkbox" class="ds-checkbox" checked><img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">2026Q2 门店巡检 SOP</label>
-    </div>
+    <label><input type="checkbox" class="ds-checkbox" data-checkbox-all data-indeterminate><span data-checkbox-all-label>已部分选择（表头半选态）</span></label>
+    <label><input type="checkbox" class="ds-checkbox" data-checkbox-item checked><img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">华东区门店排班与交接规范</label>
+    <label><input type="checkbox" class="ds-checkbox" data-checkbox-item><img class="library-file-icon" src="./assets/artifact-excel.svg" alt="">夏季冰饮原料损耗核算表</label>
   </div>
   <dl class="checkbox-specs">
     <dt>控件规格</dt><dd>14 × 14px，圆角 4px（<code>--checkbox-radius</code>），1px 描边。未选透明底 + <code>--ds-text-5</code> 浅灰框；选中与半选填充 <code>--ds-primary-3</code>，对勾 7 × 3px（线宽 1.5px）、半选横线 8 × 2px，前景色 <code>--ds-text-7</code>。</dd>
-    <dt>字体搭配</dt><dd>统一搭配常规字重 400（<code>--weight-body</code>），选中不加粗。弹窗与紧凑列表配 <code>14 / 22px</code>（<code>--type-md</code> / <code>--line-md</code>），页面主列表文件名配 <code>15 / 26px</code>（<code>--type-lg</code> / <code>--line-lg</code>）；复选框、18px 文件图标与文字横向间距 <code>8px</code>（<code>--space-2</code>），垂直居中对齐。</dd>
+    <dt>字体搭配</dt><dd>列表与弹窗统一搭配 <code>14 / 22px</code>（<code>--type-md</code> / <code>--line-md</code>）、常规字重 400（<code>--weight-body</code>），选中不加粗；复选框、18px 文件图标与文字横向间距 <code>8px</code>（<code>--space-2</code>），垂直居中对齐。</dd>
   </dl>
 </article>
-<article class="example" id="dialog-layout" data-topic="弹窗"><h3>内容弹窗</h3><p>高度随内容增长，最大 720px，同时不超过应用窗口高度减 64px，上下至少各留 32px。</p><p>超出高度时正文滚动，底部操作区保持可见。遮罩仅覆盖应用窗口内部，并沿窗口圆角裁切。</p><small>最大高度使用 --dialog-max-height，窗口内留白使用 --dialog-window-inset。</small></article>
+<article class="panel dialog-catalog" id="dialog-layout" data-topic="弹窗">
+  <h3>内容弹窗</h3>
+  <p class="lead" style="margin:4px 0 0">高度随内容自适应增长（短内容自然包裹，不拉伸至最大高度），上限 <code>720px</code>（<code>--dialog-max-height</code>），同时不超过应用窗口高度减 <code>64px</code>，上下左右至少各留 <code>32px</code>（<code>--dialog-window-inset</code>）。超出高度时仅正文区滚动，顶栏与底部操作区保持固定可见；模态遮罩仅覆盖应用窗口内部并沿 <code>28px</code> 窗口圆角裁切。</p>
+
+  <div class="dialog-spec-grid">
+    <section class="toast-spec-card" aria-label="容器尺寸与高度规则">
+      <h4>容器尺寸与自适应高度</h4>
+      <dl>
+        <dt>宽度档位</dt><dd>最小轻量输入与操作确认 <code>360px</code>，文件勾选 <code>440px</code>，目录移动与创建项目 <code>460px</code>，详情 <code>540px</code>，文档导入 <code>588px</code>。</dd>
+        <dt>高度约束</dt><dd><code>min(720px, var(--window-height) - 64px)</code>，短内容按实际高度包裹。</dd>
+        <dt>表面圆角</dt><dd>圆角 <code>20px</code>（<code>--radius-lg</code>），亮色 <code>#FFFFFF</code> + <code>1px solid var(--gray-4)</code> + <code>--soft-shadow</code>；暗色 <code>#1E1E1E</code> + <code>12%</code> 白描边。</dd>
+      </dl>
+    </section>
+    <section class="toast-spec-card" aria-label="窗口内遮罩与裁切规则">
+      <h4>窗口内遮罩与圆角裁切</h4>
+      <dl>
+        <dt>局部压暗</dt><dd>原生 <code>::backdrop</code> 设为透明，由应用窗口内部渲染遮罩（<code>42%–50%</code> 黑），保留原生焦点锁定与 <code>Esc</code> 关闭。</dd>
+        <dt>圆角边界</dt><dd>遮罩沿应用窗口 <code>28px</code> 圆角（<code>--radius-window</code>）裁切，窗口外桌面壁纸保持原始亮度。</dd>
+        <dt>安全留白</dt><dd>距应用窗口四边至少留白 <code>32px</code>（<code>--dialog-window-inset</code>），窄窗口下自动随窗口收缩宽度。</dd>
+      </dl>
+    </section>
+    <section class="toast-spec-card" aria-label="顶栏滚动与底部操作规则">
+      <h4>顶栏、滚动区与固定底栏</h4>
+      <dl>
+        <dt>顶栏标题</dt><dd>标题 <code>18 / 28px</code>（Medium <code>500</code>），副标题 <code>13 / 20px</code>（<code>--text-3</code>），右上角关闭按钮 <code>26–28px</code> 方形圆角热区。</dd>
+        <dt>正文滚动</dt><dd>仅中间正文区纵向滚动，平时隐藏轨道，滚动时渐显 <code>4–6px</code> 圆角细滚动条，不挤压内容宽度。</dd>
+        <dt>固定底栏</dt><dd>底部操作栏始终可见；常规右对齐「取消 + 主操作」（间距 <code>8px</code>），详情弹窗采用通栏 <code>40px</code> 主按钮。</dd>
+      </dl>
+    </section>
+  </div>
+
+  <div class="dialog-specimens">
+    <h4 class="dialog-section-title">一、窗口内遮罩裁切与高度增长对照（专家与专家团详情，540px）</h4>
+    <div class="dialog-specimens-wide">
+      <figure class="dialog-well">
+        <div class="dialog-well-head">
+          <div class="dialog-well-copy">
+            <strong>1. 应用窗口内遮罩与固定底栏滚动</strong>
+            <span>外圈桌面壁纸保持原亮度，遮罩沿 28px 窗口圆角裁切；可滚动正文、展开成员说明，或切换短内容查看自然包裹高度</span>
+          </div>
+          <div class="dialog-mode-switch" role="group" aria-label="弹窗内容长度对照">
+            <button type="button" data-dialog-height-mode="long" aria-pressed="true">长内容触顶滚动</button>
+            <button type="button" data-dialog-height-mode="short" aria-pressed="false">短内容自适应高度</button>
+          </div>
+        </div>
+        <div class="dialog-desktop-stage">
+          <div class="dialog-window-mock" id="dsDialogWindowMock" data-height-mode="long">
+            <div class="dialog-window-chrome" aria-hidden="true">
+              <div class="dialog-window-rail">
+                <div class="dialog-window-traffic"><i></i><i></i><i></i></div>
+                <div class="dialog-window-rail-dots"><span></span><span></span><span></span><span></span></div>
+              </div>
+              <div class="dialog-window-list"><i style="width:68%"></i><i style="width:88%"></i><i style="width:76%"></i><i style="width:82%"></i><i style="width:60%"></i></div>
+              <div class="dialog-window-canvas"><i style="width:32%;height:14px"></i><i style="width:84%"></i><i style="width:72%"></i><i style="width:64%"></i></div>
+            </div>
+            <div class="dialog-window-scrim">
+              <span class="dialog-inset-badge is-top" aria-hidden="true">顶部留白 ≥ 32px（--dialog-window-inset）</span>
+              <section class="market-detail ds-dialog-specimen" id="dsMarketDetailLong" role="region" aria-labelledby="ds-market-detail-title">
+                <header>
+                  <img class="market-avatar" src="./assets/expert-teams/group-portraits/location-assessment-v1.png" alt="">
+                  <div class="market-detail-head-info">
+                    <div class="market-detail-title-row">
+                      <h2 id="ds-market-detail-title">商圈选址专家团</h2>
+                      <div class="market-detail-head-badges">
+                        <span class="market-team-badge" role="img" aria-label="专家团" title="专家团"><svg class="market-team-badge-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="0.45" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 7.25004C3.5 4.76474 5.51471 2.75 8 2.75C10.4853 2.75 12.5 4.76474 12.5 7.25004C12.5 9.73533 10.4853 11.7501 8 11.7501C5.51471 11.7501 3.5 9.73533 3.5 7.25004ZM8 4.25C6.34315 4.25 5 5.59316 5 7.25004C5 8.90692 6.34315 10.2501 8 10.2501C9.65685 10.2501 11 8.90692 11 7.25004C11 5.59316 9.65685 4.25 8 4.25Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/><path d="M15.6032 15.1157C16.174 14.8836 16.8121 14.75 17.5003 14.75C20.2959 14.75 22.25 16.9434 22.25 19C22.25 19.4142 22.5858 19.75 23 19.75C23.4142 19.75 23.75 19.4142 23.75 19C23.75 16.0566 21.0648 13.25 17.5003 13.25C16.6156 13.25 15.7858 13.4222 15.0382 13.7262C14.6545 13.8822 14.4699 14.3197 14.6259 14.7034C14.7819 15.0872 15.2195 15.2717 15.6032 15.1157Z" fill="currentColor"/><path d="M1.75 20.5C1.75 17.9835 4.29449 15.25 8.00041 15.25C11.7062 15.25 14.25 17.9834 14.25 20.5C14.25 20.9142 14.5858 21.25 15 21.25C15.4142 21.25 15.75 20.9142 15.75 20.5C15.75 17.0166 12.3892 13.75 8.00041 13.75C3.61176 13.75 0.25 17.0165 0.25 20.5C0.25 20.9142 0.585786 21.25 1 21.25C1.41421 21.25 1.75 20.9142 1.75 20.5Z" fill="currentColor"/><path d="M17.5 4.75C15.567 4.75 14 6.31701 14 8.25C14 10.183 15.567 11.75 17.5 11.75C19.4329 11.75 20.9999 10.183 20.9999 8.25C20.9999 6.31701 19.4329 4.75 17.5 4.75ZM15.5 8.25C15.5 7.14542 16.3954 6.25 17.5 6.25C18.6045 6.25 19.4999 7.14542 19.4999 8.25C19.4999 9.35458 18.6045 10.25 17.5 10.25C16.3954 10.25 15.5 9.35458 15.5 8.25Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></g></svg></span>
+                        <span class="market-badge market-badge-status free"><img class="market-badge-icon" src="./assets/capability-market/a2aec.svg" alt="">限免</span>
+                      </div>
+                    </div>
+                    <div class="market-detail-meta">
+                      <span>@CatPaw</span><span class="market-detail-meta-divider" aria-hidden="true"></span><span>v1.2.0</span><span class="market-detail-meta-divider" aria-hidden="true"></span>
+                      <span class="market-detail-downloads" aria-label="安装次数 328"><svg class="market-detail-meta-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v10.8m-4.5-3.3 3.8 3.8a1 1 0 0 0 1.4 0l3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 15.5v2.2a2.8 2.8 0 0 0 2.8 2.8h12.4a2.8 2.8 0 0 0 2.8-2.8v-2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>328</span>
+                    </div>
+                  </div>
+                </header>
+                <div class="market-detail-scroll" data-dialog-scroll>
+                  <section>
+                    <h3>详细介绍</h3>
+                    <p class="market-detail-copy">竞争格局专家核对周边竞品，客群研究专家分析到访人群与消费时段，输出可直接用于决策的商圈选址评估报告。</p>
+                  </section>
+                  <section>
+                    <h3>标签</h3>
+                    <div class="market-detail-tags"><span>竞争格局</span><span>客群研究</span><span>选址评估</span></div>
+                  </section>
+                  <section class="market-team-section">
+                    <h3>团队成员</h3>
+                    <div class="market-team-members">
+                      <article class="market-team-member">
+                        <img class="market-avatar" src="./assets/expert-teams/collaboration-planner.jpg" alt="">
+                        <div>
+                          <div class="market-team-member-heading"><h4>协作规划专家</h4><span class="market-team-leader">负责人</span></div>
+                          <p class="market-team-member-copy">负责拆解商圈选址评估任务与分析清单，统筹协调各专家并行推进，把控调研节奏与最终报告交付质量。</p>
+                        </div>
+                      </article>
+                      <article class="market-team-member">
+                        <img class="market-avatar" src="./assets/expert-teams/data-analyst.jpg" alt="">
+                        <div>
+                          <div class="market-team-member-heading"><h4>数据分析专家</h4></div>
+                          <p class="market-team-member-copy">负责汇总商圈人流热力、周边竞品密度、客单价区间与消费时段分布等多维数据，通过横向对比同城核心商圈与历史开店表现，定位客群转化瓶颈、租金坪效风险及营收波动原因，并输出结构化指标清单与可验证的量化分析结论。</p>
+                          <button type="button" class="market-detail-expand market-team-member-expand" aria-expanded="false">展开</button>
+                        </div>
+                      </article>
+                      <article class="market-team-member">
+                        <img class="market-avatar" src="./assets/expert-teams/strategy-advisor.jpg" alt="">
+                        <div>
+                          <div class="market-team-member-heading"><h4>策略建议专家</h4></div>
+                          <p class="market-team-member-copy">基于客群画像、竞品格局与租金测算结果，制定差异化选址定位与开店落地方案，输出优先级建议与风险预案。</p>
+                        </div>
+                      </article>
+                    </div>
+                  </section>
+                  <section>
+                    <h3>试试这样问我</h3>
+                    <div class="market-detail-prompts">
+                      <button type="button" data-dialog-action="带入示例提问：帮我评估三里屯商圈的选址条件">“帮我评估三里屯商圈的选址条件”<img class="market-control-icon" src="./assets/capability-market/ba448.svg" alt=""></button>
+                      <button type="button" data-dialog-action="带入示例提问：对比三里屯和国贸商圈，哪个更适合开一家精品咖啡店？">“对比三里屯和国贸商圈，哪个更适合开一家精品咖啡店？”<img class="market-control-icon" src="./assets/capability-market/ba448.svg" alt=""></button>
+                    </div>
+                  </section>
+                </div>
+                <button type="button" class="market-detail-close" aria-label="关闭弹窗" data-dialog-action="关闭专家团详情弹窗">
+                  <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="m4.167 4.167 11.666 11.666m0-11.666L4.167 15.833" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+                </button>
+                <footer><button type="button" class="catpaw-primary-regular" data-dialog-action="立即使用「商圈选址专家团」">立即使用</button></footer>
+              </section>
+
+              <section class="market-detail ds-dialog-specimen" id="dsMarketDetailShort" role="region" aria-labelledby="ds-market-detail-short-title" hidden>
+                <header>
+                  <img class="market-avatar" src="./assets/expert-teams/business-analysis-expert.png" alt="">
+                  <div class="market-detail-head-info">
+                    <div class="market-detail-title-row">
+                      <h2 id="ds-market-detail-short-title">经营分析专家</h2>
+                      <div class="market-detail-head-badges"><span class="market-badge market-badge-status">可使用</span></div>
+                    </div>
+                    <div class="market-detail-meta">
+                      <span>@CatPaw</span><span class="market-detail-meta-divider" aria-hidden="true"></span><span>v1.0.0</span><span class="market-detail-meta-divider" aria-hidden="true"></span>
+                      <span class="market-detail-downloads" aria-label="安装次数 184"><svg class="market-detail-meta-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v10.8m-4.5-3.3 3.8 3.8a1 1 0 0 0 1.4 0l3.8-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 15.5v2.2a2.8 2.8 0 0 0 2.8 2.8h12.4a2.8 2.8 0 0 0 2.8-2.8v-2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>184</span>
+                    </div>
+                  </div>
+                </header>
+                <div class="market-detail-scroll" data-dialog-scroll>
+                  <section>
+                    <h3>详细介绍</h3>
+                    <p class="market-detail-copy">分析经营指标、收入与成本结构，快速定位异常波动门店并整理可执行改进建议。</p>
+                  </section>
+                  <section>
+                    <h3>标签</h3>
+                    <div class="market-detail-tags"><span>经营指标</span><span>成本分析</span><span>经营复盘</span></div>
+                  </section>
+                </div>
+                <button type="button" class="market-detail-close" aria-label="关闭弹窗" data-dialog-action="关闭经营分析专家详情弹窗">
+                  <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="m4.167 4.167 11.666 11.666m0-11.666L4.167 15.833" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/></svg>
+                </button>
+                <footer><button type="button" class="catpaw-primary-regular" data-dialog-action="立即使用「经营分析专家」">立即使用</button></footer>
+              </section>
+              <span class="dialog-inset-badge is-bottom" aria-hidden="true">底部留白 ≥ 32px（--dialog-window-inset）</span>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+
+    <h4 class="dialog-section-title">二、复杂业务内容弹窗（页签切换与吸顶多选表格）</h4>
+    <div class="dialog-specimens-wide">
+      <!-- 2. 导入企业微信文档弹窗 (588px) -->
+      <figure class="dialog-well">
+        <div class="dialog-well-copy">
+          <strong>2. 多页签与多选表格弹窗（导入企业微信文档，588px）</strong>
+          <span>固定顶栏、目录选择与 Tab，中间表格吸顶滚动，底栏集成开关、计数与主次按钮；可切换页签、搜索或勾选文档</span>
+        </div>
+        <section class="library-wecom-dialog ds-dialog-specimen" id="dsWecomImportDialog" data-mode="import" role="region" aria-labelledby="dsWecomImportTitle">
+          <header class="wecom-dialog-head">
+            <div class="wecom-dialog-title-group">
+              <h2 id="dsWecomImportTitle">导入企业微信文档</h2>
+            </div>
+            <div class="wecom-dialog-head-actions">
+              <div class="wecom-more-wrap">
+                <button type="button" class="wecom-icon-btn" data-ds-wecom-more aria-label="更多账号操作" aria-haspopup="menu" aria-expanded="false">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg>
+                </button>
+                <div class="compact-action-menu wecom-more-menu" role="menu" hidden>
+                  <button type="button" class="row-menu-item danger" role="menuitem" data-dialog-action="打开「解除绑定企业微信机器人」确认"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18.84 12.25 1.72-1.71a4.5 4.5 0 0 0-6.36-6.36l-1.71 1.72M5.16 11.75l-1.72 1.71a4.5 4.5 0 0 0 6.36 6.36l1.71-1.72M8 2v3M2 8h3M16 19v3M19 16h3"/></svg><span>解除绑定</span></button>
+                </div>
+              </div>
+              <button type="button" class="wecom-icon-btn" aria-label="关闭弹窗" data-dialog-action="关闭导入企业微信文档弹窗"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+          </header>
+          <div class="wecom-destination-bar">
+            <span class="wecom-destination-label">导入位置</span>
+            <div class="wecom-folder-picker">
+              <button type="button" class="wecom-folder-trigger" data-ds-folder-trigger aria-haspopup="menu" aria-expanded="false">
+                <img class="library-file-icon" src="./assets/library-page/folder.svg" alt="">
+                <span class="wecom-folder-current" id="dsWecomFolderCurrent">烤棠总部资料库 / 门店运营 SOP</span>
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="compact-action-menu wecom-folder-menu" role="menu" aria-label="选择导入目录" hidden>
+                <div class="row-menu-item wecom-folder-item" role="menuitemradio" tabindex="0" aria-checked="false" data-ds-folder-choice="烤棠总部资料库" style="--folder-depth:0">
+                  <img class="library-file-icon" src="./assets/library-page/folder.svg" alt="">
+                  <span class="wecom-folder-item-name">烤棠总部资料库</span>
+                  <span class="wecom-folder-check" aria-hidden="true"></span>
+                </div>
+                <div class="row-menu-item wecom-folder-item" role="menuitemradio" tabindex="0" aria-checked="true" data-ds-folder-choice="烤棠总部资料库 / 门店运营 SOP" style="--folder-depth:1">
+                  <img class="library-file-icon" src="./assets/library-page/folder.svg" alt="">
+                  <span class="wecom-folder-item-name">门店运营 SOP</span>
+                  <span class="wecom-folder-check" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg></span>
+                </div>
+                <div class="row-menu-item wecom-folder-item" role="menuitemradio" tabindex="0" aria-checked="false" data-ds-folder-choice="烤棠总部资料库 / 季度经营复盘" style="--folder-depth:1">
+                  <img class="library-file-icon" src="./assets/library-page/folder.svg" alt="">
+                  <span class="wecom-folder-item-name">季度经营复盘</span>
+                  <span class="wecom-folder-check" aria-hidden="true"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="wecom-dialog-tabs library-tabs" role="tablist" aria-label="导入方式">
+            <button type="button" role="tab" data-ds-wecom-tab="select" aria-selected="true">选择文档</button>
+            <button type="button" role="tab" data-ds-wecom-tab="link" aria-selected="false">通过链接导入</button>
+          </div>
+          <div data-ds-wecom-pane="select">
+            <div class="wecom-dialog-body wecom-select-body">
+              <p class="wecom-select-hint">仅展示近期访问的企微文档与表格，未找到可切换<button type="button" class="wecom-inline-link" data-ds-wecom-tab="link">「通过链接导入」</button></p>
+              <div class="wecom-select-toolbar">
+                <label class="wecom-search-box">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
+                  <input type="search" id="dsWecomSearch" placeholder="搜索文档名称" aria-label="搜索文档名称" autocomplete="off">
+                </label>
+                <button type="button" class="wecom-refresh-btn" data-ds-wecom-refresh aria-label="刷新文档列表" data-tooltip="刷新列表" data-tooltip-placement="top">
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0 2 5.3M20 4v7h-7"/></svg>
+                </button>
+              </div>
+              <div class="wecom-doc-shell">
+                <div class="wecom-doc-table-wrap" role="region" aria-label="近期访问的企微文档" data-dialog-scroll>
+                  <table class="wecom-doc-table">
+                    <thead>
+                      <tr>
+                        <th scope="col" class="wecom-doc-th-name">
+                          <label class="wecom-doc-head-label">
+                            <input type="checkbox" class="ds-checkbox" id="dsWecomSelectAll" aria-label="选择当前列表全部文档">
+                            <span>文档名称</span>
+                          </label>
+                        </th>
+                        <th scope="col">最近查看</th>
+                      </tr>
+                    </thead>
+                    <tbody id="dsWecomTableBody">
+                      <tr class="is-selected">
+                        <td><label class="wecom-doc-row-label"><input type="checkbox" class="ds-checkbox" checked><img class="library-file-icon" src="./assets/artifact-doc.svg" alt=""><span class="wecom-doc-row-title">华东区门店排班与交接规范</span></label></td>
+                        <td class="wecom-doc-time">今天 14:20</td>
+                      </tr>
+                      <tr class="is-selected">
+                        <td><label class="wecom-doc-row-label"><input type="checkbox" class="ds-checkbox" checked><img class="library-file-icon" src="./assets/artifact-excel.svg" alt=""><span class="wecom-doc-row-title">门店冷链温控每日巡查表</span></label></td>
+                        <td class="wecom-doc-time">今天 11:05</td>
+                      </tr>
+                      <tr>
+                        <td><label class="wecom-doc-row-label"><input type="checkbox" class="ds-checkbox"><img class="library-file-icon" src="./assets/artifact-doc.svg" alt=""><span class="wecom-doc-row-title">2026Q2 门店巡检 SOP</span></label></td>
+                        <td class="wecom-doc-time">昨天 18:40</td>
+                      </tr>
+                      <tr>
+                        <td><label class="wecom-doc-row-label"><input type="checkbox" class="ds-checkbox"><img class="library-file-icon" src="./assets/artifact-excel.svg" alt=""><span class="wecom-doc-row-title">夏季冰饮原料损耗核算表</span></label></td>
+                        <td class="wecom-doc-time">12-15 16:12</td>
+                      </tr>
+                      <tr>
+                        <td><label class="wecom-doc-row-label"><input type="checkbox" class="ds-checkbox"><img class="library-file-icon" src="./assets/artifact-doc.svg" alt=""><span class="wecom-doc-row-title">外卖防撒漏封口与双层打包标准</span></label></td>
+                        <td class="wecom-doc-time">12-12 19:30</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <p class="wecom-doc-empty" id="dsWecomEmpty" hidden>未找到匹配的企微文档，可切换「通过链接导入」</p>
+                </div>
+              </div>
+            </div>
+            <footer class="wecom-dialog-footer wecom-import-footer">
+              <label class="wecom-autosync-toggle">
+                <input type="checkbox" role="switch" checked aria-label="自动更新">
+                <span class="wecom-autosync-copy">
+                  <strong>自动更新</strong>
+                  <small>限 20 篇/人/日，静态文档建议关闭</small>
+                </span>
+              </label>
+              <div class="wecom-footer-actions">
+                <span class="wecom-select-counter" id="dsWecomCounter" aria-live="polite">已选 2 / 20</span>
+                <button type="button" class="ds-button" data-dialog-action="取消导入企业微信文档">取消</button>
+                <button type="button" class="ds-button primary" id="dsWecomSubmitBtn" data-dialog-action="开始导入所选企业微信文档">立即导入 (2)</button>
+              </div>
+            </footer>
+          </div>
+          <form class="wecom-link-form" data-ds-wecom-pane="link" hidden novalidate>
+            <div class="wecom-dialog-body wecom-form-body">
+              <div class="wecom-field">
+                <div class="wecom-field-label-row">
+                  <label for="dsWecomLinkUrl">企微文档链接 <span class="wecom-required" aria-hidden="true">*</span></label>
+                  <button type="button" class="wecom-inline-link" data-ds-fill-link>填入示例链接</button>
+                </div>
+                <input id="dsWecomLinkUrl" class="wecom-input" autocomplete="off" placeholder="请粘贴企业微信文档分享链接，如 https://doc.weixin.qq.com/doc/...">
+              </div>
+              <div class="wecom-field">
+                <label for="dsWecomLinkName">文档名称 <span class="wecom-required" aria-hidden="true">*</span></label>
+                <input id="dsWecomLinkName" class="wecom-input" maxlength="120" autocomplete="off" placeholder="请输入导入后的文档展示名称">
+              </div>
+            </div>
+            <footer class="wecom-dialog-footer wecom-import-footer">
+              <label class="wecom-autosync-toggle">
+                <input type="checkbox" role="switch" checked aria-label="自动更新">
+                <span class="wecom-autosync-copy">
+                  <strong>自动更新</strong>
+                  <small>限 20 篇/人/日，静态文档建议关闭</small>
+                </span>
+              </label>
+              <div class="wecom-footer-actions">
+                <button type="button" class="ds-button" data-dialog-action="取消通过链接导入">取消</button>
+                <button type="submit" class="ds-button primary">立即导入</button>
+              </div>
+            </footer>
+          </form>
+        </section>
+      </figure>
+    </div>
+
+    <h4 class="dialog-section-title">三、轻量弹窗与最小确认档（短内容自然包裹）</h4>
+    <div class="dialog-specimens-pair">
+      <!-- 3. 最小轻量弹窗：单行输入与操作确认 (360px) -->
+      <figure class="dialog-well">
+        <div class="dialog-well-copy">
+          <strong>3. 最小轻量弹窗，单行输入与操作确认（360px）</strong>
+          <span>统一采用最小 360px 宽度与 20px 内边距，覆盖单行名称新建与常规或破坏性二次确认</span>
+        </div>
+        <div class="dialog-subspecimens">
+          <div class="dialog-subspecimen">
+            <span class="dialog-subspecimen-label">单行名称新建（输入框圆角 8px，8 × 10px 内边距）</span>
+            <section class="nocode-rename library-create-dialog ds-dialog-specimen" role="region" aria-labelledby="dsCreateFileTitle">
+              <form data-ds-simple-form="新建文档">
+                <header>
+                  <h2 id="dsCreateFileTitle">新建文件</h2>
+                  <button type="button" data-dismiss aria-label="关闭" data-dialog-action="关闭「新建文件」弹窗"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                </header>
+                <section class="library-create-field">
+                  <input name="name" value="无标题文档.md" aria-describedby="dsCreateFileLoc" aria-label="文件名称" maxlength="120" required>
+                  <small id="dsCreateFileLoc">创建位置： 我的资料</small>
+                </section>
+                <div>
+                  <button type="button" data-dismiss data-dialog-action="取消新建文件">取消</button>
+                  <button type="submit" class="catpaw-primary-regular">创建</button>
+                </div>
+              </form>
+            </section>
+          </div>
+          <div class="dialog-subspecimen">
+            <span class="dialog-subspecimen-label">破坏性操作确认（说明影响范围，右侧配危险按钮）</span>
+            <section class="library-wecom-dialog ds-dialog-specimen" data-mode="confirm-unbind" role="region" aria-labelledby="dsUnbindConfirmTitle">
+              <header class="wecom-dialog-head">
+                <div class="wecom-dialog-title-group">
+                  <h2 id="dsUnbindConfirmTitle">解除绑定企业微信机器人？</h2>
+                </div>
+                <div class="wecom-dialog-head-actions">
+                  <button type="button" class="wecom-icon-btn" aria-label="返回" data-dialog-action="关闭解除绑定确认弹窗"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+                </div>
+              </header>
+              <div class="wecom-dialog-body wecom-confirm-body">
+                <p>解除绑定（<code>bot_kaotang_ops</code>）后，已导入的企微文档将保留当前快照版本并停止自动更新。同一人重新绑定后可自动恢复同步。</p>
+              </div>
+              <footer class="wecom-dialog-footer">
+                <div class="wecom-footer-actions">
+                  <button type="button" class="ds-button" data-dialog-action="取消解除绑定">取消</button>
+                  <button type="button" class="ds-button destructive" data-dialog-action="确认解除绑定企业微信机器人">解除绑定</button>
+                </div>
+              </footer>
+            </section>
+          </div>
+        </div>
+      </figure>
+
+      <!-- 4. 模拟上传文件选择弹窗 (440px) -->
+      <figure class="dialog-well">
+        <div class="dialog-well-copy">
+          <strong>4. 紧凑文件勾选弹窗（440px）</strong>
+          <span>14 × 14px 复选框搭配 18px 文件图标与 14 / 22px 常规字重</span>
+        </div>
+        <section class="library-demo-upload ds-dialog-specimen" id="dsDemoUploadDialog" role="region" aria-labelledby="dsDemoUploadTitle">
+          <header class="demo-upload-header"><h2 id="dsDemoUploadTitle">上传文件（模拟）</h2></header>
+          <p class="demo-upload-destination">上传至 烤棠总部资料库</p>
+          <div class="demo-upload-files">
+            <label class="demo-upload-file">
+              <input type="checkbox" class="ds-checkbox" checked aria-label="周末午市接待指引.md">
+              <img class="library-file-icon" src="./assets/library-page/5eca5.svg" alt="">
+              <span class="demo-upload-name">周末午市接待指引.md</span>
+              <small class="demo-upload-value">1.4 KB</small>
+            </label>
+            <label class="demo-upload-file">
+              <input type="checkbox" class="ds-checkbox" checked aria-label="高峰候位登记模板.md">
+              <img class="library-file-icon" src="./assets/library-page/5eca5.svg" alt="">
+              <span class="demo-upload-name">高峰候位登记模板.md</span>
+              <small class="demo-upload-value">2.4 KB</small>
+            </label>
+            <label class="demo-upload-file">
+              <input type="checkbox" class="ds-checkbox" aria-label="门店冷链温控每日巡查表.xlsx">
+              <img class="library-file-icon" src="./assets/artifact-excel.svg" alt="">
+              <span class="demo-upload-name">门店冷链温控每日巡查表.xlsx</span>
+              <small class="demo-upload-value">18.6 KB</small>
+            </label>
+          </div>
+          <footer class="demo-upload-actions">
+            <button type="button" class="ds-button" data-dialog-action="取消上传文件">取消</button>
+            <button type="button" class="ds-button primary" id="dsDemoUploadSubmit" data-dialog-action="开始上传已勾选文件">开始上传</button>
+          </footer>
+        </section>
+      </figure>
+
+      <!-- 5. 移动到轻量目录浏览弹窗 (460px) -->
+      <figure class="dialog-well">
+        <div class="dialog-well-copy">
+          <strong>5. 轻量目录移动弹窗（资料库「移动到」，460px）</strong>
+          <span>高度随目录项自然包裹（无固定大空白），面包屑可回退，子文件夹可点击下钻</span>
+        </div>
+        <section class="nocode-rename library-create-dialog ds-dialog-specimen" id="dsMoveDialog" data-mode="move" role="region" aria-labelledby="dsMoveDialogTitle">
+          <form>
+            <header>
+              <h2 id="dsMoveDialogTitle">移动到</h2>
+              <button type="button" data-dismiss aria-label="关闭" data-dialog-action="关闭「移动到」弹窗"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </header>
+            <nav class="library-move-breadcrumbs" id="dsMoveBreadcrumbs" aria-label="目标位置"></nav>
+            <div class="library-move-folders" id="dsMoveFolders" aria-label="目标文件夹"></div>
+            <footer>
+              <button type="button" data-dismiss data-dialog-action="取消移动文件">取消</button>
+              <button type="submit" class="ds-button primary" id="dsMoveSubmit">移动到此处</button>
+            </footer>
+          </form>
+        </section>
+      </figure>
+
+      <!-- 6. 创建项目弹窗 (460px) -->
+      <figure class="dialog-well">
+        <div class="dialog-well-copy">
+          <strong>6. 双卡单选表单弹窗（创建项目，460px）</strong>
+          <span>切换「我的电脑」可按需展开本地源文件夹配置区</span>
+        </div>
+        <section class="project-create-dialog ds-dialog-specimen" id="dsProjectCreateDialog" role="region" aria-labelledby="dsProjectCreateTitle">
+          <form class="pcd-form" data-ds-simple-form="创建项目">
+            <header class="ped-header">
+              <h2 id="dsProjectCreateTitle">创建项目</h2>
+              <button type="button" class="ped-close" aria-label="关闭" data-dialog-action="关闭「创建项目」弹窗">
+                <svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+              </button>
+            </header>
+            <div class="pcd-field">
+              <label class="ped-section-label" for="dsPcdName">项目名称</label>
+              <input id="dsPcdName" type="text" class="pcd-input" value="三里屯新店选址评估" placeholder="输入项目名称" maxlength="60">
+            </div>
+            <div class="pcd-field">
+              <label class="ped-section-label">在哪里执行任务？</label>
+              <div class="pcd-device-grid" role="radiogroup" aria-label="在哪里执行任务？">
+                <button type="button" class="pcd-device-card is-selected" role="radio" aria-checked="true" data-ds-pcd-device="cloud">
+                  <div class="pcd-card-head">
+                    <span class="composer-device-badge" aria-hidden="true"><svg viewBox="0 0 24 24" class="composer-device-svg" fill="none"><path d="M12.4762 4.75C9.7261 4.75 7.5119 6.95083 7.5119 9.64706C7.5119 10.1092 7.5766 10.5555 7.69729 10.9781C8.19449 11.1216 8.65991 11.3389 9.08045 11.6171C9.42592 11.8456 9.52072 12.3109 9.29219 12.6564C9.06366 13.0019 8.59835 13.0967 8.25288 12.8681C7.87207 12.6162 7.43917 12.4355 6.97329 12.3451C6.75148 12.3021 6.52165 12.2794 6.28571 12.2794C4.3246 12.2794 2.75 13.8482 2.75 15.7647C2.75 17.6812 4.3246 19.25 6.28571 19.25H16.2857C19.0358 19.25 21.25 17.0492 21.25 14.3529C21.25 12.2162 19.8607 10.3909 17.9124 9.72463C17.4038 9.55072 16.8568 9.45588 16.2857 9.45588C15.7031 9.45588 15.1455 9.55458 14.6283 9.73526C14.2372 9.87185 13.8095 9.66557 13.6729 9.27453C13.5363 8.88348 13.7426 8.45575 14.1336 8.31916C14.8079 8.08364 15.5326 7.95588 16.2857 7.95588C16.5812 7.95588 16.8723 7.97555 17.1577 8.01367C16.477 6.11631 14.6422 4.75 12.4762 4.75ZM18.8314 8.47127C18.2724 5.49369 15.6343 3.25 12.4762 3.25C8.91446 3.25 6.0119 6.10572 6.0119 9.64706C6.0119 10.0341 6.04673 10.4136 6.11351 10.7823C3.41987 10.8721 1.25 13.0605 1.25 15.7647C1.25 18.5264 3.51296 20.75 6.28571 20.75H16.2857C19.8474 20.75 22.75 17.8943 22.75 14.3529C22.75 11.7093 21.1313 9.44751 18.8314 8.47127Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg></span>
+                    <span class="pcd-radio" aria-hidden="true"></span>
+                  </div>
+                  <div class="pcd-card-title">云电脑</div>
+                  <div class="pcd-card-desc">全天候运行，不占用本机</div>
+                  <div class="pcd-card-foot">电脑关机也能继续运行</div>
+                </button>
+                <button type="button" class="pcd-device-card" role="radio" aria-checked="false" data-ds-pcd-device="local">
+                  <div class="pcd-card-head">
+                    <span class="composer-device-badge" aria-hidden="true"><svg viewBox="0 0 24 24" class="composer-device-svg" fill="none"><rect x="3" y="4" width="18" height="14" rx="4.25" stroke-width="1.5" stroke="currentColor"/><path d="M17 20.2002C17.4418 20.2002 17.7998 20.5581 17.7998 21C17.7998 21.4418 17.4418 21.7998 17 21.7998H7C6.55815 21.7998 6.2002 21.4418 6.2002 21C6.2002 20.5581 6.55815 20.2002 7 20.2002H17Z" fill="currentColor"/></svg></span>
+                    <span class="pcd-radio" aria-hidden="true"></span>
+                  </div>
+                  <div class="pcd-card-title">我的电脑</div>
+                  <div class="pcd-card-desc">在本机运行，处理本地文件</div>
+                  <div class="pcd-card-foot">运行时需保持开机并联网</div>
+                </button>
+              </div>
+            </div>
+            <div class="pcd-field" id="dsPcdWorkdir" hidden>
+              <label class="ped-section-label">源文件夹 <span class="pcd-optional">（可选）</span></label>
+              <button type="button" class="pcd-folder-dropzone" data-dialog-action="选择本地源文件夹">
+                <svg viewBox="0 0 18 18" class="pcd-folder-plus-icon" fill="none" aria-hidden="true"><path d="M1.40625 8.71875V9C1.40625 12.182 1.40625 13.773 2.39476 14.7615C3.38328 15.75 4.97427 15.75 8.15625 15.75H9.84375C13.0257 15.75 14.6167 15.75 15.6052 14.7615C16.5938 13.773 16.5938 12.182 16.5938 9V8.71875M1.40625 8.71875V6.32344C1.40625 5.15031 1.40625 4.56375 1.55051 4.08631C1.87729 3.0048 2.72355 2.15854 3.80506 1.83176C4.2825 1.6875 4.86906 1.6875 6.04219 1.6875H7.03125C8.07548 1.6875 9.04039 2.24459 9.5625 3.14892C10.0846 4.05325 11.0495 4.61034 12.0938 4.61034H13.2779C14.2708 4.61034 14.7672 4.61034 15.1617 4.76428C15.7477 4.99294 16.2111 5.45643 16.4398 6.04238C16.5938 6.43687 16.5938 6.93332 16.5938 7.92621V8.71875M1.40625 8.71875H16.5938" stroke-width="1.25" stroke="currentColor"/></svg>
+                <span class="pcd-dropzone-label">
+                  <svg viewBox="0 0 24 24" class="pcd-folder-plus-icon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                  <span>添加文件夹</span>
+                </span>
+              </button>
+            </div>
+            <footer class="pcd-footer">
+              <button type="button" class="ds-button ghost" data-dialog-action="取消创建项目">取消</button>
+              <button type="submit" class="ds-button primary" id="dsPcdSubmit">创建</button>
+            </footer>
+          </form>
+        </section>
+      </figure>
+    </div>
+  </div>
+  <p class="dialog-demo-feedback" id="dialogDemoFeedback" role="status" hidden></p>
+</article>
 <article class="example" id="dialog-name-field" data-topic=""><h3><label for="name-field-demo">文件名称</label></h3><div class="sample"><input class="ds-name-field" id="name-field-demo" value="无标题文档"></div><small>单行名称输入框 · 圆角 8px · 左右内边距 10px · 上下内边距 8px</small></article>
 <article class="example" id="send-button" data-topic=""><h3>发送按钮</h3><div class="sample demo-shell"><button class="send-btn" aria-label="发送"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button><button class="send-btn" aria-label="不可发送" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div><small>任务对话的圆形主操作。空输入时禁用。</small></article>
 <article class="example" id="icon-button" data-topic=""><h3>图标按钮</h3><div class="sample demo-shell"><button class="icon-btn" aria-label="搜索项目"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg></button><button class="round-btn" aria-label="添加信息"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div><small>侧栏搜索、输入栏添加。紧凑操作使用图标和可访问名称。</small></article>
@@ -674,105 +1316,178 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
 </div>
 <small>悬停或用 Tab 聚焦「管理」时，在按钮下方 8px 处居中显示「前往企业管理后台」。点击按钮无操作。白底，圆角 7px，内边距 6px × 9px，文字 12px / 18px、字重 400。</small>
 </article>
-<article class="example" id="notification-toast" data-topic=""><h3>通知条</h3>
-  <div class="sample demo-shell sidebar-panel-actions notification-sample">
-    <p class="library-feedback" role="status" aria-atomic="true"><img src="./assets/library-page/notification.svg" width="16" height="16" alt=""><span>暂无新通知</span></p>
-    <button type="button" class="icon-btn" data-library-notifications aria-label="通知" title="通知"><img class="library-control-icon" src="./assets/library-page/notification.svg" alt=""></button>
-  </div>
-  <small>点击资料库铃铛显示「暂无新通知」。通知条在顶部居中停留 5 秒，再次点击会重新计时。</small>
-</article>
 <article class="example" id="capability-entry" data-topic=""><h3>能力入口</h3><div class="sample demo-shell"><button class="composer-quick-add-trigger">专家</button><button class="composer-quick-add-trigger">知识库</button><button class="composer-quick-add-trigger">技能</button></div><small>输入栏内的次级操作。示例展示入口外观。</small></article>
 <article class="example" id="task-list-item" data-topic=""><h3>任务列表项</h3><div class="demo-shell specimen-list" id="task-samples"><button class="task" aria-current="page"><span class="task-name">整理本周门店履约异常明细</span></button><button class="task"><span class="task-name">把季度复盘要点汇总成幻灯片</span></button></div><small>点击可切换当前项，查看侧栏选中底色。</small></article>
 </div>
-<article class="panel upload-progress-catalog" id="upload-progress" data-topic="上传与导入进度浮层">
-  <h3>上传与导入进度浮层</h3>
-  <p class="lead" style="margin:4px 0 0">资料库右下角共用同一 <code>420px</code> 浮层容器（距右边与底边各 <code>16px</code>，圆角 <code>16px</code>）。本地与云端文件展示字节速率和环形百分比进度；企微文档无字节流进度，展示不确定导入态与「成功 / 跳过 / 失败」结果汇总。点击任一卡片右上角箭头可预览收起态。</p>
+<article class="panel inline-banner-catalog" id="inline-banner" data-topic="页内提示条">
+  <h3>页内提示条</h3>
+  <p class="lead" style="margin:4px 0 0">嵌入页面主内容流（置于页签栏下一行、表格或列表表头上方）的通栏上下文提示。不悬浮、不自动消失、无外描边与阴影，全量取自设计系统语义色板。</p>
 
-  <h4>一、企微文档导入（<code>data-mode="wecom"</code>，共 6 种形态）</h4>
+  <div class="toast-spec-grid">
+    <section class="toast-spec-card" aria-label="页内提示条位置与尺寸规格">
+      <h4>位置与尺寸规格</h4>
+      <dl>
+        <dt>布局位置</dt><dd>独立通栏成行，距上方页签栏 <code>16px</code>，距下方表头或列表 <code>8px</code>（<code>margin: 0 0 8px</code>），不挤占页签同行。</dd>
+        <dt>容器尺寸</dt><dd>最小高 <code>40px</code>，圆角 <code>8px</code>（<code>--radius-sm</code>），无外描边、无阴影；纯文本内边距 <code>9px 12px 9px 14px</code>，带右侧操作时 <code>8px 10px 8px 14px</code>。</dd>
+        <dt>图文操作</dt><dd>前置图标 <code>16 × 16px</code>，间距 <code>8px</code>，正文 <code>14 / 22px</code>（Regular <code>400</code>）；右侧操作胶囊与关闭热区均为 <code>24px</code> 高、圆角 <code>6px</code>，间距 <code>4px</code>。</dd>
+      </dl>
+    </section>
+    <section class="toast-spec-card" aria-label="页内提示条设计系统色板映射">
+      <h4>色板映射（100% 设计系统 Token）</h4>
+      <dl>
+        <dt>阶梯规则</dt><dd>容器底色取 <code>1</code> 阶淡底，前置图标取 <code>4</code> 阶常规色，正文与操作文字取 <code>6</code> 阶深色，操作胶囊底色与关闭悬停取 <code>2</code> 阶浅底。</dd>
+        <dt>中性说明</dt><dd>底色 <code>--ds-background-3</code>（<code>#F9F9F9</code>），图标与文字 <code>--ds-text-3</code>（<code>#505050</code>），胶囊与悬停 <code>--ds-fill-4</code>（<code>#E5E5E5</code>）。</dd>
+        <dt>功能四态</dt><dd>信息 <code>--ds-link-1 / 2 / 4 / 6</code>；警告 <code>--ds-warning-1 / 2 / 4 / 6</code>；成功 <code>--ds-success-1 / 2 / 4 / 6</code>；错误 <code>--ds-danger-1 / 2 / 4 / 6</code>。</dd>
+      </dl>
+    </section>
+  </div>
+
+  <div class="banner-well">
+    <div class="banner-specimens">
+      <div class="banner-specimen-item">
+        <div class="banner-specimen-head"><strong>1. 中性说明（常驻说明，无操作）</strong><span>场景：我的产物，本地列表云同步说明（<code>--ds-background-3</code> / <code>--ds-text-3</code>）</span></div>
+        <div class="ds-inline-banner" role="note" aria-label="中性说明页内提示条示例">
+          <svg class="ds-inline-banner-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17.7501C11.5858 17.7501 11.25 17.4143 11.25 17.0001V10.8108L9.53033 12.5305C9.23743 12.8233 8.76256 12.8233 8.46967 12.5305C8.17677 12.2376 8.17677 11.7627 8.46967 11.4698L11.4697 8.46979C11.6103 8.32914 11.8011 8.25012 12 8.25012C12.1989 8.25012 12.3897 8.32914 12.5303 8.46979L15.5303 11.4698C15.8232 11.7627 15.8232 12.2376 15.5303 12.5305C15.2374 12.8233 14.7626 12.8233 14.4697 12.5305L12.75 10.8108V17.0001C12.75 17.4143 12.4142 17.7501 12 17.7501Z" fill="currentColor"/><path d="M4.25 11.0001C4.25 6.71992 7.71979 3.25012 12 3.25012C15.7587 3.25012 18.8916 5.92533 19.6 9.47588C21.9971 10.1691 23.75 12.3792 23.75 15.0001C23.75 18.1758 21.1756 20.7501 18 20.7501H5C2.37665 20.7501 0.25 18.6235 0.25 16.0001C0.249998 13.6299 1.98608 11.6651 4.25602 11.308C4.25202 11.2059 4.25 11.1032 4.25 11.0001ZM12 4.75012C8.54822 4.75012 5.75 7.54834 5.75 11.0001C5.75 11.3042 5.77166 11.6028 5.81341 11.8945C5.84454 12.112 5.77872 12.3322 5.63334 12.497C5.48795 12.6617 5.27762 12.7545 5.05792 12.7506C5.03857 12.7503 5.01926 12.7501 5 12.7501C3.20507 12.7501 1.75 14.2052 1.75 16.0001C1.75 17.795 3.20507 19.2501 5 19.2501H18C20.3472 19.2501 22.25 17.3473 22.25 15.0001C22.25 12.9272 20.7652 11.1995 18.8009 10.8253C18.4826 10.7647 18.2392 10.5066 18.1974 10.1853C17.7987 7.1188 15.1754 4.75012 12 4.75012Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></svg>
+          <span class="ds-inline-banner-text">上传到云端后，可在其他设备登录同一账号继续使用。本地文件会保留。</span>
+        </div>
+      </div>
+
+      <div class="banner-specimen-item">
+        <div class="banner-specimen-head"><strong>2. 警告提醒（带操作胶囊与关闭）</strong><span>场景：团队资料库，企微授权失效提醒（<code>--ds-warning-1 / 2 / 4 / 6</code>）</span></div>
+        <div class="ds-inline-banner is-warning" role="status" aria-label="警告提醒页内提示条示例">
+          <svg class="ds-inline-banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/></svg>
+          <span class="ds-inline-banner-text">企微授权已失效，自动更新已暂停</span>
+          <div class="ds-inline-banner-actions">
+            <button type="button" class="ds-inline-banner-action" data-ds-banner-action="打开企微重新授权弹窗">去处理</button>
+            <button type="button" class="ds-inline-banner-close" data-ds-banner-dismiss aria-label="关闭企微授权失效提示"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5m0-11-11 11"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner-specimen-item">
+        <div class="banner-specimen-head"><strong>3. 信息提示（带操作与关闭）</strong><span>场景：知识库索引更新或功能同步通知（<code>--ds-link-1 / 2 / 4 / 6</code>）</span></div>
+        <div class="ds-inline-banner is-info" role="status" aria-label="信息提示页内提示条示例">
+          <svg class="ds-inline-banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+          <span class="ds-inline-banner-text">当前知识库正在更新最新门店资料索引，问答引用将在更新完成后同步。</span>
+          <div class="ds-inline-banner-actions">
+            <button type="button" class="ds-inline-banner-action" data-ds-banner-action="查看索引更新详情">查看详情</button>
+            <button type="button" class="ds-inline-banner-close" data-ds-banner-dismiss aria-label="关闭信息提示"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5m0-11-11 11"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner-specimen-item">
+        <div class="banner-specimen-head"><strong>4. 成功提示（带关闭）</strong><span>场景：批量迁移或空间权限生效确认（<code>--ds-success-1 / 2 / 4 / 6</code>）</span></div>
+        <div class="ds-inline-banner is-success" role="status" aria-label="成功提示页内提示条示例">
+          <svg class="ds-inline-banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.6 12.3 2.3 2.3 4.6-4.8"/></svg>
+          <span class="ds-inline-banner-text">已完成云端资料同步，全部历史产物与团队共享权限均已生效。</span>
+          <div class="ds-inline-banner-actions">
+            <button type="button" class="ds-inline-banner-close" data-ds-banner-dismiss aria-label="关闭成功提示"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5m0-11-11 11"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner-specimen-item">
+        <div class="banner-specimen-head"><strong>5. 错误警示（阻断或异常，不提供关闭）</strong><span>场景：存储配额耗尽或连接异常，需执行修复操作（<code>--ds-danger-1 / 2 / 4 / 6</code>）</span></div>
+        <div class="ds-inline-banner is-danger" role="alert" aria-label="错误警示页内提示条示例">
+          <svg class="ds-inline-banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9.4 9.4 5.2 5.2m0-5.2-5.2 5.2"/></svg>
+          <span class="ds-inline-banner-text">本地缓存空间不足，新下载的离线资料未能写入磁盘，请清理后重试。</span>
+          <div class="ds-inline-banner-actions">
+            <button type="button" class="ds-inline-banner-action" data-ds-banner-action="打开本地缓存清理">立即清理</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="banner-demo-bar" id="inlineBannerDemoBar" hidden>
+    <span id="inlineBannerDemoFeedback" role="status"></span>
+    <button type="button" class="banner-demo-reset" id="inlineBannerDemoReset" hidden>恢复已关闭的提示条</button>
+  </div>
+</article>
+<article class="panel upload-progress-catalog" id="upload-progress" data-topic="上传进度浮层">
+  <h3>上传进度浮层</h3>
+
+  <h4>一、企微文档上传（无字节流进度，共 5 种形态）</h4>
   <div class="upload-progress-specimens">
-    <!-- 1. 企微：导入进行中 -->
+    <!-- 1. 企微：上传进行中 -->
     <figure class="upload-progress-well">
-      <figcaption><strong>1. 导入进行中</strong><span>不确定进度条 + 环形 Loading，无速度与百分比</span></figcaption>
-      <section class="library-upload-progress" data-mode="wecom" data-state="importing" aria-label="企微导入进行中示例">
+      <figcaption><strong>1. 上传进行中</strong><span>不确定进度条 + 环形 Loading，无速度与百分比</span></figcaption>
+      <section class="library-upload-progress" data-mode="wecom" data-state="importing" aria-label="企微上传进行中示例">
         <header class="upload-progress-header">
-          <span class="upload-progress-title">正在导入企微文档 1/3</span>
+          <span class="upload-progress-title">上传中 1/3</span>
           <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
           <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
         </header>
         <div class="upload-progress-body">
           <div class="upload-progress-summary">
-            <span class="upload-progress-fill" role="progressbar" aria-label="正在导入企微文档"></span>
-            <span class="upload-progress-info">导入至 烤棠总部资料库<span class="upload-progress-subinfo">正在同步文档快照</span></span>
-            <button type="button" class="upload-progress-action">取消导入</button>
+            <span class="upload-progress-fill" role="progressbar" aria-label="正在上传文档"></span>
+            <span class="upload-progress-info">上传至 烤棠总部资料库</span>
+            <button type="button" class="upload-progress-action">全部取消上传</button>
           </div>
           <div class="upload-progress-files">
             <div class="upload-progress-file wecom-progress-file" data-state="complete">
               <img class="library-file-icon" src="./assets/artifact-excel.svg" alt="">
               <div class="upload-progress-copy">
                 <button type="button" class="upload-progress-name">门店冷链温控每日巡查表</button>
-                <span class="upload-progress-detail">已导入至 烤棠总部资料库</span>
+                <span class="upload-progress-detail">上传完成</span>
               </div>
-              <div class="upload-progress-trailing"><span class="wecom-result-badge is-success"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.2 3 3 6-6.2"/></svg>已导入</span></div>
             </div>
             <div class="upload-progress-file wecom-progress-file" data-state="importing">
               <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
               <div class="upload-progress-copy">
                 <button type="button" class="upload-progress-name" disabled>华东区门店排班与交接规范</button>
-                <span class="upload-progress-detail">正在导入…</span>
+                <span class="upload-progress-detail">正在上传…</span>
               </div>
-              <div class="upload-progress-trailing"><span class="wecom-importing-spinner" aria-hidden="true"></span></div>
+              <div class="upload-progress-trailing"><span class="wecom-importing-spinner" aria-hidden="true"></span><button type="button" class="upload-progress-cancel" data-tooltip="取消上传" data-tooltip-placement="left" aria-label="取消上传"><svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4.25 4.25 7.5 7.5m0-7.5-7.5 7.5"/></svg></button></div>
             </div>
             <div class="upload-progress-file wecom-progress-file" data-state="importing">
               <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
               <div class="upload-progress-copy">
                 <button type="button" class="upload-progress-name" disabled>2026Q2 门店巡检 SOP</button>
-                <span class="upload-progress-detail">正在导入…</span>
+                <span class="upload-progress-detail">正在上传…</span>
               </div>
-              <div class="upload-progress-trailing"><span class="wecom-importing-spinner" aria-hidden="true"></span></div>
+              <div class="upload-progress-trailing"><span class="wecom-importing-spinner" aria-hidden="true"></span><button type="button" class="upload-progress-cancel" data-tooltip="取消上传" data-tooltip-placement="left" aria-label="取消上传"><svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4.25 4.25 7.5 7.5m0-7.5-7.5 7.5"/></svg></button></div>
             </div>
           </div>
         </div>
       </section>
     </figure>
 
-    <!-- 2. 企微：全部导入成功 -->
+    <!-- 2. 企微：全部上传成功 -->
     <figure class="upload-progress-well">
-      <figcaption><strong>2. 全部导入成功</strong><span>标题可点击定位，区分是否开启自动更新</span></figcaption>
-      <section class="library-upload-progress" data-mode="wecom" data-state="complete" aria-label="企微全部导入成功示例">
+      <figcaption><strong>2. 全部上传成功</strong><span>点击文件名可直接定位至目标目录</span></figcaption>
+      <section class="library-upload-progress" data-mode="wecom" data-state="complete" aria-label="企微全部上传成功示例">
         <header class="upload-progress-header">
-          <span class="upload-progress-title">导入成功 3/3</span>
+          <span class="upload-progress-title">上传完成 3/3</span>
           <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
           <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
         </header>
         <div class="upload-progress-body">
           <div class="upload-progress-summary">
-            <span class="upload-progress-fill" style="width:0%"></span>
-            <span class="upload-progress-info"><span class="wecom-summary-chips"><span class="wecom-count-chip is-success"><i aria-hidden="true"></i>成功 3</span></span></span>
+            <span class="upload-progress-fill" style="width:100%"></span>
+            <span class="upload-progress-info">已上传 3 个任务，共 63.2 KB</span>
           </div>
           <div class="upload-progress-files">
             <div class="upload-progress-file wecom-progress-file" data-state="complete">
               <img class="library-file-icon" src="./assets/artifact-excel.svg" alt="">
               <div class="upload-progress-copy">
                 <button type="button" class="upload-progress-name">门店冷链温控每日巡查表</button>
-                <span class="upload-progress-detail">已导入至 烤棠总部资料库</span>
+                <span class="upload-progress-detail">上传完成</span>
               </div>
-              <div class="upload-progress-trailing"><span class="wecom-result-badge is-success"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.2 3 3 6-6.2"/></svg>已导入</span></div>
             </div>
             <div class="upload-progress-file wecom-progress-file" data-state="complete">
               <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
               <div class="upload-progress-copy">
                 <button type="button" class="upload-progress-name">华东区门店排班与交接规范</button>
-                <span class="upload-progress-detail">已导入至 烤棠总部资料库，自动更新已开启</span>
+                <span class="upload-progress-detail">上传完成</span>
               </div>
-              <div class="upload-progress-trailing"><span class="wecom-result-badge is-success"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.2 3 3 6-6.2"/></svg>已导入</span></div>
             </div>
             <div class="upload-progress-file wecom-progress-file" data-state="complete">
               <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
               <div class="upload-progress-copy">
                 <button type="button" class="upload-progress-name">2026Q2 门店巡检 SOP</button>
-                <span class="upload-progress-detail">已导入至 烤棠总部资料库，自动更新已开启</span>
+                <span class="upload-progress-detail">上传完成</span>
               </div>
-              <div class="upload-progress-trailing"><span class="wecom-result-badge is-success"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.2 3 3 6-6.2"/></svg>已导入</span></div>
             </div>
           </div>
         </div>
@@ -784,7 +1499,7 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
       <figcaption><strong>3. 混合结果汇总</strong><span>跳过与失败项不入库，分条展示原因</span></figcaption>
       <section class="library-upload-progress" data-mode="wecom" data-state="mixed" aria-label="企微混合结果汇总示例">
         <header class="upload-progress-header">
-          <span class="upload-progress-title">企微文档导入完成</span>
+          <span class="upload-progress-title">上传完成 1/3</span>
           <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
           <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
         </header>
@@ -798,9 +1513,8 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
               <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
               <div class="upload-progress-copy">
                 <button type="button" class="upload-progress-name">华东区门店排班与交接规范</button>
-                <span class="upload-progress-detail">已导入至 烤棠总部资料库，自动更新已开启</span>
+                <span class="upload-progress-detail">上传完成</span>
               </div>
-              <div class="upload-progress-trailing"><span class="wecom-result-badge is-success"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.2 3 3 6-6.2"/></svg>已导入</span></div>
             </div>
             <div class="upload-progress-file wecom-progress-file" data-state="skipped">
               <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
@@ -808,13 +1522,12 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
                 <button type="button" class="upload-progress-name" disabled>2026Q2 门店巡检 SOP</button>
                 <span class="upload-progress-detail">已跳过，当前资料库已存在该文档</span>
               </div>
-              <div class="upload-progress-trailing"><span class="wecom-result-badge is-skipped">已跳过</span></div>
             </div>
             <div class="upload-progress-file wecom-progress-file" data-state="error">
               <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
               <div class="upload-progress-copy">
                 <button type="button" class="upload-progress-name" disabled>区域督导暗访原始记录</button>
-                <span class="upload-progress-detail">导入失败，原文档已关闭导出权限</span>
+                <span class="upload-progress-detail">上传失败，原文档已关闭导出权限</span>
               </div>
               <div class="upload-progress-trailing"><span class="wecom-result-badge is-error">失败</span></div>
             </div>
@@ -828,7 +1541,7 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
       <figcaption><strong>4. 全部跳过（均已存在）</strong><span>无新增入库项，仅展示跳过统计</span></figcaption>
       <section class="library-upload-progress" data-mode="wecom" data-state="mixed" aria-label="企微全部跳过示例">
         <header class="upload-progress-header">
-          <span class="upload-progress-title">企微文档导入完成</span>
+          <span class="upload-progress-title">上传完成 0/3</span>
           <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
           <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
         </header>
@@ -844,7 +1557,6 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
                 <button type="button" class="upload-progress-name" disabled>2026Q2 门店巡检 SOP</button>
                 <span class="upload-progress-detail">已跳过，当前资料库已存在该文档</span>
               </div>
-              <div class="upload-progress-trailing"><span class="wecom-result-badge is-skipped">已跳过</span></div>
             </div>
             <div class="upload-progress-file wecom-progress-file" data-state="skipped">
               <img class="library-file-icon" src="./assets/artifact-excel.svg" alt="">
@@ -852,7 +1564,6 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
                 <button type="button" class="upload-progress-name" disabled>2026 冬季新品原料报价表</button>
                 <span class="upload-progress-detail">已跳过，当前资料库已存在该文档</span>
               </div>
-              <div class="upload-progress-trailing"><span class="wecom-result-badge is-skipped">已跳过</span></div>
             </div>
             <div class="upload-progress-file wecom-progress-file" data-state="skipped">
               <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
@@ -860,19 +1571,18 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
                 <button type="button" class="upload-progress-name" disabled>华东区门店排班与交接规范</button>
                 <span class="upload-progress-detail">已跳过，当前资料库已存在该文档</span>
               </div>
-              <div class="upload-progress-trailing"><span class="wecom-result-badge is-skipped">已跳过</span></div>
             </div>
           </div>
         </div>
       </section>
     </figure>
 
-    <!-- 5. 企微：全部导入失败 -->
+    <!-- 5. 企微：全部上传失败 -->
     <figure class="upload-progress-well">
-      <figcaption><strong>5. 全部导入失败</strong><span>标题切换危险红，分条列出权限或审核失败原因</span></figcaption>
-      <section class="library-upload-progress" data-mode="wecom" data-state="error" aria-label="企微全部导入失败示例">
+      <figcaption><strong>5. 全部上传失败</strong><span>分条红字列出权限或审核失败原因</span></figcaption>
+      <section class="library-upload-progress" data-mode="wecom" data-state="error" aria-label="企微全部上传失败示例">
         <header class="upload-progress-header">
-          <span class="upload-progress-title">企微文档导入失败</span>
+          <span class="upload-progress-title">上传完成 0/2</span>
           <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
           <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
         </header>
@@ -886,7 +1596,7 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
               <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
               <div class="upload-progress-copy">
                 <button type="button" class="upload-progress-name" disabled>区域督导暗访原始记录</button>
-                <span class="upload-progress-detail">导入失败，原文档已关闭导出权限</span>
+                <span class="upload-progress-detail">上传失败，原文档已关闭导出权限</span>
               </div>
               <div class="upload-progress-trailing"><span class="wecom-result-badge is-error">失败</span></div>
             </div>
@@ -894,7 +1604,7 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
               <img class="library-file-icon" src="./assets/artifact-excel.svg" alt="">
               <div class="upload-progress-copy">
                 <button type="button" class="upload-progress-name" disabled>供应商返点结算草稿</button>
-                <span class="upload-progress-detail">导入失败，内容安全审核未通过，已记入操作日志</span>
+                <span class="upload-progress-detail">上传失败，内容安全审核未通过</span>
               </div>
               <div class="upload-progress-trailing"><span class="wecom-result-badge is-error">失败</span></div>
             </div>
@@ -902,32 +1612,13 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
         </div>
       </section>
     </figure>
-
-    <!-- 6. 收起折叠态 -->
-    <figure class="upload-progress-well">
-      <figcaption><strong>6. 收起折叠态（Collapsed）</strong><span>保留 56px 顶栏标题，箭头旋转 180°</span></figcaption>
-      <section class="library-upload-progress" data-mode="wecom" data-state="importing" aria-label="收起折叠态示例">
-        <header class="upload-progress-header">
-          <span class="upload-progress-title">正在导入企微文档 1/3</span>
-          <button type="button" class="upload-progress-toggle" aria-expanded="false" aria-label="展开上传详情" title="展开上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
-          <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
-        </header>
-        <div class="upload-progress-body" hidden>
-          <div class="upload-progress-summary">
-            <span class="upload-progress-fill"></span>
-            <span class="upload-progress-info">导入至 烤棠总部资料库<span class="upload-progress-subinfo">正在同步文档快照</span></span>
-            <button type="button" class="upload-progress-action">取消导入</button>
-          </div>
-        </div>
-      </section>
-    </figure>
   </div>
 
-  <h4>二、本地与云端文件上传（字节流进度模式，共 3 种对照形态）</h4>
+  <h4>二、本地与云端文件上传（字节流进度模式，共 2 种对照形态）</h4>
   <div class="upload-progress-specimens">
-    <!-- 7. 本地文件：上传进行中 -->
+    <!-- 6. 本地文件：上传进行中 -->
     <figure class="upload-progress-well">
-      <figcaption><strong>7. 本地文件，上传进行中</strong><span>总进度绿条 + 传输速率 + 单文件环形百分比</span></figcaption>
+      <figcaption><strong>6. 本地文件，上传进行中</strong><span>总进度绿条 + 传输速率 + 单文件环形百分比</span></figcaption>
       <section class="library-upload-progress" data-state="uploading" aria-label="本地文件上传进行中示例">
         <header class="upload-progress-header">
           <span class="upload-progress-title">上传中 1/2</span>
@@ -938,7 +1629,7 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
           <div class="upload-progress-summary">
             <span class="upload-progress-fill" style="width:68%" role="progressbar" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100" aria-label="总上传进度"></span>
             <span class="upload-progress-info">速度：1.8 KB/s</span>
-            <button type="button" class="upload-progress-action">取消全部上传</button>
+            <button type="button" class="upload-progress-action">全部取消上传</button>
           </div>
           <div class="upload-progress-files">
             <div class="upload-progress-file" data-state="complete">
@@ -957,6 +1648,7 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
               <div class="upload-progress-trailing">
                 <span class="upload-progress-value" aria-hidden="true">46%</span>
                 <span class="upload-progress-ring" style="--progress:46%" role="progressbar" aria-valuenow="46" aria-valuemin="0" aria-valuemax="100" aria-label="高峰候位登记模板.md上传进度"></span>
+                <button type="button" class="upload-progress-cancel" data-tooltip="取消上传" data-tooltip-placement="left" aria-label="取消上传：高峰候位登记模板.md"><svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4.25 4.25 7.5 7.5m0-7.5-7.5 7.5"/></svg></button>
               </div>
             </div>
           </div>
@@ -964,12 +1656,12 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
       </section>
     </figure>
 
-    <!-- 8. 本地文件：全部上传成功 -->
+    <!-- 7. 本地文件：全部上传成功 -->
     <figure class="upload-progress-well">
-      <figcaption><strong>8. 本地文件，全部上传成功</strong><span>汇总任务数与总字节，点击文件名定位</span></figcaption>
+      <figcaption><strong>7. 本地文件，全部上传成功</strong><span>汇总任务数与总字节，点击文件名定位</span></figcaption>
       <section class="library-upload-progress" data-state="complete" aria-label="本地文件全部上传成功示例">
         <header class="upload-progress-header">
-          <span class="upload-progress-title">全部上传成功</span>
+          <span class="upload-progress-title">上传完成 2/2</span>
           <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
           <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
         </header>
@@ -997,28 +1689,111 @@ body:has(.dev-toggle[aria-pressed="true"]) .notification-sample .library-feedbac
         </div>
       </section>
     </figure>
+  </div>
 
-    <!-- 9. 本地文件：上传失败 -->
+  <h4>三、混合并发队列（企微与本地文件同时上传，共 2 种形态）</h4>
+  <div class="upload-progress-specimens">
+    <!-- 8. 混合并发：同时进行中 -->
     <figure class="upload-progress-well">
-      <figcaption><strong>9. 本地文件，上传失败</strong><span>红字标题 + 右侧「重试上传」操作</span></figcaption>
-      <section class="library-upload-progress" data-state="error" aria-label="本地文件上传失败示例">
+      <figcaption><strong>8. 混合队列，同时进行中</strong><span>追加至同一队列，共用计数并保留各自进度形态</span></figcaption>
+      <section class="library-upload-progress" data-mode="mixed" data-state="uploading" aria-label="混合队列上传进行中示例">
         <header class="upload-progress-header">
-          <span class="upload-progress-title">上传失败</span>
+          <span class="upload-progress-title">上传中 1/4</span>
           <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
           <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
         </header>
         <div class="upload-progress-body">
           <div class="upload-progress-summary">
-            <span class="upload-progress-fill"></span>
-            <span class="upload-progress-info">文件保存失败</span>
-            <button type="button" class="upload-progress-action">重试上传</button>
+            <span class="upload-progress-fill" style="width:54%" role="progressbar" aria-valuenow="54" aria-valuemin="0" aria-valuemax="100" aria-label="总上传进度"></span>
+            <span class="upload-progress-info">速度：1.8 KB/s</span>
+            <button type="button" class="upload-progress-action">全部取消上传</button>
           </div>
           <div class="upload-progress-files">
-            <div class="upload-progress-file" data-state="error">
+            <div class="upload-progress-file wecom-progress-file" data-state="complete">
+              <img class="library-file-icon" src="./assets/artifact-excel.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name">门店冷链温控每日巡查表</button>
+                <span class="upload-progress-detail">上传完成</span>
+              </div>
+            </div>
+            <div class="upload-progress-file wecom-progress-file" data-state="importing">
+              <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name" disabled>华东区门店排班与交接规范</button>
+                <span class="upload-progress-detail">正在上传…</span>
+              </div>
+              <div class="upload-progress-trailing"><span class="wecom-importing-spinner" aria-hidden="true"></span><button type="button" class="upload-progress-cancel" data-tooltip="取消上传" data-tooltip-placement="left" aria-label="取消上传"><svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4.25 4.25 7.5 7.5m0-7.5-7.5 7.5"/></svg></button></div>
+            </div>
+            <div class="upload-progress-file" data-state="uploading">
+              <img class="library-file-icon" src="./assets/library-page/5eca5.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name" disabled>高峰候位登记模板.md</button>
+                <span class="upload-progress-detail">1.1 KB / 2.4 KB</span>
+              </div>
+              <div class="upload-progress-trailing">
+                <span class="upload-progress-value" aria-hidden="true">46%</span>
+                <span class="upload-progress-ring" style="--progress:46%" role="progressbar" aria-valuenow="46" aria-valuemin="0" aria-valuemax="100" aria-label="高峰候位登记模板.md上传进度"></span>
+                <button type="button" class="upload-progress-cancel" data-tooltip="取消上传" data-tooltip-placement="left" aria-label="取消上传：高峰候位登记模板.md"><svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4.25 4.25 7.5 7.5m0-7.5-7.5 7.5"/></svg></button>
+              </div>
+            </div>
+            <div class="upload-progress-file" data-state="uploading">
               <img class="library-file-icon" src="./assets/library-page/5eca5.svg" alt="">
               <div class="upload-progress-copy">
                 <button type="button" class="upload-progress-name" disabled>周末午市接待指引.md</button>
-                <span class="upload-progress-detail">保存失败</span>
+                <span class="upload-progress-detail">0.4 KB / 1.4 KB</span>
+              </div>
+              <div class="upload-progress-trailing">
+                <span class="upload-progress-value" aria-hidden="true">28%</span>
+                <span class="upload-progress-ring" style="--progress:28%" role="progressbar" aria-valuenow="28" aria-valuemin="0" aria-valuemax="100" aria-label="周末午市接待指引.md上传进度"></span>
+                <button type="button" class="upload-progress-cancel" data-tooltip="取消上传" data-tooltip-placement="left" aria-label="取消上传：周末午市接待指引.md"><svg aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4.25 4.25 7.5 7.5m0-7.5-7.5 7.5"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </figure>
+
+    <!-- 9. 混合并发：处理完成汇总 -->
+    <figure class="upload-progress-well">
+      <figcaption><strong>9. 混合队列，处理完成汇总</strong><span>全部任务结束后统一汇总成功、跳过、失败计数</span></figcaption>
+      <section class="library-upload-progress" data-mode="mixed" data-state="mixed" aria-label="混合队列上传完成示例">
+        <header class="upload-progress-header">
+          <span class="upload-progress-title">上传完成 3/4</span>
+          <button type="button" class="upload-progress-toggle" aria-expanded="true" aria-label="收起上传详情" title="收起上传详情"><svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 6 4.5 4.5L12.5 6"/></svg></button>
+          <button type="button" class="upload-progress-close" aria-label="关闭上传面板" title="关闭上传面板"><svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button>
+        </header>
+        <div class="upload-progress-body">
+          <div class="upload-progress-summary">
+            <span class="upload-progress-fill" style="width:0%"></span>
+            <span class="upload-progress-info"><span class="wecom-summary-chips"><span class="wecom-count-chip is-success"><i aria-hidden="true"></i>成功 3</span><span class="wecom-count-chip is-skipped"><i aria-hidden="true"></i>跳过 1</span></span></span>
+          </div>
+          <div class="upload-progress-files">
+            <div class="upload-progress-file wecom-progress-file" data-state="complete">
+              <img class="library-file-icon" src="./assets/artifact-excel.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name">门店冷链温控每日巡查表</button>
+                <span class="upload-progress-detail">上传完成</span>
+              </div>
+            </div>
+            <div class="upload-progress-file wecom-progress-file" data-state="skipped">
+              <img class="library-file-icon" src="./assets/artifact-doc.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name" disabled>2026Q2 门店巡检 SOP</button>
+                <span class="upload-progress-detail">已跳过，当前资料库已存在该文档</span>
+              </div>
+            </div>
+            <div class="upload-progress-file" data-state="complete">
+              <img class="library-file-icon" src="./assets/library-page/5eca5.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name">高峰候位登记模板.md</button>
+                <span class="upload-progress-detail">上传完成</span>
+              </div>
+            </div>
+            <div class="upload-progress-file" data-state="complete">
+              <img class="library-file-icon" src="./assets/library-page/5eca5.svg" alt="">
+              <div class="upload-progress-copy">
+                <button type="button" class="upload-progress-name">周末午市接待指引.md</button>
+                <span class="upload-progress-detail">上传完成</span>
               </div>
             </div>
           </div>
@@ -1442,7 +2217,8 @@ function markCurrent(link, current) {
 }
 
 function showCatalogPage() {
-  const target = document.getElementById(location.hash.slice(1));
+  const hash = location.hash === '#notification-toast' ? '#global-toast' : location.hash;
+  const target = document.getElementById(hash.slice(1));
   const active = categories.find(category => category.section.contains(target));
   const category = active || categories[0];
   const topic = target?.closest('[data-topic]');
@@ -1528,10 +2304,27 @@ theme.addEventListener('click', () => {
   updateColors();
 });
 updateColors();
-document.querySelectorAll('[data-indeterminate]').forEach(box => {
-  box.indeterminate = true;
-  box.addEventListener('change', () => { box.indeterminate = false; });
-});
+(() => {
+  const card = document.getElementById('checkbox');
+  const selectAll = card?.querySelector('[data-checkbox-all]');
+  const selectAllLabel = card?.querySelector('[data-checkbox-all-label]');
+  const items = card ? [...card.querySelectorAll('[data-checkbox-item]')] : [];
+  if (!selectAll || !items.length) return;
+  function sync() {
+    const count = items.filter(box => box.checked).length;
+    selectAll.checked = count === items.length;
+    selectAll.indeterminate = count > 0 && count < items.length;
+    if (selectAllLabel) {
+      selectAllLabel.textContent = selectAll.indeterminate ? '已部分选择（表头半选态）' : selectAll.checked ? '已全选当前列表' : '全选当前列表';
+    }
+  }
+  selectAll.addEventListener('change', () => {
+    items.forEach(box => { box.checked = selectAll.checked; });
+    sync();
+  });
+  items.forEach(box => box.addEventListener('change', sync));
+  sync();
+})();
 document.querySelector('#upload-progress')?.addEventListener('click', event => {
   const toggleBtn = event.target.closest('.upload-progress-toggle');
   if (!toggleBtn) return;
@@ -1573,21 +2366,6 @@ document.querySelector('#global-toast')?.addEventListener('click', event => {
     }
   }
 });
-const notificationSample = document.querySelector('.notification-sample');
-let notificationTimeout;
-function previewNotification() {
-  clearTimeout(notificationTimeout);
-  notificationSample.classList.add('is-previewing');
-  notificationTimeout = setTimeout(() => notificationSample.classList.remove('is-previewing'), 5000);
-}
-function updateNotificationPreview() {
-  clearTimeout(notificationTimeout);
-  notificationSample.classList.remove('is-previewing');
-  if (location.hash === '#notification-toast') previewNotification();
-}
-notificationSample.querySelector('[data-library-notifications]').addEventListener('click', previewNotification);
-main.addEventListener('catalogchange', updateNotificationPreview);
-updateNotificationPreview();
 const menuSpecimens = document.querySelector('.menu-specimens');
 menuSpecimens.addEventListener('click', event => {
   const item = event.target.closest('.row-menu-item');
@@ -1613,5 +2391,276 @@ const input = composer.querySelector('textarea');
 const send = composer.querySelector('.send-btn');
 input.addEventListener('input', () => { send.disabled = !input.value.trim(); });
 send.addEventListener('click', () => { document.querySelector('#compose-status').textContent = '已触发演示发送'; });
+
+(() => {
+  const dialogRoot = document.querySelector('#dialog-layout');
+  if (!dialogRoot) return;
+  const feedback = dialogRoot.querySelector('#dialogDemoFeedback');
+  function reportDialog(text) {
+    if (!feedback) return;
+    feedback.hidden = false;
+    feedback.textContent = '已触发弹窗示例交互：' + text;
+  }
+
+  // 滚动时显示细圆角滚动条，停止后渐隐
+  dialogRoot.querySelectorAll('[data-dialog-scroll]').forEach(scroller => {
+    let timer;
+    scroller.addEventListener('scroll', () => {
+      const host = scroller.closest('.wecom-doc-shell') || scroller;
+      host.classList.add('is-scrolling');
+      scroller.classList.add('is-scrolling');
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        host.classList.remove('is-scrolling');
+        scroller.classList.remove('is-scrolling');
+      }, 650);
+    }, {passive: true});
+  });
+
+  // 窗口高度对照切换 & 成员简介展开
+  const windowMock = dialogRoot.querySelector('#dsDialogWindowMock');
+  const detailLong = dialogRoot.querySelector('#dsMarketDetailLong');
+  const detailShort = dialogRoot.querySelector('#dsMarketDetailShort');
+  dialogRoot.querySelectorAll('[data-dialog-height-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.dialogHeightMode;
+      windowMock.dataset.heightMode = mode;
+      detailLong.hidden = mode !== 'long';
+      detailShort.hidden = mode !== 'short';
+      dialogRoot.querySelectorAll('[data-dialog-height-mode]').forEach(b => {
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+    });
+  });
+
+  // 企微导入弹窗：页签、搜索、全选与目录切换
+  const wecomDialog = dialogRoot.querySelector('#dsWecomImportDialog');
+  const wecomRows = [...wecomDialog.querySelectorAll('#dsWecomTableBody tr')];
+  const wecomSelectAll = wecomDialog.querySelector('#dsWecomSelectAll');
+  const wecomCounter = wecomDialog.querySelector('#dsWecomCounter');
+  const wecomSubmit = wecomDialog.querySelector('#dsWecomSubmitBtn');
+  const wecomSearch = wecomDialog.querySelector('#dsWecomSearch');
+  const wecomEmpty = wecomDialog.querySelector('#dsWecomEmpty');
+  const wecomTable = wecomDialog.querySelector('.wecom-doc-table');
+
+  function syncWecomSelection() {
+    const visibleBoxes = wecomRows.filter(r => !r.hidden).map(r => r.querySelector('input[type="checkbox"]'));
+    const allBoxes = wecomRows.map(r => r.querySelector('input[type="checkbox"]'));
+    allBoxes.forEach(box => box.closest('tr').classList.toggle('is-selected', box.checked));
+    const totalChecked = allBoxes.filter(b => b.checked).length;
+    const visibleChecked = visibleBoxes.filter(b => b.checked).length;
+    wecomSelectAll.checked = visibleBoxes.length > 0 && visibleChecked === visibleBoxes.length;
+    wecomSelectAll.indeterminate = visibleChecked > 0 && visibleChecked < visibleBoxes.length;
+    wecomCounter.textContent = '已选 ' + totalChecked + ' / 20';
+    wecomSubmit.disabled = totalChecked === 0;
+    wecomSubmit.textContent = totalChecked > 0 ? '立即导入 (' + totalChecked + ')' : '立即导入';
+  }
+  wecomSelectAll.addEventListener('change', () => {
+    wecomRows.filter(r => !r.hidden).forEach(r => { r.querySelector('input[type="checkbox"]').checked = wecomSelectAll.checked; });
+    syncWecomSelection();
+  });
+  wecomDialog.querySelector('#dsWecomTableBody').addEventListener('change', syncWecomSelection);
+  wecomSearch.addEventListener('input', () => {
+    const q = wecomSearch.value.trim().toLowerCase();
+    let visible = 0;
+    wecomRows.forEach(row => {
+      const title = row.querySelector('.wecom-doc-row-title').textContent.toLowerCase();
+      const match = !q || title.includes(q);
+      row.hidden = !match;
+      if (match) visible++;
+    });
+    wecomTable.hidden = visible === 0;
+    wecomEmpty.hidden = visible > 0;
+    syncWecomSelection();
+  });
+  syncWecomSelection();
+
+  // 移动到弹窗：面包屑与目录浏览
+  const moveNodes = [
+    {id: 0, parent: -1, name: '我的资料'},
+    {id: 1, parent: -1, name: '我的产物 / 云端'},
+    {id: 2, parent: -1, name: '烤棠总部资料库'},
+    {id: 3, parent: 2, name: '门店运营 SOP'},
+    {id: 4, parent: 2, name: '季度经营复盘'},
+    {id: 5, parent: 2, name: '新品培训资料'},
+    {id: 6, parent: 3, name: '华东区巡检标准'},
+  ];
+  let moveCurrent = 2;
+  const moveCrumbs = dialogRoot.querySelector('#dsMoveBreadcrumbs');
+  const moveFolders = dialogRoot.querySelector('#dsMoveFolders');
+  const moveSubmit = dialogRoot.querySelector('#dsMoveSubmit');
+  function renderMoveBrowser(targetId) {
+    moveCurrent = targetId;
+    const chain = [];
+    for (let cur = moveNodes.find(n => n.id === moveCurrent); cur; cur = moveNodes.find(n => n.id === cur.parent)) {
+      chain.unshift(cur);
+    }
+    const crumbBtn = (id, label) => `<button type="button" data-ds-move-to="${id}"${id === moveCurrent ? ' aria-current="location"' : ''}>${label}</button>`;
+    moveCrumbs.innerHTML = [crumbBtn(-1, '全部资料'), ...chain.map(n => crumbBtn(n.id, n.name))].join('<span aria-hidden="true">›</span>');
+    const children = moveNodes.filter(n => n.parent === moveCurrent);
+    moveFolders.innerHTML = children.length
+      ? children.map(n => `<button type="button" data-ds-move-to="${n.id}"><img class="library-file-icon" src="./assets/library-page/folder.svg" alt=""><span>${n.name}</span></button>`).join('')
+      : '<p class="library-move-empty">此文件夹中没有子文件夹</p>';
+    moveSubmit.disabled = moveCurrent === -1;
+  }
+  renderMoveBrowser(2);
+
+  // 模拟上传勾选与创建项目名称联动
+  const demoUpload = dialogRoot.querySelector('#dsDemoUploadDialog');
+  const demoUploadSubmit = dialogRoot.querySelector('#dsDemoUploadSubmit');
+  demoUpload.addEventListener('change', () => {
+    const count = demoUpload.querySelectorAll('input[type="checkbox"]:checked').length;
+    demoUploadSubmit.disabled = count === 0;
+  });
+  const pcdName = dialogRoot.querySelector('#dsPcdName');
+  const pcdSubmit = dialogRoot.querySelector('#dsPcdSubmit');
+  pcdName.addEventListener('input', () => { pcdSubmit.disabled = !pcdName.value.trim(); });
+
+  // 统一点击委托
+  dialogRoot.addEventListener('click', event => {
+    const moreBtn = event.target.closest('[data-ds-wecom-more]');
+    const folderTrigger = event.target.closest('[data-ds-folder-trigger]');
+    const moreMenu = wecomDialog.querySelector('.wecom-more-menu');
+    const folderMenu = wecomDialog.querySelector('.wecom-folder-menu');
+    if (!moreBtn && !moreMenu.contains(event.target)) {
+      moreMenu.hidden = true;
+      wecomDialog.querySelector('[data-ds-wecom-more]').setAttribute('aria-expanded', 'false');
+    }
+    if (!folderTrigger && !folderMenu.contains(event.target)) {
+      folderMenu.hidden = true;
+      wecomDialog.querySelector('[data-ds-folder-trigger]').setAttribute('aria-expanded', 'false');
+    }
+    if (moreBtn) {
+      const open = moreMenu.hidden;
+      moreMenu.hidden = !open;
+      moreBtn.setAttribute('aria-expanded', String(open));
+      return;
+    }
+    if (folderTrigger) {
+      const open = folderMenu.hidden;
+      folderMenu.hidden = !open;
+      folderTrigger.setAttribute('aria-expanded', String(open));
+      return;
+    }
+    const folderChoice = event.target.closest('[data-ds-folder-choice]');
+    if (folderChoice) {
+      const val = folderChoice.dataset.dsFolderChoice;
+      wecomDialog.querySelector('#dsWecomFolderCurrent').textContent = val;
+      folderMenu.querySelectorAll('[data-ds-folder-choice]').forEach(opt => {
+        const checked = opt === folderChoice;
+        opt.setAttribute('aria-checked', String(checked));
+        opt.querySelector('.wecom-folder-check').innerHTML = checked ? '<svg class="ic" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>' : '';
+      });
+      folderMenu.hidden = true;
+      wecomDialog.querySelector('[data-ds-folder-trigger]').setAttribute('aria-expanded', 'false');
+      reportDialog('切换导入位置至「' + val + '」');
+      return;
+    }
+    const tabBtn = event.target.closest('[data-ds-wecom-tab]');
+    if (tabBtn) {
+      const targetTab = tabBtn.dataset.dsWecomTab;
+      wecomDialog.querySelectorAll('.wecom-dialog-tabs [role="tab"]').forEach(t => {
+        t.setAttribute('aria-selected', String(t.dataset.dsWecomTab === targetTab));
+      });
+      wecomDialog.querySelectorAll('[data-ds-wecom-pane]').forEach(p => {
+        p.hidden = p.dataset.dsWecomPane !== targetTab;
+      });
+      return;
+    }
+    if (event.target.closest('[data-ds-fill-link]')) {
+      wecomDialog.querySelector('#dsWecomLinkUrl').value = 'https://doc.weixin.qq.com/doc/w3_AQkA8wbaStoreInspect2026';
+      wecomDialog.querySelector('#dsWecomLinkName').value = '华东区门店夏季巡检执行手册';
+      reportDialog('已填入示例企微文档链接');
+      return;
+    }
+    const refreshBtn = event.target.closest('[data-ds-wecom-refresh]');
+    if (refreshBtn) {
+      refreshBtn.classList.remove('is-spinning');
+      void refreshBtn.offsetWidth;
+      refreshBtn.classList.add('is-spinning');
+      refreshBtn.dataset.tooltip = '已刷新最新列表';
+      reportDialog('已刷新企微近期文档列表');
+      return;
+    }
+    const expandBtn = event.target.closest('.market-detail-expand');
+    if (expandBtn) {
+      const expanded = expandBtn.getAttribute('aria-expanded') === 'false';
+      expandBtn.setAttribute('aria-expanded', String(expanded));
+      expandBtn.textContent = expanded ? '收起' : '展开';
+      expandBtn.previousElementSibling?.classList.toggle('is-expanded', expanded);
+      return;
+    }
+    const moveBtn = event.target.closest('[data-ds-move-to]');
+    if (moveBtn) {
+      renderMoveBrowser(Number(moveBtn.dataset.dsMoveTo));
+      return;
+    }
+    const deviceCard = event.target.closest('[data-ds-pcd-device]');
+    if (deviceCard) {
+      const device = deviceCard.dataset.dsPcdDevice;
+      dialogRoot.querySelectorAll('[data-ds-pcd-device]').forEach(card => {
+        const active = card === deviceCard;
+        card.classList.toggle('is-selected', active);
+        card.setAttribute('aria-checked', String(active));
+      });
+      dialogRoot.querySelector('#dsPcdWorkdir').hidden = device === 'cloud';
+      return;
+    }
+    const actionBtn = event.target.closest('[data-dialog-action]');
+    if (actionBtn) {
+      moreMenu.hidden = true;
+      reportDialog(actionBtn.dataset.dialogAction);
+    }
+  });
+
+  dialogRoot.addEventListener('submit', event => {
+    event.preventDefault();
+    if (event.target.closest('#dsMoveDialog')) {
+      const node = moveNodes.find(n => n.id === moveCurrent);
+      if (node) reportDialog('确认移动到「' + node.name + '」');
+      return;
+    }
+    if (event.target.matches('[data-ds-wecom-pane="link"]')) {
+      const name = wecomDialog.querySelector('#dsWecomLinkName').value.trim() || '企微链接文档';
+      reportDialog('通过链接导入「' + name + '」');
+      return;
+    }
+    const label = event.target.dataset.dsSimpleForm || '提交弹窗表单';
+    reportDialog('提交「' + label + '」');
+  });
+})();
+(() => {
+  const root = document.getElementById('inline-banner');
+  if (!root) return;
+  const bar = document.getElementById('inlineBannerDemoBar');
+  const feedback = document.getElementById('inlineBannerDemoFeedback');
+  const resetBtn = document.getElementById('inlineBannerDemoReset');
+  function syncBar(message) {
+    const anyDismissed = Boolean(root.querySelector('.banner-specimen-item[hidden]'));
+    if (message) feedback.textContent = '已触发示例操作：' + message;
+    resetBtn.hidden = !anyDismissed;
+    bar.hidden = !feedback.textContent && !anyDismissed;
+  }
+  root.addEventListener('click', event => {
+    const action = event.target.closest('[data-ds-banner-action]');
+    if (action) {
+      syncBar(action.dataset.dsBannerAction);
+      return;
+    }
+    const dismiss = event.target.closest('[data-ds-banner-dismiss]');
+    if (dismiss) {
+      const item = dismiss.closest('.banner-specimen-item');
+      const title = item?.querySelector('strong')?.textContent || '提示条';
+      if (item) item.hidden = true;
+      syncBar('关闭「' + title + '」');
+      return;
+    }
+    if (event.target === resetBtn) {
+      root.querySelectorAll('.banner-specimen-item[hidden]').forEach(el => { el.hidden = false; });
+      feedback.textContent = '已恢复全部页内提示条示例';
+      syncBar();
+    }
+  });
+})();
 </script><script src="./clarification-demo.js"></script>
 </body></html>

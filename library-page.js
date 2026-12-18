@@ -127,12 +127,14 @@
     ${Object.entries(labels).map(([value,label])=>`<button type="button" class="row-menu-item" role="menuitemradio" aria-checked="${value==='all'}" tabindex="-1" data-filter-key="${key}" data-filter-option="${value}">${label}<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></button>`).join('')}
    </div></div>`;
  }
- function columnPicker(){
+ function columnPicker(options=[['space','归属资料'],['source','来源'],['location','定位'],['visit','最近浏览时间'],['size','大小']],{team=false,hiddenSet=null,open=false}={}){
   const eye='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5Z"/><circle cx="10" cy="10" r="2"/><path class="eye-slash" d="m3 3 14 14"/></svg>';
-  const options=[['space','归属资料'],['source','来源'],['location','定位'],['visit','最近浏览时间'],['size','大小']];
-  return `<details class="library-columns"><summary aria-label="设置显示列" title="设置显示列"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M7 3v14m5-14v14"/></svg></summary>
-   <fieldset class="compact-action-menu"><legend class="library-visually-hidden">显示列</legend>${options.map(([key,label])=>`<label class="row-menu-item" data-column-option="${key}"><input type="checkbox" class="library-visually-hidden" data-column="${key}" checked><span>${label}</span>${eye}</label>`).join('')}</fieldset></details>`;
+  const optAttr=team?'data-team-column-option':'data-column-option';
+  const inputAttr=team?'data-team-column':'data-column';
+  return `<details class="library-columns${team?' team-columns':''}"${open?' open':''}><summary aria-label="设置显示列" title="设置显示列"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M7 3v14m5-14v14"/></svg></summary>
+   <fieldset class="compact-action-menu"><legend class="library-visually-hidden">显示列</legend>${options.map(([key,label])=>`<label class="row-menu-item" ${optAttr}="${key}"><input type="checkbox" class="library-visually-hidden" ${inputAttr}="${key}"${hiddenSet?.has(key)?'':' checked'}><span>${label}</span>${eye}</label>`).join('')}</fieldset></details>`;
  }
+ const teamColumnOptions=[['author','更新人'],['updated','修改时间'],['size','大小']];
 
  function sidebarButton(expanded){
   const label=expanded?'折叠侧边栏':'展开侧边栏';
@@ -421,7 +423,7 @@
   const page=document.createElement('section');page.className='library-page';page.hidden=true;page.setAttribute('aria-label','资料库');host.appendChild(page);
   const nav=document.getElementById('libraryPageNav');
   const wecomMenuIcon='<svg class="wecom-menu-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true"><rect x="1.5" y="1.5" width="13" height="13" rx="3.5" fill="#267EF0"/><path d="M4.6 5.3h6.8M4.6 8h6.8M4.6 10.7h4.3" stroke="#fff" stroke-width="1.35" stroke-linecap="round"/></svg>';
-  page.innerHTML=`<div class="library-nav-track"><div class="library-nav-clip">${navigation}</div></div><div class="library-main"><div class="sidebar-panel-actions library-collapsed-head" hidden>${sidebarButton(false)}${notificationButton}</div><header class="nocode-toolbar"><div class="library-heading-group"><h1 data-library-heading>快速访问</h1><span class="team-access-tag" hidden>仅查看</span></div><div class="library-header-actions"><button type="button" class="team-manage" data-team-manage aria-label="管理" aria-description="前往企业管理后台" data-tooltip="前往企业管理后台" hidden>管理</button><span class="library-toolbar-divider" aria-hidden="true"></span>${searchButton}<button type="button" class="library-new-folder" data-output-folder aria-label="新建文件夹" data-tooltip="新建文件夹" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#folder-plus-glyph"/></svg></button><div class="nocode-tools"><div class="library-upload"><button type="button" class="library-upload-trigger" data-library-upload aria-expanded="false" aria-controls="libraryUploadPanel">${icon('upload.svg')}<span>上传</span></button><div class="compact-action-menu library-upload-panel" id="libraryUploadPanel" hidden><button type="button" class="row-menu-item" data-upload-kind="file">${icon('bd52f.svg')}上传文件</button><button type="button" class="row-menu-item" data-upload-kind="folder"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3l2 2h6a2 2 0 0 1 2 2v1M2 8h14M14 17v-6m-3 3 3-3 3 3"/></svg>上传文件夹</button><button type="button" class="row-menu-item" data-upload-kind="wecom" data-divider hidden>${wecomMenuIcon}企业微信文档</button></div></div><div class="library-create"><button type="button" class="nocode-create" data-library-create aria-expanded="false" aria-controls="libraryCreatePanel">${icon('97bb6.svg')}创建</button><div id="libraryCreatePanel" class="compact-action-menu library-upload-panel library-create-panel" hidden>${Object.entries(createTypes).map(([type,entry])=>`<button type="button" class="row-menu-item" data-create-kind="${type}">${fileIcon({name:entry.ext,kind:type})}<span>${entry.label}</span><small>${entry.ext}</small></button>`).join('')}</div></div></div></div></header><div class="library-scroll"><div class="library-team-view" hidden></div><div class="team-switch quick-switch">${filterPicker('source','筛选资料来源',sourceLabels)}<div class="library-tabs quick-tabs" role="tablist" aria-label="资料库分类">${[['viewed','最近浏览'],['shared','与我共享'],['favorites','我收藏的']].map(([id,name])=>`<button type="button" role="tab" data-library-tab="${id}">${name}</button>`).join('')}</div><div class="library-tabs output-tabs" role="tablist" aria-label="产物位置" hidden><button type="button" role="tab" data-output-storage="local">本地</button><button type="button" role="tab" data-output-storage="cloud">云端</button></div><div class="quick-view-actions">${filterPicker('space','筛选归属资料',spaceLabels)}${filterPicker('quickSource','筛选资料来源',sourceLabels)}${columnPicker()}</div></div><p class="library-cloud-banner" data-cloud-outputs-banner hidden>${cloudUploadIcon}<span>上传到云端后，可在其他设备登录同一账号继续使用。本地文件会保留。</span></p><table class="library-table"><thead><tr><th scope="col">名称</th><th scope="col" class="library-space">归属资料</th><th scope="col" class="library-source">来源</th><th scope="col" class="library-location">定位</th>${sortHeader('visited','最近浏览时间')}${sortHeader('size','大小')}<th scope="col"><span class="library-visually-hidden">操作</span></th></tr></thead><tbody></tbody></table><p class="library-empty" hidden></p></div></div><div id="libraryFileMenu" class="library-menu compact-action-menu" role="menu" hidden></div><p class="library-feedback" role="status" hidden></p>`;
+  page.innerHTML=`<div class="library-nav-track"><div class="library-nav-clip">${navigation}</div></div><div class="library-main"><div class="sidebar-panel-actions library-collapsed-head" hidden>${sidebarButton(false)}${notificationButton}</div><header class="nocode-toolbar"><div class="library-heading-group"><h1 data-library-heading>快速访问</h1><span class="team-access-tag" hidden>仅查看</span></div><div class="library-header-actions"><button type="button" class="team-manage" data-team-manage aria-label="管理" aria-description="前往企业管理后台" data-tooltip="前往企业管理后台" hidden>管理</button><span class="library-toolbar-divider" aria-hidden="true"></span>${searchButton}<button type="button" class="library-new-folder" data-output-folder aria-label="新建文件夹" data-tooltip="新建文件夹" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#folder-plus-glyph"/></svg></button><div class="nocode-tools"><div class="library-upload"><button type="button" class="library-upload-trigger" data-library-upload aria-expanded="false" aria-controls="libraryUploadPanel">${icon('upload.svg')}<span>上传</span></button><div class="compact-action-menu library-upload-panel" id="libraryUploadPanel" hidden><button type="button" class="row-menu-item" data-upload-kind="file">${icon('bd52f.svg')}上传文件</button><button type="button" class="row-menu-item" data-upload-kind="folder"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3l2 2h6a2 2 0 0 1 2 2v1M2 8h14M14 17v-6m-3 3 3-3 3 3"/></svg>上传文件夹</button><button type="button" class="row-menu-item" data-upload-kind="wecom" data-divider hidden>${wecomMenuIcon}企业微信文档</button></div></div><div class="library-create"><button type="button" class="nocode-create" data-library-create aria-expanded="false" aria-controls="libraryCreatePanel">${icon('97bb6.svg')}创建</button><div id="libraryCreatePanel" class="compact-action-menu library-upload-panel library-create-panel" hidden>${Object.entries(createTypes).map(([type,entry])=>`<button type="button" class="row-menu-item" data-create-kind="${type}">${fileIcon({name:entry.ext,kind:type})}<span>${entry.label}</span><small>${entry.ext}</small></button>`).join('')}</div></div></div></div></header><div class="library-scroll"><div class="library-team-view" hidden></div><div class="team-switch quick-switch">${filterPicker('source','筛选资料来源',sourceLabels)}<div class="library-tabs quick-tabs" role="tablist" aria-label="资料库分类">${[['viewed','最近浏览'],['shared','与我共享'],['favorites','我收藏的']].map(([id,name])=>`<button type="button" role="tab" data-library-tab="${id}">${name}</button>`).join('')}</div><div class="library-tabs output-tabs" role="tablist" aria-label="产物位置" hidden><button type="button" role="tab" data-output-storage="local">本地</button><button type="button" role="tab" data-output-storage="cloud">云端</button></div><div class="quick-view-actions">${filterPicker('space','筛选归属资料',spaceLabels)}${filterPicker('quickSource','筛选资料来源',sourceLabels)}${columnPicker()}</div></div><p class="ds-inline-banner library-cloud-banner" data-cloud-outputs-banner hidden>${cloudUploadIcon}<span class="ds-inline-banner-text">上传到云端后，可在其他设备登录同一账号继续使用。本地文件会保留。</span></p><table class="library-table"><thead><tr><th scope="col">名称</th><th scope="col" class="library-space">归属资料</th><th scope="col" class="library-source">来源</th><th scope="col" class="library-location">定位</th>${sortHeader('visited','最近浏览时间')}${sortHeader('size','大小')}<th scope="col"><span class="library-visually-hidden">操作</span></th></tr></thead><tbody></tbody></table><p class="library-empty" hidden></p></div></div><div id="libraryFileMenu" class="library-menu compact-action-menu" role="menu" hidden></div><div class="ds-toast ds-toast-floating library-feedback" role="status" aria-atomic="true" hidden></div>`;
   const searchPanel=document.createElement('dialog');
   searchPanel.id='librarySearchPanel';
   searchPanel.className='library-search-dialog';
@@ -475,7 +477,7 @@
    }
    function open(option){
     closeMenu();
-    columns.open=false;
+    closeAllColumns();
     menu.hidden=false;
     trigger.setAttribute('aria-expanded','true');
     (option||menu.querySelector('[aria-checked="true"]')).focus();
@@ -550,7 +552,7 @@
    const folder=type==='folder';
    showCreatePanel(false);
    trigger.focus();
-   createDialog.innerHTML=`<form><header><h2 id="libraryCreateTitle">${folder?'新建文件夹':'新建文件'}</h2><button type="button" data-dismiss aria-label="关闭">×</button></header><section class="library-create-field"><input name="name" aria-describedby="libraryCreateLocation" aria-label="${folder?'文件夹名称':'文件名称'}" maxlength="120" required><small id="libraryCreateLocation">创建位置： ${escape(location)}</small></section><div><button type="button" data-dismiss>取消</button><button type="submit" class="catpaw-primary-regular">创建</button></div></form>`;
+   createDialog.innerHTML=`<form><header><h2 id="libraryCreateTitle">${folder?'新建文件夹':'新建文件'}</h2><button type="button" data-dismiss aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header><section class="library-create-field"><input name="name" aria-describedby="libraryCreateLocation" aria-label="${folder?'文件夹名称':'文件名称'}" maxlength="120" required><small id="libraryCreateLocation">创建位置： ${escape(location)}</small></section><div><button type="button" data-dismiss>取消</button><button type="submit" class="catpaw-primary-regular">创建</button></div></form>`;
    const form=createDialog.querySelector('form');
    const input=form.elements.name;
    input.value=entry.name;
@@ -626,7 +628,7 @@
    }
    let current=-1;
    createDialog.setAttribute('data-mode','move');
-   createDialog.innerHTML=`<form><header><h2 id="libraryCreateTitle">移动到</h2><button type="button" data-dismiss aria-label="关闭">×</button></header>
+   createDialog.innerHTML=`<form><header><h2 id="libraryCreateTitle">移动到</h2><button type="button" data-dismiss aria-label="关闭"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
     <nav class="library-move-breadcrumbs" aria-label="目标位置"></nav>
     <div class="library-move-folders" aria-label="目标文件夹"></div>
     <p class="library-move-error" role="alert"></p><footer><button type="button" data-dismiss>取消</button><button type="submit" class="ds-button primary" disabled>移动到此处</button></footer></form>`;
@@ -798,6 +800,9 @@
      commitTask:commitWeComTask,
      viewFiles:locateWeComEntries
     });
+   },
+   onConcurrentDemo(){
+    ensureUploadDemo().uploadFiles?.(uploadDemoSamples.slice(0,2));
    },
    onAuthChanged(){
     if(!page.hidden)render();
@@ -991,10 +996,39 @@
    }
   }
   function save(){try{localStorage.setItem('catpaw-library-files',JSON.stringify(items));}catch(_){} syncKnowledge(); }
-  function feedback(message,undo,iconSrc='assets/scheduled-edit-info.svg'){const el=page.querySelector('.library-feedback');clearTimeout(feedbackTimer);el.innerHTML=`<img src="${iconSrc}" width="16" height="16" alt=""><span>${escape(message)}</span>${undo?'<button type="button">撤销</button>':''}`;el.hidden=false;if(undo)el.querySelector('button').onclick=()=>{undo();el.hidden=true};feedbackTimer=setTimeout(()=>el.hidden=true,5000);}
+  let toastDuration=0;
+  const feedbackEl=page.querySelector('.library-feedback');
+  function scheduleToastHide(){clearTimeout(feedbackTimer);if(toastDuration>0&&!feedbackEl.hidden)feedbackTimer=setTimeout(()=>{feedbackEl.hidden=true;},toastDuration);}
+  feedbackEl.addEventListener('pointerenter',()=>clearTimeout(feedbackTimer));
+  feedbackEl.addEventListener('pointerleave',scheduleToastHide);
+  feedbackEl.addEventListener('focusin',()=>clearTimeout(feedbackTimer));
+  feedbackEl.addEventListener('focusout',scheduleToastHide);
+  function feedback(message,undo,kind){
+   let iconSrc='assets/toast/success.svg',iconClass='ds-toast-icon';
+   toastDuration=undo?8000:message.length>22?5000:3000;
+   if(kind==='info'||message==='暂无新通知'||/^当前已是最新|^已在新窗口打开/.test(message)){iconSrc='assets/toast/info.svg';iconClass='ds-toast-icon is-dark-ink';}
+   else if(kind==='loading'||/^正在/.test(message)){iconSrc='assets/toast/loading.svg';iconClass='ds-toast-icon is-spinning is-muted-ink';toastDuration=0;}
+   else if(kind==='error'||/失败|无法访问|未能/.test(message)){iconSrc='assets/toast/error.svg';}
+   else if(kind==='warning'||/已跳过|尚未上传|暂无可下载/.test(message)){iconSrc='assets/toast/warning.svg';}
+   clearTimeout(feedbackTimer);
+   feedbackEl.innerHTML=`<div class="ds-toast-content"><span class="${iconClass}"><img src="${iconSrc}" alt=""></span><p class="ds-toast-message">${escape(message)}</p></div>${undo?'<div class="ds-toast-actions"><div class="ds-toast-buttons"><button type="button" class="ds-toast-btn">撤销</button></div></div>':''}`;
+   feedbackEl.hidden=false;
+   if(undo)feedbackEl.querySelector('button').onclick=()=>{clearTimeout(feedbackTimer);undo();feedbackEl.hidden=true;};
+   scheduleToastHide();
+  }
   function formatSize(size){return size>=1000000?(size/1000000).toFixed(1)+' MB':size>=1000?(size/1000).toFixed(1)+'kb':size+' B'}
   const columns=page.querySelector('.library-columns');
-  const hiddenColumns={quick:new Set(),outputs:new Set(),personal:new Set(['space'])};
+  const hiddenColumns={quick:new Set(),outputs:new Set(),personal:new Set(['space']),...Object.fromEntries(teamSpaces.map(key=>[key,new Set()]))};
+  function openColumnsControl(){
+   if(columns.open)return columns;
+   const tc=teamView.querySelector?.('.team-columns');
+   return tc?.open?tc:null;
+  }
+  function closeAllColumns(){
+   columns.open=false;
+   const tc=teamView.querySelector?.('.team-columns');
+   if(tc)tc.open=false;
+  }
   columns.addEventListener('change',event=>{
    const {column}=event.target.dataset;
    if(event.target.checked)hiddenColumns[state.section].delete(column);
@@ -1038,6 +1072,12 @@
   }
   page.addEventListener('change',event=>{
    const checkbox=event.target;
+   const teamCol=checkbox.dataset?.teamColumn;
+   if(teamCol){
+    if(checkbox.checked)hiddenColumns[state.section]?.delete(teamCol);
+    else hiddenColumns[state.section]?.add(teamCol);
+    return;
+   }
    if(!checkbox.matches?.('[data-library-select]'))return;
    const id=checkbox.dataset.librarySelect;
    if(id==='all'){
@@ -1059,10 +1099,10 @@
    const rows=files.map(file=>{
     const id=escape(file.id),name=escape(file.name);
     return `<tr><td>${selectionCheckbox(file)}${itemButton(file)}</td>
-     <td>${escape(file.author||'我')}</td><td>${file.updated?visitFormat.format(file.updated):'—'}</td><td>${file.kind==='folder'?'—':formatSize(file.size)}</td>
+     <td class="library-author">${escape(file.author||'我')}</td><td class="library-updated">${file.updated?visitFormat.format(file.updated):'—'}</td><td class="library-size">${file.kind==='folder'?'—':formatSize(file.size)}</td>
      <td><button type="button" class="library-more" data-library-more="${id}" aria-label="${name}的更多操作" aria-controls="libraryFileMenu" aria-haspopup="menu" aria-expanded="false">${icon('d8037.svg')}</button></td></tr>`;
    }).join('');
-   return `<table class="team-files"><thead><tr><th scope="col">${selectionCheckbox()}名称</th><th scope="col">更新人</th>${sortHeader('updated','修改时间')}${sortHeader('size','大小')}<th scope="col" aria-label="操作"></th></tr></thead><tbody>${rows}</tbody></table>`;
+   return `<table class="team-files"><thead><tr><th scope="col">${selectionCheckbox()}名称</th><th scope="col" class="library-author">更新人</th>${sortHeader('updated','修改时间')}${sortHeader('size','大小')}<th scope="col" aria-label="操作"></th></tr></thead><tbody>${rows}</tbody></table>`;
   }
   function knowledgeMarkup(snapshot,status=''){
    const query=state.query.trim().toLowerCase();
@@ -1136,12 +1176,14 @@
    const statusInMenu=reading&&content.includes('class="team-wiki"');
    const editableSpace=!viewOnlySpace(state.section);
    const hasSelfAutoSync=editableSpace&&items.some(file=>!file.deleted&&file.section===state.section&&file.source==='wecom'&&file.wecomImporter==='self'&&file.wecomAutoSync);
-   const showWecomAlert=!reading&&selectedFiles.size===0&&Boolean(wecomController?.shouldShowAlert(hasSelfAutoSync));
-   const wecomAlertMarkup=showWecomAlert?`<div class="library-wecom-alert" role="status"><svg class="library-wecom-alert-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span class="library-wecom-alert-text">${escape(wecomController.alertMessage())}，自动更新已暂停</span><button type="button" class="library-wecom-alert-fix" data-wecom-fix>去处理</button><button type="button" class="library-wecom-alert-close" data-wecom-dismiss-alert aria-label="关闭企微授权失效提示" title="本会话不再提示"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5m0-11-11 11"/></svg></button></div>`:'';
+   const showWecomAlert=!reading&&Boolean(wecomController?.shouldShowAlert(hasSelfAutoSync));
+   const wecomAlertMarkup=showWecomAlert?`<div class="ds-inline-banner is-warning library-wecom-alert" role="status"><svg class="ds-inline-banner-icon library-wecom-alert-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4.5M12 16h.01"/></svg><span class="ds-inline-banner-text library-wecom-alert-text">${escape(wecomController.alertMessage())}，自动更新已暂停</span><div class="ds-inline-banner-actions"><button type="button" class="ds-inline-banner-action library-wecom-alert-fix" data-wecom-fix>去处理</button><button type="button" class="ds-inline-banner-close library-wecom-alert-close" data-wecom-dismiss-alert aria-label="关闭企微授权失效提示" title="本会话不再提示"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5m0-11-11 11"/></svg></button></div></div>`:'';
+   const keepColsOpen=!reading&&Boolean(teamView.querySelector?.('.team-columns')?.open);
+   const teamActionsMarkup=`<div class="team-view-actions"><div class="library-batch-actions">${batchMarkup()}</div>${columnPicker(teamColumnOptions,{team:true,hiddenSet:hiddenColumns[state.section],open:keepColsOpen})}</div>`;
    teamView.innerHTML=`<div class="team-intro"><p>${escape(descriptions[state.section])}</p></div>
     <div class="team-switch"><div class="library-tabs" role="tablist" aria-label="资料库内容"><button role="tab" data-team-tab="files" aria-selected="${!reading}">资料</button><button role="tab" data-team-tab="wiki" aria-selected="${reading}">AI 知识</button></div>
-    ${reading?(statusInMenu?'':`<small>${status}</small>`):`${wecomAlertMarkup}<div class="library-batch-actions">${batchMarkup()}</div>`}</div>
-    ${content}`;
+    ${reading?(statusInMenu?'':`<small>${status}</small>`):teamActionsMarkup}</div>
+    ${wecomAlertMarkup}${content}`;
    syncSelectionCheckboxes(focusId);
    if(reading)observeScrollLabels(teamView);
   }
@@ -1288,7 +1330,7 @@
    event.preventDefault();rows[index].focus();
   });
   function open(){onOpen();page.hidden=false;host.classList.add('library-view');document.querySelectorAll('.sidebar-rail [aria-current]').forEach(el=>el.removeAttribute('aria-current'));nav.setAttribute('aria-current','page');render();}
-  function close(){wecomController?.closeDialog(false);wecomController?.setDemoContext({visible:false});uploadDemo?.closePicker();showCreatePanel(false);if(createDialog.open)createDialog.close();closePreview();showUploadPanel(false);Object.values(filters).forEach(filter=>filter.close());columns.open=false;closeSearch();page.hidden=true;host.classList.remove('library-view');nav.removeAttribute('aria-current');closeMenu();}
+  function close(){wecomController?.closeDialog(false);wecomController?.setDemoContext({visible:false});uploadDemo?.closePicker();showCreatePanel(false);if(createDialog.open)createDialog.close();closePreview();showUploadPanel(false);Object.values(filters).forEach(filter=>filter.close());closeAllColumns();closeSearch();page.hidden=true;host.classList.remove('library-view');nav.removeAttribute('aria-current');closeMenu();}
   nav.addEventListener('click',event=>{event.preventDefault();open()});
   let matches=[],selected=0;
   function selectResult(index){
@@ -1344,7 +1386,8 @@
    if(event.key==='Escape'&&!createPanel.hidden){showCreatePanel(false);createTrigger.focus();return;}
    if(event.key==='Escape'&&uploadTrigger.getAttribute?.('aria-expanded')==='true'){showUploadPanel(false);uploadTrigger.focus();return;}
    if(event.key==='Escape'&&!editor.hidden&&editor.contains(event.target)){closePreview(true);return;}
-   if(event.key==='Escape'&&columns.open){columns.open=false;columns.querySelector('summary').focus();return;}
+   const openCols=openColumnsControl();
+   if(event.key==='Escape'&&openCols){openCols.open=false;openCols.querySelector('summary')?.focus();return;}
    if(event.key==='Escape'&&selectedFiles.size){selectedFiles.clear();render();quickTable.querySelector('[data-library-select="all"]')?.focus();return;}
    if(event.key==='Escape'){closeMenu();closeSearch(true);}
   });
@@ -1352,7 +1395,8 @@
    if(menuTrigger&&!menu.contains(event.target)&&!menuTrigger.contains(event.target))closeMenu();
    if(!createPanel.hidden&&!event.target.closest('.library-create'))showCreatePanel(false);
    if(!uploadPanel.hidden&&!event.target.closest('.library-upload'))showUploadPanel(false);
-   if(columns.open&&!columns.contains(event.target))columns.open=false;
+   const openCols=openColumnsControl();
+   if(openCols&&!openCols.contains?.(event.target))openCols.open=false;
    if(searchTrigger&&!searchPanel.contains(event.target)&&!searchTrigger.contains(event.target))closeSearch();
   });
   function nameDialog(title,value,submit){rename.innerHTML=`<form><h2>${title}</h2><input name="name" aria-label="文件名称" value="${escape(value)}" maxlength="120" required><div><button type="button" data-library-cancel>取消</button><button type="submit">保存</button></div></form>`;rename.querySelector('[data-library-cancel]').onclick=()=>rename.close();rename.querySelector('form').onsubmit=event=>{event.preventDefault();const name=event.currentTarget.elements.name.value.trim();if(!name)return;submit(name);save();render();rename.close()};rename.showModal();}
@@ -1364,9 +1408,10 @@
    const isWecom=file.source==='wecom';
    const office=file.kind==='docx'||file.kind==='xlsx';
    const html=!folder&&/\.html?$/i.test(file.name),pdf=!folder&&/\.pdf$/i.test(file.name),editable=!isWecom&&!folder&&!office&&!readOnly&&!viewOnlySpace(file.section)&&!html&&!pdf;
+   const wecomReadOnlyTag=isWecom?'<span class="workspace-tab-readonly-tag">仅查看</span>':'';
    const wecomHeaderAction=isWecom?`<button type="button" class="library-wecom-preview-origin" data-wecom-origin="${escape(file.id)}"><span>打开原文档</span><span aria-hidden="true">↗</span></button>`:'';
    const folderUploadAction=folder&&teamSpaces.includes(file.section)&&!viewOnlySpace(file.section)&&wecomController?`<button type="button" class="library-wecom-preview-origin" data-wecom-folder-import="${escape(file.id)}"><span>导入企微文档至此目录</span></button>`:'';
-   const header=`<header class="tool-file-preview-head"><div class="workspace-tabs" role="tablist" aria-label="文件页签"><div class="workspace-tab active" role="tab" tabindex="0" id="libraryPreviewTab" aria-controls="libraryPreviewPanel" aria-labelledby="libraryPreviewTitle" aria-selected="true" title="${escape(file.name)}">${fileIcon(file)}<span class="workspace-tab-title" id="libraryPreviewTitle">${escape(file.name)}</span><button type="button" class="workspace-tab-close" data-library-close aria-label="关闭 ${escape(file.name)}" title="关闭"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5m0-11-11 11"/></svg></button></div></div>${wecomHeaderAction}${folderUploadAction}${editable?'<button type="button" class="file-mode-toggle" data-library-edit>编辑</button><button type="button" class="file-edit-save" data-library-save hidden>保存</button><button type="button" class="file-edit-discard" data-library-discard hidden>取消</button>':''}</header>`;
+   const header=`<header class="tool-file-preview-head"><div class="workspace-tabs" role="tablist" aria-label="文件页签"><div class="workspace-tab active" role="tab" tabindex="0" id="libraryPreviewTab" aria-controls="libraryPreviewPanel" aria-labelledby="libraryPreviewTitle" aria-selected="true" title="${escape(file.name)}">${fileIcon(file)}<span class="workspace-tab-title" id="libraryPreviewTitle">${escape(file.name)}</span>${wecomReadOnlyTag}<button type="button" class="workspace-tab-close" data-library-close aria-label="关闭 ${escape(file.name)}" title="关闭"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5 17.5 17.5m0-11-11 11"/></svg></button></div></div>${wecomHeaderAction}${folderUploadAction}${editable?'<button type="button" class="file-mode-toggle" data-library-edit>编辑</button><button type="button" class="file-edit-save" data-library-save hidden>保存</button><button type="button" class="file-edit-discard" data-library-discard hidden>取消</button>':''}</header>`;
    editor.innerHTML=header+(folder?`<div class="library-folder-contents">${items.filter(child=>child.parentId===file.id&&!child.deleted).map(itemButton).join('')||'暂无文件'}</div>`:html?'<iframe title="网页文件预览" sandbox></iframe>':(pdf||office)?`<div class="library-pdf-info"><p>${office?createTypes[file.kind].label:'PDF 文档'}</p><button type="button" data-library-download>下载文件</button></div>`:'<div class="tool-file-preview-body word-canvas"><div class="library-document-sheet" data-library-document></div></div>');
    const panel=editor.lastElementChild;
    panel.id='libraryPreviewPanel';
@@ -1667,7 +1712,7 @@
     return;
    }
    const fileButton=event.target.closest('[data-library-open]');if(fileButton){const file=items.find(x=>x.id===fileButton.dataset.libraryOpen);if(file)openFile(file);return;}
-   if(event.target.closest('[data-library-notifications]')){feedback('暂无新通知',null,base+'notification.svg');return;}
+   if(event.target.closest('[data-library-notifications]')){feedback('暂无新通知',null,'info');return;}
    const folderTrigger=event.target.closest('[data-output-folder]');
    if(folderTrigger){startCreation('folder',folderTrigger);return;}
    if(event.target.closest('[data-library-create]')){showUploadPanel(false);showCreatePanel(createPanel.hidden);return;}

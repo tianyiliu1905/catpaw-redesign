@@ -1,10 +1,12 @@
 (() => {
   const specimenSelector = [
-    ':is(.sample, .button-variants, .demo-shell, .menu-specimens, .upload-progress-specimens, .toast-specimens) :is(button, input, textarea, a.ds-button, a.ds-toast-link)',
+    ':is(.sample, .button-variants, .demo-shell, .menu-specimens, .upload-progress-specimens, .toast-specimens, .banner-specimens, .dialog-specimens) :is(button, input, textarea, a.ds-button, a.ds-toast-link)',
+    '.dialog-specimens .ds-dialog-specimen',
     '.upload-progress-specimens .library-upload-progress',
     '.toast-specimens .ds-toast',
+    '.banner-specimens .ds-inline-banner',
     '.menu-specimens [role="group"]', '.compose', '.stage-plan-step',
-    '.notification-sample .library-feedback', '.swatch', '#type-scale td > span', '.scale i'
+    '.swatch', '#type-scale td > span', '.scale i'
   ].join(', ');
 
   function targets(topic) {
@@ -30,6 +32,7 @@
   function textElement(element) {
     if (element.matches('input[type="checkbox"]')) return element.labels[0];
     if (element.matches('input, textarea')) return element;
+    if (element.matches('.ds-dialog-specimen')) return element.querySelector('h2');
     if (element.matches('.ds-toast')) return element.querySelector('.ds-toast-message');
     if (element.matches('.compose')) return element.querySelector('textarea');
     if (element.matches('.stage-plan-step')) return element.lastElementChild;
@@ -61,8 +64,14 @@
       const gap = Number.parseFloat(rowStyle.columnGap);
       if (Number.isFinite(gap)) result.push({label: isCheckbox ? '勾选框与文字' : '图文间距', value: pixels(gap)});
     }
-    if (element.matches('.library-feedback')) {
-      result.push({label: '距顶部', value: rowStyle.top});
+    if (element.matches('.ds-toast')) {
+      const content = element.querySelector('.ds-toast-content');
+      const contentGap = content && Number.parseFloat(getComputedStyle(content).columnGap);
+      if (Number.isFinite(contentGap)) result.push({label: '图文间距', value: pixels(contentGap)});
+      if (element.querySelector('.ds-toast-actions')) {
+        const actionsGap = Number.parseFloat(rowStyle.columnGap);
+        if (Number.isFinite(actionsGap)) result.push({label: '图文与操作', value: pixels(actionsGap)});
+      }
       return result;
     }
     const peers = [row.nextElementSibling, row.previousElementSibling];

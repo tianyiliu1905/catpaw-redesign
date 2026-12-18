@@ -51,6 +51,19 @@
   font: 400 14px/22px var(--font, "PingFang SC", -apple-system, sans-serif);
 }
 
+.ds-toast[hidden] {
+  display: none;
+}
+
+.ds-toast.ds-toast-floating {
+  position: absolute;
+  z-index: 20;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(var(--toast-max-width), calc(100% - 32px));
+}
+
 /* Right padding drops from 16px to 8px when a visible close trigger is present. */
 .ds-toast:has(.ds-toast-close:not([hidden])) {
   padding-inline-end: 8px;

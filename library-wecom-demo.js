@@ -21,12 +21,15 @@
     <path d="M9.5 11h13M9.5 16h13M9.5 21h8.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
   </svg>`;
 
-  const wecomLockIllustration = `<svg viewBox="0 0 56 56" width="56" height="56" fill="none" aria-hidden="true">
-    <rect x="4" y="4" width="48" height="48" rx="14" fill="var(--wecom-illus-bg, rgba(38,126,240,.1))"/>
-    <path d="M18 16.5A3.5 3.5 0 0 1 21.5 13h9.6c.9 0 1.8.4 2.5 1l4.4 4.4c.6.7 1 1.6 1 2.5v16.6A3.5 3.5 0 0 1 35.5 41h-14A3.5 3.5 0 0 1 18 37.5v-21Z" fill="#267EF0" fill-opacity=".16" stroke="#267EF0" stroke-width="1.7"/>
-    <path d="M22.5 23h9M22.5 27.5h6.5" stroke="#267EF0" stroke-width="1.7" stroke-linecap="round"/>
-    <rect x="30.5" y="29.5" width="12" height="9.5" rx="2.5" fill="var(--surface-bg)" stroke="#267EF0" stroke-width="1.7"/>
-    <path d="M33.5 29.5v-2a3 3 0 0 1 6 0v2" stroke="#267EF0" stroke-width="1.7" stroke-linecap="round"/>
+  const wecomLockIllustration = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <g clip-path="url(#wecomGrantDocLockClip)">
+      <path d="M12.4971 1.25003C12.9155 1.24978 13.2452 1.24983 13.5635 1.3262C13.844 1.39353 14.1125 1.50462 14.3584 1.6553C14.6376 1.8264 14.8712 2.05932 15.167 2.35549L19.6445 6.83401C19.9406 7.12973 20.1737 7.36253 20.3447 7.64163C20.4954 7.88768 20.6075 8.15595 20.6748 8.43655C20.7513 8.75489 20.7503 9.08445 20.75 9.50296V14C20.75 14.4142 20.4142 14.75 20 14.75C19.586 14.7498 19.25 14.4141 19.25 14V9.57522C19.25 9.44503 19.2499 9.33848 19.249 9.25003H15.5C13.9814 9.24983 12.75 8.01868 12.75 6.50003V2.751C12.6616 2.75011 12.555 2.75003 12.4248 2.75003H8.80078C7.94833 2.75003 7.35325 2.75031 6.89062 2.78811C6.43699 2.8252 6.17598 2.89453 5.97852 2.99514C5.55534 3.21082 5.21178 3.55537 4.99609 3.97854C4.89547 4.17603 4.82616 4.43688 4.78906 4.89065C4.75127 5.35324 4.75 5.94752 4.75 6.79983V17.2002C4.75 18.0526 4.75127 18.6467 4.78906 19.1094C4.82615 19.5633 4.89545 19.824 4.99609 20.0215C5.21176 20.4447 5.55534 20.7892 5.97852 21.0049C6.17598 21.1056 6.437 21.1748 6.89062 21.2119C7.35325 21.2497 7.94833 21.25 8.80078 21.25H9.15039C9.56456 21.25 9.90032 21.5859 9.90039 22C9.90039 22.4142 9.5646 22.75 9.15039 22.75H8.76855C7.95572 22.75 7.29946 22.7505 6.76855 22.7071C6.22212 22.6624 5.74194 22.5681 5.29785 22.3418C4.59224 21.9823 4.0187 21.4078 3.65918 20.7022C3.43294 20.258 3.33861 19.7781 3.29395 19.2315C3.25058 18.7006 3.24999 18.0451 3.25 17.2324V6.7676C3.24999 5.95496 3.25058 5.29939 3.29395 4.76858C3.33861 4.22204 3.43291 3.74203 3.65918 3.29788C4.01867 2.59233 4.59233 2.01874 5.29785 1.65921C5.74199 1.43291 6.22205 1.33766 6.76855 1.29299C7.29946 1.24961 7.95571 1.25003 8.76855 1.25003H12.4971ZM15.75 13C17.3612 13 18.556 14.2813 18.8975 15.8399C18.9402 15.8503 18.9822 15.859 19.0225 15.8721C19.7835 16.1194 20.3806 16.7165 20.6279 17.4776C20.7502 17.8541 20.75 18.3195 20.75 19.25C20.75 20.1805 20.7502 20.6459 20.6279 21.0225L20.5771 21.1631C20.305 21.8567 19.736 22.3961 19.0225 22.628L18.876 22.668C18.522 22.7498 18.0637 22.75 17.25 22.75H14.25C13.4362 22.75 12.978 22.7499 12.624 22.668L12.4775 22.628C11.7166 22.3806 11.1193 21.7835 10.8721 21.0225C10.7498 20.646 10.75 20.1804 10.75 19.25C10.75 18.4361 10.7502 17.978 10.832 17.6241L10.8721 17.4776C11.1039 16.7641 11.6434 16.195 12.3369 15.9229L12.4775 15.8721C12.5174 15.8592 12.5593 15.8502 12.6016 15.8399C12.9429 14.2813 14.1389 13.0002 15.75 13ZM14.25 17.25C13.2045 17.25 13.0352 17.2685 12.9414 17.2989C12.6371 17.3978 12.3977 17.6371 12.2988 17.9414C12.2685 18.0352 12.25 18.2046 12.25 19.25C12.25 20.2954 12.2685 20.4648 12.2988 20.5586C12.3977 20.8629 12.6371 21.1022 12.9414 21.2012C13.0352 21.2316 13.2045 21.25 14.25 21.25H17.25C18.2946 21.25 18.4648 21.2315 18.5586 21.2012C18.863 21.1023 19.1022 20.863 19.2012 20.5586C19.2315 20.4649 19.25 20.2958 19.25 19.25C19.25 18.2042 19.2315 18.0352 19.2012 17.9414C19.1022 17.6371 18.863 17.3978 18.5586 17.2989C18.4648 17.2686 18.2946 17.25 17.25 17.25H14.25ZM15.75 14.5C15.1345 14.5002 14.4876 14.965 14.1816 15.75H17.3184C17.0123 14.965 16.3655 14.5 15.75 14.5ZM14.25 6.50003C14.25 7.19026 14.8098 7.74983 15.5 7.75003H18.4395L14.25 3.56057V6.50003Z" fill="currentColor"/>
+    </g>
+    <defs>
+      <clipPath id="wecomGrantDocLockClip">
+        <rect width="24" height="24" rx="5" fill="white"/>
+      </clipPath>
+    </defs>
   </svg>`;
 
   /* 24x24 outline icons from icon-preview.html */
@@ -40,6 +43,7 @@
     eyeOff: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/><path d="M4.5 4.5 19.5 19.5"/></svg>',
     chevronDown: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
     check: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>',
+    external: '<svg class="ic wecom-external-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.75 11.25 11.25 4.75M6 4.75h5.25V10"/></svg>',
     folder: '<img class="library-file-icon" src="assets/library-page/folder.svg" alt="">'
   };
 
@@ -122,6 +126,150 @@
       size: 12400,
       failReason: '原文档已关闭导出权限',
       content: ''
+    },
+    {
+      remoteId: 'wecom-remote-winter-menu',
+      name: '冬季热饮上新配方与出品卡',
+      wecomKind: 'doc',
+      wecomUrl: 'https://doc.weixin.qq.com/doc/w3_AQkA8wbaWinterMenu2026',
+      recentLabel: '12-13 14:20',
+      size: 20400,
+      content: '# 冬季热饮上新配方与出品卡\n\n涵盖桂花酒酿牛乳、烤梨清润茶等 4 款冬季热饮的标准克重、加热温度与出品杯贴规范。\n'
+    },
+    {
+      remoteId: 'wecom-remote-daily-stock',
+      name: '门店晚市打烊盘点日报表',
+      wecomKind: 'sheet',
+      wecomUrl: 'https://doc.weixin.qq.com/sheet/e3_AQkA8wbaDailyStock2026',
+      recentLabel: '12-12 22:15',
+      size: 17800,
+      content: '# 门店晚市打烊盘点日报表\n\n| 品类 | 账面库存 | 实盘数量 | 差异说明 |\n| --- | --- | --- | --- |\n| 鲜牛乳 1L 装 | 18 盒 | 18 盒 | 账实相符 |\n| 现萃茶包 | 42 包 | 41 包 | 试饮消耗 1 包 |\n'
+    },
+    {
+      remoteId: 'wecom-remote-allergen',
+      name: '常见过敏原提示与点单话术',
+      wecomKind: 'doc',
+      wecomUrl: 'https://doc.weixin.qq.com/doc/w3_AQkA8wbaAllergenGuide',
+      recentLabel: '12-12 16:05',
+      size: 13600,
+      content: '# 常见过敏原提示与点单话术\n\n乳制品、坚果碎、麸质及芒果类原料需在收银点单与外卖备注核对时主动提醒。\n'
+    },
+    {
+      remoteId: 'wecom-remote-equip-maint',
+      name: '制冰机与咖啡机周度保养记录表',
+      wecomKind: 'sheet',
+      wecomUrl: 'https://doc.weixin.qq.com/sheet/e3_AQkA8wbaEquipMaint2026',
+      recentLabel: '12-11 17:50',
+      size: 16200,
+      content: '# 制冰机与咖啡机周度保养记录表\n\n记录每周滤芯冲洗、冲煮头反冲洗及冷凝器除尘完成情况。\n'
+    },
+    {
+      remoteId: 'wecom-remote-new-hire',
+      name: '兼职伙伴前三天带教通关清单',
+      wecomKind: 'doc',
+      wecomUrl: 'https://doc.weixin.qq.com/doc/w3_AQkA8wbaNewHire3Days',
+      recentLabel: '12-11 11:10',
+      size: 15800,
+      content: '# 兼职伙伴前三天带教通关清单\n\n按洗手消毒、物料效期识别、标准迎宾语与基础打包动线分阶段考核签字。\n'
+    },
+    {
+      remoteId: 'wecom-remote-pkg-spec',
+      name: '外卖防撒漏封口与双层打包标准',
+      wecomKind: 'doc',
+      wecomUrl: 'https://doc.weixin.qq.com/doc/w3_AQkA8wbaTakeoutPack',
+      recentLabel: '12-10 19:30',
+      size: 17100,
+      content: '# 外卖防撒漏封口与双层打包标准\n\n热汤与热饮统一加贴十字防漏膜，冷热餐品分袋装入并核对食安封签完整性。\n'
+    },
+    {
+      remoteId: 'wecom-remote-promo-roi',
+      name: '双十二商圈团购核销与毛利测算表',
+      wecomKind: 'sheet',
+      wecomUrl: 'https://doc.weixin.qq.com/sheet/e3_AQkA8wbaPromoRoi1212',
+      recentLabel: '12-10 10:45',
+      size: 26400,
+      content: '# 双十二商圈团购核销与毛利测算表\n\n汇总双人餐、下午茶次卡在各门店的核销率、引流新客占比与实收毛利率。\n'
+    },
+    {
+      remoteId: 'wecom-remote-fire-safety',
+      name: '商场门店闭店断电断气安全核查单',
+      wecomKind: 'doc',
+      wecomUrl: 'https://doc.weixin.qq.com/doc/w3_AQkA8wbaFireSafetyCheck',
+      recentLabel: '12-09 22:05',
+      size: 14200,
+      content: '# 商场门店闭店断电断气安全核查单\n\n闭店值班长逐一拍照确认非长通电源关闭、水阀总闸闭合及消防通道无杂物堆放。\n'
+    },
+    {
+      remoteId: 'wecom-remote-energy-cost',
+      name: '华东门店月度水电能耗对比台账',
+      wecomKind: 'sheet',
+      wecomUrl: 'https://doc.weixin.qq.com/sheet/e3_AQkA8wbaEnergyLedger',
+      recentLabel: '12-09 15:25',
+      size: 22900,
+      content: '# 华东门店月度水电能耗对比台账\n\n对比各门店单平能耗与单杯水电成本，定位空调与冷藏设备异常耗电时段。\n'
+    },
+    {
+      remoteId: 'wecom-remote-vip-script',
+      name: '企微社群老客复购企划与周三会员日话术',
+      wecomKind: 'doc',
+      wecomUrl: 'https://doc.weixin.qq.com/doc/w3_AQkA8wbaVipWednesday',
+      recentLabel: '12-08 18:00',
+      size: 16500,
+      content: '# 企微社群老客复购企划与周三会员日话术\n\n整理周三买一赠一券包推送节奏、门店自提引导文案与常见咨询标准答复。\n'
+    },
+    {
+      remoteId: 'wecom-remote-waste-log',
+      name: '后厨报废食材登记与原因分类表',
+      wecomKind: 'sheet',
+      wecomUrl: 'https://doc.weixin.qq.com/sheet/e3_AQkA8wbaKitchenWaste',
+      recentLabel: '12-08 11:40',
+      size: 18300,
+      content: '# 后厨报废食材登记与原因分类表\n\n按过效期、操作失误、来货受损三类统计每日报废金额并追踪周环比变化。\n'
+    },
+    {
+      remoteId: 'wecom-remote-emergency',
+      name: '突发停水停电及收银断网应急预案',
+      wecomKind: 'doc',
+      wecomUrl: 'https://doc.weixin.qq.com/doc/w3_AQkA8wbaEmergencyPlan',
+      recentLabel: '12-07 16:15',
+      size: 19800,
+      content: '# 突发停水停电及收银断网应急预案\n\n明确备用热点切换、离线手工记单流程、外卖平台临时置休权限及顾客安抚补偿标准。\n'
+    },
+    {
+      remoteId: 'wecom-remote-mystery-shop',
+      name: '第四季度神秘顾客体验评分汇总表',
+      wecomKind: 'sheet',
+      wecomUrl: 'https://doc.weixin.qq.com/sheet/e3_AQkA8wbaMysteryShopQ4',
+      recentLabel: '12-06 14:50',
+      size: 23700,
+      content: '# 第四季度神秘顾客体验评分汇总表\n\n从迎宾响应、点单推荐、出品温度、桌面整洁度四个维度汇总 32 家门店暗访得分。\n'
+    },
+    {
+      remoteId: 'wecom-remote-holiday-prep',
+      name: '元旦跨年大客流备货系数与排班预案',
+      wecomKind: 'doc',
+      wecomUrl: 'https://doc.weixin.qq.com/doc/w3_AQkA8wbaNewYearPrep',
+      recentLabel: '12-05 17:35',
+      size: 21100,
+      content: '# 元旦跨年大客流备货系数与排班预案\n\n核心购物中心店按平日 2.4 倍订货，跨年夜延长营业门店需提前协调物流夜配时段。\n'
+    },
+    {
+      remoteId: 'wecom-remote- utensil-count',
+      name: '前厅器皿与打包耗材安全库存基数表',
+      wecomKind: 'sheet',
+      wecomUrl: 'https://doc.weixin.qq.com/sheet/e3_AQkA8wbaPackagingSafety',
+      recentLabel: '12-04 13:20',
+      size: 17500,
+      content: '# 前厅器皿与打包耗材安全库存基数表\n\n规定热饮杯、冷饮杯、双杯托、保温袋等高频耗材的最低订货触发线。\n'
+    },
+    {
+      remoteId: 'wecom-remote-store-handover',
+      name: '新老店长调店资产与证照交接核对清单',
+      wecomKind: 'doc',
+      wecomUrl: 'https://doc.weixin.qq.com/doc/w3_AQkA8wbaManagerHandover',
+      recentLabel: '12-03 09:55',
+      size: 16100,
+      content: '# 新老店长调店资产与证照交接核对清单\n\n包含食品经营许可证原件、员工健康证台账、固定资产盘点表与门店印章钥匙移交确认。\n'
     }
   ];
 
@@ -142,6 +290,7 @@
     getFolders,
     hasDuplicateInSpace,
     onImportBatch,
+    onConcurrentDemo,
     onAuthChanged,
     onFeedback
   }) {
@@ -172,6 +321,7 @@
     let linkError = '';
     let moreMenuOpen = false;
     let folderMenuOpen = false;
+    const collapsedFolderIds = new Set();
 
     function persistAuth() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(auth)); } catch (_) { /* ignore */ }
@@ -214,10 +364,40 @@
     dialog.setAttribute('aria-labelledby', 'libraryWecomDialogTitle');
     host.appendChild(dialog);
 
+    function updateOverlayTableThumb(wrap) {
+      const shell = wrap?.closest?.('.wecom-doc-shell');
+      const thumb = shell?.querySelector?.('.wecom-doc-scroll-thumb');
+      if (!wrap || !thumb) return;
+      const maxScroll = wrap.scrollHeight - wrap.clientHeight;
+      if (maxScroll <= 1) {
+        thumb.hidden = true;
+        return;
+      }
+      thumb.hidden = false;
+      const headerOffset = 36;
+      const bottomInset = 4;
+      const trackHeight = Math.max(24, wrap.clientHeight - headerOffset - bottomInset);
+      const thumbHeight = Math.max(28, Math.round(trackHeight * (wrap.clientHeight / wrap.scrollHeight)));
+      const travel = Math.max(0, trackHeight - thumbHeight);
+      const y = Math.round((wrap.scrollTop / maxScroll) * travel);
+      thumb.style.height = `${thumbHeight}px`;
+      thumb.style.transform = `translateY(${y}px)`;
+    }
+
     const scrollTimers = new WeakMap();
     dialog.addEventListener('scroll', event => {
       const pane = event.target;
       if (!pane?.classList) return;
+      if (pane.classList.contains('wecom-doc-table-wrap')) {
+        updateOverlayTableThumb(pane);
+        const shell = pane.closest('.wecom-doc-shell');
+        if (shell) {
+          shell.classList.add('is-scrolling');
+          clearTimeout(scrollTimers.get(shell));
+          scrollTimers.set(shell, setTimeout(() => shell.classList.remove('is-scrolling'), 650));
+        }
+        return;
+      }
       pane.classList.add('is-scrolling');
       clearTimeout(scrollTimers.get(pane));
       scrollTimers.set(pane, setTimeout(() => pane.classList.remove('is-scrolling'), 650));
@@ -231,9 +411,18 @@
 
     function currentDestinationLabel() {
       const space = getSpaceInfo?.(currentSection) || { label: '团队资料库' };
+      if (!targetFolderId) return space.label;
       const folders = getFolders?.(currentSection) || [];
-      const folder = folders.find(item => item.id === targetFolderId);
-      return folder ? `${space.label} / ${folder.name}` : space.label;
+      const byId = new Map(folders.map(item => [item.id, item]));
+      const names = [];
+      let cur = byId.get(targetFolderId);
+      const seen = new Set();
+      while (cur && !seen.has(cur.id)) {
+        seen.add(cur.id);
+        names.unshift(cur.name);
+        cur = cur.parentId ? byId.get(cur.parentId) : null;
+      }
+      return names.length ? `${space.label} / ${names.join(' / ')}` : space.label;
     }
 
     function filteredCatalog() {
@@ -248,7 +437,7 @@
           <div class="wecom-dialog-title-group">
             <div class="wecom-dialog-title-row">
               <h2 id="libraryWecomDialogTitle">授权企业微信文档</h2>
-              <button type="button" class="wecom-guide-link" data-wecom-guide>操作指引 <span aria-hidden="true">↗</span></button>
+              <button type="button" class="wecom-guide-link" data-wecom-guide><span>操作指引</span>${icons.external}</button>
             </div>
             <p class="wecom-dialog-subtitle">绑定企微智能机器人后即可导入并同步企业微信文档</p>
           </div>
@@ -332,7 +521,7 @@
         <footer class="wecom-dialog-footer">
           <div class="wecom-footer-actions">
             <button type="button" class="ds-button" data-wecom-confirm-granted>我已授权</button>
-            <button type="button" class="ds-button primary" data-wecom-open-grant>前往授权 <span aria-hidden="true">↗</span></button>
+            <button type="button" class="ds-button primary wecom-grant-btn" data-wecom-open-grant><span>前往授权</span>${icons.external}</button>
           </div>
         </footer>`;
     }
@@ -364,10 +553,24 @@
       if (targetFolderId && !folders.some(folder => folder.id === targetFolderId)) {
         targetFolderId = null;
       }
-      const options = [
-        { id: '', label: `${space.label}（根目录）`, isRoot: true },
-        ...folders.map(folder => ({ id: folder.id, label: `${space.label} / ${folder.name}`, name: folder.name }))
-      ];
+      const childrenByParent = new Map();
+      for (const folder of folders) {
+        const key = folder.parentId || '';
+        if (!childrenByParent.has(key)) childrenByParent.set(key, []);
+        childrenByParent.get(key).push(folder);
+      }
+      const rows = [];
+      function walk(id, name, depth) {
+        const children = childrenByParent.get(id) || [];
+        const hasChildren = children.length > 0;
+        const expanded = !collapsedFolderIds.has(id);
+        rows.push({ id, name, depth, hasChildren, expanded });
+        if (hasChildren && expanded) {
+          for (const child of children) walk(child.id, child.name, depth + 1);
+        }
+      }
+      walk('', space.label, 0);
+
       return `
         <div class="wecom-destination-bar">
           <span class="wecom-destination-label">导入位置</span>
@@ -378,13 +581,17 @@
               ${icons.chevronDown}
             </button>
             <div class="compact-action-menu wecom-folder-menu" role="menu" aria-label="选择导入目录" ${folderMenuOpen ? '' : 'hidden'}>
-              ${options.map(opt => {
+              ${rows.map(opt => {
                 const checked = (targetFolderId || '') === opt.id;
-                return `<button type="button" class="row-menu-item" role="menuitemradio" aria-checked="${checked}" data-wecom-folder-option="${escape(opt.id)}">
+                const toggleBtn = opt.hasChildren
+                  ? `<button type="button" class="wecom-folder-disclose" data-wecom-folder-toggle="${escape(opt.id)}" aria-expanded="${opt.expanded}" aria-label="${opt.expanded ? '收起' : '展开'} ${escape(opt.name)} 子文件夹">${icons.chevronDown}</button>`
+                  : '';
+                return `<div class="row-menu-item wecom-folder-item" role="menuitemradio" tabindex="0" aria-checked="${checked}" data-wecom-folder-option="${escape(opt.id)}" style="--folder-depth:${opt.depth}">
                   ${icons.folder}
-                  <span>${escape(opt.isRoot ? opt.label : opt.name)}</span>
+                  <span class="wecom-folder-item-name">${escape(opt.name)}</span>
+                  ${toggleBtn}
                   <span class="wecom-folder-check" aria-hidden="true">${checked ? icons.check : ''}</span>
-                </button>`;
+                </div>`;
               }).join('')}
             </div>
           </div>
@@ -421,30 +628,41 @@
               </label>
               <button type="button" class="wecom-refresh-btn" data-wecom-refresh aria-label="刷新文档列表" data-tooltip="${refreshedJustNow ? '已刷新最新列表' : '刷新列表'}" data-tooltip-placement="top">${icons.refresh}</button>
             </div>
-            <div class="wecom-doc-table-wrap" role="region" aria-label="近期访问的企微文档">
-              ${docs.length ? `
-                <table class="wecom-doc-table">
-                  <thead>
-                    <tr><th scope="col">文档名称</th><th scope="col">最近查看</th></tr>
-                  </thead>
-                  <tbody>
-                    ${docs.map(doc => {
-                      const checked = selectedRemoteIds.has(doc.remoteId);
-                      const disabled = !checked && limitReached;
-                      return `<tr class="${checked ? 'is-selected' : ''}">
-                        <td>
-                          <label class="wecom-doc-row-label${disabled ? ' is-disabled' : ''}">
-                            <input type="checkbox" class="ds-checkbox" data-wecom-doc-check="${escape(doc.remoteId)}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}>
-                            ${wecomTypeIcon(doc.wecomKind)}
-                            <span class="wecom-doc-row-title" title="${escape(doc.name)}">${escape(doc.name)}</span>
+            <div class="wecom-doc-shell">
+              <div class="wecom-doc-table-wrap" role="region" aria-label="近期访问的企微文档">
+                ${docs.length ? `
+                  <table class="wecom-doc-table">
+                    <thead>
+                      <tr>
+                        <th scope="col" class="wecom-doc-th-name">
+                          <label class="wecom-doc-head-label">
+                            <input type="checkbox" class="ds-checkbox" data-wecom-select-all aria-label="选择当前列表全部文档">
+                            <span>文档名称</span>
                           </label>
-                        </td>
-                        <td class="wecom-doc-time">${escape(refreshedJustNow && doc.recentLabel.startsWith('今天') ? '刚刚' : doc.recentLabel)}</td>
-                      </tr>`;
-                    }).join('')}
-                  </tbody>
-                </table>
-              ` : `<p class="wecom-doc-empty">未找到包含“${escape(searchQuery)}”的文档，可切换「通过链接导入」</p>`}
+                        </th>
+                        <th scope="col">最近查看</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${docs.map(doc => {
+                        const checked = selectedRemoteIds.has(doc.remoteId);
+                        const disabled = !checked && limitReached;
+                        return `<tr class="${checked ? 'is-selected' : ''}">
+                          <td>
+                            <label class="wecom-doc-row-label${disabled ? ' is-disabled' : ''}">
+                              <input type="checkbox" class="ds-checkbox" data-wecom-doc-check="${escape(doc.remoteId)}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}>
+                              ${wecomTypeIcon(doc.wecomKind)}
+                              <span class="wecom-doc-row-title" title="${escape(doc.name)}">${escape(doc.name)}</span>
+                            </label>
+                          </td>
+                          <td class="wecom-doc-time">${escape(refreshedJustNow && doc.recentLabel.startsWith('今天') ? '刚刚' : doc.recentLabel)}</td>
+                        </tr>`;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                ` : `<p class="wecom-doc-empty">未找到包含“${escape(searchQuery)}”的文档，可切换「通过链接导入」</p>`}
+              </div>
+              <span class="wecom-doc-scroll-thumb" aria-hidden="true" hidden></span>
             </div>
           </div>
           <footer class="wecom-dialog-footer wecom-import-footer">
@@ -494,14 +712,68 @@
         `}`;
     }
 
-    function renderDialog(preserveSearchFocus = false) {
+    let activeSizeAnimation = null;
+
+    function stopDialogSizeAnimation() {
+      if (activeSizeAnimation) {
+        try { activeSizeAnimation.cancel(); } catch (_) { /* ignore */ }
+        activeSizeAnimation = null;
+      }
+      dialog.classList.remove('is-animating-size');
+    }
+
+    function prefersReducedMotion() {
+      return Boolean(root.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+    }
+
+    function renderDialog(options = false) {
+      const opts = typeof options === 'boolean'
+        ? { preserveSearchFocus: options, animateSize: true, tabSwitch: false }
+        : { preserveSearchFocus: false, animateSize: true, tabSwitch: false, ...options };
+
+      const canAnimate = opts.animateSize
+        && dialog.open
+        && typeof dialog.animate === 'function'
+        && typeof dialog.getBoundingClientRect === 'function'
+        && !prefersReducedMotion();
+
+      const prevHeight = canAnimate ? dialog.getBoundingClientRect().height : 0;
+      stopDialogSizeAnimation();
+
       dialog.dataset.mode = viewMode;
       if (viewMode === 'bind') dialog.innerHTML = renderBindView();
       else if (viewMode === 'grant') dialog.innerHTML = renderGrantView();
       else if (viewMode === 'confirm-unbind') dialog.innerHTML = renderUnbindConfirmView();
-      else dialog.innerHTML = renderImportView();
+      else {
+        dialog.innerHTML = renderImportView();
+        syncSelectAllCheckbox();
+      }
 
-      if (preserveSearchFocus) {
+      if (opts.tabSwitch && !prefersReducedMotion()) {
+        dialog.querySelector('.wecom-dialog-body')?.classList.add('is-tab-entering');
+      }
+
+      if (canAnimate && prevHeight > 0) {
+        const nextHeight = dialog.getBoundingClientRect().height;
+        if (nextHeight > 0 && Math.abs(nextHeight - prevHeight) > 1) {
+          dialog.classList.add('is-animating-size');
+          const anim = dialog.animate(
+            [{ height: `${prevHeight}px` }, { height: `${nextHeight}px` }],
+            { duration: 240, easing: 'cubic-bezier(0.22, 0.68, 0, 1)' }
+          );
+          activeSizeAnimation = anim;
+          const cleanup = () => {
+            if (activeSizeAnimation === anim) {
+              activeSizeAnimation = null;
+              dialog.classList.remove('is-animating-size');
+            }
+          };
+          anim.onfinish = cleanup;
+          anim.oncancel = cleanup;
+        }
+      }
+
+      if (opts.preserveSearchFocus) {
         const searchInput = dialog.querySelector('[data-wecom-search]');
         if (searchInput) {
           searchInput.focus();
@@ -512,6 +784,7 @@
     }
 
     function closeDialog(restoreFocus = true) {
+      stopDialogSizeAnimation();
       moreMenuOpen = false;
       folderMenuOpen = false;
       pendingIntent = null;
@@ -540,7 +813,7 @@
       selectedRemoteIds = new Set();
       importTab = 'select';
       viewMode = modeForCurrentAuth();
-      renderDialog();
+      renderDialog({ animateSize: false });
       if (!dialog.open) dialog.showModal();
       dialog.focus?.({ preventScroll: true });
     }
@@ -621,12 +894,24 @@
     dialog.addEventListener('cancel', event => {
       event.preventDefault();
       if (moreMenuOpen || folderMenuOpen) {
+        const restoreFolderTrigger = folderMenuOpen;
         moreMenuOpen = false;
         folderMenuOpen = false;
         renderDialog();
+        if (restoreFolderTrigger) dialog.querySelector('[data-wecom-folder-trigger]')?.focus();
         return;
       }
       closeDialog(true);
+    });
+
+    dialog.addEventListener('keydown', event => {
+      if ((event.key === 'Enter' || event.key === ' ') && event.target?.matches?.('[data-wecom-folder-option]')) {
+        event.preventDefault();
+        targetFolderId = event.target.dataset.wecomFolderOption || null;
+        folderMenuOpen = false;
+        renderDialog();
+        dialog.querySelector('[data-wecom-folder-trigger]')?.focus();
+      }
     });
 
     dialog.addEventListener('input', event => {
@@ -658,6 +943,25 @@
       }
     });
 
+    function syncSelectAllCheckbox() {
+      const selectAllBox = dialog.querySelector('[data-wecom-select-all]');
+      if (!selectAllBox) return;
+      const docs = filteredCatalog();
+      const selectedInView = docs.filter(doc => selectedRemoteIds.has(doc.remoteId)).length;
+      const outsideCount = selectedRemoteIds.size - selectedInView;
+      const availableSlots = MAX_BATCH_SELECT - outsideCount;
+      if (!docs.length || availableSlots <= 0) {
+        selectAllBox.checked = false;
+        selectAllBox.indeterminate = false;
+        selectAllBox.disabled = true;
+        return;
+      }
+      selectAllBox.disabled = false;
+      const allSelected = selectedInView === docs.length;
+      selectAllBox.checked = allSelected;
+      selectAllBox.indeterminate = selectedInView > 0 && !allSelected;
+    }
+
     function syncBatchSelectionDom() {
       const count = selectedRemoteIds.size;
       const limitReached = count >= MAX_BATCH_SELECT;
@@ -669,6 +973,7 @@
         box.closest('tr')?.classList.toggle('is-selected', checked);
         box.closest('.wecom-doc-row-label')?.classList.toggle('is-disabled', disabled);
       });
+      syncSelectAllCheckbox();
       const counter = dialog.querySelector('.wecom-select-counter');
       if (counter) counter.textContent = `已选 ${count} / ${MAX_BATCH_SELECT}`;
       const submitBtn = dialog.querySelector('[data-wecom-submit-batch]');
@@ -680,6 +985,22 @@
 
     dialog.addEventListener('change', event => {
       const target = event.target;
+      if (target.matches('[data-wecom-select-all]')) {
+        const docs = filteredCatalog();
+        const selectedInView = docs.filter(doc => selectedRemoteIds.has(doc.remoteId)).length;
+        const outsideCount = selectedRemoteIds.size - selectedInView;
+        const maxInView = Math.min(docs.length, Math.max(0, MAX_BATCH_SELECT - outsideCount));
+        if (selectedInView >= maxInView && maxInView > 0) {
+          for (const doc of docs) selectedRemoteIds.delete(doc.remoteId);
+        } else {
+          for (const doc of docs) {
+            if (selectedRemoteIds.size >= MAX_BATCH_SELECT) break;
+            selectedRemoteIds.add(doc.remoteId);
+          }
+        }
+        syncBatchSelectionDom();
+        return;
+      }
       if (target.matches('[data-wecom-doc-check]')) {
         const id = target.dataset.wecomDocCheck;
         if (target.checked) {
@@ -776,11 +1097,13 @@
       }
       const bindTabBtn = event.target.closest('[data-wecom-bind-tab]');
       if (bindTabBtn) {
-        bindTab = bindTabBtn.dataset.wecomBindTab;
+        const nextTab = bindTabBtn.dataset.wecomBindTab;
+        if (nextTab === bindTab) return;
+        bindTab = nextTab;
         bindError = '';
         bindNotice = '';
-        renderDialog();
-        dialog.querySelector(`[data-wecom-bind-tab="${bindTab}"]`)?.focus();
+        renderDialog({ tabSwitch: true });
+        dialog.querySelector(`[data-wecom-bind-tab="${bindTab}"]`)?.focus({ preventScroll: true });
         return;
       }
       if (event.target.closest('[data-wecom-scan-qr]')) {
@@ -854,6 +1177,15 @@
         if (folderMenuOpen) dialog.querySelector('.wecom-folder-menu [aria-checked="true"]')?.focus();
         return;
       }
+      const folderToggle = event.target.closest('[data-wecom-folder-toggle]');
+      if (folderToggle) {
+        const toggleId = folderToggle.dataset.wecomFolderToggle ?? '';
+        if (collapsedFolderIds.has(toggleId)) collapsedFolderIds.delete(toggleId);
+        else collapsedFolderIds.add(toggleId);
+        renderDialog();
+        dialog.querySelector(`[data-wecom-folder-toggle="${CSS.escape(toggleId)}"]`)?.focus();
+        return;
+      }
       const folderOption = event.target.closest('[data-wecom-folder-option]');
       if (folderOption) {
         targetFolderId = folderOption.dataset.wecomFolderOption || null;
@@ -864,10 +1196,12 @@
       }
       const importTabBtn = event.target.closest('[data-wecom-import-tab]');
       if (importTabBtn) {
-        importTab = importTabBtn.dataset.wecomImportTab;
+        const nextTab = importTabBtn.dataset.wecomImportTab;
+        if (nextTab === importTab) return;
+        importTab = nextTab;
         linkError = '';
-        renderDialog();
-        dialog.querySelector(`[data-wecom-import-tab="${importTab}"]`)?.focus();
+        renderDialog({ tabSwitch: true });
+        dialog.querySelector(`[data-wecom-import-tab="${importTab}"]`)?.focus({ preventScroll: true });
         return;
       }
       if (event.target.closest('[data-wecom-refresh]')) {
@@ -904,7 +1238,7 @@
 
     /* Floating prototype controls outside .window for quick design review of all WeCom states */
     let demoBar = null;
-    let demoCollapsed = typeof root.innerWidth === 'number' ? root.innerWidth < 1640 : false;
+    let demoCollapsed = false;
     if (typeof document !== 'undefined' && document.body && typeof document.body.appendChild === 'function') {
       demoBar = document.createElement('div');
       demoBar.className = 'stage-demo-controls wecom-demo-controls';
@@ -928,17 +1262,12 @@
             viewMode = modeForCurrentAuth();
             renderDialog();
           }
-          if (typeof root.innerWidth === 'number' && root.innerWidth < 1640) demoCollapsed = true;
           renderDemoBar();
           return;
         }
         if (event.target.closest('[data-wecom-demo-mixed]')) {
           /* Preview the mixed importing -> success / skipped / failed floating progress panel */
           if (dialog.open) closeDialog(false);
-          if (typeof root.innerWidth === 'number' && root.innerWidth < 1640) {
-            demoCollapsed = true;
-            renderDemoBar();
-          }
           const sampleTasks = [
             buildImportTaskFromDoc(remoteCatalog[0]),
             {
@@ -971,6 +1300,39 @@
             destinationLabel: getSpaceInfo?.(currentSection)?.label || '烤棠总部资料库',
             opener: null
           });
+          return;
+        }
+        if (event.target.closest('[data-wecom-demo-concurrent]')) {
+          if (dialog.open) closeDialog(false);
+          const wecomTasks = [
+            {
+              name: '门店冷链温控每日巡查表',
+              wecomKind: 'sheet',
+              wecomUrl: 'https://doc.weixin.qq.com/sheet/w3_AQkA8wbaColdChain' + Date.now(),
+              size: 19400,
+              content: remoteCatalog[4]?.content || '# 门店冷链温控每日巡查表\n',
+              section: currentSection,
+              parentId: null,
+              wecomAutoSync: false,
+              outcome: 'success'
+            },
+            {
+              name: '2026Q2 门店巡检 SOP',
+              wecomKind: 'doc',
+              wecomUrl: 'https://doc.weixin.qq.com/doc/w3_AQkA8wbaACcSOP2026Q2',
+              size: 25190,
+              outcome: 'skipped',
+              reason: '当前资料库已存在该文档'
+            }
+          ];
+          const meta = {
+            section: currentSection,
+            parentId: null,
+            destinationLabel: getSpaceInfo?.(currentSection)?.label || '烤棠总部资料库',
+            opener: null
+          };
+          onImportBatch?.(wecomTasks, meta);
+          onConcurrentDemo?.(meta);
         }
       });
     }
@@ -985,7 +1347,7 @@
       ];
       demoBar.innerHTML = `
         <div class="stage-demo-header">
-          <span class="stage-demo-title">交互演示，企微接入</span>
+          <span class="stage-demo-title">交互演示</span>
           <button type="button" class="stage-demo-toggle" data-wecom-demo-toggle aria-label="${demoCollapsed ? '展开交互演示' : '收起交互演示'}" title="${demoCollapsed ? '展开交互演示' : '收起交互演示'}" aria-expanded="${!demoCollapsed}">
             <svg class="ic stage-demo-minimize-icon" viewBox="0 0 24 24" aria-hidden="true" ${demoCollapsed ? 'hidden' : ''}><path d="M5 12h14"/></svg>
             <svg class="ic stage-demo-expand-icon" viewBox="0 0 24 24" aria-hidden="true" ${demoCollapsed ? '' : 'hidden'}><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m10 8 4 4-4 4"/></svg>
@@ -998,7 +1360,9 @@
               return `<button type="button" class="wecom-demo-pill${active ? ' is-active' : ''}" data-wecom-demo-state="${key}" aria-pressed="${active}">${label}</button>`;
             }).join('')}
           </div>
-          <button type="button" class="wecom-demo-action" data-wecom-demo-mixed>演示：导入进度与混合结果浮层</button>
+          <span class="wecom-demo-divider" aria-hidden="true"></span>
+          <button type="button" class="wecom-demo-action" data-wecom-demo-mixed>混合结果浮层</button>
+          <button type="button" class="wecom-demo-action" data-wecom-demo-concurrent>导入上传并行</button>
         </div>`;
     }
 

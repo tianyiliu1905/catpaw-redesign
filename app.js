@@ -1922,7 +1922,7 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
     const anchorRight = sidebarEl ? sidebarEl.getBoundingClientRect().right : headRect.right;
     const cardRect = projectHoverCard.getBoundingClientRect();
     const left = Math.min(anchorRight + 8, window.innerWidth - cardRect.width - 12);
-    const top = Math.max(12, Math.min(headRect.top - 10, window.innerHeight - cardRect.height - 12));
+    const top = Math.max(12, Math.min(headRect.top, window.innerHeight - cardRect.height - 12));
     projectHoverCard.style.left = `${left}px`;
     projectHoverCard.style.top = `${top}px`;
     requestAnimationFrame(() => {
@@ -8664,7 +8664,7 @@ const mainView = document.querySelector('.main');
     },
     share: {
       label: '分享',
-      icon: artifactShareIcon,
+      icon: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12C2 7.28595 2 4.92893 3.46447 3.46447C4.92893 2 7.28595 2 12 2"/><path d="M16.1549 3.43415L18.5122 5.47712C20.1349 6.88345 20.9462 7.58662 20.9462 8.49988C20.9462 9.41314 20.1349 10.1163 18.5122 11.5226L16.1549 13.5656C15.4414 14.184 15.0846 14.4932 14.7923 14.3597C14.5 14.2262 14.5 13.7541 14.5 12.8099V11.2856C11.5 11.2856 8.25 12.6785 7 14.9999C7 7.57131 11.4444 5.71416 14.5 5.71416V4.18984C14.5 3.24562 14.5 2.77351 14.7923 2.64003C15.0846 2.50656 15.4414 2.81575 16.1549 3.43415Z"/></svg>',
       run: shareArtifact,
     },
   };
@@ -8679,20 +8679,24 @@ const mainView = document.querySelector('.main');
       const metadata = size && (example?.showArtifactOpenButton
         ? `<small>${size}</small>`
         : `<small class="conversation-artifact-meta"><span>${size}</span><span aria-hidden="true">打开</span></small>`);
+      const quickActions = Object.entries(artifactQuickActions).map(([action, { label, icon }]) =>
+        `<button class="conversation-artifact-quick-action" type="button" data-artifact-quick-action="${action}" data-tooltip="${label}" data-tooltip-placement="top" aria-label="${label}：${esc(name)}">${icon}</button>`
+      ).join('');
+      const more = `<button class="conversation-artifact-more" type="button" aria-label="${esc(name)}的更多操作" aria-haspopup="menu" aria-expanded="false" aria-controls="conversationArtifactMenu">` +
+        `<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></g></svg></button>`;
+      const actionBar = `<div class="conversation-artifact-actions">${quickActions}${more}</div>`;
       if (revision && Number.isInteger(revision.version)) {
         renderConversationArtifact.versionSequence = (renderConversationArtifact.versionSequence || 0) + 1;
         const tipId = `artifact-version-summary-${renderConversationArtifact.versionSequence}`;
         return `<div class="conversation-artifact conversation-artifact-versioned" data-artifact-index="${index}">
           <button class="conversation-artifact-open conversation-artifact-icon-open" type="button" data-artifact-open aria-label="打开产物：${esc(name)}"><span class="conversation-artifact-icon"><img src="assets/artifact-${icon}.svg" alt="" aria-hidden="true"></span></button>
           <div class="conversation-artifact-info"><div class="conversation-artifact-title-row"><button class="conversation-artifact-title-open" type="button" data-artifact-open><strong>${esc(name)}</strong></button><span class="artifact-version-wrap"><button class="artifact-version-tag" type="button" data-artifact-version="${revision.version}" aria-controls="artifactHistoryPanel" aria-expanded="${isArtifactHistoryOpen()}" aria-label="第 ${revision.version} 版，打开版本记录" aria-describedby="${tipId}">第 ${revision.version} 版</button><span class="artifact-version-tooltip" id="${tipId}" role="tooltip"><span class="artifact-version-tooltip-label">第 ${revision.version} 版 · 修改摘要</span><strong>${esc(revision.title)}</strong><span>${esc(revision.summary)}</span></span></span></div>${size ? `<button class="conversation-artifact-subtitle-open" type="button" data-artifact-open aria-label="打开产物：${esc(name)}，${size}">${metadata}</button>` : ''}</div>
-          <button class="conversation-artifact-more" type="button" aria-label="${esc(name)}的更多操作" aria-haspopup="menu" aria-expanded="false" aria-controls="conversationArtifactMenu"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></g></svg></button></div>`;
+          ${actionBar}</div>`;
       }
-      const more = `<button class="conversation-artifact-more" type="button" aria-label="${esc(name)}的更多操作" aria-haspopup="menu" aria-expanded="false" aria-controls="conversationArtifactMenu">` +
-        `<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></g></svg></button>`;
       const actions = example?.showArtifactOpenButton
         ? `<button class="ds-button ghost compact icon-only" type="button" data-artifact-download aria-label="下载：${esc(name)}" title="下载">${artifactQuickActions.download.icon}</button>` +
           `<button class="ds-button compact conversation-artifact-open-action" type="button" data-artifact-open aria-label="打开：${esc(name)}">打开</button>`
-        : more;
+        : actionBar;
       return `<div class="conversation-artifact" data-artifact-index="${index}">` +
         `<button class="conversation-artifact-open" type="button" data-artifact-open aria-label="打开产物：${esc(name)}">` +
         `<span class="conversation-artifact-icon"><img src="assets/artifact-${icon}.svg" alt="" aria-hidden="true"></span>` +
@@ -10654,26 +10658,18 @@ function beginConversationTurn(message) {
     artifactMenuTarget = null;
   }
 
-  function renderConversationArtifactMenu(view = 'main') {
+  function renderConversationArtifactMenu() {
     const node = artifactMenuTarget.node;
     const config = openWithConfig(node);
-    if (view === 'apps') {
-      conversationArtifactMenu.setAttribute('aria-label', `打开「${node.name}」的方式`);
-      conversationArtifactMenu.innerHTML = `<button class="row-menu-item" type="button" role="menuitem" data-artifact-action="back"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg><span>打开方式</span></button>` +
-        `<button class="row-menu-item" type="button" role="menuitem" data-artifact-app="${esc(config.label)}" data-divider><span class="conversation-artifact-app-icon">${OPEN_WITH_ICONS[config.primary]}</span><span>${esc(config.label)}</span></button>` +
-        config.apps.map(([icon, label]) => `<button class="row-menu-item" type="button" role="menuitem" data-artifact-app="${esc(label)}"><span class="conversation-artifact-app-icon">${OPEN_WITH_ICONS[icon]}</span><span>${esc(label)}</span></button>`).join('');
-      return;
-    }
+    const apps = [[config.primary, config.label], ...config.apps];
     conversationArtifactMenu.setAttribute('aria-label', `「${node.name}」的文件操作`);
-    conversationArtifactMenu.innerHTML = [
-      ['open', '打开', FILE_ACTION_ICONS.open],
-      ['apps', '打开方式', FILE_ACTION_ICONS.default],
-      ['chat', '添加到对话', FILE_ACTION_ICONS.chat],
-      ...Object.entries(artifactQuickActions).map(([action, { label }]) => [action, label]),
-    ].map(([action, label, icon]) => {
-      const iconMarkup = artifactQuickActions[action]?.icon ?? `<svg viewBox="0 0 24 24" class="ic" aria-hidden="true">${icon}</svg>`;
-      return `<button class="row-menu-item" type="button" role="menuitem" data-artifact-action="${action}"${action === 'chat' ? ' data-divider' : ''}>${iconMarkup}<span>${label}</span>${action === 'apps' ? '<span class="conversation-artifact-menu-chevron" aria-hidden="true">›</span>' : ''}</button>`;
-    }).join('');
+    conversationArtifactMenu.innerHTML =
+      `<button class="row-menu-item" type="button" role="menuitem" data-artifact-action="open"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true">${FILE_ACTION_ICONS.open}</svg><span>打开</span></button>` +
+      `<div class="conversation-artifact-menu-heading" role="presentation" data-divider>打开方式</div>` +
+      apps.map(([icon, label]) =>
+        `<button class="row-menu-item" type="button" role="menuitem" data-artifact-app="${esc(label)}"><span class="conversation-artifact-app-icon">${OPEN_WITH_ICONS[icon]}</span><span>${esc(label)}</span></button>`
+      ).join('') +
+      `<button class="row-menu-item" type="button" role="menuitem" data-artifact-action="chat" data-divider><svg viewBox="0 0 24 24" class="ic" aria-hidden="true">${FILE_ACTION_ICONS.chat}</svg><span>添加到对话</span></button>`;
   }
 
   function positionConversationArtifactMenu() {
@@ -10722,6 +10718,13 @@ function beginConversationTurn(message) {
       conversationArtifactMenu.querySelector('[role="menuitem"]')?.focus({ preventScroll: true });
       return;
     }
+    const quickAction = event.target.closest('[data-artifact-quick-action]');
+    if (quickAction && conversationThread.contains(quickAction)) {
+      closeConversationArtifactMenu();
+      const target = conversationArtifactTarget(quickAction.closest('.conversation-artifact'));
+      if (target) artifactQuickActions[quickAction.dataset.artifactQuickAction]?.run(target.node);
+      return;
+    }
     const download = event.target.closest('[data-artifact-download]');
     if (download) {
       const target = conversationArtifactTarget(download.closest('.conversation-artifact'));
@@ -10751,12 +10754,6 @@ function beginConversationTurn(message) {
     const item = event.target.closest('[data-artifact-action], [data-artifact-app]');
     if (!item || !artifactMenuTarget) return;
     const action = item.dataset.artifactAction;
-    if (action === 'apps' || action === 'back') {
-      renderConversationArtifactMenu(action === 'apps' ? 'apps' : 'main');
-      positionConversationArtifactMenu();
-      conversationArtifactMenu.querySelector('[role="menuitem"]')?.focus({ preventScroll: true });
-      return;
-    }
     const { node, chain, card } = artifactMenuTarget;
     closeConversationArtifactMenu();
     if (item.dataset.artifactApp) showFileDetails('打开文件', `<p>将使用 ${esc(item.dataset.artifactApp)} 打开「${esc(node.name)}」。</p><p>当前是交互原型，尚未连接本地应用，未实际打开文件。</p>`);
@@ -10773,11 +10770,6 @@ function beginConversationTurn(message) {
     } else if (event.key === 'Home' || event.key === 'End') {
       event.preventDefault();
       items[event.key === 'Home' ? 0 : items.length - 1]?.focus();
-    } else if (event.key === 'ArrowLeft' && conversationArtifactMenu.querySelector('[data-artifact-action="back"]')) {
-      event.preventDefault();
-      renderConversationArtifactMenu();
-      positionConversationArtifactMenu();
-      conversationArtifactMenu.querySelector('[data-artifact-action="apps"]')?.focus({ preventScroll: true });
     }
   });
   document.addEventListener('pointerdown', (event) => {

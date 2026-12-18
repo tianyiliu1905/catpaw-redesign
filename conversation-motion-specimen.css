@@ -1,0 +1,400 @@
+/* Streaming text & waiting motion specimens for CatPaw Design System */
+#conversation-motion {
+  grid-column: 1 / -1;
+  padding-inline: clamp(20px, 3.2vw, 40px);
+}
+
+.cm-header-lead {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.cm-controls-left,
+.cm-controls-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.cm-control-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.cm-segmented {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--ds-background-3);
+}
+
+.cm-segmented button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 400 12px/18px var(--font);
+  padding: 4px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.cm-segmented button:hover {
+  color: var(--ink);
+}
+
+.cm-segmented button[aria-pressed="true"] {
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: var(--weight-emphasis, 500);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+}
+
+:root[data-theme="dark"] .cm-segmented button[aria-pressed="true"] {
+  background: var(--ds-fill-3);
+  box-shadow: none;
+}
+
+.cm-segmented button:focus-visible,
+.cm-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 12px/18px var(--font);
+  cursor: pointer;
+}
+
+.cm-btn:hover {
+  background: var(--hover);
+}
+
+.cm-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cm-rhythm-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 14px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--ds-background-3);
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.cm-rhythm-note strong {
+  color: var(--text-2);
+  font-weight: var(--weight-emphasis, 500);
+}
+
+.cm-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.cm-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--ds-background-1);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.cm-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px 8px;
+}
+
+.cm-card-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: var(--weight-emphasis, 500);
+  color: var(--ink);
+}
+
+.cm-card-tag {
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 400;
+  color: var(--muted);
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--ds-fill-2);
+}
+
+.cm-card-replay {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 400 12px/18px var(--font);
+  padding: 3px 7px;
+  border-radius: 6px;
+  cursor: pointer;
+  flex: none;
+}
+
+.cm-card-replay:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.cm-card-replay:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.cm-stage {
+  position: relative;
+  min-height: 92px;
+  margin: 0 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--ds-border-2);
+  font: 400 14px/1.7 var(--font);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+:root[data-theme="dark"] .cm-stage {
+  background: var(--ds-background-2);
+}
+
+.cm-card-foot {
+  padding: 8px 14px 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* 1. Waiting / Thinking with Rose Curve + Shimmer */
+.cm-thinking {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.cm-rose {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--ink);
+  display: block;
+}
+
+.cm-thinking-label {
+  font: 400 14px/20px var(--font);
+  letter-spacing: 0.01em;
+  color: var(--text-3);
+  background: linear-gradient(
+    105deg,
+    var(--text-4) 0%,
+    var(--text-4) 36%,
+    var(--ink) 50%,
+    var(--text-4) 64%,
+    var(--text-4) 100%
+  );
+  background-size: 240% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: cm-shimmer 2.1s linear infinite;
+}
+
+@keyframes cm-shimmer {
+  0% { background-position: 120% 0; }
+  100% { background-position: -120% 0; }
+}
+
+.cm-paused .cm-thinking-label {
+  animation-play-state: paused;
+}
+
+/* Streaming text containers */
+.cm-stream-text {
+  position: relative;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+/* Soft edge spans */
+.cm-se-char {
+  display: inline;
+  transition: none;
+}
+
+/* Blur in units (400ms total; blur clears in first 60%) */
+.cm-blur-unit {
+  display: inline;
+  animation: cm-blur-in 400ms ease-out both;
+}
+
+@keyframes cm-blur-in {
+  0% {
+    opacity: 0;
+    filter: blur(5px);
+  }
+  60% {
+    opacity: 0.82;
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+  }
+}
+
+/* Rise units (default phrase; 500ms, rise 2px, subtle blur + fade) */
+.cm-rise-unit {
+  display: inline-block;
+  animation: cm-rise-in 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cm-rise-phrase {
+  display: inline;
+  animation: cm-rise-inline 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cm-rise-block {
+  display: inline-block;
+  vertical-align: baseline;
+  animation: cm-rise-in 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cm-rise-in {
+  0% {
+    opacity: 0;
+    transform: translateY(2px);
+    filter: blur(2.2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes cm-rise-inline {
+  0% {
+    opacity: 0;
+    filter: blur(2.2px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+.cm-paused .cm-blur-unit,
+.cm-paused .cm-rise-unit,
+.cm-paused .cm-rise-phrase,
+.cm-paused .cm-rise-block {
+  animation-play-state: paused !important;
+}
+
+/* Spec reference tables inside flow-guide */
+#conversation-motion .cm-spec-table {
+  margin: 10px 0 4px;
+  font-size: 13px;
+}
+
+#conversation-motion .cm-spec-table th {
+  font-weight: var(--weight-emphasis, 500);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+#conversation-motion .cm-spec-table td {
+  color: var(--text-2);
+}
+
+#conversation-motion .cm-spec-table code {
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--ds-fill-2);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-thinking-label {
+    animation: none;
+    background: none;
+    color: var(--text-3);
+  }
+  .cm-blur-unit,
+  .cm-rise-unit,
+  .cm-rise-phrase,
+  .cm-rise-block {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .cm-toolbar {
+    align-items: flex-start;
+  }
+  .cm-stage {
+    padding: 12px;
+  }
+}

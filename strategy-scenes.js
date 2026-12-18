@@ -156,6 +156,9 @@
     ],
   };
 
+  const PLAYBACK_RATE = 1.5;
+  const stepHold = ms => Math.round(ms / PLAYBACK_RATE);
+
   // One player per iframe; leaving a slide invalidates every pending callback.
   function createPlayer({ scene, snapshotFrame = null, reset, present, stop, ready, setTimer = setTimeout, clearTimer = clearTimeout }) {
     const configured = scenes[scene];
@@ -177,13 +180,13 @@
       if (preview) { deactivate(); ready(); return; }
       if (initial) ready();
       if (!hold && index + 1 < steps.length && (!range || index<range.end)) {
-        timer=setTimer(()=>run(index+1,token,false,false,false,range),steps[index].hold);
+        timer=setTimer(()=>run(index+1,token,false,false,false,range),stepHold(steps[index].hold));
       } else if (!hold && range?.loop && index===range.end) {
         timer=setTimer(()=>{
           if(!active||token!==generation)return;
           reset({restartTask:range.start===0});
           return run(range.start,token,false,false,false,range);
-        },steps[index].hold??3000);
+        },stepHold(steps[index].hold??3000));
       }
     }
     return {
@@ -242,7 +245,7 @@
     const r = Math.max(0,Math.min(Number.isFinite(radius)?radius:8,w/2,h/2));
     return `${outside} M${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h-r}Q${x+w} ${y+h} ${x+w-r} ${y+h}H${x+r}Q${x} ${y+h} ${x} ${y+h-r}V${y+r}Q${x} ${y} ${x+r} ${y}Z`;
   }
-  const api = { scenes, createPlayer, processPhaseForFrame, spotlightBounds, spotlightPath, completedToolTransfer };
+  const api = { scenes, playbackRate: PLAYBACK_RATE, stepHold, createPlayer, processPhaseForFrame, spotlightBounds, spotlightPath, completedToolTransfer };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CatPawStrategyScenes = api;
 })(typeof window !== 'undefined' ? window : globalThis);

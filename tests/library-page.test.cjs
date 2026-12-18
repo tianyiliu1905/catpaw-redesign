@@ -715,7 +715,7 @@ test('Client WeCom documents enforce editable-team scope, read-only preview, imp
  const teamView=children['.library-team-view'];
  assert.match(teamView.innerHTML,/2026Q2 门店巡检 SOP/);
  assert.match(teamView.innerHTML,/data-wecom-origin="wecom-hq-sop"[^>]*data-tooltip="打开企业微信原文档"/);
- assert.match(teamView.innerHTML,/class="library-wecom-alert"[\s\S]*?企微授权已失效，自动更新已暂停[\s\S]*?data-wecom-fix/);
+ assert.match(teamView.innerHTML,/team-switch[\s\S]*?<\/div>\s*<div class="ds-inline-banner is-warning library-wecom-alert"[\s\S]*?企微授权已失效，自动更新已暂停[\s\S]*?data-wecom-fix[\s\S]*?<table class="team-files"/);
 
  const menuActions=id=>{
   click('[data-library-more]',{libraryMore:id});
@@ -726,12 +726,166 @@ test('Client WeCom documents enforce editable-team scope, read-only preview, imp
 
  /* Dismissing the lightweight alert hides it across team spaces for the session */
  click('[data-wecom-dismiss-alert]',{wecomDismissAlert:''});
- assert.doesNotMatch(teamView.innerHTML,/class="library-wecom-alert"/);
+ assert.doesNotMatch(teamView.innerHTML,/library-wecom-alert/);
 
- /* Opening a WeCom document opens read-only snapshot preview with 打开原文档 ↗ and no 编辑 button */
+ /* Opening a WeCom document opens read-only snapshot preview with 仅查看 tag, 打开原文档 ↗, and no 编辑 button */
  const editor=nodes.find(n=>n.className==='library-preview');
  editor.contains=()=>true;editor.lastElementChild={setAttribute(){}};
  click('[data-library-open]',{libraryOpen:'wecom-hq-sop'});
+ assert.match(editor.innerHTML,/workspace-tab-title[^>]*>2026Q2 门店巡检 SOP<\/span><span class="workspace-tab-readonly-tag">仅查看<\/span><button[^>]*class="workspace-tab-close"/);
  assert.match(editor.innerHTML,/打开原文档[\s\S]*?↗/);
  assert.doesNotMatch(editor.innerHTML,/data-library-edit/);
+
+ /* Non-WeCom document preview tab does not show 仅查看 tag */
+ click('[data-library-open]',{libraryOpen:'file-0'});
+ assert.doesNotMatch(editor.innerHTML,/workspace-tab-readonly-tag/);
+});
+
+test('Upload progress panel merges concurrent WeCom imports and local file uploads in both directions',()=>{
+ let clock=1000,intervalFn=null;
+ const timeouts=[];
+ function makeEl(){
+  const sub={};
+  let text='';
+  return {
+   dataset:{},attrs:{},style:{setProperty(k,v){this[k]=v}},listeners:{},children:[],hidden:false,open:false,disabled:false,innerHTML:'',
+   get textContent(){return text},
+   set textContent(v){text=String(v);this.children=[]},
+   classList:{add(){},remove(){},toggle(){}},
+   setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]},
+   addEventListener(k,v){this.listeners[k]=v},
+   appendChild(c){this.children.push(c);return c},
+   replaceChildren(){this.children=[];this.innerHTML=''},
+   contains(){return false},focus(){},blur(){},showModal(){this.open=true},close(){this.open=false},
+   querySelector(s){return sub[s]||(sub[s]=makeEl())}
+  };
+ }
+ const host=makeEl(),progressHost=makeEl();
+ const ctx={
+  performance:{now:()=>clock},
+  setInterval(fn){intervalFn=fn;return 77},
+  clearInterval(){intervalFn=null},
+  setTimeout(fn,ms){const t={fn,at:clock+ms,cleared:false};timeouts.push(t);return t},
+  clearTimeout(t){if(t)t.cleared=true},
+  document:{activeElement:null,createElement:()=>makeEl()}
+ };
+ vm.createContext(ctx);
+ vm.runInContext(fs.readFileSync('library-upload-demo.js','utf8'),ctx);
+ const committedLocal=[],committedWeCom=[];
+ const demo=ctx.CatPawLibraryUploadDemo.create({
+  host,progressHost,fileIcon:()=>'<img alt="">',
+  samples:[{name:'周末午市接待指引.md',size:1400}],
+  commit(list){committedLocal.push(...list);return list},
+  viewFiles(){}
+ });
+ const panel=progressHost.children[0];
+ const title=panel.querySelector('.upload-progress-title');
+ const info=panel.querySelector('.upload-progress-info');
+ const files=panel.querySelector('.upload-progress-files');
+
+ /* Direction 1: WeCom import in progress -> user uploads a local file */
+ demo.importWeComDocs([
+  {name:'排班规范',outcome:'success',wecomAutoSync:true},
+  {name:'巡检SOP',outcome:'skipped',reason:'当前资料库已存在该文档'}
+ ],{destinationLabel:'烤棠总部资料库',commitTask:t=>{committedWeCom.push(t);return t}});
+ assert.equal(panel.dataset.mode,'wecom');
+ assert.equal(panel.dataset.state,'importing');
+ assert.equal(title.textContent,'上传中 0/2');
+ assert.equal(info.textContent,'上传至 烤棠总部资料库');
+ assert.equal(panel.querySelector('.upload-progress-action').textContent,'全部取消上传');
+
+ clock+=500;
+ demo.uploadFiles([{name:'高峰候位登记模板.md',size:2400}]);
+ assert.equal(panel.dataset.mode,'mixed');
+ assert.equal(panel.dataset.state,'uploading');
+ assert.equal(title.textContent,'上传中 0/3');
+ assert.equal(files.children.length,3);
+ assert.match(info.textContent,/^速度：/);
+
+ /* Advance past WeCom completions while local file is still uploading */
+ clock+=1500;
+ for(const t of timeouts){if(!t.cleared&&t.at<=clock){t.cleared=true;t.fn();}}
+ intervalFn();
+ assert.equal(panel.dataset.mode,'mixed');
+ assert.equal(title.textContent,'上传中 2/3');
+ assert.equal(committedWeCom.length,1);
+ assert.equal(files.children[0].querySelector('.upload-progress-trailing').hidden,true,'imported WeCom row hides trailing badge');
+ assert.equal(files.children[0].querySelector('.upload-progress-detail').textContent,'上传完成');
+ assert.equal(files.children[1].querySelector('.upload-progress-trailing').hidden,true,'skipped WeCom row hides trailing badge');
+
+ /* Finish local file upload -> unified summary */
+ clock+=2000;
+ intervalFn();
+ assert.equal(panel.dataset.mode,'mixed');
+ assert.equal(panel.dataset.state,'mixed');
+ assert.equal(title.textContent,'上传完成 2/3');
+ assert.match(info.innerHTML,/成功 2[\s\S]*?跳过 1/);
+ assert.equal(committedLocal.length,1);
+
+ /* Direction 2: Local file upload in progress -> user starts WeCom import */
+ demo.uploadFiles([{name:'新店开业清单.md',size:2000}]);
+ assert.equal(panel.dataset.mode,undefined);
+ assert.equal(title.textContent,'上传中 0/1');
+ assert.equal(files.children.length,1,'new batch clears previously finished batch');
+
+ clock+=400;
+ demo.importWeComDocs([{name:'冷链巡查表',outcome:'success'}],{destinationLabel:'烤棠总部资料库',commitTask:t=>t});
+ assert.equal(panel.dataset.mode,'mixed');
+ assert.equal(title.textContent,'上传中 0/2');
+ assert.equal(files.children.length,2);
+
+ clock+=4000;
+ for(const t of timeouts){if(!t.cleared&&t.at<=clock){t.cleared=true;t.fn();}}
+ if(intervalFn)intervalFn();
+ assert.equal(panel.dataset.mode,'mixed');
+ assert.equal(panel.dataset.state,'complete');
+ assert.equal(title.textContent,'上传完成 2/2');
+ assert.equal(panel.querySelector('.upload-progress-fill').style.width,'100%');
+ assert.match(info.textContent,/^已上传 2 个任务，共 /);
+
+ /* Per-row hover cancel removes individual active task and closes panel if last task is cancelled */
+ demo.uploadFiles([{name:'待取消A.md',size:2000},{name:'待保留B.md',size:2000}]);
+ assert.equal(title.textContent,'上传中 0/2');
+ files.children[0].querySelector('.upload-progress-cancel').onclick();
+ assert.equal(files.children.length,1);
+ assert.equal(title.textContent,'上传中 0/1');
+ files.children[0].querySelector('.upload-progress-cancel').onclick();
+ assert.equal(panel.hidden,true);
+});
+
+test('Team spaces expose column visibility picker on files tab and preserve hidden columns',()=>{
+ const h=setup();
+ h.api.open();
+ h.click('[data-library-section]',{librarySection:'headquarters'});
+ const teamView=h.children['.library-team-view'];
+ assert.match(teamView.innerHTML,/team-columns[\s\S]*?data-team-column="author" checked[\s\S]*?更新人/);
+ assert.match(teamView.innerHTML,/data-team-column="updated" checked[\s\S]*?修改时间/);
+ assert.match(teamView.innerHTML,/data-team-column="size" checked[\s\S]*?大小/);
+ assert.match(teamView.innerHTML,/<th scope="col" class="library-author">更新人<\/th>/);
+ assert.match(teamView.innerHTML,/<td class="library-author">/);
+
+ /* Unchecking author persists across sort / tab / space switches for that team space */
+ h.page.listeners.change({target:{matches:s=>s==='[data-team-column]',dataset:{teamColumn:'author'},checked:false}});
+ h.click('[data-library-sort]',{librarySort:'updated'});
+ assert.match(teamView.innerHTML,/data-team-column="author"><span>更新人<\/span>/);
+ assert.match(teamView.innerHTML,/data-team-column="updated" checked><span>修改时间<\/span>/);
+
+ /* AI 知识 wiki tab hides the table column picker */
+ h.click('.library-team-view button',{teamTab:'wiki'});
+ assert.doesNotMatch(teamView.innerHTML,/team-columns/);
+
+ /* Read-only team space has its own independent column picker on files tab */
+ h.click('[data-library-section]',{librarySection:'training'});
+ assert.match(teamView.innerHTML,/team-columns[\s\S]*?data-team-column="author" checked/);
+});
+
+test('Library feedback uses unified global Toast (.ds-toast) structure for notifications and undo actions',()=>{
+ const h=setup();
+ h.api.open();
+ assert.match(h.page.innerHTML,/class="ds-toast ds-toast-floating library-feedback"/);
+ h.click('[data-library-notifications]',{});
+ assert.match(h.children['.library-feedback'].innerHTML,/assets\/toast\/info\.svg[\s\S]*?class="ds-toast-message">暂无新通知<\/p>/);
+ h.click('[data-library-more]',{libraryMore:'file-0'});
+ h.click('[data-library-action]',{libraryAction:'remove'});
+ assert.match(h.children['.library-feedback'].innerHTML,/assets\/toast\/success\.svg[\s\S]*?class="ds-toast-btn">撤销<\/button>/);
 });

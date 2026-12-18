@@ -14,8 +14,21 @@ html.case-study-view,html.case-study-view body{height:auto;overflow:visible;back
 .case-study-view .slide{display:block;position:relative;inset:auto;width:100%;height:auto;min-height:0;padding:58px 0 0;margin:58px 0 0;transform:none;background:none;border-top:1px solid var(--line);overflow:visible;scroll-margin-top:40px}
 .case-study-view .slide:first-child{padding-top:0;margin-top:0;border:0}
 .case-study-view .slide>.topline{display:none}
-.case-study-view .strategy-demo-cover{display:block;margin-bottom:calc(var(--intro-section-gap) - 12px);border:1px solid var(--line);border-radius:12px;overflow:hidden;outline-offset:4px}
-.case-study-view .strategy-demo-cover img{display:block;width:100%;height:auto}
+.case-study-view .strategy-demo-cover{position:relative;display:block;margin-bottom:calc(var(--intro-section-gap) - 12px);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#6c9476}
+.case-study-view .strategy-demo-cover img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+.case-study-view .strategy-demo-cover .cover-img-dark{position:absolute;inset:0;opacity:0;transition:opacity 280ms ease;pointer-events:none}
+.case-study-view .strategy-demo-cover[data-cover-theme="dark"] .cover-img-dark{opacity:1}
+.case-study-view .cover-theme-toggle{position:absolute;top:50%;right:12px;z-index:2;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;padding:5px;border:1px solid rgba(0,0,0,.08);border-radius:999px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 4px 16px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.04);transition:background-color 240ms ease,border-color 240ms ease}
+.case-study-view .cover-theme-toggle button{width:28px;height:28px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:#7a7a77;cursor:pointer;transition:background-color 160ms ease,color 160ms ease}
+.case-study-view .cover-theme-toggle button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.case-study-view .cover-theme-toggle button:hover{background:rgba(0,0,0,.06);color:#202020}
+.case-study-view .cover-theme-toggle button[aria-pressed="true"]{background:rgba(0,0,0,.08);color:#202020}
+.case-study-view .cover-theme-toggle button:focus-visible{outline:1.5px solid var(--black);outline-offset:1px}
+.case-study-view .strategy-demo-cover[data-cover-theme="dark"] .cover-theme-toggle{border-color:rgba(255,255,255,.14);background:rgba(28,30,30,.82);box-shadow:0 4px 18px rgba(0,0,0,.36)}
+.case-study-view .strategy-demo-cover[data-cover-theme="dark"] .cover-theme-toggle button{color:rgba(255,255,255,.52)}
+.case-study-view .strategy-demo-cover[data-cover-theme="dark"] .cover-theme-toggle button:hover{background:rgba(255,255,255,.1);color:#fff}
+.case-study-view .strategy-demo-cover[data-cover-theme="dark"] .cover-theme-toggle button[aria-pressed="true"]{background:rgba(255,255,255,.16);color:#fff}
+.case-study-view .strategy-demo-cover[data-cover-theme="dark"] .cover-theme-toggle button:focus-visible{outline-color:#fff}
 .case-anchor{display:block;height:0;scroll-margin-top:60px}
 .case-study-view .slide h1{font-size:20px;line-height:1.5;margin:12px 0 24px;max-width:780px}
 .case-study-view .slide:first-child h1{font-size:32px;line-height:1.4;margin-top:16px}
@@ -28,7 +41,19 @@ html.case-study-view,html.case-study-view body{height:auto;overflow:visible;back
 .case-study-view .slide .body{display:block;margin:28px 0 0}
 .case-study-view .slide .left-content{width:100%;max-width:680px;padding:0;margin-bottom:28px}
 .case-study-view .slide .user-concern{margin:0 0 24px;padding:0}
-.case-study-view .slide .user-concern p{font-size:18px;font-weight:400;line-height:1.8;margin-top:8px}
+.case-study-view .user-concern p,
+.case-study-view .reply-analysis-top > div:last-child p{
+  display:inline-block;
+  max-width:100%;
+  margin:8px 0 0;
+  padding:10px 16px;
+  border-radius:16px 16px 16px 4px;
+  background:#f2f2ef;
+  color:var(--black);
+  font-size:16px;
+  font-weight:450;
+  line-height:1.65;
+}
 .case-study-view .slide .action-detail h3{font-size:19px;line-height:1.6;margin-top:12px}
 .case-study-view .slide .action-detail p{font-size:15px;line-height:1.9;margin-top:12px}
 .case-study-view .slide .label{font-size:11px;color:var(--muted)}
@@ -147,8 +172,7 @@ html.case-study-view,html.case-study-view body{height:auto;overflow:visible;back
     --panel-width:clamp(640px,calc(100% - 24px),1240px);
   }
   .case-interruption-concern {margin:58px 0 0;padding-top:48px;border-top:1px solid var(--line)}
-  .case-interruption-concern .label {font-size:11px;color:var(--muted)}
-  .case-interruption-concern p {font-size:18px;line-height:1.8;margin:8px 0 0}
+  .case-interruption-concern .label {display:block;font-size:11px;color:var(--muted)}
   .case-study-view .case-interruption-row > .slide .body {margin-top:0}
   .case-interruption-row .interruption-comparison {
     grid-template-columns:minmax(0,2fr) minmax(0,3fr);
@@ -224,12 +248,17 @@ html.case-study-view,html.case-study-view body{height:auto;overflow:visible;back
   overflow:clip;
 }
 .case-study-view .process-pair > .process-header {
-  flex-flow:row wrap;
-  gap:12px 20px;
+  flex-flow:column nowrap;
+  align-items:flex-start;
+  gap:10px;
   text-align:left;
 }
 .case-study-view .process-header .process-map-caption {
-  flex:1 1 270px;
+  flex:none;
+  width:100%;
+}
+.case-study-view .process-header > .case-carousel-bar {
+  margin:0 0 2px;
 }
 
 /* Map each user question to the strategy directly beneath it. */
@@ -287,4 +316,73 @@ html.case-study-view,html.case-study-view body{height:auto;overflow:visible;back
   height: auto;
   aspect-ratio: 1200 / 800;
   align-self: start;
+}
+
+/* Shared segmented playback progress bar above each horizontal carousel row. */
+.case-study-view .case-carousel-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 20px 0 0;
+}
+.case-study-view .case-carousel-bar + .case-action-row {
+  margin-top: 12px;
+}
+.case-study-view .case-action-row .action-detail > h3:first-child {
+  margin-top: 0;
+}
+.case-study-view .case-carousel-segment {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.case-study-view .case-carousel-segment:focus-visible {
+  outline: 1.5px solid var(--black);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.case-study-view .case-carousel-track {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: #e4e4e0;
+  overflow: hidden;
+  transition: background-color 220ms ease;
+}
+.case-study-view .case-carousel-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: #c6c6c2;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: background-color 220ms ease;
+}
+/* Idle / not playing: all segments stay grayed out. */
+.case-study-view .case-carousel-bar:not(.is-playing) .case-carousel-segment:hover .case-carousel-track {
+  background: #d5d5d0;
+}
+.case-study-view .case-carousel-bar:not(.is-playing) .case-carousel-segment.is-current .case-carousel-fill {
+  transform: scaleX(1);
+  background: #c6c6c2;
+}
+/* Actively playing: current segment fills smoothly in dark ink; others remain gray track. */
+.case-study-view .case-carousel-bar.is-playing .case-carousel-track {
+  background: rgba(32, 32, 32, 0.14);
+}
+.case-study-view .case-carousel-bar.is-playing .case-carousel-segment.is-current .case-carousel-fill {
+  background: var(--black);
+}
+@media print {
+  .case-study-view .case-carousel-bar { display: none; }
 }
