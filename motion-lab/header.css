@@ -1,5 +1,5 @@
 /* Inset glass controls over the shared desktop wallpaper. */
-body{min-height:100vh;background:#c6dad4 url("../assets/desktop-tulips.png") center/cover fixed no-repeat;padding:24px}
+body{min-height:100vh;background:transparent;padding:24px}
 .lab-chrome{position:sticky;top:24px;z-index:20;max-width:1376px;margin:0 auto 32px;border:1px solid rgba(255,255,255,.5);border-radius:20px;background:rgba(255,255,255,.68);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 8px 32px rgba(25,45,40,.08)}
 .lab-chrome .lab-toolbar-wrap{max-width:none;margin:0;padding:12px 24px 16px}
 .lab-chrome .toolbar,.lab-chrome .controls{margin:0;padding:0;border:0;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -12,69 +12,71 @@ body>main{max-width:1376px;margin:0 auto;padding:0 0 24px}
 @media(max-width:850px){body{padding:16px}.lab-chrome{top:16px;margin-bottom:24px}.lab-chrome .lab-toolbar-wrap{padding:12px 16px}.lab-chrome{border-radius:16px}}
 @media(prefers-reduced-transparency:reduce){.lab-chrome{background:rgba(255,255,255,.94)}}
 
-/* Text & tools uses the case frame's glass on its caption. */
-.task-case,main>.comparisons>.comparison,.stage>.panel,.case-study .case-caption{
+/* Clean single-layer white case cards with pill captions below (no card-in-card wrapper). */
+.stage>.panel,.case-study .case-caption,.task-case-heading,.comparisons>.comparison>.case-caption{
   border:1px solid rgba(255,255,255,.12);
   background:rgba(255,255,255,.18);
   -webkit-backdrop-filter:blur(20px);
   backdrop-filter:blur(20px);
   box-shadow:0 8px 28px rgba(25,45,40,.05);
 }
-.task-case,main>.comparisons>.comparison,.stage>.panel{padding:24px;border-radius:28px;min-width:0}
-.task-case-heading{margin-bottom:20px}
-.task-case-heading h2,.stage>.panel h2{color:#2b2b2b}
+.stage>.panel{padding:24px;border-radius:28px;min-width:0}
+.task-case,main>.comparisons>.comparison{display:flex;flex-direction:column;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;min-width:0}
+.task-case-heading{align-self:center;max-width:100%;margin:10px 0 0;padding:4px 14px;border-radius:999px;text-align:center}
+.task-case-heading h2{margin:0;font-size:12px;line-height:20px;font-weight:400;color:#141a17}
+.stage>.panel h2{color:#2b2b2b}
 .task-case-heading p,.numbering-caption{color:#242d29}
-.task-case>.task-preview{background:#fff;border:0;border-radius:20px}
-.comparisons>.comparison>.conversation{background:#fff;border:0;border-radius:20px;box-shadow:none;padding:32px}
-.comparisons>.comparison>.case-caption{margin:16px 0 0;color:#242d29}
+.task-case>.task-preview{background:#fff;border:0;border-radius:28px;box-shadow:0 10px 48px -8px rgba(0,0,0,.035);padding:24px 28px}
+.comparisons>.comparison>.conversation{background:#fff;border:0;border-radius:28px;box-shadow:0 10px 48px -8px rgba(0,0,0,.035);padding:32px}
+.comparisons>.comparison>.case-caption{align-self:center;max-width:100%;margin:10px 0 0;padding:4px 14px;border-radius:999px;color:#141a17}
 .stage>.panel .card,.stage>.panel .zoom{background:#fff}
-@media(max-width:850px){.task-case,main>.comparisons>.comparison,.stage>.panel{padding:20px;border-radius:24px}.comparisons>.comparison>.conversation{padding:24px}}
-@media(max-width:600px){.task-case,main>.comparisons>.comparison,.stage>.panel{padding:16px}.task-case>.task-preview{padding:16px}.comparisons>.comparison>.conversation{padding:20px}}
-@media(prefers-reduced-transparency:reduce){.task-case,main>.comparisons>.comparison,.stage>.panel,.case-study .case-caption{background:rgba(255,255,255,.94)}}
+@media(max-width:850px){.stage>.panel{padding:20px;border-radius:24px}.comparisons>.comparison>.conversation{padding:24px;border-radius:24px}.task-case>.task-preview{padding:20px;border-radius:24px}}
+@media(max-width:600px){.stage>.panel{padding:16px}.task-case>.task-preview{padding:16px}.comparisons>.comparison>.conversation{padding:20px}}
+@media(prefers-reduced-transparency:reduce){.stage>.panel,.case-study .case-caption,.task-case-heading,.comparisons>.comparison>.case-caption{background:rgba(255,255,255,.94)}}
 
 /* Shared select arrow with a reserved slot instead of browser-native edge placement. */
 .lab-chrome select{appearance:none;-webkit-appearance:none;min-width:72px;padding:0 48px 0 12px;background-image:url("../assets/chevron-down-figma.svg");background-repeat:no-repeat;background-size:16px 16px;background-position:right 16px center;line-height:normal}
 @media(forced-colors:active){.lab-chrome select{appearance:auto;background-image:none;padding-right:12px}}
 
-/* Dock the shared desktop sidebar on the right and reserve space beside it. */
+/* Dock the shared desktop sidebar on the left, flush top-to-bottom with square corners. */
 body{
-  --lab-sidebar-width:152px;
+  --lab-sidebar-width:196px;
   --lab-page-inset:24px;
-  --lab-workspace-gap:clamp(28px, 3.3vw, 44px);
+  --lab-workspace-gap:clamp(24px, 3vw, 40px);
   --lab-workspace-offset:calc(var(--lab-sidebar-width) + var(--lab-workspace-gap) - var(--lab-page-inset));
 }
-.lab-sidebar{position:fixed;top:24px;bottom:24px;right:0;z-index:30;width:var(--lab-sidebar-width);padding:24px 16px;border:1px solid rgba(255,255,255,.5);border-radius:24px;background:rgba(255,255,255,.68);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 8px 32px rgba(25,45,40,.08);display:flex;flex-direction:column;gap:32px;overflow:auto}
+.lab-sidebar{position:fixed;top:0;bottom:0;left:0;right:auto;z-index:30;width:var(--lab-sidebar-width);padding:0;border:0;border-right:1px solid rgba(0,0,0,.07);border-radius:0;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:none;display:flex;flex-direction:column;gap:0;overflow:hidden}
 .lab-sidebar a{text-decoration:none;color:inherit}
-.lab-sidebar .wordmark{display:flex;flex-direction:column;gap:4px;padding:0 12px;font-size:18px;line-height:26px;font-weight:600;letter-spacing:-.02em}
+.lab-sidebar .wordmark{display:flex;flex-direction:column;gap:4px;padding:0;font-size:15px;line-height:22px;font-weight:600;letter-spacing:-.02em}
 .lab-sidebar .wordmark span{display:block;margin:0;font-size:13px;line-height:20px;font-weight:400;color:#737373;letter-spacing:0}
-.lab-sidebar nav{display:flex;flex-direction:column;gap:6px}
-.lab-sidebar nav a{display:flex;align-items:center;min-height:40px;padding:9px 12px;border-radius:12px;font-size:14px;line-height:22px;color:#737373;white-space:nowrap}
-.lab-sidebar nav a:hover{background:rgba(255,255,255,.45);color:#2b2b2b}
-.lab-sidebar nav a[aria-current="page"]{background:rgba(255,255,255,.8);color:#2b2b2b;font-weight:500}
+.lab-sidebar nav{display:flex;flex-direction:column;gap:4px}
+.lab-sidebar nav a{display:flex;align-items:center;min-height:36px;padding:7px 10px;border-radius:10px;font-size:13px;line-height:20px;color:#737373;white-space:nowrap}
+.lab-sidebar nav a:hover{background:rgba(0,0,0,.04);color:#2b2b2b}
+.lab-sidebar nav a[aria-current="page"]{background:rgba(0,0,0,.06);color:#2b2b2b;font-weight:500}
 .lab-sidebar a:focus-visible{outline:2px solid #737373;outline-offset:3px}
-body>.lab-chrome,body>main{width:calc(100% - var(--lab-workspace-offset));max-width:none;margin-left:0;margin-right:var(--lab-workspace-offset);min-width:0}
+body>.lab-chrome,body>main{width:calc(100% - var(--lab-workspace-offset));max-width:none;margin-left:var(--lab-workspace-offset);margin-right:0;min-width:0}
 .lab-chrome .lab-toolbar-wrap{padding:16px 24px}
 body.agent-motion-page>main{min-height:calc(100dvh - 160px)}
 .task-experiments{margin-top:0}
-@media(max-width:850px){body{--lab-page-inset:16px}.lab-sidebar{top:16px;bottom:16px;border-radius:20px}.lab-chrome .lab-toolbar-wrap{padding:16px}}
-@media(max-width:600px){body>.lab-sidebar{position:relative;inset:auto;width:100%;padding:16px;margin:0 0 16px;gap:16px}.lab-sidebar .wordmark{flex-direction:row;align-items:center;gap:12px}.lab-sidebar nav{flex-direction:row;gap:4px;overflow:auto}.lab-sidebar nav a{font-size:12px;padding:8px;min-height:36px}.lab-sidebar .wordmark{padding:0}.lab-sidebar .wordmark span{font-size:13px}body>.lab-chrome,body>main{width:100%;margin-right:0}body.agent-motion-page>main{min-height:0}}
-@media(prefers-reduced-transparency:reduce){.lab-sidebar{background:rgba(255,255,255,.94)}}
+@media(max-width:850px){body{--lab-page-inset:16px}.lab-chrome .lab-toolbar-wrap{padding:16px}}
+@media(max-width:600px){body>.lab-sidebar{position:relative;inset:auto;width:100%;height:auto;border-right:0;border-bottom:1px solid rgba(0,0,0,.07);padding:0;margin:0 0 16px;gap:0}.lab-sidebar .wordmark{flex-direction:row;align-items:center;gap:12px}.lab-sidebar nav{flex-direction:row;gap:4px;overflow:auto}.lab-sidebar nav a{font-size:12px;padding:8px;min-height:36px}.lab-sidebar .wordmark{padding:0}.lab-sidebar .wordmark span{font-size:13px}body>.lab-chrome,body>main{width:100%;margin-left:0;margin-right:0}body.agent-motion-page>main{min-height:0}}
+@media(prefers-reduced-transparency:reduce){.lab-sidebar{background:#fff}}
 
 /* Keep wallpaper geometry identical when navigating between short and long pages. */
-html{overflow-y:scroll;scrollbar-gutter:stable;background:#c6dad4}
+html{overflow-y:scroll;scrollbar-gutter:stable;background:var(--lab-background)}
 body{background:transparent;isolation:isolate}
-body::before{content:"";position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1;background:#c6dad4 url("../assets/desktop-tulips.png") center/cover no-repeat;pointer-events:none}
+body::before{content:"";position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1;background-color:var(--lab-background);background-image:var(--lab-wallpaper);background-position:center;background-size:cover;background-repeat:no-repeat;pointer-events:none}
 
-/* Compact navigation with playback controls in a separate module beneath it. */
-body>.lab-sidebar{padding:0;border:0;border-radius:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;gap:16px;overflow:visible}
-.lab-navigation-panel{flex:none;padding:16px 12px;border:1px solid rgba(255,255,255,.5);border-radius:20px;background:rgba(255,255,255,.68);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 8px 32px rgba(25,45,40,.08)}
-.lab-sidebar .wordmark{font-size:16px;line-height:24px;margin-bottom:16px;padding-inline:10px}
+/* Unified flat left rail: navigation on top, playback controls below a hairline divider. */
+body>.lab-sidebar{padding:0;border:0;border-right:1px solid rgba(0,0,0,.07);border-radius:0;background:rgba(255,255,255,.86);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:none;gap:0;overflow:visible;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+.lab-navigation-panel{flex:none;padding:16px 12px 14px;border:0;border-radius:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+.lab-sidebar .wordmark{font-size:15px;line-height:22px;margin-bottom:0;padding-inline:4px}
 .lab-sidebar nav{gap:4px}
 .lab-sidebar nav a{min-height:36px;padding:7px 10px;font-size:13px;border-radius:10px}
-.lab-sidebar>.lab-chrome{position:static;flex:0 1 auto;min-height:0;width:100%;margin:0;border-radius:20px;overflow:auto}
+.lab-sidebar>.lab-chrome{position:static;flex:1 1 auto;min-height:0;width:100%;margin:0;border:0;border-top:1px solid rgba(0,0,0,.07);border-radius:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;overflow:auto}
 .lab-sidebar .lab-toolbar-wrap{padding:16px 12px}
 .lab-sidebar .toolbar,.lab-sidebar .control-group{display:flex;flex-direction:column;align-items:stretch;width:100%;gap:8px}
-.lab-sidebar .toolbar{gap:20px}
+.lab-sidebar .toolbar{gap:18px}
 .lab-sidebar .control-group>button{width:100%;font-size:13px}
 .lab-sidebar .control-group label{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:4px 0 0;font-size:12px}
 .lab-sidebar select{width:100%;min-width:0;max-width:100%;font-size:13px}
@@ -86,43 +88,55 @@ body>.lab-sidebar{padding:0;border:0;border-radius:0;background:transparent;back
 .lab-sidebar .agent-case-navigation{justify-content:space-between}
 body.agent-motion-page>main{min-height:calc(100dvh - 48px)}
 @media(max-width:850px){body.agent-motion-page>main{min-height:calc(100dvh - 32px)}}
-@media(max-width:600px){body>.lab-sidebar{padding:0;margin-bottom:24px;gap:12px}.lab-navigation-panel{padding:16px}.lab-sidebar .wordmark{padding:0}.lab-sidebar>.lab-chrome{overflow:visible;flex:none}.lab-sidebar .toolbar{flex-direction:row;flex-wrap:wrap}.lab-sidebar .control-group{width:auto;flex:1;min-width:140px}body.agent-motion-page>main{min-height:0}}
-@media(prefers-reduced-transparency:reduce){.lab-navigation-panel{background:rgba(255,255,255,.94)}}
+@media(max-width:600px){body>.lab-sidebar{padding:0;margin-bottom:24px;gap:0}.lab-navigation-panel{padding:16px}.lab-sidebar .wordmark{padding:0}.lab-sidebar>.lab-chrome{overflow:visible;flex:none}.lab-sidebar .toolbar{flex-direction:row;flex-wrap:wrap}.lab-sidebar .control-group{width:auto;flex:1;min-width:140px}body.agent-motion-page>main{min-height:0}}
+@media(prefers-reduced-transparency:reduce){body>.lab-sidebar{background:#fff}}
 
-/* Split the available sidebar height equally between its two modules. */
+/* Let navigation take its natural height and controls fill the rest cleanly. */
 @media(min-width:601px){
- body>.lab-sidebar{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:16px}
- .lab-sidebar>.lab-navigation-panel,.lab-sidebar>.lab-chrome{height:100%;min-height:0;box-sizing:border-box;overflow:auto}
- .lab-sidebar>.lab-navigation-panel,.lab-sidebar .lab-toolbar-wrap{padding-inline:8px}
+ body>.lab-sidebar{display:flex;flex-direction:column;gap:0}
+ .lab-sidebar>.lab-navigation-panel{flex:none;max-height:52%;overflow:auto;box-sizing:border-box}
+ .lab-sidebar>.lab-chrome{flex:1 1 auto;min-height:0;overflow:auto;box-sizing:border-box}
+ .lab-sidebar>.lab-navigation-panel,.lab-sidebar .lab-toolbar-wrap{padding-inline:10px}
 }
 
-/* Background controls sit beside the Motion Lab name. */
-:root{--lab-background:#c6dad4;--lab-wallpaper:url("../assets/desktop-tulips.png")}
+/* Heading actions (background picker + collapse button) sit beside the Motion Lab name. */
+:root{--lab-background:#f5f5f5;--lab-wallpaper:none}
 html{background:var(--lab-background)}
 body::before{background-color:var(--lab-background);background-image:var(--lab-wallpaper)}
-.lab-navigation-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
-.lab-navigation-heading .wordmark{margin:0;padding-right:0;white-space:nowrap}
+html:not([data-lab-has-wallpaper="1"]) body>.lab-sidebar{background:#ffffff;backdrop-filter:none;-webkit-backdrop-filter:none}
+html:not([data-lab-has-wallpaper="1"]) :is(.task-case,main>.comparisons>.comparison,.stage>.panel,.case-study .case-caption,.lab-chrome){backdrop-filter:none;-webkit-backdrop-filter:none}
+.lab-navigation-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:28px;margin-bottom:12px}
+.lab-navigation-heading .wordmark{margin:0;padding-right:0;white-space:nowrap;flex:1;min-width:0}
+.lab-heading-actions{display:inline-flex;align-items:center;gap:2px;flex:none}
+.lab-sidebar-toggle{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:8px;background:transparent;color:#505050;cursor:pointer}
+.lab-sidebar-toggle:hover{background:rgba(0,0,0,.05);color:#2b2b2b}
+.lab-sidebar-toggle:focus-visible{outline:2px solid #737373;outline-offset:2px}
+.lab-sidebar-reopen{position:fixed;top:12px;left:12px;z-index:35;display:none;place-items:center;width:34px;height:34px;padding:0;border:1px solid rgba(0,0,0,.08);border-radius:10px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#505050;box-shadow:0 4px 14px rgba(0,0,0,.08);cursor:pointer}
+.lab-sidebar-reopen:hover{background:#fff;color:#2b2b2b}
+.lab-sidebar-reopen:focus-visible{outline:2px solid #737373;outline-offset:2px}
+html.lab-sidebar-hidden .lab-sidebar-reopen{display:grid}
 .lab-background-picker{position:relative;flex:none;color:#505050}
 .lab-background-picker>summary{display:grid;place-items:center;list-style:none;width:28px;height:28px;border-radius:8px;cursor:pointer}
 .lab-background-picker>summary::-webkit-details-marker{display:none}
-.lab-background-picker>summary:hover,.lab-background-picker[open]>summary{background:rgba(255,255,255,.5)}
+.lab-background-picker>summary:hover,.lab-background-picker[open]>summary{background:rgba(0,0,0,.05)}
 .lab-background-picker>summary:focus-visible{outline:2px solid #737373;outline-offset:2px}
-.lab-background-options{position:absolute;right:0;top:calc(100% + 8px);z-index:2;display:grid;grid-template-columns:repeat(3,44px);justify-items:center;gap:10px 8px;padding:12px;border:1px solid rgba(0,0,0,.06);border-radius:16px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.1)}
+.lab-background-options{position:absolute;left:0;right:auto;top:calc(100% + 8px);z-index:40;display:grid;grid-template-columns:repeat(3,44px);justify-items:center;gap:10px 8px;padding:12px;border:1px solid rgba(0,0,0,.06);border-radius:16px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.1)}
 .lab-background-options button{width:32px;height:32px;padding:0;border:0;border-radius:50%;background:var(--swatch) var(--swatch-image,none) center/cover no-repeat;cursor:pointer}
 .lab-background-options .lab-landscape-option{width:44px;height:28px;border-radius:6px}
 .lab-background-options :not(.lab-landscape-option)+.lab-landscape-option{grid-column-start:1}
-.lab-navigation-panel:has(.lab-background-picker[open]){position:relative;z-index:1;overflow:visible}
+.lab-navigation-panel:has(.lab-background-picker[open]){position:relative;z-index:2;overflow:visible}
 .lab-background-options button[aria-pressed="true"]{outline:2px solid #505050;outline-offset:3px}
 .lab-background-options button:focus-visible{outline:2px solid #505050;outline-offset:3px}
 .lab-background-options [data-lab-background="off-white"]{box-shadow:inset 0 0 0 1px #c4c4c4}
 @media(min-width:601px){
   .lab-navigation-heading{position:relative}
   .lab-background-picker{position:static}
-  .lab-background-options{right:0;width:max-content}
+  .lab-background-options{left:0;right:auto;width:max-content}
 }
 
 /* Use the same compact spacing between cases in both directions. */
-.comparisons,.task-experiments{row-gap:20px;column-gap:20px}
+.comparisons,.task-experiments{row-gap:28px;column-gap:28px}
+.task-experiments:not(.focused){max-width:984px;margin-inline:auto}
 
 .text-tools-page {
   min-height: 100dvh;
@@ -147,9 +161,6 @@ body::before{background-color:var(--lab-background);background-image:var(--lab-w
     width: min(92%, 984px);
   }
 }
-@media(min-width:601px){
-  html:not(.lab-sidebar-hidden) .case-study > .comparisons:not(.focused){margin-inline-end:0}
-}
 .case-study .comparison > .case-caption {
   align-self: center;
   max-width: 100%;
@@ -164,7 +175,7 @@ body::before{background-color:var(--lab-background);background-image:var(--lab-w
   align-items: flex-start;
 }
 
-/* Command-backslash toggles both sidebar modules without animation. */
+/* Sidebar collapse toggle & Command-backslash hide the left rail cleanly. */
 html.lab-sidebar-hidden body{--lab-workspace-offset:0px}
 html.lab-sidebar-hidden body>.lab-sidebar{display:none}
 
@@ -180,23 +191,17 @@ html[data-case-view="single"] .comparisons,html[data-case-view="single"] .task-e
 
 /* Transparent scrollbar tracks preserve the sidebar's glass surface. */
 .lab-sidebar>.lab-chrome::-webkit-scrollbar,.lab-sidebar>.lab-navigation-panel::-webkit-scrollbar{width:6px;background:transparent}
-.lab-sidebar>.lab-chrome::-webkit-scrollbar-track,.lab-sidebar>.lab-chrome::-webkit-scrollbar-track-piece,.lab-sidebar>.lab-navigation-panel::-webkit-scrollbar-track,.lab-sidebar>.lab-navigation-panel::-webkit-scrollbar-track-piece{background:transparent;border:0;box-shadow:none;margin-block:16px}
-.lab-sidebar>.lab-chrome::-webkit-scrollbar-thumb,.lab-sidebar>.lab-navigation-panel::-webkit-scrollbar-thumb{background:rgba(0,0,0,.2);border:0;border-radius:999px}
+.lab-sidebar>.lab-chrome::-webkit-scrollbar-track,.lab-sidebar>.lab-chrome::-webkit-scrollbar-track-piece,.lab-sidebar>.lab-navigation-panel::-webkit-scrollbar-track,.lab-sidebar>.lab-navigation-panel::-webkit-scrollbar-track-piece{background:transparent;border:0;box-shadow:none;margin-block:8px}
+.lab-sidebar>.lab-chrome::-webkit-scrollbar-thumb,.lab-sidebar>.lab-navigation-panel::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18);border:0;border-radius:999px}
 .lab-sidebar>.lab-chrome::-webkit-scrollbar-button,.lab-sidebar>.lab-navigation-panel::-webkit-scrollbar-button{display:none;width:0;height:0}
 .lab-sidebar>.lab-chrome::-webkit-scrollbar-corner,.lab-sidebar>.lab-navigation-panel::-webkit-scrollbar-corner{background:transparent}
-@supports not selector(::-webkit-scrollbar){.lab-sidebar>.lab-chrome,.lab-sidebar>.lab-navigation-panel{scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.2) transparent}}
+@supports not selector(::-webkit-scrollbar){.lab-sidebar>.lab-chrome,.lab-sidebar>.lab-navigation-panel{scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.18) transparent}}
 
-/* Softer outer corners on the translucent surfaces. */
-.lab-navigation-panel,.lab-sidebar>.lab-chrome{border-radius:28px}
-@media(min-width:601px){
-  .lab-sidebar>.lab-navigation-panel,.lab-sidebar>.lab-chrome{
-    border-top-right-radius:0;
-    border-bottom-right-radius:0;
-  }
-}
-.task-case,main>.comparisons>.comparison{border-radius:36px}
-.agent-motion-page .comparisons>.comparison{border-radius:48px}
-@media(max-width:600px){.task-case,main>.comparisons>.comparison{border-radius:32px}.agent-motion-page .comparisons>.comparison{border-radius:40px}}
+/* Softer outer corners on the translucent case surfaces (no nested outer wrapper). */
+.agent-motion-page .comparisons>.comparison{padding:0;height:auto;border:0;border-radius:0;background:transparent;box-shadow:none}
+.agent-motion-page .comparisons>.comparison>.conversation{border-radius:28px;max-width:none}
+.agent-motion-page .comparisons>.comparison>.case-caption{height:auto;margin:10px 0 0;padding:4px 14px;border-radius:999px}
+.percentage-experiments:not(.focused),.agent-motion-page .comparisons:not(.focused){max-width:1080px;margin-inline:auto}
 
 /* Reveal sidebar scroll thumbs only while their panel is hovered. */
 @media(hover:hover) and (pointer:fine){

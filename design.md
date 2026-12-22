@@ -4,7 +4,7 @@ Use this dictionary for the controls, screen regions, and design tokens in the d
 
 | Category | Entries |
 | --- | --- |
-| [Component](#component) | [Button](#button) · [Checkbox](#checkbox) · [Composer](#composer) · [Dialog](#dialog) · [Icon](#icon) · [Menu](#menu) · [Toast](#toast) · [Tooltip](#tooltip) |
+| [Component](#component) | [Button](#button) · [Checkbox](#checkbox) · [Composer](#composer) · [Dialog](#dialog) · [Icon](#icon) · [Menu](#menu) · [Tab](#tab) · [Toast](#toast) · [Tooltip](#tooltip) |
 | [Layout](#layout) | [Sidebar](#sidebar) · [Main area](#main-area) · [Conversation area](#conversation-area) · [Summary](#summary) · [Workspace](#workspace) |
 | [Design token](#design-token) | [Color](#color) · [Typography](#typography) · [Spacing](#spacing) · [Radius](#radius) · [Shadow](#shadow) |
 
@@ -32,6 +32,14 @@ The home and conversation composers reserve at least two lines and grow when the
 ### Conversation questions
 
 When a reply needs a choice, show the question card in the composer’s place. Keep the original request visible. For standard clarification questions, use numbered options with a visible selected state and enable confirmation after a selection. For expert-team recruitment, activating an option starts the selected team immediately. Explain the skip fallback in context and restore the composer when the question is resolved. The clarification flow and expert-team recommendation share `renderQuestionCard()` and the styles in `clarification-demo.css`. See the [interactive question card](./catpaw-design-system.html#conversation-question).
+
+### Conversation Fork (V1)
+
+- Offer a direct “分支到新对话” action button after Copy/Like/Dislike on completed assistant replies, including history. Reuse message-action states, `data-tooltip`, and `icon-preview.html`'s `branch` outline.
+- “分支到新对话” immediately opens a new conversation titled “(1)来源对话名称”. The new title can be renamed independently. Copy history through the selected reply, give messages/replies independent IDs, retain attachments/citations/artifact associations/completed tools, and do not replay tools or inherit background work, queues or drafts. Files remain shared demo resources; no file rollback or environment isolation.
+- Append a persistent source divider with the branch icon, secondary “接续自”, a blue source-name link and horizontal rules. Scroll to the inherited history's end and focus the empty composer without generating. Repeated and nested forks are allowed; inherited dividers remain.
+- Source links have no underline at rest. On hover, underline in the same blue as the title. Active sources open and locate the original reply if it still exists. Archived sources show “原对话已归档” with “取消归档并打开”. Trashed sources show “原对话已移入回收站” with an inline link to the session's recycle bin and “恢复并打开”. Both action toasts offer Close and last 6 seconds. Permanently deleted sources retain their title and show “原对话已删除，无法打开” for 3 seconds. Archive and recycle bin state follows the Demo's session-based conversation storage.
+- Branches use the demo's existing in-memory lifetime and reset on reload.
 
 ### Dialog
 
@@ -80,6 +88,10 @@ The sidebar task’s “更多” menu defines the **small panel** for a short l
 #### Workspace creation menu
 
 The plus button in the right workspace tab bar opens this menu to create file, browser, or terminal tabs. Content selected in the composer’s picker belongs to the conversation.
+
+### Tab
+
+Page-level text tabs (`.ds-tabs` in [catpaw-tabs.css](./catpaw-tabs.css), see [interactive Tab examples](./catpaw-design-system.html#tabs)) use clean typographic hierarchy without a bottom underline indicator and `24 px` sibling spacing (`16 px` on narrow screens). Unselected tabs use `--ds-text-4` (matching secondary category filters such as “生活服务”) and darken to `--ds-text-3` on hover; the selected tab uses `--ds-text-1` with `--weight-emphasis` (`500`). Provide two sizes: regular **15 / 26 px** (`32 px` height, `.ds-tabs`, used across Library’s Quick Access, My Outputs, and Team Spaces) and large **18 / 32 px** (`.ds-tabs.ds-tabs-lg`, used in Capability Market for capability types and resource sources). Modal tabs that sit on a full-width divider line (such as `.wecom-dialog-tabs`) retain their hairline border and bottom indicator separately.
 
 ### Toast
 

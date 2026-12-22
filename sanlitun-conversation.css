@@ -10,6 +10,30 @@
 .slt-reply summary { cursor: pointer; }
 .slt-history summary::-webkit-details-marker { display: none; }
 .slt-log { display: grid; gap: var(--conversation-process-gap); }
+.slt-reply.slt-log {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: clamp(200px, calc(100dvh - 440px), 360px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.slt-reply.slt-log::-webkit-scrollbar { display: none; }
+.slt-reply.slt-log > * { flex-shrink: 0; }
+.slt-reply.slt-log::before {
+  content: '';
+  display: none;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  flex: none;
+  height: 56px;
+  margin-bottom: calc(-56px - var(--conversation-process-gap));
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--main-bg, #fff) 0%, transparent 100%);
+}
+.slt-reply.slt-log.is-overflow-top::before { display: block; }
 .slt-log > .et-recruited { margin: 0; padding: 0; }
 .slt-log > .et-recruited > summary { padding-block: 3px; }
 .slt-log p, .slt-body p { margin: 0; }
@@ -18,9 +42,27 @@
 .slt-record summary::after { content: ''; width: 5px; height: 5px; flex: none; border: solid currentColor; border-width: 0 1px 1px 0; transform: rotate(-45deg); }
 .slt-record[open] > summary::after { transform: rotate(45deg); }
 .slt-record summary svg, .slt-record summary img { width: 17px; height: 17px; flex: none; }
-.slt-record > summary > .stage-tool-icon > img { border-radius: 4px; }
+.slt-record summary img { border-radius: 4px; object-fit: cover; }
 .slt-record svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.slt-content { margin: 5px 0 10px 8px; padding-inline-start: 12px; border-inline-start: 1px solid var(--ds-border-3); }
+.slt-record svg.slt-filled-icon { fill: currentColor; stroke: none; }
+.slt-dispatch-list { display: grid; gap: 4px; min-width: 0; }
+.slt-dispatch-row { display: flex; align-items: flex-start; gap: 6px; padding: 3px 0; min-width: 0; color: var(--text-3); font: 400 var(--type-md)/22px var(--font); }
+.slt-dispatch-avatar { width: 16px; height: 16px; border-radius: 4px; object-fit: cover; flex: none; }
+.slt-dispatch-main { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.slt-dispatch-row.is-expanded .slt-dispatch-main { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+.slt-dispatch-prefix { color: var(--text-3); }
+.slt-dispatch-mention { display: inline-flex; align-items: center; gap: 4px; height: 22px; vertical-align: top; padding: 0 5px 0 3px; margin: 0 4px 0 3px; border: 0; border-radius: 5px; background: transparent; color: var(--text-1); font: var(--weight-emphasis) inherit var(--font); line-height: 22px; cursor: pointer; transition: background-color 140ms ease; }
+.slt-dispatch-mention:hover, .slt-dispatch-mention:focus-visible { background: var(--ds-fill-3, rgba(0, 0, 0, .06)); outline: none; }
+.slt-dispatch-text { color: var(--text-3); }
+.slt-dispatch-row.is-expandable .slt-dispatch-text { cursor: pointer; }
+.slt-dispatch-toggle { display: grid; place-items: center; width: 20px; height: 20px; margin-top: 1px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--text-4); flex: none; cursor: pointer; transition: background-color 140ms ease, color 140ms ease; }
+.slt-dispatch-toggle:hover, .slt-dispatch-toggle:focus-visible { background: var(--ds-fill-2); color: var(--text-2); outline: none; }
+.slt-dispatch-toggle[hidden] { display: none; }
+.slt-dispatch-toggle svg { width: 14px; height: 14px; }
+.slt-dispatch-toggle .slt-icon-collapse { display: none; }
+.slt-dispatch-row.is-expanded .slt-dispatch-toggle .slt-icon-expand { display: none; }
+.slt-dispatch-row.is-expanded .slt-dispatch-toggle .slt-icon-collapse { display: block; }
+.slt-content { margin: 5px 0 10px 8.5px; padding-inline-start: 14.5px; border-inline-start: 1px solid var(--ds-border-3); }
 .slt-content pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 8px 12px; margin: 0; background: var(--ds-fill-2); border-radius: 8px; color: var(--text-2); font: 13px/1.6 var(--font-code); }
 .slt-artifacts { margin-block: var(--space-4, 16px) var(--space-2, 8px); }
 .slt-artifacts a { text-decoration: none; }

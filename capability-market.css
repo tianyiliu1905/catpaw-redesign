@@ -8,7 +8,8 @@
 .market-toolbar{display:flex;align-items:center;justify-content:space-between;flex:none;gap:12px;padding:var(--page-toolbar-inset) var(--page-content-inset) 0}
 .market-tabs,.market-tools{display:flex;align-items:center;gap:24px;min-width:0}
 .market-kinds,.market-ownership{margin-inline-start:var(--space-1)}
-.market-tabs button{border:0;background:none;padding:0;white-space:nowrap;color:var(--text-2);font:var(--weight-body) 18px/32px var(--font);cursor:pointer}
+.market-tabs button{border:0;background:none;padding:0;white-space:nowrap;color:var(--ds-text-4);font:var(--weight-body) 18px/32px var(--font);cursor:pointer}
+.market-tabs button[aria-selected=false]:hover{color:var(--ds-text-3)}
 .market-tabs button[aria-selected=true]{color:var(--ds-text-1);font-weight:var(--weight-emphasis)}
 .market-tools{gap:12px;flex:none}
 .market-tools button,.market-featured-heading button{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:28px;padding:0 8px;border:0;border-radius:6px;background:none;color:var(--ds-text-4);font:var(--weight-body) 13px/22px var(--font);white-space:nowrap;cursor:pointer}

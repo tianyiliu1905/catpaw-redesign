@@ -35,9 +35,9 @@
       },
     };
   }
-  const questionIcon='<span class="stage-tool-icon" aria-hidden="true"><svg viewBox="0 0 24 24" class="ic"><path d="M7.5 2h9A4.5 4.5 0 0 1 21 6.5V14a4.5 4.5 0 0 1-4.5 4.5h-5.2l-3.8 2.3v-2.3A4.5 4.5 0 0 1 3 14V6.5A4.5 4.5 0 0 1 7.5 2Z"/><g class="tool-icon-question"><path d="M9.5 8.5a2.5 2.5 0 0 1 5 .2c0 1.6-2.5 1.8-2.5 3.3"/><circle cx="12" cy="15" r=".9" fill="currentColor" stroke="none"/></g></svg></span>';
-  function renderQuestionCard({id, title, iconSrc, label=title, navigation='', body, hint='', actions, intro=false}) {
-    const headingIcon = iconSrc ? `<img class="clarify-heading-icon" src="${escape(iconSrc)}" alt="">` : questionIcon;
+  const defaultQuestionIconSrc='assets/clarification/question-outline.svg';
+  function renderQuestionCard({id, title, iconSrc=defaultQuestionIconSrc, label=title, navigation='', body, hint='', actions, intro=false}) {
+    const headingIcon = `<img class="clarify-heading-icon" src="${escape(iconSrc)}" alt="">`;
     return `<section class="clarify-card" aria-label="${escape(label)}"${intro?' data-clarification-intro':''}><header><strong class="clarify-question-heading" id="${id}" data-tool-state="waiting">${headingIcon}<span>${escape(title)}</span></strong>${navigation}</header>${body}<footer><span class="clarify-hint">${hint}</span><div>${actions}</div></footer></section>`;
   }
   function renderQuestionTool(model, expanded=false){

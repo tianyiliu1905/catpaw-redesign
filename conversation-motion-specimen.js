@@ -11,38 +11,13 @@
   const SAMPLE_TEXT = '三里屯客群偏年轻，但五百米内同业态竞争非常密集，盲目跟进低价套餐很难跑出复购。建议先收窄首店定位，避开正面价格战，再结合周末与晚间客流时段安排体验活动，用稳定口碑带动自然转化。';
 
   const EFFECTS = [
-    {
-      id: 'soft-edge',
-      name: '软边',
-      defaultGranularity: 'char',
-      tag: '长文 · 总结 · 翻译',
-      foot: '前端彩色渐变从珊瑚、紫过渡到蓝再回到正文色；默认渐变宽 18 个字符，着色 85%，色相跨度 140°。'
-    },
-    {
-      id: 'blur-in',
-      name: '模糊淡入',
-      defaultGranularity: 'word',
-      tag: '默认 · 日常对话',
-      foot: '在落点处由模糊变清晰并淡入，400 毫秒内完成，模糊在前 60% 时间里先消失；安静的通用默认效果。'
-    },
-    {
-      id: 'rise',
-      name: '上浮',
-      defaultGranularity: 'phrase',
-      tag: '标题 · 短回复 · 推荐问题',
-      foot: '默认按短语出现，整段短语上浮 2px 并淡入、去掉轻微模糊，用时 500 毫秒；适合短回复与标题。'
-    }
+    { id: 'demo-ink-rise', name: 'Demo 实际效果（逐字上浮）' },
+    { id: 'soft-edge', name: '软边' },
+    { id: 'blur-in', name: '模糊淡入' },
+    { id: 'rise', name: '上浮' }
   ];
 
-  const GRANULARITY_LABELS = {
-    auto: '按推荐',
-    char: '字符',
-    word: '词',
-    phrase: '短语'
-  };
-
   const state = {
-    granularity: 'auto', // 'auto' | 'char' | 'word' | 'phrase'
     paused: false,
     visible: true
   };
@@ -55,59 +30,9 @@
     return Array.from(text);
   }
 
-  const PHRASE_PUNCT = /^[，。、；：！？,.;:!?]$/;
-  const TRAILING_PUNCT = /^[，。、；：！？）》」』”’.,;:!?)\]"']$/;
-  const LATIN_WORD = /^[A-Za-z0-9'_/-]+$/;
-  const HAN_CHAR = /^\p{Script=Han}$/u;
-
-  function tokenize(text, mode) {
+  function tokenize(text) {
     const chars = splitGraphemes(text);
-    if (mode === 'char') {
-      return chars.map((ch, idx) => ({ text: ch, start: idx, end: idx + 1 }));
-    }
-
-    if (mode === 'word') {
-      const units = [];
-      let i = 0;
-      while (i < chars.length) {
-        const start = i;
-        let chunk = chars[i++];
-        if (LATIN_WORD.test(chunk)) {
-          while (i < chars.length && LATIN_WORD.test(chars[i])) chunk += chars[i++];
-          while (i < chars.length && TRAILING_PUNCT.test(chars[i])) chunk += chars[i++];
-          if (i < chars.length && chars[i] === ' ') chunk += chars[i++];
-        } else if (HAN_CHAR.test(chunk)) {
-          // Chinese has no space-delimited words: emit per character with trailing punctuation attached.
-          while (i < chars.length && TRAILING_PUNCT.test(chars[i])) chunk += chars[i++];
-        } else if (chunk === ' ') {
-          while (i < chars.length && chars[i] === ' ') chunk += chars[i++];
-        } else {
-          while (i < chars.length && TRAILING_PUNCT.test(chars[i])) chunk += chars[i++];
-        }
-        units.push({ text: chunk, start, end: i });
-      }
-      return units;
-    }
-
-    // mode === 'phrase': accumulate until clause/sentence punctuation
-    const phrases = [];
-    let start = 0;
-    let buf = '';
-    for (let i = 0; i < chars.length; i++) {
-      const ch = chars[i];
-      buf += ch;
-      if (PHRASE_PUNCT.test(ch)) {
-        // Pull along any immediate closing quote or space
-        while (i + 1 < chars.length && (chars[i + 1] === ' ' || /^[”’」』)）]$/.test(chars[i + 1]))) {
-          buf += chars[++i];
-        }
-        phrases.push({ text: buf, start, end: i + 1 });
-        start = i + 1;
-        buf = '';
-      }
-    }
-    if (buf) phrases.push({ text: buf, start, end: chars.length });
-    return phrases;
+    return chars.map((ch, idx) => ({ text: ch, start: idx, end: idx + 1 }));
   }
 
   // --- Buffered Streaming Rhythm Simulator ---
@@ -401,178 +326,80 @@
     };
   }
 
-  // --- Rose Curve (玫瑰线) for Thinking state ---
-  function createRoseController(svgPath) {
-    let phase = 0;
-    const SAMPLES_COUNT = 120;
-    const CX = 12;
-    const CY = 12;
-    const R = 8.4;
+  // Exact replay of the live demo's sanlitun-motion.js (22ms beat, 115ms translateY(3px) rise).
+  function createDemoInkRiseController(stageEl, getText) {
+    const BEAT = 0.022;
+    const HOLD = 1.6;
+    let units = [];
+    let pEl = null;
+    let emitted = 0;
+    let acc = 0;
+    let hold = 0;
 
-    function draw(t) {
-      // Polar rose curve r = cos(2 * theta + phi) with gentle aspect breathing
-      // Creates the crisp organic rose-knot loop shown in the waiting state.
-      let d = '';
-      const rot = t * 0.9;
-      const k = 2;
-      const morph = 0.22 * Math.sin(t * 1.4);
-      for (let i = 0; i <= SAMPLES_COUNT; i++) {
-        const theta = (i / SAMPLES_COUNT) * Math.PI * 2;
-        const r = R * Math.cos(k * theta + morph);
-        const x0 = r * Math.cos(theta);
-        const y0 = r * Math.sin(theta) * 0.56;
-        const x = CX + x0 * Math.cos(rot) - y0 * Math.sin(rot);
-        const y = CY + x0 * Math.sin(rot) + y0 * Math.cos(rot);
-        d += (i === 0 ? 'M' : 'L') + x.toFixed(2) + ' ' + y.toFixed(2);
-      }
-      d += 'Z';
-      svgPath.setAttribute('d', d);
+    function build() {
+      const text = getText();
+      units = splitGraphemes(text);
+      emitted = 0;
+      acc = 0;
+      hold = 0;
+      pEl = document.createElement('p');
+      pEl.className = 'cm-stream-text';
+      if (reduced.matches) pEl.textContent = text;
+      stageEl.replaceChildren(pEl);
     }
 
-    draw(0.42);
+    build();
     return {
+      rebuild: build,
+      replay: build,
       tick(dt) {
         if (reduced.matches) return;
-        phase += dt;
-        draw(phase);
+        if (emitted >= units.length) {
+          hold += dt;
+          if (hold >= HOLD) {
+            emitted = 0;
+            acc = 0;
+            hold = 0;
+            pEl.replaceChildren();
+          }
+          return;
+        }
+        acc += dt;
+        while (acc >= BEAT && emitted < units.length) {
+          acc -= BEAT;
+          const ch = units[emitted++];
+          if (/^\s+$/.test(ch)) {
+            pEl.append(ch);
+          } else {
+            const span = document.createElement('span');
+            span.className = 'cm-demo-ink';
+            span.textContent = ch;
+            pEl.append(span);
+          }
+        }
       }
     };
   }
 
   // --- Build DOM ---
+  const LETTERS = ['A', 'B', 'C', 'D'];
   function renderShell() {
-    host.innerHTML = `
-      <p class="cm-header-lead">流式文字从三个维度控制：<strong>节奏</strong>（缓冲区平稳释放）、<strong>粒度</strong>（字符 / 词 / 短语）与<strong>入场效果</strong>；出字前以玫瑰线图形和扫光「思考中」标签提示等待。</p>
-      <div class="cm-toolbar" role="toolbar" aria-label="对话动画控制">
-        <div class="cm-controls-left">
-          <div class="cm-control-group">
-            <span>粒度</span>
-            <div class="cm-segmented" data-group="granularity">
-              ${Object.entries(GRANULARITY_LABELS).map(([key, label]) =>
-                `<button type="button" data-granularity="${key}" aria-pressed="${state.granularity === key}">${label}</button>`
-              ).join('')}
-            </div>
-          </div>
+    host.innerHTML = EFFECTS.map((eff, idx) => `
+      <section class="comparison" data-effect="${eff.id}">
+        <div class="conversation">
+          <div class="cm-stage" data-stage="${eff.id}"></div>
         </div>
-        <div class="cm-controls-right">
-          <button type="button" class="cm-btn" data-cm-action="toggle-pause">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
-            <span>暂停</span>
-          </button>
-          <button type="button" class="cm-btn" data-cm-action="replay-all">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-            <span>全部重播</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="cm-rhythm-note">
-        <span><strong>缓冲节奏：</strong>落后已到达内容约 0.4 秒</span>
-        <span>默认 110 字符/秒</span>
-        <span>突发输出适度加速</span>
-        <span>流结束后约 0.3 秒内收尾</span>
-      </div>
-
-      <div class="cm-list">
-        <section class="cm-card" data-effect="waiting">
-          <div class="cm-card-head">
-            <h4 class="cm-card-title">等待思考 <span class="cm-card-tag">出字前</span></h4>
-          </div>
-          <div class="cm-stage">
-            <div class="cm-thinking">
-              <svg class="cm-rose" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path data-rose-path d=""/>
-              </svg>
-              <span class="cm-thinking-label">思考中</span>
-            </div>
-          </div>
-          <div class="cm-card-foot">非普通旋转圈：采用小型玫瑰线图形，配合「思考中」标签上的亮带扫过。</div>
-        </section>
-
-        ${EFFECTS.map(eff => `
-          <section class="cm-card" data-effect="${eff.id}">
-            <div class="cm-card-head">
-              <h4 class="cm-card-title">${eff.name} <span class="cm-card-tag" data-gran-badge="${eff.id}"></span></h4>
-              <button type="button" class="cm-card-replay" data-replay="${eff.id}">重播</button>
-            </div>
-            <div class="cm-stage" data-stage="${eff.id}"></div>
-            <div class="cm-card-foot">${eff.foot}</div>
-          </section>
-        `).join('')}
-      </div>
-
-      <details class="flow-guide">
-        <summary>粒度与节奏规范</summary>
-        <dl>
-          <dt>三档粒度</dt>
-          <dd><strong>字符</strong>逐字符释放；<strong>词</strong>在中文无空格分词时按单字出现，并将后续标点跟随前一个字；<strong>短语</strong>等待至下一个逗号、句号等标点到齐后整句一起出现。大段突发输出时可将粒度控制到段。</dd>
-          <dt>缓冲节奏</dt>
-          <dd>模型输出先进入缓冲区，再以平稳速度放出，大约落后已到达内容 <strong>0.4 秒</strong>，默认速度 <strong>110 字符/秒</strong>。模型一块吐出大量文字时略微加快，避免整块蹦出；流结束后剩余内容在约 <strong>0.3 秒</strong>内显示完毕。</dd>
-          <dt>快慢调节</dt>
-          <dd>模型输出快时加大粒度（词 → 短语），输出慢时使用逐字符，兼顾跟读体验与响应感。</dd>
-        </dl>
-      </details>
-
-      <details class="flow-guide" open>
-        <summary>场景选用建议</summary>
-        <table class="cm-spec-table">
-          <thead>
-            <tr><th>使用场景</th><th>推荐粒度</th><th>推荐效果</th><th>说明</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>代码、数据、智能体步骤、工具输出</td>
-              <td><code>字符</code></td>
-              <td><code>模糊淡入</code></td>
-              <td>不要按短语，因为逗号和句号会出现在数字、代码和网址中。</td>
-            </tr>
-            <tr>
-              <td>日常对话</td>
-              <td><code>词</code></td>
-              <td><code>模糊淡入</code></td>
-              <td>方便边出边读，安静自然。</td>
-            </tr>
-            <tr>
-              <td>长文、总结、翻译</td>
-              <td><code>短语</code></td>
-              <td><code>模糊淡入</code> / <code>软边</code></td>
-              <td>一句到齐再出现，不易误读，阅读更正式。</td>
-            </tr>
-            <tr>
-              <td>标题、短回复、推荐问题</td>
-              <td><code>短语</code></td>
-              <td><code>上浮</code></td>
-              <td>整段短语轻上浮 2px，节奏利落。</td>
-            </tr>
-            <tr>
-              <td>拿不准时（默认）</td>
-              <td><code>字符</code></td>
-              <td><code>模糊淡入</code></td>
-              <td>稳妥的兜底组合。</td>
-            </tr>
-          </tbody>
-        </table>
-      </details>
-    `;
+        <h2 class="case-caption">${LETTERS[idx]} · ${eff.name}</h2>
+      </section>
+    `).join('');
   }
 
   renderShell();
 
-  const rose = createRoseController(host.querySelector('[data-rose-path]'));
   const controllers = new Map();
 
-  function effectiveGranularity(effect) {
-    return state.granularity === 'auto' ? effect.defaultGranularity : state.granularity;
-  }
-
-  function syncBadges() {
-    for (const eff of EFFECTS) {
-      const badge = host.querySelector(`[data-gran-badge="${eff.id}"]`);
-      if (!badge) continue;
-      const g = effectiveGranularity(eff);
-      const gLabel = GRANULARITY_LABELS[g];
-      badge.textContent = `${gLabel} · ${eff.tag}`;
-    }
+  function effectiveGranularity() {
+    return 'char';
   }
 
   for (const eff of EFFECTS) {
@@ -580,67 +407,35 @@
     const getText = () => SAMPLE_TEXT;
     const getGran = () => effectiveGranularity(eff);
     let ctrl;
-    if (eff.id === 'soft-edge') ctrl = createSoftEdgeController(stageEl, getText, getGran);
+    if (eff.id === 'demo-ink-rise') ctrl = createDemoInkRiseController(stageEl, getText);
+    else if (eff.id === 'soft-edge') ctrl = createSoftEdgeController(stageEl, getText, getGran);
     else ctrl = createUnitEntranceController(stageEl, getText, getGran, eff.id);
     controllers.set(eff.id, ctrl);
   }
-  syncBadges();
 
   function rebuildAll() {
-    syncBadges();
     for (const ctrl of controllers.values()) ctrl.rebuild();
   }
 
+  const pauseBtn = document.querySelector('[data-cm-action="toggle-pause"]');
+  const replayAllBtn = document.querySelector('[data-cm-action="replay-all"]');
+
   function syncPauseButton() {
-    const btn = host.querySelector('[data-cm-action="toggle-pause"]');
     host.classList.toggle('cm-paused', state.paused);
-    btn.innerHTML = state.paused
-      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg><span>继续</span>'
-      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>暂停</span>';
+    if (pauseBtn) pauseBtn.textContent = state.paused ? '继续' : '暂停';
   }
 
-  host.addEventListener('click', event => {
-    const btn = event.target.closest('button');
-    if (!btn) return;
+  pauseBtn?.addEventListener('click', () => {
+    state.paused = !state.paused;
+    syncPauseButton();
+  });
 
-    if (btn.dataset.granularity) {
-      state.granularity = btn.dataset.granularity;
-      host.querySelectorAll('[data-granularity]').forEach(b =>
-        b.setAttribute('aria-pressed', String(b.dataset.granularity === state.granularity))
-      );
-      if (state.paused) {
-        state.paused = false;
-        syncPauseButton();
-      }
-      rebuildAll();
-      return;
-    }
-
-    if (btn.dataset.replay) {
-      const ctrl = controllers.get(btn.dataset.replay);
-      if (ctrl) {
-        if (state.paused) {
-          state.paused = false;
-          syncPauseButton();
-        }
-        ctrl.replay();
-      }
-      return;
-    }
-
-    if (btn.dataset.cmAction === 'replay-all') {
-      if (state.paused) {
-        state.paused = false;
-        syncPauseButton();
-      }
-      rebuildAll();
-      return;
-    }
-
-    if (btn.dataset.cmAction === 'toggle-pause') {
-      state.paused = !state.paused;
+  replayAllBtn?.addEventListener('click', () => {
+    if (state.paused) {
+      state.paused = false;
       syncPauseButton();
     }
+    rebuildAll();
   });
 
   // Pause animation loop when offscreen or hidden in another catalog tab
@@ -655,7 +450,6 @@
     lastTime = now;
 
     if (!state.paused && state.visible && host.getClientRects().length > 0 && !document.hidden) {
-      rose.tick(dt);
       for (const ctrl of controllers.values()) ctrl.tick(dt);
     }
     requestAnimationFrame(frame);

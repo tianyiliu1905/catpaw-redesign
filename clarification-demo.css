@@ -5,7 +5,7 @@
 .clarify-card header strong{font-size:14px;font-weight:500;line-height:22px}
 .clarify-question-heading{display:flex;align-items:flex-start;gap:6px;min-width:0}
 .clarify-question-heading > .stage-tool-icon{color:inherit}
-.clarify-heading-icon{display:block;flex:none}
+.clarify-heading-icon{display:block;width:16px;height:16px;margin-top:3px;flex:none}
 [data-theme="dark"] .clarify-heading-icon{filter:invert(1)}
 .clarify-card nav{display:flex;align-items:center;gap:4px;flex-shrink:0;color:var(--text-3);font-size:12px;line-height:var(--line-sm)}
 .clarify-card button:not(.ds-button){font:inherit;color:inherit;cursor:pointer;background:transparent;border:0}
@@ -175,7 +175,7 @@
 #browserDemoLogin:not([hidden]) {display:grid; gap:16px; text-align:start}
 #browserDemoLogin label {display:grid; gap:6px}
 #browserDemoLogin input {width:100%; box-sizing:border-box; padding:10px 12px; font:inherit; color:var(--text-1); background:var(--main-bg); border:1px solid var(--gray-6); border-radius:8px}
-#browserDemoLogin input:focus-visible {outline:2px solid var(--ds-primary-3); outline-offset:1px}
+#browserDemoLogin input:focus-visible {outline:none}
 .browser-takeover-page h2 {font-size:22px; margin:0}
 .browser-takeover-page p {margin:12px 0 24px; color:var(--text-2)}
 .browser-takeover-primary {padding:10px 20px; color:var(--main-bg); background:var(--text-1)}

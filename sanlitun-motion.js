@@ -90,15 +90,86 @@ window.CatPawLineMotion = (() => {
     return units;
   }
 
+  function syncOverflow(log) {
+    if (!log) return;
+    log.classList.toggle('is-overflow-top', log.scrollHeight > log.clientHeight + 2 && log.scrollTop > 2);
+  }
+  function bindLog(log) {
+    if (!log || log.dataset.sltScrollBound) return;
+    log.dataset.sltScrollBound = '1';
+    log.addEventListener('scroll', () => syncOverflow(log), {passive: true});
+  }
+  function followLog(log, force = false) {
+    if (!log) return;
+    bindLog(log);
+    if (log.scrollHeight <= log.clientHeight + 2) {
+      log.scrollTop = 0;
+    } else if (force || log.scrollHeight - log.clientHeight - log.scrollTop <= 64) {
+      log.scrollTop = log.scrollHeight;
+    }
+    syncOverflow(log);
+  }
+
+  function smoothScrollLog(run, log, duration = 260) {
+    if (!log) return Promise.resolve();
+    bindLog(log);
+    const target = Math.max(0, log.scrollHeight - log.clientHeight);
+    const start = log.scrollTop;
+    const delta = target - start;
+    if (delta <= 1 || reduced.matches) {
+      log.scrollTop = target;
+      syncOverflow(log);
+      return Promise.resolve();
+    }
+    return new Promise(resolve => {
+      let frame;
+      let elapsed = 0;
+      let last = 0;
+      function done() {
+        cancelAnimationFrame(frame);
+        log.scrollTop = target;
+        syncOverflow(log);
+        run.cancelScroll = null;
+        resolve();
+      }
+      run.cancelScroll = done;
+      function step(now) {
+        if (active !== run || !log.isConnected) return done();
+        if (run.paused) {
+          last = 0;
+          frame = requestAnimationFrame(step);
+          return;
+        }
+        if (last) elapsed += Math.min(48, now - last);
+        last = now;
+        const t = Math.min(1, elapsed / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        log.scrollTop = start + delta * eased;
+        syncOverflow(log);
+        if (t >= 1) return done();
+        frame = requestAnimationFrame(step);
+      }
+      frame = requestAnimationFrame(step);
+    });
+  }
+
   function finish() {
     if (!active) return;
     const run = active;
     active = null;
     run.resumeWait?.();
+    run.cancelScroll?.();
     run.animation?.cancel();
     run.cancelParagraph?.();
     run.settle?.();
-    for (const node of run.nodes) node.classList.remove('slt-motion-pending','slt-motion-paused');
+    const logs = new Set();
+    for (const node of run.nodes) {
+      node.style.opacity = '';
+      node.classList.remove('slt-motion-pending','slt-motion-paused');
+      const log = node.closest?.('.slt-reply.slt-log');
+      if (log) logs.add(log);
+    }
+    for (const log of logs) followLog(log, true);
   }
   function pause() {
     if (!active || active.paused) return;
@@ -123,11 +194,24 @@ window.CatPawLineMotion = (() => {
   reduced.addEventListener('change',() => active?.animation?.finish());
 
   async function enter(run,element) {
-    const from = {opacity:0};
-    const to = {opacity:1};
-    const frames = element.dataset.sltRunning ? [from,{...to,offset:.2},to] : [from,to];
-    const animation = element.animate(frames,
-      {duration:element.dataset.sltRunning?760:150, easing:'cubic-bezier(.23,1,.32,1)'});
+    const isTool = element.matches?.('.slt-record, .et-recruited');
+    if (isTool) {
+      // Motion Lab · Task list · C · Focus slide (slower, gentler glide)
+      const from = {opacity:0, transform:'translateX(-18px)'};
+      const to = {opacity:1, transform:'translateX(0)'};
+      const frames = element.dataset.sltRunning
+        ? [{...from, easing:'cubic-bezier(.22,.68,.3,1)'}, {...to, offset:.62}, to]
+        : [from, to];
+      const animation = element.animate(frames,
+        {duration:element.dataset.sltRunning ? 1350 : 820, easing:'cubic-bezier(.22,.68,.3,1)'});
+      run.animation = animation;
+      try { await animation.finished; } catch { /* Replaying cancels the current entrance. */ }
+      return;
+    }
+    const from = {opacity:0, transform:'translateY(6px)'};
+    const to = {opacity:1, transform:'translateY(0)'};
+    const animation = element.animate([from, to],
+      {duration:240, easing:'cubic-bezier(.23,1,.32,1)'});
     run.animation = animation;
     try { await animation.finished; } catch { /* Replaying cancels the current entrance. */ }
   }
@@ -189,7 +273,10 @@ window.CatPawLineMotion = (() => {
           if (!line) {
             if (now - lastReveal >= entrance) return restore();
           } else {
-            if (!line.line.parentNode) node.append(line.line);
+            if (!line.line.parentNode) {
+              node.append(line.line);
+              followLog(node.closest('.slt-reply.slt-log'));
+            }
             const unit = line.units[unitIndex++];
             if (unit) {
               unit.ink.classList.add('slt-arriving');
@@ -216,19 +303,59 @@ window.CatPawLineMotion = (() => {
     if (!nodes.length) return true;
     const run = {nodes};
     active = run;
-    for (const node of nodes) node.classList.add('slt-motion-pending');
+    for (const node of nodes) {
+      node.classList.add('slt-motion-pending');
+      bindLog(node.closest?.('.slt-reply.slt-log'));
+    }
     try {
       for (const node of nodes) {
         await waitForResume(run);
         if (active !== run || !node.isConnected) break;
-        node.classList.remove('slt-motion-pending');
+        const log = node.closest?.('.slt-reply.slt-log');
+        const pin = log ? log.scrollHeight - log.clientHeight - log.scrollTop <= 64 : false;
+        const isTool = node.matches?.('.slt-record, .et-recruited');
+        if (isTool && log && pin && !reduced.matches) {
+          node.style.opacity = '0';
+          node.classList.remove('slt-motion-pending');
+          const needsScroll = log.scrollHeight > log.clientHeight + 2;
+          if (needsScroll) {
+            // Once capped at max-height, smoothly scroll earlier rows upward first.
+            await smoothScrollLog(run, log, 260);
+          } else {
+            // Before hitting max-height, smoothly open the slot so the global status below glides down first.
+            const targetHeight = node.getBoundingClientRect().height;
+            if (targetHeight > 0) {
+              const gap = parseFloat(getComputedStyle(log).rowGap) || 8;
+              const openAnim = node.animate(
+                [
+                  { height: '0px', marginTop: `${-gap}px`, overflow: 'hidden', opacity: 0 },
+                  { height: `${targetHeight}px`, marginTop: '0px', overflow: 'hidden', opacity: 0 }
+                ],
+                { duration: 220, easing: 'cubic-bezier(.22,.68,.3,1)' }
+              );
+              run.animation = openAnim;
+              try { await openAnim.finished; } catch {}
+            }
+          }
+          node.style.opacity = '';
+          if (active !== run || !node.isConnected) break;
+        } else {
+          node.classList.remove('slt-motion-pending');
+          if (log) followLog(log, pin);
+        }
         if (!node.getClientRects().length) continue;
         if (node.dataset.sltRunning) {
           const label = node.querySelector(':scope > summary .slt-label');
           const done = label.textContent;
           label.textContent = node.dataset.sltRunning;
           node.dataset.toolState = 'running';
-          run.settle = () => {label.textContent=done; node.dataset.toolState='done';};
+          run.settle = () => {
+            label.textContent = done;
+            node.dataset.toolState = 'done';
+            if (!reduced.matches) {
+              label.animate([{opacity:.25},{opacity:1}],{duration:220,easing:'ease-out'});
+            }
+          };
           if (reduced.matches) {
             // Keep the running state legible without moving text.
             run.animation=node.animate([{opacity:1},{opacity:1}],{duration:650});
@@ -249,7 +376,7 @@ window.CatPawLineMotion = (() => {
     }
   }
   function replyItems(root) {
-    return root.querySelectorAll('.stage-acknowledgement > p, .slt-reply.slt-log > *, .slt-body > p, .slt-artifacts, .stage-thinking, .conversation-message-meta, .flow-meta');
+    return root.querySelectorAll('.stage-acknowledgement > p, .slt-reply.slt-log > *, .slt-body > p, .slt-artifacts, .stage-thinking:not(.et-live-status), .conversation-message-meta, .flow-meta');
   }
   return {controls,play,finish,pause,resume,replyItems};
 })();

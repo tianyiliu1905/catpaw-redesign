@@ -9,10 +9,10 @@
 .library-scroll{min-height:0;overflow:auto;padding:20px var(--library-content-inset) 40px;scrollbar-width:none}
 .library-scroll::-webkit-scrollbar{display:none}
 .library-tabs{display:flex;gap:24px;align-items:center;margin-bottom:var(--library-tab-spacing)}
-.library-tabs button{height:32px;padding:0;border:0;border-bottom:2px solid transparent;background:none;color:var(--text-1);font:var(--weight-body) 15px/26px var(--font);white-space:nowrap;cursor:pointer}
-.library-tabs [data-library-tab][aria-selected=false]{color:var(--text-3)}
+.library-tabs button{height:32px;padding:0;border:0;background:none;color:var(--text-1);font:var(--weight-body) 15px/26px var(--font);white-space:nowrap;cursor:pointer}
+.library-tabs button[aria-selected=false]{color:var(--ds-text-4)}
+.library-tabs button[aria-selected=false]:hover{color:var(--ds-text-3)}
 .library-tabs button[aria-selected=true]{position:relative;font-weight:var(--weight-emphasis)}
-.library-tabs button[aria-selected=true]::after{content:"";position:absolute;inset-inline:2px;bottom:-2px;border-bottom:2px solid currentColor;pointer-events:none}
 .library-scroll:has(>.library-table:not([hidden])){container-type:inline-size}
 .library-table{--library-actions-width:44px;--library-name-width:clamp(220px,30cqi,400px);min-width:740px;width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;text-align:left}
 .library-table th{height:43px;padding:8px;border-bottom:1px solid var(--gray-2);color:var(--text-3);font:var(--weight-body) var(--type-sm)/var(--line-sm) var(--font)}
@@ -495,7 +495,7 @@
 .library-move-error:empty{display:none}
 .library-create-field small{font-size:var(--type-sm);color:var(--text-3)}
 .library-create-dialog input{border-radius:var(--radius-sm);padding-inline:10px;color:var(--text-1)}
-.library-create-dialog input:focus-visible{outline:0;border-color:var(--text-4)}
+.library-create-dialog input:is(:focus,:focus-visible){outline:none}
 .library-create-dialog form>div button{box-sizing:border-box;height:32px;padding:0 12px;border-radius:var(--radius-sm);font:var(--weight-button) var(--type-md)/20px var(--font)}
 .library-create-dialog form>div [data-dismiss]{border:1px solid var(--ds-border-3);background:transparent;color:var(--text-1)}
 .library-create-dialog form>div [data-dismiss]:hover{background:var(--ds-fill-3);border-color:var(--ds-border-4)}
@@ -800,7 +800,9 @@
  flex:none;margin:0;padding:0 24px;border-bottom:1px solid var(--gray-4);gap:24px;
 }
 :root[data-theme="dark"] .wecom-dialog-tabs{border-bottom-color:rgba(255,255,255,.08)}
+.wecom-dialog-tabs button{border-bottom:2px solid transparent}
 .wecom-dialog-tabs button[aria-selected="false"]{color:var(--text-3)}
+.wecom-dialog-tabs button[aria-selected="true"]::after{content:"";position:absolute;inset-inline:2px;bottom:-2px;border-bottom:2px solid currentColor;pointer-events:none}
 
 @keyframes wecom-tab-enter{
  from{opacity:0}
@@ -846,7 +848,7 @@
  border:0;border-radius:6px;background:transparent;color:var(--text-3);cursor:pointer;
 }
 .wecom-secret-toggle:hover{background:var(--hover);color:var(--text-1)}
-.wecom-secret-toggle .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wecom-secret-toggle .ic{width:16px;height:16px;fill:currentColor;stroke:none}
 .wecom-field-help{color:var(--text-4);font-size:12px;line-height:18px}
 .wecom-form-error{
  margin:0;padding:8px 10px;border-radius:var(--radius-sm);
@@ -883,7 +885,7 @@
  border:1px solid var(--ds-border-3);border-radius:var(--radius-sm);background:var(--main-bg);
 }
 :root[data-theme="dark"] .wecom-search-box{background:transparent;border-color:rgba(255,255,255,.12)}
-.wecom-search-box .ic{width:15px;height:15px;flex:none;fill:none;stroke:var(--text-4);stroke-width:1.8;stroke-linecap:round}
+.wecom-search-box .ic{width:15px;height:15px;flex:none;color:var(--text-4);fill:currentColor;stroke:none}
 .wecom-search-box input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text-1);font-size:13px}
 .wecom-search-box input::placeholder{color:var(--text-4)}
 .wecom-refresh-btn{

@@ -40,7 +40,7 @@ window.CatPawExpertTeam = (() => {
   function configureRound(round,recruit,originalExpert,selectedName = name) {
     round.recruit = recruit ? findChoice(selectedName) || choices[0] : null;
     round.team = Boolean(round.recruit && round.recruit.kind !== 'expert');
-    const members = round.followupTurn ? [{...competition,own:410,children:[],task:'列出目标铺位的实地核验项。',result:'优先核验 500 米内同业态门店客流、铺位租金与空置情况，再进行小规模试运营。'}] : [planning,competition,audience];
+    const members = round.followupTurn ? [{...competition,own:410,children:[],task:'列出目标铺位的实地核验项。',result:'优先核验 500 米内同业态门店客流、铺位租金与空置情况，再进行小规模试运营。'}] : [competition,audience];
     round.root = {kind:'main',name:'主对话',own:round.followupTurn?190:187,children:[]};
     if (round.recruit?.kind === 'expert') {
       round.root.children = [{kind:'expert',name:round.recruit.name,own:siteExpert.own,
@@ -107,6 +107,18 @@ window.CatPawExpertTeam = (() => {
     const result = escapeText(node.result || round.result);
     const execution = `<details class="slt-history"><summary><span>已处理</span></summary><div class="slt-log"><p>已完成${escapeText(node.name)}的核验任务。</p>${children.map((child,i)=>`<div>${memberButton(round,child,path + '.' + i)}<p>${escapeText(child.result || '')}</p></div>`).join('')}</div></details>`;
     const meta = running ? '' : renderMeta('assistant',round.at || null,roundPoints({id:round.id + '-' + path.replaceAll('.','-'),root:node},{openAgentDetails:true,localConversation:true,parentPath:path + '.',agentRoundId:round.id}));
+    const childRows = children.map(child => [child.name, child.task, child.portrait || `assets/subagent-soft-geometric/${child.avatar || '07'}.svg`]);
+    const runningBody = children.length
+      ? `<div class="slt-reply"><div class="slt-log"><p>我已将细分核对任务指派给团队伙伴，正在同步推进核验。</p>${window.CatPawSanlitun?.assignTeamRecord ? window.CatPawSanlitun.assignTeamRecord(childRows) : ''}</div></div><div class="stage-thinking et-live-status" data-global-state="reading"><div class="stage-thinking-status"><span class="global-status-paw" aria-hidden="true"></span><strong class="stage-global-label">处理任务中</strong></div></div>`
+      : `<div class="stage-thinking et-live-status" data-global-state="reading"><div class="stage-thinking-status"><span class="global-status-paw" aria-hidden="true"></span><strong class="stage-global-label">执行中</strong></div></div>`;
+    const firstChild = children[0];
+    const dock = running && children.length
+      ? `<div class="et-panel-dock"><div class="et-panel-disclosure" data-et-panel-disclosure><div class="et-panel-capsule-list" role="group" aria-label="团队成员进度">${children.map((child, i) => {
+          const childAvatar = child.portrait || `assets/subagent-soft-geometric/${child.avatar || '07'}.svg`;
+          const pct = 42 + ((i * 19) % 41);
+          return `<button type="button" class="background-agent-choice et-panel-choice" data-et-round="${round.id}" data-et-path="${path}.${i}" data-summary-agent="${escapeText(child.name)}" data-agent-avatar="${childAvatar}">${avatar(child)}<span class="et-panel-choice-copy"><strong>${escapeText(child.name)}</strong><span>${escapeText(child.task)}</span></span><span class="background-agent-choice-status"><small>${pct}%</small><svg class="ic background-agent-choice-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span></button>`;
+        }).join('')}</div><button type="button" class="et-panel-capsule" data-et-panel-toggle aria-expanded="false" aria-label="${children.length} 个团队成员工作中，展开查看进度"><span class="et-panel-capsule-avatars">${children.map(avatar).join('')}</span><span class="et-panel-capsule-text"><span class="et-panel-capsule-count">${children.length} 个团队成员</span><span class="background-running-label">工作中</span></span><svg class="ic et-panel-capsule-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button></div></div>`
+      : '';
     return `<section class="et-panel" aria-label="${node.name}执行详情"><div class="et-panel-scroll">
       <div class="conversation-message user-message">
         <div class="conversation-message-body">
@@ -116,10 +128,10 @@ window.CatPawExpertTeam = (() => {
       </div>
       <div class="conversation-message assistant-message et-turn">
         <div class="assistant-content">
-          ${running ? '<p class="conversation-reply">执行中</p>' : `<div class="slt-reply">${execution}<article class="md conversation-reply"><p>${result}</p></article></div>${meta}`}
+          ${running ? runningBody : `<div class="slt-reply">${execution}<article class="md conversation-reply"><p>${result}</p></article></div>${meta}`}
         </div>
       </div>
-    </div></section>`;
+    </div>${dock}</section>`;
   }
   function history(node, {collapsible = true, expanded = false, agentRoundId, parentPath = '', localConversation = false} = {}) {
     function participant(child) {

@@ -54,7 +54,8 @@
 .nocode-rename form{display:flex;flex-direction:column;gap:16px}
 .nocode-rename input{width:100%;border:1px solid var(--gray-5);border-radius:6px;background:var(--surface-bg);color:inherit;padding:8px;font:14px var(--font)}
 .nocode-rename form>div{display:flex;justify-content:flex-end;gap:8px}
-.nocode-page button:not(.ds-toast-btn):not(.ds-toast-close):focus-visible,.nocode-page select:focus-visible,.nocode-rename input:focus-visible{outline:2px solid var(--brand-green);outline-offset:2px}
+.nocode-page button:not(.ds-toast-btn):not(.ds-toast-close):focus-visible,.nocode-page select:focus-visible{outline:2px solid var(--brand-green);outline-offset:2px}
+.nocode-rename input:is(:focus,:focus-visible){outline:none}
 @media(max-width:1050px){.nocode-toolbar{padding:24px 24px 0}.nocode-scroll{padding-inline:24px}.nocode-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.nocode-toolbar{padding:20px 20px 0;flex-wrap:wrap}.nocode-tools{width:100%}.nocode-search{flex:1}.nocode-scroll{padding-inline:20px}.nocode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.nocode-grid{grid-template-columns:1fr}}

@@ -1656,7 +1656,7 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
   const toggleAllFolders = document.getElementById('toggleAllFolders');
   const folderSortButton = document.getElementById('folderSortButton');
   const folderSortMenu = document.getElementById('folderSortMenu');
-  let folderLayout = 'device';
+  let folderLayout = 'project';
   let folderOrder = 'updated';
   let showAllFolderTasks = true;
   const folderSequence = new Map(groups.map((group, index) => [group, index]));
@@ -2358,6 +2358,15 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
     { act: 'delete', label: '删除', divider: true, danger: true,
       svg: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>' },
   ];
+  const ARCHIVE_TASK_ACTION = {
+    act: 'archive', label: '归档',
+    svg: '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+  };
+  function conversationMenuItems(task) {
+    return conversationExamples.has(task) && !scheduledRunTasks.has(task)
+      ? [...TASK_MENU.slice(0, -1), ARCHIVE_TASK_ACTION, TASK_MENU.at(-1)]
+      : TASK_MENU;
+  }
   const SCHEDULED_TASK_MENU = [
     TASK_MENU[0],
     { act: 'edit-scheduled', label: '编辑定时任务', svg: TASK_MENU[1].svg },
@@ -2420,7 +2429,7 @@ document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.qu
       rowMenu.querySelector('[data-menu-act="folder-pin"] span').textContent =
         group?.dataset.pinned === 'true' ? '取消置顶项目' : '置顶项目';
     } else {
-      rowMenu.innerHTML = renderTaskMenu(row.dataset.taskType === 'scheduled' ? SCHEDULED_TASK_MENU : TASK_MENU, 'data-menu-act');
+      rowMenu.innerHTML = renderTaskMenu(row.dataset.taskType === 'scheduled' ? SCHEDULED_TASK_MENU : conversationMenuItems(row), 'data-menu-act');
       rowMenu.querySelector('[data-menu-act="pin"] span').textContent = row.dataset.pinned === 'true' ? '取消置顶' : '置顶';
     }
     rowMenu.hidden = false;
@@ -4232,7 +4241,7 @@ let openingFileWorkspace = false;
         ` data-workspace-empty="${item.kind === 'file' && !item.node}"` +
         ` aria-selected="${selected}" title="${esc(item.title)}">` +
         (item.kind === 'subagent' && item.avatarSrc
-          ? `<img class="workspace-tab-agent-avatar" src="${esc(item.avatarSrc)}" width="24" height="24" alt="" aria-hidden="true">`
+          ? `<img class="workspace-tab-agent-avatar" src="${esc(item.avatarSrc)}" width="16" height="16" alt="" aria-hidden="true">`
           : item.kind === 'file' && item.node && fileExtension(item.node.name) === 'pdf'
           ? `<span class="workspace-tab-pdf-icon" aria-hidden="true">PDF</span>`
           : `<svg viewBox="0 0 24 24" class="ic" aria-hidden="true">${meta.icon}</svg>`) +
@@ -4942,7 +4951,7 @@ const TREE_CONTEXT_ITEMS = [
 { act: 'modify', label: '对话修改', svg: '<path d="M4 18.5V21h2.5L18.9 8.6a2.1 2.1 0 0 0-3-3L3.5 18Z"/><path d="m13.8 7.7 3 3"/>' },
 { act: 'share', label: '分享产物', icon: artifactShareIcon },
 { act: 'template', label: '存为模版', svg: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8m-8 4h8"/>' },
-{ act: 'chat', label: '添加到对话', svg: '<path d="M12 3C7 3 3 6.8 3 11.5c0 1.5.42 2.92 1.15 4.15L3.57 19q-.27 1.55 1.16 1.13l3.97-.71c1.04.38 2.15.58 3.3.58 5 0 9-3.8 9-8.5S17 3 12 3Z"/><path d="M12 8.5v6M9 11.5h6"/>' },
+{ act: 'chat', label: '添加到对话', svg: '<path d="M15.75 12C15.75 12.4142 15.4142 12.75 15 12.75H12.75V15C12.75 15.4142 12.4142 15.75 12 15.75C11.5858 15.75 11.25 15.4142 11.25 15V12.75H9C8.58579 12.75 8.25 12.4142 8.25 12C8.25 11.5858 8.58579 11.25 9 11.25H11.25V9C11.25 8.58579 11.5858 8.25 12 8.25C12.4142 8.25 12.75 8.58579 12.75 9V11.25H15C15.4142 11.25 15.75 11.5858 15.75 12Z" fill="currentColor" stroke="none"/><path d="M1.25 12C1.25 6.06294 6.06294 1.25 12 1.25C17.9371 1.25 22.75 6.06294 22.75 12C22.75 17.9371 17.9371 22.75 12 22.75C9.9584 22.75 8.04768 22.1802 6.42072 21.1905L4.27015 21.9725C2.8736 22.4804 1.51963 21.1264 2.02746 19.7298L2.80949 17.5793C1.81985 15.9523 1.25 14.0416 1.25 12ZM12 2.75C6.89137 2.75 2.75 6.89137 2.75 12C2.75 13.7933 3.25957 15.4653 4.14147 16.8817C4.34132 17.2027 4.39535 17.6074 4.2592 17.9818L3.43715 20.2425C3.3646 20.442 3.55803 20.6354 3.75754 20.5628L6.01816 19.7408C6.39258 19.6047 6.79731 19.6587 7.11828 19.8585C8.53471 20.7404 10.2067 21.25 12 21.25C17.1086 21.25 21.25 17.1086 21.25 12C21.25 6.89137 17.1086 2.75 12 2.75Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/>' },
 { act: 'copy-path', label: '复制路径', divider: true, svg: '<path d="M3 15.5V5.8A2.8 2.8 0 0 1 5.8 3h8.4A2.8 2.8 0 0 1 17 5.8V6M3 15.5A2.5 2.5 0 0 0 5.5 18H8"/><rect x="8" y="9" width="13" height="12" rx="3"/>' },
 { act: 'copy-relative-path', label: '复制相对路径', svg: '<path d="M3 15.5V5.8A2.8 2.8 0 0 1 5.8 3h8.4A2.8 2.8 0 0 1 17 5.8V6M3 15.5A2.5 2.5 0 0 0 5.5 18H8"/><rect x="8" y="9" width="13" height="12" rx="3"/>' },
 { act: 'reveal', label: '在 Finder 中显示', svg: '<path d="M3 11.2V7.5A3.5 3.5 0 0 1 6.5 4h2.6a1.5 1.5 0 0 1 1.1.5l1.6 1.8h5.7A3.5 3.5 0 0 1 21 9.8v1.4"/><path d="M3.2 11.2h17.6c1.2 0 1.7.8 1.4 2l-.8 5c-.3 1.8-1.1 2.6-2.7 2.6H5.3c-1.6 0-2.4-.8-2.7-2.6l-.8-5c-.3-1.2.2-2 1.4-2Z"/><path d="M9.5 16h5"/>' },
@@ -5059,13 +5068,13 @@ const preview = node.preview;
 
   const OPEN_WITH_ICONS = {
     browser: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#edf5ff" stroke="#3180dd"/><path d="M12 2.5c3 3 4.4 6.1 4.4 9.5S15 18.5 12 21.5C9 18.5 7.6 15.4 7.6 12S9 5.5 12 2.5ZM2.5 12h19" fill="none" stroke="#3180dd" stroke-width="1.4"/></svg>',
-    word: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="4" fill="#2b69c9"/><path d="M7 7.5 9.3 17h1.9l1.5-5.6 1.5 5.6h1.9L18 7.5h-2l-1 6-1.5-6h-1.7l-1.6 6-1.1-6Z" fill="#fff"/></svg>',
-    excel: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="4" fill="#218354"/><path d="m7 7.5 3.1 4.4L6.8 17h2.5l2.1-3.5 2.2 3.5h2.6l-3.5-5.2 3.1-4.3h-2.5l-1.8 2.9-1.9-2.9Z" fill="#fff"/></svg>',
-    powerpoint: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="4" fill="#d84a2f"/><path d="M7 7.5h4.2c2.5 0 4 1.3 4 3.5 0 2.3-1.7 3.7-4.2 3.7H9.2V17H7Zm2.2 1.8v3.6h1.7c1.3 0 2.1-.6 2.1-1.8s-.8-1.8-2.1-1.8Z" fill="#fff"/></svg>',
-    ide: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="4" fill="#25262b"/><path d="m9.5 8-4 4 4 4M14.5 8l4 4-4 4" fill="none" stroke="#74d99f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    terminal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="4" fill="#202124"/><path d="m6.5 8.5 3.5 3.5-3.5 3.5M12 16h5.5" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    word: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#2b69c9"/><path d="M7 7.5 9.3 17h1.9l1.5-5.6 1.5 5.6h1.9L18 7.5h-2l-1 6-1.5-6h-1.7l-1.6 6-1.1-6Z" fill="#fff"/></svg>',
+    excel: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#218354"/><path d="m7 7.5 3.1 4.4L6.8 17h2.5l2.1-3.5 2.2 3.5h2.6l-3.5-5.2 3.1-4.3h-2.5l-1.8 2.9-1.9-2.9Z" fill="#fff"/></svg>',
+    powerpoint: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#d84a2f"/><path d="M7 7.5h4.2c2.5 0 4 1.3 4 3.5 0 2.3-1.7 3.7-4.2 3.7H9.2V17H7Zm2.2 1.8v3.6h1.7c1.3 0 2.1-.6 2.1-1.8s-.8-1.8-2.1-1.8Z" fill="#fff"/></svg>',
+    ide: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#25262b"/><path d="m9.5 8-4 4 4 4M14.5 8l4 4-4 4" fill="none" stroke="#74d99f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    terminal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#202124"/><path d="m6.5 8.5 3.5 3.5-3.5 3.5M12 16h5.5" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     finder: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#66aaf4"/><path d="M12 2v20M8.2 8.2c.9-1.8 2.1-3.1 3.8-4.3M7.5 14.5c2.8 2.3 6.2 2.3 9 0" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="8.1" cy="10.2" r=".8" fill="#173b75"/><circle cx="15.9" cy="10.2" r=".8" fill="#173b75"/></svg>',
-    preview: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="#557de8"/><path d="M6.5 15.5 10 12l2.5 2.5 2-2 3 3M15.5 8.5h.01" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    preview: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#557de8"/><path d="M6.5 15.5 10 12l2.5 2.5 2-2 3 3M15.5 8.5h.01" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   };
 
   function openWithConfig(node) {
@@ -5080,7 +5089,7 @@ const preview = node.preview;
 
   const FILE_ACTION_ICONS = {
     preview: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 5.5 4-5.5 4V8Z"/>',
-    chat: '<path d="M12 3C7 3 3 6.8 3 11.5c0 1.5.42 2.92 1.15 4.15L3.57 19q-.27 1.55 1.16 1.13l3.97-.71c1.04.38 2.15.58 3.3.58 5 0 9-3.8 9-8.5S17 3 12 3Z"/><path d="M12 8.5v6M9 11.5h6"/>',
+    chat: '<path d="M15.75 12C15.75 12.4142 15.4142 12.75 15 12.75H12.75V15C12.75 15.4142 12.4142 15.75 12 15.75C11.5858 15.75 11.25 15.4142 11.25 15V12.75H9C8.58579 12.75 8.25 12.4142 8.25 12C8.25 11.5858 8.58579 11.25 9 11.25H11.25V9C11.25 8.58579 11.5858 8.25 12 8.25C12.4142 8.25 12.75 8.58579 12.75 9V11.25H15C15.4142 11.25 15.75 11.5858 15.75 12Z" fill="currentColor" stroke="none"/><path d="M1.25 12C1.25 6.06294 6.06294 1.25 12 1.25C17.9371 1.25 22.75 6.06294 22.75 12C22.75 17.9371 17.9371 22.75 12 22.75C9.9584 22.75 8.04768 22.1802 6.42072 21.1905L4.27015 21.9725C2.8736 22.4804 1.51963 21.1264 2.02746 19.7298L2.80949 17.5793C1.81985 15.9523 1.25 14.0416 1.25 12ZM12 2.75C6.89137 2.75 2.75 6.89137 2.75 12C2.75 13.7933 3.25957 15.4653 4.14147 16.8817C4.34132 17.2027 4.39535 17.6074 4.2592 17.9818L3.43715 20.2425C3.3646 20.442 3.55803 20.6354 3.75754 20.5628L6.01816 19.7408C6.39258 19.6047 6.79731 19.6587 7.11828 19.8585C8.53471 20.7404 10.2067 21.25 12 21.25C17.1086 21.25 21.25 17.1086 21.25 12C21.25 6.89137 17.1086 2.75 12 2.75Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/>',
     reveal: '<g transform="scale(1.3333)" style="stroke-width:1.125"><path d="M1.40625 8.71875V9C1.40625 12.182 1.40625 13.773 2.39476 14.7615C3.38328 15.75 4.97427 15.75 8.15625 15.75H9.84375C13.0257 15.75 14.6167 15.75 15.6052 14.7615C16.5938 13.773 16.5938 12.182 16.5938 9V8.71875M1.40625 8.71875V6.32344C1.40625 5.15031 1.40625 4.56375 1.55051 4.08631C1.87729 3.0048 2.72355 2.15854 3.80506 1.83176C4.2825 1.6875 4.86906 1.6875 6.04219 1.6875H7.03125C8.07548 1.6875 9.04039 2.24459 9.5625 3.14892C10.0846 4.05325 11.0495 4.61034 12.0938 4.61034H13.2779C14.2708 4.61034 14.7672 4.61034 15.1617 4.76428C15.7477 4.99294 16.2111 5.45643 16.4398 6.04238C16.5938 6.43687 16.5938 6.93332 16.5938 7.92621V8.71875M1.40625 8.71875H16.5938"/></g>',
     default: '<path d="M13 3H7a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-8a2 2 0 0 0-.6-1.4l-5-5A2 2 0 0 0 13 3Z"/><path d="M14 3.5V7a2 2 0 0 0 2 2h3.5"/>',
     open: '<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M3 9h18"/>',
@@ -5256,8 +5265,24 @@ const preview = node.preview;
         const round = mixedReview ? mixedRound : teamDemo.rounds[Number(button.dataset.etRound)];
         pane.innerHTML = teamDemo.panel(round,teamPath,mixedReview || (round === teamFlow.round && teamFlow.phase === 2),renderMessageMeta);
         pane.addEventListener('click', event => {
-          const child = event.target.closest('[data-et-path]');
-          if (child) window.openSubagentWorkspace(child);
+          const toggle = event.target.closest('[data-et-panel-toggle]');
+          if (toggle) {
+            const box = toggle.closest('[data-et-panel-disclosure]');
+            const open = box.classList.toggle('is-open');
+            toggle.setAttribute('aria-expanded', String(open));
+            return;
+          }
+          const child = event.target.closest('[data-et-path], .slt-dispatch-mention');
+          if (!child) return;
+          if (child.matches('.slt-dispatch-mention') && !child.dataset.etPath) {
+            const parentNode = teamPath.split('.').map(Number).reduce((p, i) => p?.children?.[i], round.root);
+            const idx = (parentNode?.children || []).findIndex(c => c.name === child.dataset.summaryAgent);
+            if (idx >= 0) {
+              child.dataset.etRound = String(round.id);
+              child.dataset.etPath = teamPath + '.' + idx;
+            }
+          }
+          window.openSubagentWorkspace(child);
         });
       } else openSubagentConversation(button, pane, () => {
         if (activeConversationTask !== owner) setConversationOpen(true, owner);
@@ -5265,7 +5290,7 @@ const preview = node.preview;
         else conversationPrompt.focus({preventScroll:true});
       });
     }
-    item.avatarSrc = button.querySelector('.background-subagent-avatar, .stage-agent-avatar')?.getAttribute('src') || item.avatarSrc || demoAgentAvatarSrc(0);
+    item.avatarSrc = button.querySelector('.background-subagent-avatar, .stage-agent-avatar')?.getAttribute('src') || button.dataset.agentAvatar || item.avatarSrc || demoAgentAvatarSrc(0);
     fileTreeVisible = false;
     if (rightPanel !== 'tools') {
       openingFileWorkspace = true;
@@ -6275,11 +6300,27 @@ const mainView = document.querySelector('.main');
   const conversationExamples = new Map([
     [expertAgentProcessTask, {folderId:'expert-team', files:[], turns:[{
       prompt:'请专家和子智能体复核三里屯选址报告，同时在后台导出报告与数据明细。',
-      reply:'竞争格局专家和客群研究专家正在复核选址判断。子智能体同步核对竞品与图表数据，后台程序正在导出完整报告与明细。',
+      replyHtml:`<div class="slt-reply"><div class="slt-log"><p>我将作为选址规划专家统筹本次三里屯选址报告复核，并同步安排后台导出完整报告与数据明细。</p>${window.CatPawSanlitun.assignTeamRecord([
+        ['竞争格局专家','复核三里屯太古里周边同业态竞品的距离、数量和业态分布。'],
+        ['客群研究专家','对照区域画像与点位到访画像，复核人群、消费和时段差异。'],
+        ['竞品数据核对','对齐核心圈层竞品统计范围与距离分档口径。'],
+        ['图表核对','核对报告图表与正文中的到访人群、周末客流及门店数据口径。']
+      ])}<p>我把口径对齐要求同步发给竞争格局专家和竞品数据核对，确保导出明细与报告一致。</p>${window.CatPawSanlitun.sendMessageRecord([
+        ['竞争格局专家','请优先确认 500 米内同业态门店口径，并将头部品牌列表同步给后台导出任务。'],
+        ['竞品数据核对','设施统计 2,302 家与竞品名单 2,298 家需分别保留口径说明，避免图表与明细表冲突。']
+      ])}<p>竞争格局专家和客群研究专家正在复核选址判断。子智能体同步核对竞品与图表数据，后台程序正在导出完整报告与明细。</p></div></div>`,
     }]}],
     [expertAgentTask, {folderId:expertAgentTask.closest('[data-folder]').dataset.folder, files:[], turns:[{
       prompt:'请专家和子智能体一起复核三里屯选址报告，重点看周边竞品和周末到访客群。',
-      reply:'竞争格局专家和客群研究专家正在复核选址判断。竞品数据核对、图表核对两个子智能体同步检查统计范围和图表口径，供专家交叉验证。',
+      replyHtml:`<div class="slt-reply"><div class="slt-log"><p>我将作为选址规划专家统筹本次三里屯选址报告复核，重点核验周边竞品分布与周末到访客群。</p>${window.CatPawSanlitun.assignTeamRecord([
+        ['竞争格局专家','核对三里屯太古里周边同业态竞品的距离、数量和业态分布。'],
+        ['客群研究专家','对照区域画像与点位到访画像，复核周末与工作日客群差异。'],
+        ['竞品数据核对','对齐核心圈层竞品统计范围与设施统计口径差异。'],
+        ['图表核对','核对报告图表与正文中的到访人群、周末客流和周边门店数据。']
+      ])}<p>我把复核重点发给客群研究专家和图表核对，便于交叉核验周末客流结论。</p>${window.CatPawSanlitun.sendMessageRecord([
+        ['客群研究专家','请重点核实周末日均到访高出工作日 54% 的时间段分布，并补充 18–34 岁核心客群占比说明。'],
+        ['图表核对','请对照客群研究专家的最新数据，复核评分卡、客群画像和夜间时段图表的数值标注。']
+      ])}<p>竞争格局专家和客群研究专家正在复核选址判断。竞品数据核对、图表核对两个子智能体同步检查统计范围和图表口径，供专家交叉验证。</p></div></div>`,
     }]}],
     [expertTeamTask, {folderId:expertTeamTask.closest('[data-folder]').dataset.folder, files:[], turns:[]}],
     [backgroundProcessTask, {folderId:backgroundProcessTask.closest('[data-folder]').dataset.folder,files:[],turns:[{prompt:'先整理本周门店履约概况，把完整明细导出为文件，导出可以在后台继续。',reply:''}]}],
@@ -7127,6 +7168,9 @@ const mainView = document.querySelector('.main');
     return sampleHistory.get(task.id) || 0;
   }
   const conversationThreads = new Map();
+  const messageStore = window.CatPawConversationFork.createMessageStore();
+  let messageFork = null;
+  const forkComposerContexts = new Map();
   const conversationComposerDrafts = new Map();
   const startedConversationDemos = new Set();
   const conversationGoals = new Map();
@@ -8521,6 +8565,7 @@ const mainView = document.querySelector('.main');
     if (!conversationTaskMenu.hidden) { closeConversationTaskMenu(); return; }
     closeRowMenu();
     const menuTask = scheduledRunTasks.has(activeConversationTask) && !createdScheduledTasks.has(activeConversationTask) ? scheduledReportTask : activeConversationTask;
+    conversationTaskMenu.innerHTML = renderTaskMenu(conversationMenuItems(activeConversationTask), 'data-conversation-act');
     conversationTaskMenu.querySelector('[data-conversation-act="pin"] span').textContent = menuTask.dataset.pinned === 'true' ? '取消置顶' : '置顶';
     conversationTaskMenu.hidden = false;
     conversationTaskMenu.classList.add('open');
@@ -8529,6 +8574,153 @@ const mainView = document.querySelector('.main');
     placeWindowMenu(conversationTaskMenu, button.left, button.bottom + 4, button.top - 4);
     conversationTaskMenu.querySelector('button')?.focus();
   });
+
+  const parkedConversations = new Map();
+  const conversationStorageDialog = document.getElementById('conversationStorageDialog');
+  const storageTitle = document.getElementById('conversationStorageTitle');
+  const storageList = document.getElementById('conversationStorageList');
+  let storageView;
+  let storageReturnFocus;
+
+  function sidebarConversationTask(task) {
+    return scheduledRunTasks.has(task) && !createdScheduledTasks.has(task) ? scheduledReportTask : task;
+  }
+
+  function conversationSourceState(task) {
+    const row = sidebarConversationTask(task);
+    const parked = parkedConversations.get(row);
+    if (parked) return parked.state;
+    return conversationExamples.has(task) &&
+      (row.isConnected || task.dataset.libraryConversation === 'true' || Boolean(task.dataset.nocodeSiteId))
+      ? 'active' : 'deleted';
+  }
+
+  function restoreConversationTask(task, expectedState) {
+    const row = sidebarConversationTask(task);
+    const record = parkedConversations.get(row);
+    if (record?.state !== expectedState) return false;
+    parkedConversations.delete(row);
+    record.restore();
+    messageFork?.refreshSources();
+    refreshClipped();
+    refreshConversationStorage();
+    return true;
+  }
+
+  function refreshConversationStorage() {
+    if (!conversationStorageDialog?.open) return;
+    const archived = storageView === 'archived';
+    const records = [...parkedConversations].filter(([, record]) => record.state === storageView);
+    storageTitle.textContent = archived ? '已归档的对话' : '回收站';
+    storageList.replaceChildren();
+    if (!records.length) {
+      const empty = document.createElement('li');
+      empty.className = 'conversation-storage-empty';
+      empty.textContent = archived ? '暂无归档对话' : '回收站为空';
+      storageList.append(empty);
+      return;
+    }
+    for (const [row, record] of records) {
+      const entry = document.createElement('li');
+      const name = document.createElement('span');
+      name.textContent = row.querySelector('.task-name').textContent;
+      const restore = document.createElement('button');
+      restore.type = 'button';
+      restore.className = 'ds-button secondary compact';
+      restore.textContent = archived ? '取消归档' : '恢复';
+      restore.onclick = () => {
+        if (restoreConversationTask(row, storageView)) {
+          document.getElementById('conversationStorageClose').focus();
+        }
+      };
+      entry.append(name, restore);
+      if (!archived) {
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'ds-button destructive compact';
+        remove.textContent = '永久删除';
+        remove.onclick = () => {
+          if (parkedConversations.get(row) !== record ||
+              !window.confirm(`永久删除“${name.textContent}”？此操作无法撤销。`)) return;
+          parkedConversations.delete(row);
+          conversationExamples.delete(record.task);
+          conversationThreads.delete(record.task);
+          conversationComposerDrafts.delete(record.task);
+          forkComposerContexts.delete(record.task);
+          conversationGoals.delete(record.task);
+          if (activeConversationTask === record.task) activeConversationTask = null;
+          refreshConversationStorage();
+          document.getElementById('conversationStorageClose').focus();
+        };
+        entry.append(remove);
+      }
+      storageList.append(entry);
+    }
+  }
+
+  function openConversationStorage(state) {
+    if (!conversationStorageDialog) return Promise.resolve();
+    storageView = state;
+    storageReturnFocus = document.activeElement;
+    conversationStorageDialog.showModal();
+    refreshConversationStorage();
+    return new Promise(resolve => conversationStorageDialog.addEventListener('close', resolve, { once: true }));
+  }
+
+  document.getElementById('conversationStorageClose')?.addEventListener('click', () => conversationStorageDialog?.close());
+  conversationStorageDialog?.addEventListener('close', () => {
+    if (storageReturnFocus?.isConnected) storageReturnFocus.focus({ preventScroll: true });
+    storageReturnFocus = null;
+  });
+  disclosureSettings.querySelectorAll('[data-conversation-storage]').forEach(button => {
+    button.onclick = () => openConversationStorage(button.dataset.conversationStorage);
+  });
+
+  function moveConversationTask(task, row, state, isCurrentConversation) {
+    if (parkedConversations.has(row) || !row.parentNode) return;
+    if (isCurrentConversation && !conversationPage.hidden) setConversationOpen(false);
+    const { parentNode, nextSibling } = row;
+    const index = looseTasks.indexOf(row);
+    const scheduledConfig = createdScheduledTasks.get(task);
+    const example = conversationExamples.get(task);
+    if (scheduledConfig) {
+      createdScheduledTasks.delete(task);
+      scheduledRunTasks.delete(task);
+      conversationExamples.delete(task);
+    }
+    parkedConversations.set(row, {
+      task, state,
+      restore() {
+        if (scheduledConfig) {
+          createdScheduledTasks.set(task, scheduledConfig);
+          scheduledRunTasks.add(task);
+          if (example) conversationExamples.set(task, example);
+        }
+        parentNode.insertBefore(row, nextSibling?.parentNode === parentNode ? nextSibling : null);
+        if (index !== -1) {
+          const nextIndex = looseTasks.indexOf(row.nextElementSibling);
+          looseTasks.splice(nextIndex === -1 ? index : nextIndex, 0, row);
+          renderTasks();
+        }
+      },
+    });
+    row.remove();
+    if (index !== -1) {
+      looseTasks.splice(index, 1);
+      renderTasks();
+    }
+    refreshClipped();
+    const restore = () => restoreConversationTask(row, state);
+    if (state === 'archived') {
+      window.CatPawToast.show({ icon: 'archive', message: '已归档', actions: [{ label: '取消归档', run: restore }] });
+    } else {
+      window.CatPawToast.show({
+        icon: 'trash', message: '已移入',
+        link: { label: '回收站', run: () => openConversationStorage('trashed') },
+        actions: [{ label: '恢复', run: restore }],
+      });
+    }
+  }
 
   async function runTaskMenuAction(action, task) {
     const scheduled = scheduledRunTasks.has(task);
@@ -8565,6 +8757,7 @@ const mainView = document.querySelector('.main');
           else conversationTaskTitle.textContent = name;
         }
         refreshClipped();
+        messageFork?.refreshSources();
         if (isCurrentConversation && !conversationPage.hidden) showConversationFeedback('已重命名');
       }
     } else if (action === 'copy-directory' || action === 'copy-id') {
@@ -8576,15 +8769,10 @@ const mainView = document.querySelector('.main');
       } catch (error) {
         if (isCurrentConversation && !conversationPage.hidden) showConversationFeedback('复制失败，请检查剪贴板权限');
       }
+    } else if (action === 'archive') {
+      moveConversationTask(task, container, 'archived', isCurrentConversation);
     } else if (action === 'delete' && window.confirm(`确定删除“${nameEl.textContent}”吗？`)) {
-      if (isCurrentConversation && !conversationPage.hidden) setConversationOpen(false);
-      if (createdScheduledTasks.has(task)) {
-        createdScheduledTasks.delete(task);
-        scheduledRunTasks.delete(task);
-        conversationExamples.delete(task);
-      }
-      container.remove();
-      refreshClipped();
+      moveConversationTask(task, container, 'trashed', isCurrentConversation);
     }
   }
 
@@ -8659,12 +8847,12 @@ const mainView = document.querySelector('.main');
   const artifactQuickActions = {
     download: {
       label: '下载',
-      icon: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M12 3v13m-4-4 4 4 4-4"/><path d="M4 13v5a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-5"/></svg>',
+      icon: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M11.25 13.3951V2.01293C11.25 1.59158 11.5858 1.25 12 1.25C12.4142 1.25 12.75 1.59158 12.75 2.01293V13.3951L16.4697 9.61139C16.7626 9.31345 17.2374 9.31345 17.5303 9.61139C17.8232 9.90933 17.8232 10.3924 17.5303 10.6903L12.5303 15.7765C12.3897 15.9196 12.1989 16 12 16C11.8011 16 11.6103 15.9196 11.4697 15.7765L6.46967 10.6903C6.17678 10.3924 6.17678 9.90933 6.46967 9.61139C6.76256 9.31345 7.23744 9.31345 7.53033 9.61139L11.25 13.3951Z" fill="currentColor" stroke="none"/><path d="M21.2116 18.2635C21.2494 17.7887 21.25 17.1789 21.25 16.3039V13.0197C21.25 12.5946 21.5858 12.25 22 12.25C22.4142 12.25 22.75 12.5946 22.75 13.0197V16.3369C22.75 17.1711 22.75 17.844 22.7066 18.3889C22.662 18.9499 22.5676 19.4426 22.3413 19.8986C21.9817 20.6228 21.4081 21.2116 20.7025 21.5805C20.2582 21.8128 19.7781 21.9097 19.2315 21.9555C18.7006 22 18.045 22 17.2321 22H6.76788C5.95505 22 5.29944 22 4.76853 21.9555C4.2219 21.9097 3.74175 21.8128 3.29753 21.5805C2.59193 21.2115 2.01825 20.6228 1.65873 19.8986C1.43238 19.4426 1.33803 18.9499 1.29336 18.3889C1.24999 17.844 1.24999 17.1712 1.25 16.3369V13.0197C1.25 12.5946 1.58579 12.25 2 12.25C2.41421 12.25 2.75 12.5946 2.75 13.0197V16.3039C2.75 17.1789 2.75058 17.7887 2.78838 18.2635C2.82546 18.7293 2.8946 18.997 2.99524 19.1997C3.21095 19.6341 3.55516 19.9874 3.97852 20.2089C4.17604 20.3121 4.4368 20.383 4.89068 20.4211C5.35331 20.4599 5.94755 20.4605 6.8 20.4605H17.2C18.0525 20.4605 18.6467 20.4599 19.1093 20.4211C19.5632 20.383 19.824 20.3121 20.0215 20.2089C20.4448 19.9875 20.789 19.6341 21.0048 19.1997C21.1054 18.997 21.1745 18.7293 21.2116 18.2635Z" fill="currentColor" stroke="none"/></svg>',
       run: downloadConversationArtifact,
     },
     share: {
       label: '分享',
-      icon: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M22 12C22 16.714 22 19.0711 20.5355 20.5355C19.0711 22 16.714 22 12 22C7.28595 22 4.92893 22 3.46447 20.5355C2 19.0711 2 16.714 2 12C2 7.28595 2 4.92893 3.46447 3.46447C4.92893 2 7.28595 2 12 2"/><path d="M16.1549 3.43415L18.5122 5.47712C20.1349 6.88345 20.9462 7.58662 20.9462 8.49988C20.9462 9.41314 20.1349 10.1163 18.5122 11.5226L16.1549 13.5656C15.4414 14.184 15.0846 14.4932 14.7923 14.3597C14.5 14.2262 14.5 13.7541 14.5 12.8099V11.2856C11.5 11.2856 8.25 12.6785 7 14.9999C7 7.57131 11.4444 5.71416 14.5 5.71416V4.18984C14.5 3.24562 14.5 2.77351 14.7923 2.64003C15.0846 2.50656 15.4414 2.81575 16.1549 3.43415Z"/></svg>',
+      icon: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M10.1348 1.90034C10.5751 1.89664 10.9354 2.25011 10.9395 2.69038C10.9432 3.13083 10.5888 3.4912 10.1484 3.49507C8.55778 3.50856 7.39389 3.56042 6.49609 3.73628C5.62067 3.90778 5.05672 4.1864 4.62402 4.61909C4.11559 5.12752 3.81663 5.82055 3.6582 6.99897C3.49669 8.20035 3.49512 9.78233 3.49512 11.998C3.49512 14.2134 3.4967 15.7948 3.6582 16.996C3.81663 18.1745 4.1156 18.8675 4.62402 19.3759C5.13245 19.8844 5.8255 20.1833 7.00391 20.3417C8.20519 20.5032 9.78657 20.5048 12.002 20.5048C14.2176 20.5048 15.7995 20.5032 17.001 20.3417C18.1793 20.1833 18.8725 19.8844 19.3809 19.3759C19.8136 18.9433 20.0923 18.3792 20.2637 17.5039C20.4395 16.606 20.4914 15.4422 20.5049 13.8515C20.5087 13.4111 20.8691 13.0568 21.3096 13.0605C21.7498 13.0646 22.1033 13.4248 22.0996 13.8652C22.0861 15.4503 22.0368 16.7504 21.8291 17.8105C21.6171 18.8928 21.2306 19.782 20.5088 20.5039C19.6546 21.3581 18.5691 21.7406 17.2139 21.9228C15.8924 22.1005 14.2009 22.0996 12.0557 22.0996H11.9492C9.80403 22.0996 8.11254 22.1005 6.79102 21.9228C5.43576 21.7406 4.35031 21.3581 3.49609 20.5039C2.64189 19.6496 2.25938 18.5642 2.07715 17.2089C1.89948 15.8875 1.90038 14.1959 1.90039 12.0507V11.9443C1.90038 9.79908 1.89948 8.1076 2.07715 6.78608C2.25938 5.43084 2.64189 4.34537 3.49609 3.49116C4.21792 2.76934 5.10709 2.38288 6.18945 2.17085C7.24962 1.96318 8.54958 1.91378 10.1348 1.90034ZM16.0869 2.13374C16.3984 1.82226 16.9033 1.82231 17.2148 2.13374L21.8662 6.78511C22.1776 7.09662 22.1777 7.60157 21.8662 7.91304L17.2148 12.5644C16.9033 12.8755 16.3983 12.8757 16.0869 12.5644C15.7754 12.2529 15.7754 11.747 16.0869 11.4355L19.376 8.14643H13.8604C12.4526 8.14647 11.6249 8.83273 11.3379 9.12104L11.1592 9.30073L10.9814 9.47749C10.6931 9.76447 10.0068 10.5923 10.0068 11.9999V14.791C10.0067 15.2313 9.64942 15.5878 9.20898 15.5878C8.76869 15.5877 8.41131 15.2312 8.41113 14.791V11.9999C8.41113 10.026 9.3853 8.81549 9.85645 8.34663L10.207 7.99604C10.6759 7.5249 11.8865 6.55076 13.8604 6.55073H19.376L16.0869 3.26167C15.7756 2.95021 15.7756 2.44523 16.0869 2.13374Z" fill="currentColor" stroke="none"/></svg>',
       run: shareArtifact,
     },
   };
@@ -8892,13 +9080,17 @@ const mainView = document.querySelector('.main');
       '</div>';
   }
 
-  function renderUserMessage(text, attachments = [], isGoal = false, references = []) {
+  function renderUserMessage(text, attachments = [], isGoal = false, references = [], context = {}) {
+    const messageId = typeof messageStore !== 'undefined'
+      ? messageStore.register({ ...context, text: context.text ?? text, rawText: context.rawText ?? text, attachments, references, isGoal })
+      : '';
     const annotations = references.filter(isChatAnnotation);
     const otherReferences = annotations.length ? references.filter(ref => !isChatAnnotation(ref)) : references;
     const messageContent = annotations.length ? renderSentAnnotations(text, annotations, isGoal)
       : text ? `<div class="message-bubble">${isGoal ? conversationGoalLabel : ''}${esc(text)}</div>` : '';
     const cards = attachments.length ? `<div class="conversation-sent-attachments">${attachments.map(renderSentAttachment).join('')}</div>` : '';
-    return `<div class="conversation-message user-message"><div class="conversation-message-body">${artifactSelection?.renderSent(otherReferences) || ''}${messageContent}${cards}${renderMessageMeta('user')}</div></div>`;
+    const idAttr = messageId ? ` data-message-id="${messageId}"` : '';
+    return `<div class="conversation-message user-message"${idAttr}><div class="conversation-message-body">${artifactSelection?.renderSent(otherReferences) || ''}${messageContent}${cards}${renderMessageMeta('user')}</div></div>`;
   }
 
   function formatConversationTurnTime(date, now = new Date()) {
@@ -9142,7 +9334,10 @@ const mainView = document.querySelector('.main');
       (role === 'assistant' ? `<button type="button" data-message-action="like" title="赞" aria-label="赞" aria-pressed="false">${messageLikeIcon}</button>` +
       `<button type="button" data-message-action="dislike" title="踩" aria-label="踩" aria-pressed="false">${messageDislikeIcon}</button>` : '');
     const time = role === 'assistant' && date ? `<time class="conversation-reply-time" datetime="${date.toISOString()}" title="${date.toLocaleString('zh-CN')}">${formatConversationTurnTime(date)}</time>` : '';
-    return `<div class="conversation-message-meta">${buttons}${time}${extra}</div>`;
+    const settlement = role === 'assistant' && !extra && teamDemo?.roundPoints
+      ? teamDemo.roundPoints({ id: 'main', root: { own: 1.87 } })
+      : extra;
+    return `<div class="conversation-message-meta">${buttons}${settlement}${time}</div>`;
   }
 
   conversationThread.addEventListener('click', event => {
@@ -9175,9 +9370,60 @@ const mainView = document.querySelector('.main');
       }
       return;
     }
+    if (button.dataset.messageAction !== 'like' && button.dataset.messageAction !== 'dislike') return;
     const wasPressed = button.getAttribute('aria-pressed') === 'true';
     message.querySelectorAll('[data-message-action="like"], [data-message-action="dislike"]').forEach(action => action.setAttribute('aria-pressed', 'false'));
     button.setAttribute('aria-pressed', String(!wasPressed));
+  });
+
+  messageFork = window.CatPawConversationFork.createController({
+    thread: conversationThread, store: messageStore, scroll: conversationScroll, composer: conversationPrompt,
+    stageDone: index => conversationStageFrames[index]?.stage === 'done',
+    renderMeta: () => renderMessageMeta('assistant'),
+    getTask: () => activeConversationTask, getTitle: task => task.querySelector('.task-name').textContent.trim(),
+    getSourceState: conversationSourceState, restoreSource: restoreConversationTask,
+    openTrash: () => openConversationStorage('trashed'),
+    toast: window.CatPawToast,
+    closeOtherMenus() { closeRowMenu(); closeConversationTaskMenu(); closeConversationArtifactMenu(); },
+    openConversation(task) {
+      conversationFollowLatest = false; anchoredConversationElement = null;
+      setConversationOpen(true, task);
+    },
+    resolveArtifact(card) {
+      if (!card) return null;
+      const target = conversationArtifactTarget(card);
+      const version = Number(card.querySelector('[data-artifact-version]')?.dataset.artifactVersion);
+      if (target && hasVersionDemoHistory() && target.node === stageResultNode() && version && version < stageArtifactVersion()) {
+        const record = artifactVersionRecords().find(entry => entry.version === version);
+        if (record) {
+          const node = { ...target.node, artifactVersion: version, preview: { ...target.node.preview, sheets: structuredClone(record.sheets) } };
+          return { ...target, node, chain: [...target.chain.slice(0, -1), node] };
+        }
+      }
+      return target;
+    },
+    createConversation(origin, snapshot) {
+      const source = conversationExamples.get(origin), task = document.createElement('a');
+      task.href = '#'; task.className = 'task flush'; task.dataset.conversationFork = 'true';
+      task.innerHTML = '<span class="task-name"></span><span class="task-state"></span>';
+      task.querySelector('.task-name').textContent = `(1)${origin.querySelector('.task-name').textContent.trim()}`;
+      attachTaskActions(task); looseTasksInner.prepend(task);
+      looseTasks.unshift(task); renderTasks();
+      if (looseTasksEl.classList.contains('folded')) toggleTasksSection.click();
+      taskHomes.set(task, { parent: task.parentElement, next: task.nextSibling });
+      taskIds.set(task, `demo-conversation-fork-${nextTaskId++}`);
+      const files = [...new Map(snapshot.artifacts.map(target => [target.node.name, target.node])).values()];
+      conversationExamples.set(task, { folderId: source?.folderId || 'default', turns: [], files: files.map(node => node.name), fileNodes: files });
+      conversationThreads.set(task, snapshot.html);
+      const history = document.createElement('div'); history.innerHTML = snapshot.html;
+      const goals = [...history.querySelectorAll('.user-message')].map(node => messageStore.get(node.dataset.messageId)).filter(message => message?.isGoal);
+      conversationGoals.set(task, goals.at(-1)?.rawText ?? null);
+      task.addEventListener('click', event => {
+        if (event.target.closest('.row-acts')) return;
+        event.preventDefault(); setConversationOpen(true, task);
+      });
+      refreshClipped(); return task;
+    },
   });
 
   let backgroundAgentTimer;
@@ -9367,7 +9613,8 @@ const mainView = document.querySelector('.main');
       aggregate.querySelector('.background-running-icon').replaceWith(stack);
     }
     const expertCount = runningSources.filter(source=>source.dataset.backgroundKind === 'expert').length;
-    const aggregateLabel = allWorkTypes ? '专家、子智能体和后台程序 工作中' : kind === 'expert-agent' ? `${expertCount} 个专家和 ${runningCount-expertCount} 个子智能体 工作中` : process && !workCompleted && !allStopped && !inline ? `${visibleCount}个后台进程 运行中` : mixed ? '3个子智能体和1个后台进程 运行中' : `${partial ? runningCount : visibleCount}${process ? '个后台进程' : expert ? ' 个专家' : '个子智能体'}${inline ? '' : allStopped ? ' 已终止' : workCompleted ? ' 运行完成' : expert ? ' 工作中' : ' 运行中'}`;
+    const processCount = runningSources.filter(source=>source.dataset.backgroundKind === 'process').length;
+    const aggregateLabel = allWorkTypes ? `${runningCount-processCount} 个团队成员和 ${processCount} 个后台程序 工作中` : kind === 'expert-agent' ? `${runningCount} 个团队成员 工作中` : process && !workCompleted && !allStopped && !inline ? `${visibleCount}个后台进程 运行中` : mixed ? '3个子智能体和1个后台进程 运行中' : `${partial ? runningCount : visibleCount}${process ? '个后台进程' : expert ? ' 个团队成员' : '个子智能体'}${inline ? '' : allStopped ? ' 已终止' : workCompleted ? ' 运行完成' : expert ? ' 工作中' : ' 运行中'}`;
     const aggregateCopy = aggregateLabel + (process || mixed ? '，后台进程不消耗积分' : '');
     aggregate.querySelector('.background-running-label').innerHTML = esc(aggregateCopy).replace('，后台进程不消耗积分', '<span class="background-credit-note">，后台进程不消耗积分</span>').replace(/(?:运行中|工作中).*$/, '<span class="background-current-action">$&</span>');
     const aggregateState = aggregate.querySelector('.background-artifact-state');
@@ -9377,14 +9624,14 @@ const mainView = document.querySelector('.main');
     const popup = document.createElement('div');
     popup.id = expert ? 'expertProgressChoices' : process ? 'backgroundProcessChoices' : 'backgroundAgentChoices';
     popup.className = 'background-agent-choices';
-    popup.setAttribute('aria-label', allWorkTypes ? '工作中的专家、子智能体和后台程序' : kind === 'expert-agent' ? '工作中的专家和子智能体' : expert ? '执行中的专家' : mixed ? '后台运行的子智能体与进程' : process ? '后台运行的进程' : '后台运行的子智能体');
+    popup.setAttribute('aria-label', allWorkTypes ? '工作中的团队成员和后台程序' : kind === 'expert-agent' ? '工作中的团队成员' : expert ? '执行中的团队成员' : mixed ? '后台运行的子智能体与进程' : process ? '后台运行的进程' : '后台运行的子智能体');
     popup.inert = true;
     aggregate.setAttribute('aria-controls', popup.id);
     aggregate.setAttribute('aria-expanded', 'false');
     aggregate.querySelector('.background-running-arrow').innerHTML = '<svg viewBox="0 0 24 24" class="ic background-disclosure-chevron" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
     const progressSections = new Map();
     if (mixedExperts) {
-      const sections = [['expert','专家'],['agent','子智能体']];
+      const sections = [['team','团队成员']];
       if (allWorkTypes) sections.push(['process','后台程序']);
       for (const [type, title] of sections) {
         const section = document.createElement('details');
@@ -9431,7 +9678,8 @@ const mainView = document.querySelector('.main');
         if (steps) { detailNode.dataset.steps = JSON.stringify(steps); detailNode.dataset.stepIndex = '-1'; }
       }
       row.addEventListener('click', () => {setExpanded(false); source.click();});
-      (progressSections.get(source.dataset.backgroundKind) || popup).append(row);
+      const sectionKey = source.dataset.backgroundKind === 'process' ? 'process' : 'team';
+      (progressSections.get(sectionKey) || popup).append(row);
       progressRowIndex++;
     }
     const setExpanded = wireBackgroundDisclosure(disclosure, aggregate, popup);
@@ -9733,6 +9981,7 @@ const mainView = document.querySelector('.main');
   panelBack.addEventListener('click', () => revisitPanel(-1));
   panelForward.addEventListener('click', () => revisitPanel(1));
   function setConversationOpen(open, task = activeConversationTask || conversationTask, { keepFilePreview = false } = {}) {
+    messageFork?.close();
     if (!open || activeConversationTask !== task) {
       lineMotion.finish();
       if (activeConversationTask === expertTeamTask && teamFlow.phase===2) {
@@ -9756,6 +10005,11 @@ const mainView = document.querySelector('.main');
     closeConversationArtifactMenu();
     if (!open) closeConversationTaskMenu();
     if (open && activeConversationTask !== task) {
+      const isolateForkDraft = task.dataset.conversationFork === 'true' || activeConversationTask?.dataset.conversationFork === 'true' || forkComposerContexts.has(task) || forkComposerContexts.has(activeConversationTask);
+      if (isolateForkDraft && activeConversationTask) forkComposerContexts.set(activeConversationTask, {
+        attachments: [...selectedLibraryFiles.get(conversationPrompt)], skills: [...selectedSkills.get(conversationPrompt)],
+        connectors: [...selectedConnectors.get(conversationPrompt)], knowledge: [...(conversationPrompt.knowledgeBases || [])], knowledgeMode: conversationPrompt.knowledgeMode,
+      });
       if (addMenuPage === 'knowledge') closeAddMenu();
       clearKnowledgeSelection(conversationPrompt);
       conversationThread.classList.toggle('fulfillment-thread', task === conversationTask);
@@ -9766,6 +10020,15 @@ const mainView = document.querySelector('.main');
         conversationComposerDrafts.set(activeConversationTask, conversationPrompt.value);
       }
       activeConversationTask = task;
+      if (isolateForkDraft) {
+        const draft = forkComposerContexts.get(task);
+        clearLibraryFileCards(conversationPrompt); clearSkillTags(conversationPrompt);
+        selectedLibraryFiles.get(conversationPrompt).push(...(draft?.attachments || []));
+        renderLibraryFileCards(conversationPrompt);
+        (draft?.skills || []).forEach(name => addSkillTag(conversationPrompt, name));
+        selectedConnectors.set(conversationPrompt, new Set(draft?.connectors || [])); renderConnectorTray(conversationPrompt);
+        setKnowledgeSelection(conversationPrompt, draft?.knowledgeMode || 'off', draft?.knowledge || []);
+      }
       conversationPrompt.value = conversationComposerDrafts.has(task) ? conversationComposerDrafts.get(task) :
         (awaitingDemoPrompt(task) ? conversationExamples.get(task).turns.at(-1).prompt : task === interventionTask ? window.CatPawQueueDemo.draft : '');
       resizeConversationPrompt();
@@ -9819,7 +10082,7 @@ const mainView = document.querySelector('.main');
         }
       }
       refreshConversationTurnTimes();
-      renderConversationArtifacts(task);
+      if (task.dataset.conversationFork !== 'true') renderConversationArtifacts(task);
       const folder = FOLDERS.find((entry) => entry.id === example.folderId);
       if (folder) selectFolder(folder.id);
     }
@@ -9828,7 +10091,8 @@ const mainView = document.querySelector('.main');
     mainView.classList.toggle('conversation-open', open);
     conversationPage.hidden = !open;
     syncSiteComposer();
-    syncBackgroundAgentDemo(open, task);
+    const liveDemo = open && task.dataset.conversationFork !== 'true';
+    syncBackgroundAgentDemo(liveDemo, task);
     window.CatPawWidgetCases?.syncControls();
     if (open && task === expertTeamTask && !teamFlow.round) {
       startTeamTurn(teamDemo.prompt, [], []);
@@ -9836,8 +10100,8 @@ const mainView = document.querySelector('.main');
       paintTeamTurn();
     }
     updateExpertTriggers();
-    browserQueues.forEach((queue,key)=>queue.activate(open && key===task));
-    queueDemo.activate(open && task === interventionTask);
+    browserQueues.forEach((queue,key)=>queue.activate(liveDemo && key===task));
+    queueDemo.activate(liveDemo && task === interventionTask);
     if (open && task === interventionTask && !new URLSearchParams(location.search).has('strategyScene') && !task.dataset.queueSeeded) {
       task.dataset.queueSeeded = 'true';
       for (const text of ['先只看华东区域，按门店整理问题。', '尚未核实的原因单独标出，并补上需要跟进的材料。']) {
@@ -9846,8 +10110,8 @@ const mainView = document.querySelector('.main');
       conversationPrompt.value = '';
       resizeConversationPrompt();
     }
-    recoveryDemos.forEach((demo,key)=>demo.activate(open && task===key));
-    browserControlDemo.activate(open && browserTasks.has(task) ? task : null);
+    recoveryDemos.forEach((demo,key)=>demo.activate(liveDemo && task===key));
+    browserControlDemo.activate(liveDemo && browserTasks.has(task) ? task : null);
     if(open && browserTasks.has(task) && !summaryPopover.hidden)setSummaryOpen(false);
     if (!open || task !== conversationTask) clearTimeout(stageAutoTimer);
     syncStageDemoControls();
@@ -9884,7 +10148,7 @@ const mainView = document.querySelector('.main');
     if (!summaryPopover.hidden || isScheduledPanelOpen()) renderSummaryContents();
     if (open) {
       if (task === conversationTask) scheduleStageAutoAdvance(conversationThread.querySelector('.conversation-stage-demo'));
-      if (widgetCases.has(task)) conversationThread.querySelectorAll('[data-wvc-reply]').forEach(root => window.CatPawWidgetCases.playReply(root, renderWidgetStage, {stepMotion}));
+      if (liveDemo && widgetCases.has(task)) conversationThread.querySelectorAll('[data-wvc-reply]').forEach(root => window.CatPawWidgetCases.playReply(root, renderWidgetStage, {stepMotion}));
       const keepScheduledPanel = scheduledRunTasks.has(task) &&
         (rightPanel === 'scheduled' && !content.classList.contains('wb-expanded') ||
           rightPanel === 'tools' && content.classList.contains('wb-scheduled-overlay'));
@@ -10054,8 +10318,21 @@ const mainView = document.querySelector('.main');
     }
   });
   conversationThread.addEventListener('click', event => {
-    const button = event.target.closest('.stage-agent-open');
-    if (button) openSubagentConversation(button);
+    const button = event.target.closest('.stage-agent-open, .slt-dispatch-mention');
+    if (!button) return;
+    if (button.matches('.slt-dispatch-mention')) {
+      const agentName = button.dataset.summaryAgent;
+      const round = activeConversationTask === expertAgentProcessTask ? teamDemo.mixedProcessReview
+        : activeConversationTask === expertAgentTask ? teamDemo.mixedReview
+        : teamFlow.round;
+      const children = round?.root?.children || [];
+      const matchIndex = children.findIndex(node => node.name === agentName || (agentName === '开店选址评估专家' && node.name === '开店选址评估'));
+      if (round && matchIndex >= 0) {
+        button.dataset.etRound = String(round.id);
+        button.dataset.etPath = String(matchIndex);
+      }
+    }
+    openSubagentConversation(button);
   });
   document.getElementById('summaryAgentsMore').addEventListener('click', () => {
     const list = document.getElementById('summaryAgentsList');
@@ -10147,8 +10424,8 @@ conversationPrompt.style.height = `${Math.min(conversationPrompt.scrollHeight, 1
     const soloReview = round.recruit?.kind === 'expert';
     const expert = soloReview && round.root.children[0];
     const tool = round.recruit ? `<details class="stage-tool-call et-recruited"><summary>
-      <span class="et-recruitment-icon" aria-hidden="true"><img src="assets/composer-expert-brain-figma.svg" width="21.5" height="21.5" alt=""></span><span class="stage-tool-description">已招募${round.recruit.name}</span><svg class="ic stage-call-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </summary><div class="stage-call-details" role="group" aria-label="${soloReview ? '专家分析' : '参与本轮的成员'}">${soloReview ? esc(phase===2 ? expert.task : expert.result) : teamDemo.members(round,phase===2)}</div></details>` : '';
+      <span class="et-recruitment-icon" aria-hidden="true"><img src="assets/clarification/question-outline.svg" width="17" height="17" alt=""></span><span class="stage-tool-description">已询问用户问题</span><svg class="ic stage-call-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary><div class="stage-call-details et-asked-qa" role="group" aria-label="用户回答"><div class="et-asked-card"><div class="et-asked-card-head">共 1 个问题</div><div class="et-asked-card-body"><p class="et-asked-question">选择专家团</p><p class="et-asked-answer">${esc(round.recruit.name)}</p></div></div></div></details>` : '';
     const report = window.CatPawSanlitun;
     let execution;
     if (round.followupTurn) {
@@ -10157,7 +10434,7 @@ conversationPrompt.style.height = `${Math.min(conversationPrompt.scrollHeight, 1
     } else {
       execution = phase === 2 ? report.liveExecution(tool,soloReview) : report.execution(tool,soloReview);
     }
-    const progress = phase === 2 && round.followupTurn ? '<div class="stage-thinking" data-global-state="reading"><div class="stage-thinking-status"><span class="global-status-paw" aria-hidden="true"></span><strong class="stage-global-label">正在核对选址数据</strong></div></div>' : '';
+    const progress = phase === 2 ? `<div class="stage-thinking et-live-status" data-global-state="reading"><div class="stage-thinking-status"><span class="global-status-paw" aria-hidden="true"></span><strong class="stage-global-label">${round.followupTurn ? '正在核对选址数据' : '处理任务中'}</strong><span class="stage-elapsed" aria-label="任务累计用时">0秒</span></div></div>` : '';
     const result = phase < 3 ? '' : round.followupTurn ? `<div class="stage-result"><section class="stage-summary" aria-label="工作总结"><p>${esc(round.result)}</p>${renderStageResultSummary(false,round.summary)}</section></div>` : window.CatPawSanlitun.delivery();
     const meta = phase >= 3 ? renderMessageMeta('assistant',round.at,teamDemo.roundPoints(round,{openAgentDetails:true})) : '';
     return `<div class="et-stage">${execution}${progress}${result}</div>${meta}`;
@@ -10166,9 +10443,18 @@ conversationPrompt.style.height = `${Math.min(conversationPrompt.scrollHeight, 1
     clearTimeout(teamClock);
     teamFlow.autoDeadline = 0;
     teamFlow.autoRemaining = null;
+    const elapsedEl = content.querySelector('.et-live-status .stage-elapsed');
+    let elapsedSeconds = 0;
+    const elapsedTimer = elapsedEl ? setInterval(() => {
+      if (!elapsedEl.isConnected || teamFlow.phase !== 2 || teamFlow.round !== round) { clearInterval(elapsedTimer); return; }
+      if (teamFlow.pausedAt) return;
+      elapsedSeconds += 1;
+      elapsedEl.textContent = formatStageElapsed(elapsedSeconds);
+    }, 1000) : null;
     const playback = lineMotion.play(lineMotion.replyItems(content));
     if (teamFlow.pausedAt) lineMotion.pause();
     const finished = await playback;
+    if (elapsedTimer) clearInterval(elapsedTimer);
     if (finished && teamIsVisible() && teamFlow.phase===2 && teamFlow.round===round) {
       scheduleTeamSummary(600);
     }
@@ -10444,7 +10730,9 @@ function beginConversationTurn(message) {
   }
 
   function deliverConversationMessage(message) {
-    if (message.references?.some(isChatAnnotation)) {
+    if (activeConversationTask?.dataset?.conversationFork === 'true') {
+      beginConversationTurn(message);
+    } else if (message.references?.some(isChatAnnotation)) {
       beginConversationTurn(message);
     } else if (activeConversationTask === conversationTask && resumeConversationStageWithMessage(message)) {
       showConversationFeedback('已按补充要求继续');
@@ -10622,7 +10910,7 @@ function beginConversationTurn(message) {
       return;
     }
     const button = event.target.closest('[data-read-file]');
-    if (!button || activeConversationTask !== conversationTask) return;
+    if (!button || (activeConversationTask !== conversationTask && activeConversationTask?.dataset.conversationFork !== 'true')) return;
     const example = conversationExamples.get(activeConversationTask);
     const folder = FOLDERS.find((entry) => entry.id === example.folderId);
     const node = folder?.files.find((file) => file.name === button.dataset.readFile);
@@ -10641,11 +10929,15 @@ function beginConversationTurn(message) {
   let artifactMenuTarget = null;
 
   function conversationArtifactTarget(card) {
+    const inherited = messageFork?.artifactTarget(card);
+    if (inherited) return { ...inherited, card };
     const example = conversationExamples.get(activeConversationTask);
     const folder = FOLDERS.find((entry) => entry.id === example?.folderId);
     const name = card.dataset.backgroundArtifactName || example?.files[Number(card.dataset.artifactIndex)];
-    const node = example?.fileNodes?.[Number(card.dataset.artifactIndex)] || folder?.files.find((file) => file.name === name);
-    return node ? { node, chain: [folder, node], card } : null;
+    const node = example?.fileNodes?.[Number(card.dataset.artifactIndex)]
+      || folder?.files.find((file) => file.name === name)
+      || (name ? { name, kind: 'file' } : null);
+    return node ? { node, chain: folder ? [folder, node] : [node], card } : null;
   }
 
   function closeConversationArtifactMenu(restoreFocus = false) {
@@ -10664,7 +10956,7 @@ function beginConversationTurn(message) {
     const apps = [[config.primary, config.label], ...config.apps];
     conversationArtifactMenu.setAttribute('aria-label', `「${node.name}」的文件操作`);
     conversationArtifactMenu.innerHTML =
-      `<button class="row-menu-item" type="button" role="menuitem" data-artifact-action="open"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true">${FILE_ACTION_ICONS.open}</svg><span>打开</span></button>` +
+      `<button class="row-menu-item" type="button" role="menuitem" data-artifact-action="open"><svg viewBox="0 0 24 24" class="ic" aria-hidden="true">${FILE_ACTION_ICONS.reveal}</svg><span>打开文件夹</span></button>` +
       `<div class="conversation-artifact-menu-heading" role="presentation" data-divider>打开方式</div>` +
       apps.map(([icon, label]) =>
         `<button class="row-menu-item" type="button" role="menuitem" data-artifact-app="${esc(label)}"><span class="conversation-artifact-app-icon">${OPEN_WITH_ICONS[icon]}</span><span>${esc(label)}</span></button>`
@@ -10863,7 +11155,7 @@ function beginConversationTurn(message) {
   const quickAddOverflowTriggers = Array.from(document.querySelectorAll('.composer-quick-add-overflow-trigger'));
   const quickAddOverflowMenu = document.createElement('div');
   quickAddOverflowMenu.id = 'conversationQuickAddOverflowMenu';
-  quickAddOverflowMenu.className = 'composer-add-menu composer-quick-add-overflow-menu';
+  quickAddOverflowMenu.className = 'compact-action-menu composer-quick-add-overflow-menu';
   quickAddOverflowMenu.setAttribute('role', 'menu');
   quickAddOverflowMenu.setAttribute('aria-label', '选择对话能力');
   quickAddOverflowMenu.hidden = true;
@@ -10877,7 +11169,7 @@ function beginConversationTurn(message) {
   const installedAddItems = {
     knowledge: ['产品知识库', '项目知识库', '团队知识库', '门店运营知识库', '客户服务知识库', '数据分析知识库', '技术研发知识库', '培训与入职知识库'],
     skill: [],
-    expert: ['数据开发', '产品顾问', '数据分析师', '前端工程师', ...teamDemo.choices.map(choice=>choice.name)],
+    expert: ['数据分析师', '前端工程师', ...teamDemo.choices.map(choice=>choice.name), '数据开发', '产品顾问'],
     mcp: ['日历连接器', '文件系统连接器', '浏览器连接器'],
   };
   const legacySkillNames = {
@@ -11056,8 +11348,10 @@ function beginConversationTurn(message) {
     '内容策划': '规划内容结构，写出清晰表达',
     '自动化工程师': '串联工具流程，减少重复操作',
   };
+  const expertTeamBadgeMarkup = '<span class="market-team-badge" role="img" aria-label="专家团" title="专家团"><svg class="market-team-badge-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><g stroke="currentColor" stroke-width="0.45" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 7.25004C3.5 4.76474 5.51471 2.75 8 2.75C10.4853 2.75 12.5 4.76474 12.5 7.25004C12.5 9.73533 10.4853 11.7501 8 11.7501C5.51471 11.7501 3.5 9.73533 3.5 7.25004ZM8 4.25C6.34315 4.25 5 5.59316 5 7.25004C5 8.90692 6.34315 10.2501 8 10.2501C9.65685 10.2501 11 8.90692 11 7.25004C11 5.59316 9.65685 4.25 8 4.25Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/><path d="M15.6032 15.1157C16.174 14.8836 16.8121 14.75 17.5003 14.75C20.2959 14.75 22.25 16.9434 22.25 19C22.25 19.4142 22.5858 19.75 23 19.75C23.4142 19.75 23.75 19.4142 23.75 19C23.75 16.0566 21.0648 13.25 17.5003 13.25C16.6156 13.25 15.7858 13.4222 15.0382 13.7262C14.6545 13.8822 14.4699 14.3197 14.6259 14.7034C14.7819 15.0872 15.2195 15.2717 15.6032 15.1157Z" fill="currentColor"/><path d="M1.75 20.5C1.75 17.9835 4.29449 15.25 8.00041 15.25C11.7062 15.25 14.25 17.9834 14.25 20.5C14.25 20.9142 14.5858 21.25 15 21.25C15.4142 21.25 15.75 20.9142 15.75 20.5C15.75 17.0166 12.3892 13.75 8.00041 13.75C3.61176 13.75 0.25 17.0165 0.25 20.5C0.25 20.9142 0.585786 21.25 1 21.25C1.41421 21.25 1.75 20.9142 1.75 20.5Z" fill="currentColor"/><path d="M17.5 4.75C15.567 4.75 14 6.31701 14 8.25C14 10.183 15.567 11.75 17.5 11.75C19.4329 11.75 20.9999 10.183 20.9999 8.25C20.9999 6.31701 19.4329 4.75 17.5 4.75ZM15.5 8.25C15.5 7.14542 16.3954 6.25 17.5 6.25C18.6045 6.25 19.4999 7.14542 19.4999 8.25C19.4999 9.35458 18.6045 10.25 17.5 10.25C16.3954 10.25 15.5 9.35458 15.5 8.25Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/></g></svg></span>';
   function expertOptionCopy(name) {
-    return `<span class="expert-option-copy"><strong>${esc(name)}</strong><small title="${esc(expertDescriptions[name] || '协助完成专业任务')}">${esc(expertDescriptions[name] || '协助完成专业任务')}</small></span>`;
+    const isTeam = teamDemo.findChoice(name)?.kind === 'team';
+    return `<span class="expert-option-copy"><span class="expert-option-heading"><strong>${esc(name)}</strong>${isTeam ? expertTeamBadgeMarkup : ''}</span><small title="${esc(expertDescriptions[name] || '协助完成专业任务')}">${esc(expertDescriptions[name] || '协助完成专业任务')}</small></span>`;
   }
   function expertAvatar(name, rounded = false) {
     const teamChoice = teamDemo.findChoice(name);
@@ -11213,12 +11507,12 @@ function beginConversationTurn(message) {
   let dialogFolder = null;
   let dialogQuery = '';
   const addIcons = {
-    search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
+    search: '<path d="M16.489 17.5497C14.8753 18.922 12.7843 19.75 10.5 19.75C5.39137 19.75 1.25 15.6086 1.25 10.5C1.25 5.39137 5.39137 1.25 10.5 1.25C15.6086 1.25 19.75 5.39137 19.75 10.5C19.75 12.7843 18.922 14.8753 17.5497 16.489L22.5303 21.4697C22.8232 21.7626 22.8232 22.2374 22.5303 22.5303C22.2374 22.8232 21.7626 22.8232 21.4697 22.5303L16.489 17.5497ZM2.75 10.5C2.75 6.21979 6.21979 2.75 10.5 2.75C14.7802 2.75 18.25 6.21979 18.25 10.5C18.25 12.589 17.4235 14.485 16.0796 15.8788C16.0408 15.905 16.004 15.9353 15.9697 15.9697C15.9353 16.004 15.905 16.0408 15.8788 16.0796C14.485 17.4235 12.589 18.25 10.5 18.25C6.21979 18.25 2.75 14.7802 2.75 10.5Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/>',
     file: '<path d="M13 3H7a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-8a2 2 0 0 0-.6-1.4l-5-5A2 2 0 0 0 13 3Z"/><path d="M14 3.5V7a2 2 0 0 0 2 2h3.5"/>',
     local: '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/>',
     library: '<path d="M12 6.3c-2.1-1.5-4.7-1.8-7.4-1.2A2.1 2.1 0 0 0 3 7.2v11.2c0 .7.7 1.2 1.4 1 2.8-.7 5.5-.3 7.6 1.1 2.1-1.4 4.8-1.8 7.6-1.1.7.2 1.4-.3 1.4-1V7.2a2.1 2.1 0 0 0-1.6-2.1c-2.7-.6-5.3-.3-7.4 1.2Z"/><path d="M12 6.3v14.2M6 9.3c.8-.1 1.6 0 2.4.2M6 12.6c.8-.1 1.6 0 2.4.2"/>',
     skill: '<rect x="3" y="3.5" width="18" height="17" rx="5.5"/><path d="M7.6 8v8M11.6 8v8M15.6 8l1.6 8"/>',
-    expert: '<path d="M12 6.1c-1.5-2.5-5.4-2.8-6.8.2-.5 1-.5 2.1-.1 3.1-1.8 1.7-2 4.2-.5 6-.2 2.7 1.6 4.7 4 4.7 1.7 0 2.8-1.1 3.4-2.5.6 1.4 1.7 2.5 3.4 2.5 2.4 0 4.2-2 4-4.7 1.5-1.8 1.3-4.3-.5-6 .4-1 .4-2.1-.1-3.1-1.4-3-5.3-2.7-6.8-.2Z"/><path d="M12 6.1v11.5M8.9 14.2q1.55-2 3.1 0 1.55-2 3.1 0"/>',
+    expert: '<g transform="translate(0.75 0.75) scale(1.0465)"><path d="M11.5273 0.75293C12.4035 0.221468 13.6798 -0.230179 15.1172 0.128906C17.1734 0.642775 18.0297 2.10414 18.2549 3.33496C19.0411 3.53306 20.07 4.05661 20.7998 5.15039C21.4309 6.09635 21.6081 7.08385 21.4404 8.00684C21.3196 8.67136 21.0255 9.27386 20.6367 9.78809C20.9182 10.2367 21.1011 10.7328 21.2188 11.1768C21.394 11.8382 21.454 12.4796 21.4541 12.8896L21.4502 13.1484C21.4111 14.422 21.0847 15.4007 20.6172 16.1484C20.2099 16.7997 19.7133 17.2442 19.2676 17.5518C19.0683 18.2215 18.6097 19.0775 17.9482 19.8076C17.1462 20.6926 15.9495 21.5 14.4043 21.5C12.9043 21.4998 11.8273 20.8639 11.1162 20.0625C10.9798 19.9087 10.86 19.747 10.75 19.585C10.6399 19.747 10.5203 19.9087 10.3838 20.0625C9.67266 20.864 8.59588 21.4999 7.0957 21.5C5.55044 21.4999 4.35376 20.6927 3.55176 19.8076C2.89027 19.0775 2.43267 18.2215 2.2334 17.5518C1.78768 17.2442 1.29112 16.7997 0.883789 16.1484C0.385022 15.3508 0.047064 14.2905 0.046875 12.8896C0.0468165 11.7174 0.409714 10.7124 0.969727 9.91992C0.529439 9.3776 0.191025 8.72962 0.0595703 8.00684C-0.108119 7.08389 0.0691754 6.09631 0.700195 5.15039C1.44817 4.02926 2.51065 3.50794 3.30371 3.32129C3.41373 2.86135 3.59345 2.33165 3.91504 1.83008C4.3985 1.07616 5.17367 0.431267 6.38379 0.128906C7.82092 -0.230067 9.0956 0.22255 9.97168 0.753906C10.2866 0.944954 10.5424 1.1792 10.749 1.44043C10.9558 1.17864 11.212 0.944278 11.5273 0.75293ZM9.15918 2.0918C8.5006 1.69237 7.65977 1.42372 6.76367 1.64746C5.94805 1.85129 5.50519 2.25096 5.2334 2.6748C4.94454 3.12544 4.8181 3.65139 4.73535 4.14746C4.67243 4.52478 4.34562 4.80162 3.96289 4.80176C3.65913 4.80196 2.65554 5.04206 2.00391 6.01855C1.59096 6.63754 1.50762 7.21584 1.60059 7.72754C1.6678 8.09674 1.83413 8.45834 2.0752 8.79102C2.82763 8.23601 3.69055 7.93282 4.48438 7.93262C4.9169 7.93262 5.26754 8.28357 5.26758 8.71582C5.26739 9.14794 4.9168 9.49805 4.48438 9.49805C3.35037 9.49862 1.61315 10.7139 1.61328 12.8896C1.61344 14.0277 1.88503 14.7941 2.21289 15.3184C2.46078 15.7147 2.75753 15.9992 3.04297 16.208L3.32129 16.3936L3.39258 16.4414C3.55061 16.5615 3.65842 16.7387 3.69141 16.9365C3.74905 17.2805 4.08226 18.0607 4.71289 18.7568C5.32916 19.4369 6.13522 19.9345 7.0957 19.9346C8.10085 19.9345 8.7648 19.527 9.21094 19.0244C9.65706 18.5216 9.88894 17.9131 9.9668 17.5117V15.0488C9.20523 15.2306 8.52696 15.201 7.98535 15.0928C7.59114 15.0139 7.27298 14.8948 7.04883 14.793C6.93656 14.742 6.84625 14.6949 6.78125 14.6582C6.74885 14.6399 6.72222 14.6237 6.70215 14.6113L6.66797 14.5889L6.66211 14.5859V14.585C6.66507 14.5798 6.70086 14.5255 7.0957 13.9336L6.66113 14.585C6.30126 14.3452 6.20448 13.8597 6.44434 13.5C6.68411 13.1406 7.16947 13.043 7.5293 13.2822V13.2813C7.53419 13.2842 7.54225 13.289 7.55273 13.2949C7.58155 13.3112 7.6305 13.3378 7.69727 13.3682C7.83192 13.4293 8.03619 13.5061 8.29395 13.5576C8.71422 13.6415 9.28846 13.6575 9.9668 13.415V6.89941C9.25437 6.94829 8.77352 7.18608 8.48926 7.32813C8.10246 7.52113 7.63282 7.36405 7.43945 6.97754C7.24643 6.591 7.40334 6.12097 7.79004 5.92773C8.14134 5.75219 8.8804 5.38279 9.9668 5.33008V4.0332C9.9667 3.10856 9.69156 2.41475 9.15918 2.0918ZM14.7373 1.64746C13.8412 1.42362 12.9995 1.69236 12.3408 2.0918C11.8088 2.41486 11.5333 3.10885 11.5332 4.0332V10.5146C12.3372 10.1497 12.992 10.0205 13.3613 10.0205C13.7936 10.0207 14.1445 10.3706 14.1445 10.8027C14.1445 11.2349 13.7937 11.5857 13.3613 11.5859C13.2237 11.5859 12.5167 11.697 11.5332 12.2793V17.5078C11.6103 17.9092 11.8406 18.5199 12.2881 19.0244C12.7342 19.5272 13.3988 19.9344 14.4043 19.9346C15.365 19.9346 16.1717 19.438 16.7881 18.7578C16.9641 18.5636 17.115 18.361 17.2451 18.165C16.4796 18.2087 15.5951 18.1126 14.6797 17.8076C14.2694 17.6709 14.0478 17.2265 14.1846 16.8164C14.3216 16.4067 14.7656 16.1847 15.1758 16.3213C16.5618 16.7829 17.7161 16.6066 18.2061 16.375C18.5606 16.1583 18.9662 15.833 19.2881 15.3184C19.5749 14.8596 19.8195 14.2159 19.876 13.2998L19.8877 12.8896C19.8876 12.6039 19.842 12.0979 19.7041 11.5771C19.5628 11.0439 19.3495 10.5888 19.0732 10.3125C18.7674 10.0068 18.7674 9.51171 19.0732 9.20605C19.5077 8.77183 19.8041 8.25653 19.9004 7.72754C19.9933 7.21584 19.909 6.63753 19.4961 6.01855C19.1311 5.47172 18.6547 5.15841 18.2539 4.98633C18.1571 5.66751 17.957 6.21549 17.6758 6.65723C17.2696 7.29514 16.7455 7.63853 16.3213 7.85059C15.9348 8.04332 15.4651 7.88684 15.2715 7.50098C15.078 7.11441 15.2343 6.64362 15.6211 6.4502C15.8926 6.31448 16.1518 6.13561 16.3545 5.81738C16.5599 5.4947 16.7537 4.95428 16.7539 4.01953C16.7542 3.24264 16.3319 2.04603 14.7373 1.64746Z" fill="currentColor" stroke="none"/></g>',
     mcp: '<path d="M2.6 11.3 10.8 3.2a3.54 3.54 0 0 1 5 5L11 13"/><path d="m13.2 5.7-5.4 5.4a3.5 3.5 0 0 0 4.9 4.9l5.3-5.3"/><path d="M15.8 8.2a3.54 3.54 0 0 1 5 5l-7.7 7.7 1.7 1.7"/>',
     goal: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="1.7"/><path d="M12 2.2V6m0 12v3.8M2.2 12H6m12 0h3.8"/>',
     back: '<path d="m11 5-7 7 7 7M4 12h16"/>',
@@ -11355,6 +11649,7 @@ function beginConversationTurn(message) {
   }
   function closeAddMenu(restoreFocus = false) {
     clearTimeout(addSubmenuTimer);
+    if (typeof addSubmenu.getAnimations === 'function') addSubmenu.getAnimations({ subtree: true }).forEach(anim => anim.cancel());
     document.body.classList.remove('composer-add-panel-open');
     const focusTarget = directAddTrigger || activeAddTrigger;
     addMenu.hidden = true;
@@ -11623,7 +11918,7 @@ function beginConversationTurn(message) {
     const width = quickAddOverflowMenu.offsetWidth;
     const height = quickAddOverflowMenu.offsetHeight;
     quickAddOverflowMenu.style.left = `${Math.max(bounds.left + 8, Math.min(trigger.left, bounds.right - width - 8))}px`;
-    quickAddOverflowMenu.style.top = `${trigger.top - height - 6 >= bounds.top + 8 ? trigger.top - height - 6 : Math.min(trigger.bottom + 6, bounds.bottom - height - 8)}px`;
+    quickAddOverflowMenu.style.top = `${trigger.top - height - 4 >= bounds.top + 8 ? trigger.top - height - 4 : Math.min(trigger.bottom + 4, bounds.bottom - height - 8)}px`;
   }
   function openDirectQuickAdd(button, anchor = button) {
     if (directAddTrigger === anchor && addMenuPage === button.dataset.quickAdd && !addSubmenu.hidden) { closeAddMenu(); return; }
@@ -11644,6 +11939,58 @@ function beginConversationTurn(message) {
       openDirectQuickAdd(button);
     });
   });
+  const overflowIcons = {
+    knowledge: knowledgeTagIcon,
+    skill: '<img class="ic composer-overflow-img-icon" src="assets/composer-skill-figma.svg" alt="" aria-hidden="true">',
+    expert: '<img class="ic composer-overflow-img-icon" src="assets/composer-expert-brain-figma.svg" alt="" aria-hidden="true">',
+    mcp: '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M2.6 11.3 10.8 3.2a3.54 3.54 0 0 1 5 5L11 13"/><path d="m13.2 5.7-5.4 5.4a3.5 3.5 0 0 0 4.9 4.9l5.3-5.3"/><path d="M15.8 8.2a3.54 3.54 0 0 1 5 5l-7.7 7.7 1.7 1.7"/></svg>',
+  };
+  function renderQuickAddOverflowMenu(trigger) {
+    const composerRoot = trigger.closest('.conversation-composer, .composer, .fullscreen-chat');
+    const hiddenButtons = Array.from(trigger.closest('.composer-quick-add').querySelectorAll('.composer-quick-add-trigger'))
+      .filter(button => !button.hidden && !button.getClientRects().length);
+    let hasTopGroup = false;
+    let agentGroupDivided = false;
+    const capabilityHtml = hiddenButtons
+      .map(button => {
+        const kind = button.dataset.quickAdd;
+        const isTopGroup = kind === 'knowledge' || kind === 'expert';
+        if (isTopGroup) hasTopGroup = true;
+        const needsDivider = !isTopGroup && hasTopGroup && !agentGroupDivided;
+        if (needsDivider) agentGroupDivided = true;
+        const dividerAttr = needsDivider ? ' data-divider' : '';
+        const activeKnowledge = kind === 'knowledge' && button.dataset.enabled === 'true' ? ` data-enabled="true" aria-label="${esc(button.getAttribute('aria-label'))}"` : '';
+        const label = esc(button.querySelector('span:last-child')?.textContent.trim() || '');
+        return `<button class="row-menu-item" type="button" role="menuitem" data-overflow-quick-add="${kind}"${dividerAttr}${activeKnowledge}>${overflowIcons[kind] || ''}<span>${label}</span></button>`;
+      })
+      .join('');
+    let modelHtml = '';
+    const checkSvg = '<svg class="ic composer-overflow-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>';
+    const modelPicker = composerRoot?.querySelector('.conversation-model-picker');
+    const modelSelect = modelPicker?.querySelector('select.model-btn');
+    const homeModelBtn = composerRoot?.querySelector('.composer-right > .model-btn');
+    if (modelPicker && modelSelect && !modelPicker.getClientRects().length) {
+      modelHtml = Array.from(modelSelect.options).map((option, idx) => {
+        const checked = option.value === modelSelect.value;
+        const dividerAttr = idx === 0 && capabilityHtml ? ' data-divider' : '';
+        const leadIcon = option.value === 'auto'
+          ? '<span class="ic" aria-hidden="true"></span>'
+          : '<img class="ic composer-overflow-img-icon" src="assets/deepseek-model.svg" alt="" aria-hidden="true">';
+        return `<button class="row-menu-item composer-overflow-model-item" type="button" role="menuitemradio" aria-checked="${checked}" data-overflow-model="${esc(option.value)}"${dividerAttr}>${leadIcon}<span>${esc(option.textContent.trim())}</span>${checkSvg}</button>`;
+      }).join('');
+    } else if (homeModelBtn && !homeModelBtn.getClientRects().length) {
+      const currentHomeModel = homeModelBtn.dataset.model || 'auto';
+      const homeOptions = [
+        ['deepseek-v4.1-flash', 'DeepSeek-V4.1-Flash', '<img class="ic composer-overflow-img-icon" src="assets/deepseek-model.svg" alt="" aria-hidden="true">'],
+        ['auto', 'Auto', '<span class="ic" aria-hidden="true"></span>'],
+      ];
+      modelHtml = homeOptions.map(([val, text, leadIcon], idx) => {
+        const dividerAttr = idx === 0 && capabilityHtml ? ' data-divider' : '';
+        return `<button class="row-menu-item composer-overflow-model-item" type="button" role="menuitemradio" aria-checked="${val === currentHomeModel}" data-overflow-home-model="${val}" data-overflow-home-label="${text}"${dividerAttr}>${leadIcon}<span>${text}</span>${checkSvg}</button>`;
+      }).join('');
+    }
+    quickAddOverflowMenu.innerHTML = capabilityHtml + modelHtml;
+  }
   quickAddOverflowTriggers.forEach(trigger => {
     trigger.addEventListener('click', event => {
       event.stopPropagation();
@@ -11651,15 +11998,7 @@ function beginConversationTurn(message) {
       closeQuickAddOverflowMenu();
       closeAddMenu();
       activeQuickAddOverflowTrigger = trigger;
-      quickAddOverflowMenu.innerHTML = Array.from(trigger.closest('.composer-quick-add').querySelectorAll('.composer-quick-add-trigger'))
-        .filter(button => !button.hidden && !button.getClientRects().length)
-        .map((button, index, buttons) => {
-          const kind = button.dataset.quickAdd;
-          const divider = kind === 'skill' && index < buttons.length - 1 ? '<div class="composer-add-divider" role="separator"></div>' : '';
-          const activeKnowledge = kind === 'knowledge' && button.dataset.enabled === 'true' ? ` data-enabled="true" aria-label="${esc(button.getAttribute('aria-label'))}"` : '';
-          return `<button class="composer-add-item" type="button" role="menuitem" data-overflow-quick-add="${kind}"${activeKnowledge}>${button.innerHTML}</button>${divider}`;
-        })
-        .join('');
+      renderQuickAddOverflowMenu(trigger);
       quickAddOverflowMenu.hidden = false;
       trigger.setAttribute('aria-expanded', 'true');
       placeQuickAddOverflowMenu();
@@ -11667,6 +12006,28 @@ function beginConversationTurn(message) {
     });
   });
   quickAddOverflowMenu.addEventListener('click', event => {
+    const modelItem = event.target.closest('[data-overflow-model]');
+    if (modelItem) {
+      const trigger = activeQuickAddOverflowTrigger;
+      const select = trigger?.closest('.conversation-composer, .composer, .fullscreen-chat')?.querySelector('select.model-btn');
+      if (select && select.value !== modelItem.dataset.overflowModel) {
+        select.value = modelItem.dataset.overflowModel;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      closeQuickAddOverflowMenu(true);
+      return;
+    }
+    const homeModelItem = event.target.closest('[data-overflow-home-model]');
+    if (homeModelItem) {
+      const trigger = activeQuickAddOverflowTrigger;
+      const btn = trigger?.closest('.composer')?.querySelector('.composer-right > .model-btn');
+      if (btn) {
+        btn.dataset.model = homeModelItem.dataset.overflowHomeModel;
+        btn.textContent = homeModelItem.dataset.overflowHomeLabel;
+      }
+      closeQuickAddOverflowMenu(true);
+      return;
+    }
     const item = event.target.closest('[data-overflow-quick-add]');
     if (!item) return;
     const trigger = activeQuickAddOverflowTrigger;
@@ -11693,7 +12054,13 @@ function beginConversationTurn(message) {
       if (!compact) {
         if (activeQuickAddOverflowTrigger === trigger) closeQuickAddOverflowMenu();
         if (directAddTrigger === trigger) closeAddMenu();
-      } else if (target.contains(directAddTrigger) && !directAddTrigger.getClientRects().length) closeAddMenu();
+      } else {
+        if (activeQuickAddOverflowTrigger === trigger && !quickAddOverflowMenu.hidden) {
+          renderQuickAddOverflowMenu(trigger);
+          placeQuickAddOverflowMenu();
+        }
+        if (target.contains(directAddTrigger) && !directAddTrigger.getClientRects().length) closeAddMenu();
+      }
     });
   });
   quickAddOverflowObserver.observe(document.querySelector('.conversation-composer-wrap'));
@@ -11716,8 +12083,83 @@ function beginConversationTurn(message) {
         directAddTrigger = knowledgeToolbarAnchor(directAddTrigger);
         directAddTrigger.setAttribute('aria-expanded', 'true');
       }
+      const wasEnabled = input.knowledgeMode !== 'off';
+      const beforeRect = addSubmenu.getBoundingClientRect();
+      if (typeof addSubmenu.getAnimations === 'function') addSubmenu.getAnimations({ subtree: true }).forEach(anim => anim.cancel());
       toggleEnterpriseKnowledge(input);
-      renderAddList();
+      const isEnabled = input.knowledgeMode !== 'off';
+      const canAnimate = !reducedMotion.matches && typeof addSubmenu.animate === 'function';
+      if (canAnimate && wasEnabled !== isEnabled) {
+        const list = addSubmenu.querySelector('.composer-knowledge-options');
+        const divider = addSubmenu.querySelector('.composer-add-divider');
+        if (isEnabled) {
+          if (list) list.style.pointerEvents = '';
+          renderAddList();
+          const afterRect = addSubmenu.getBoundingClientRect();
+          if (Math.abs(afterRect.height - beforeRect.height) > 1) {
+            addSubmenu.animate(
+              [
+                { height: `${beforeRect.height}px`, top: `${beforeRect.top}px` },
+                { height: `${afterRect.height}px`, top: `${afterRect.top}px` },
+              ],
+              { duration: 200, easing: 'cubic-bezier(.23, 1, .32, 1)' }
+            );
+            list?.animate(
+              [
+                { opacity: 0, transform: 'translateY(-4px)' },
+                { opacity: 1, transform: 'translateY(0)' },
+              ],
+              { duration: 180, easing: 'cubic-bezier(.23, 1, .32, 1)' }
+            );
+            divider?.animate(
+              [{ opacity: 0 }, { opacity: 1 }],
+              { duration: 160, easing: 'ease-out' }
+            );
+          }
+        } else {
+          enterpriseToggle.setAttribute('aria-checked', 'false');
+          if (list) list.hidden = true;
+          if (divider) divider.hidden = true;
+          placeAddSubmenu();
+          const afterRect = addSubmenu.getBoundingClientRect();
+          if (Math.abs(afterRect.height - beforeRect.height) > 1 && list) {
+            list.hidden = false;
+            list.style.pointerEvents = 'none';
+            if (divider) divider.hidden = false;
+            const panelAnim = addSubmenu.animate(
+              [
+                { height: `${beforeRect.height}px`, top: `${beforeRect.top}px` },
+                { height: `${afterRect.height}px`, top: `${afterRect.top}px` },
+              ],
+              { duration: 180, easing: 'cubic-bezier(.23, 1, .32, 1)' }
+            );
+            const listAnim = list.animate(
+              [
+                { opacity: 1, transform: 'translateY(0)' },
+                { opacity: 0, transform: 'translateY(-4px)' },
+              ],
+              { duration: 140, easing: 'ease-out', fill: 'forwards' }
+            );
+            const dividerAnim = divider?.animate(
+              [{ opacity: 1 }, { opacity: 0 }],
+              { duration: 120, easing: 'ease-out', fill: 'forwards' }
+            );
+            panelAnim.onfinish = () => {
+              list.style.pointerEvents = '';
+              if (addMenuPage === 'knowledge' && !addSubmenu.hidden && input.knowledgeMode === 'off') renderAddList();
+              listAnim.cancel();
+              dividerAnim?.cancel();
+            };
+            panelAnim.oncancel = () => {
+              list.style.pointerEvents = '';
+            };
+          } else {
+            renderAddList();
+          }
+        }
+      } else {
+        renderAddList();
+      }
       addSubmenu.querySelector('.composer-knowledge-toggle')?.focus({preventScroll:true});
       input.dispatchEvent(new Event('input', { bubbles:true }));
       return;
@@ -11865,7 +12307,7 @@ function beginConversationTurn(message) {
     pet: '<path d="M5 9.2V5.5l3.2 2.1a9.3 9.3 0 0 1 7.6 0L19 5.5v3.7a7.5 7.5 0 0 1 1.5 4.6c0 4.1-3.5 7-8.5 7s-8.5-2.9-8.5-7A7.5 7.5 0 0 1 5 9.2Z"/><path d="M9 14h.01M15 14h.01M12 16.6v.1"/>',
     shortcuts: '<rect x="3" y="4" width="18" height="16" rx="5"/><path d="m7 9 3 3-3 3m6 0h4"/>',
   };
-  const slashIcon = kind => `<svg viewBox="0 0 24 24" class="ic" aria-hidden="true">${addIcons[kind] || slashIcons[kind]}</svg>`;
+  const slashIcon = kind => kind === 'expert' ? addIcon('expert') : `<svg viewBox="0 0 24 24" class="ic" aria-hidden="true">${addIcons[kind] || slashIcons[kind]}</svg>`;
   let slashInput = null;
   let slashMatch = null;
   let slashPage = 'root';
@@ -11890,11 +12332,13 @@ function beginConversationTurn(message) {
     if (!slashInput || slashMenu.hidden) return;
     const anchor = slashInput.closest('.composer-card, .conversation-composer').getBoundingClientRect();
     const bounds = win.getBoundingClientRect();
-    slashMenu.style.width = `${Math.min(500, anchor.width, bounds.width - 16)}px`;
+    const availableAbove = Math.max(120, anchor.top - bounds.top - 14);
+    slashMenu.style.width = `${Math.min(anchor.width, bounds.width - 16)}px`;
+    slashMenu.style.maxHeight = `${Math.min(320, availableAbove)}px`;
     const width = slashMenu.offsetWidth;
     const height = slashMenu.offsetHeight;
     slashMenu.style.left = `${Math.max(bounds.left + 8, Math.min(anchor.left, bounds.right - width - 8))}px`;
-    slashMenu.style.top = `${anchor.top - height - 6 >= bounds.top + 8 ? anchor.top - height - 6 : Math.max(bounds.top + 8, Math.min(anchor.bottom + 6, bounds.bottom - height - 8))}px`;
+    slashMenu.style.top = `${Math.max(bounds.top + 8, anchor.top - height - 6)}px`;
   }
   function setSlashActive(index) {
     const options = [...slashMenu.querySelectorAll('[data-slash-action]')];
@@ -11914,23 +12358,52 @@ function beginConversationTurn(message) {
     let rows;
     if (slashPage === 'shortcuts') {
       rows = slashCommands.filter(matches).map(({ id, label, description, icon }) => slashRow(id, label, description, icon)).join('');
+    } else if (slashPage === 'experts') {
+      const selectedExpert = expertSelections.get(expertContext(slashInput));
+      slashMenu._experts = installedAddItems.expert;
+      rows = slashMenu._experts.map((name, index) => {
+        const isTeam = teamDemo.findChoice(name)?.kind === 'team';
+        const desc = expertDescriptions[name] || '协助完成专业任务';
+        const isSelected = name === selectedExpert;
+        return `<button id="slash-option-expert-${index}" class="composer-slash-item" type="button" role="menuitemradio" aria-checked="${isSelected}" tabindex="-1" data-slash-action="expert-${index}">${expertAvatar(name, true)}<span class="composer-slash-copy"><span class="expert-option-heading"><strong>${esc(name)}</strong>${isTeam ? expertTeamBadgeMarkup : ''}</span><small>${esc(desc)}</small></span>${isSelected ? '<span class="expert-selected-label">已选</span>' : ''}</button>`;
+      }).join('');
     } else if (slashPage === 'skills') {
       slashMenu._skills = installedAddItems.skill;
       rows = slashMenu._skills.map((name, index) => slashRow(`skill-${index}`, name, '添加到当前对话', 'skill')).join('');
       rows += slashRow('manage-skills', '管理技能', '浏览并添加 Skills', 'skill');
     } else {
       rows = [
+        { id: 'experts', label: '专家', description: '选择专家或专家团', icon: 'expert' },
         { id: 'skills', label: '技能', description: '选择已添加的 Skills', icon: 'skill' },
         { id: 'shortcuts', label: '快捷功能', description: '打开常用操作', icon: 'shortcuts' },
       ].filter(matches).map(({ id, label, description, icon }) => slashRow(id, label, description, icon, true)).join('');
       if (query && !rows) rows = slashCommands.filter(matches).map(({ id, label, description, icon }) => slashRow(id, label, description, icon)).join('');
     }
-    slashMenu.innerHTML = (slashPage === 'root' ? '' : `<div class="composer-slash-heading"><button class="composer-slash-back" type="button" data-slash-back aria-label="返回上一级">${addIcon('back')}</button><span>${slashPage === 'skills' ? '技能' : '快捷功能'}</span></div>`)
-      + (rows || '<p class="composer-add-empty">没有匹配的功能</p>')
-      + '<p class="composer-slash-notice" role="status" aria-live="polite" hidden></p>';
+    slashMenu.innerHTML = `<div class="composer-slash-scroll">${rows || '<p class="composer-add-empty">没有匹配的功能</p>'}<p class="composer-slash-notice" role="status" aria-live="polite" hidden></p></div><span class="composer-slash-scroll-thumb" aria-hidden="true" hidden></span>`;
+    slashMenu.classList.remove('is-scrolling');
+    clearTimeout(slashMenu._scrollTimer);
+    const scroller = slashMenu.querySelector('.composer-slash-scroll');
+    const thumb = slashMenu.querySelector('.composer-slash-scroll-thumb');
+    const syncSlashThumb = () => {
+      const range = scroller.scrollHeight - scroller.clientHeight;
+      if (range <= 1) { thumb.hidden = true; return; }
+      thumb.hidden = false;
+      const track = Math.max(24, slashMenu.clientHeight - 12);
+      const thumbH = Math.min(track, Math.max(28, Math.round(track * (scroller.clientHeight / scroller.scrollHeight))));
+      const travel = Math.max(0, track - thumbH);
+      thumb.style.height = `${thumbH}px`;
+      thumb.style.transform = `translateY(${6 + Math.round((scroller.scrollTop / range) * travel)}px)`;
+    };
+    scroller.addEventListener('scroll', () => {
+      syncSlashThumb();
+      slashMenu.classList.add('is-scrolling');
+      clearTimeout(slashMenu._scrollTimer);
+      slashMenu._scrollTimer = setTimeout(() => slashMenu.classList.remove('is-scrolling'), 650);
+    }, { passive: true });
     slashActive = 0;
     setSlashActive(0);
     placeSlashMenu();
+    syncSlashThumb();
   }
   function updateSlashMenu(input) {
     if (document.activeElement !== input || input.closest('.conversation-page')?.hidden) { if (slashInput === input) closeSlashMenu(); return; }
@@ -11961,7 +12434,16 @@ function beginConversationTurn(message) {
     return input;
   }
   function activateSlashAction(action) {
-    if (action === 'skills' || action === 'shortcuts') { slashPage = action; renderSlashMenu(); return; }
+    if (action === 'experts' || action === 'skills' || action === 'shortcuts') { slashPage = action; renderSlashMenu(); return; }
+    if (action.startsWith('expert-')) {
+      const name = slashMenu._experts[Number(action.slice(7))];
+      if (name) {
+        const input = consumeSlashToken();
+        const trigger = input.closest('.composer-card, .conversation-composer').querySelector('.chip-agent') || input;
+        selectExpert(name, trigger);
+      }
+      return;
+    }
     if (action === 'manage-skills' || action === 'skills-gallery') {
       const input = consumeSlashToken();
       slashDialogTarget = input;

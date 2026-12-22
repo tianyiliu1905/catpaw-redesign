@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Motion Lab · 语音输入</title>
+  <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="header.css?v=20261222-flat-cards"><script src="pref.js?v=20261222-no-jank"></script>
+  <link rel="stylesheet" href="voice-motion.css?v=20261201-shared-sidebar">
+  <script src="header.js?v=20261222-no-jank" defer></script>
+  <script src="voice-motion.js" defer></script>
+</head>
+<body class="voice-motion-page">
+  <aside class="lab-sidebar" aria-label="Motion Lab 导航">
+    <div class="lab-navigation-panel">
+      <div class="lab-navigation-heading"><a class="wordmark" href="index.html">Motion Lab</a></div>
+      <nav aria-label="测试页面">
+        <a href="index.html">Text & tools</a>
+        <a href="task-plan.html">Task list</a>
+        <a href="agent-motion.html">Subagent motion</a>
+        <a href="percentage.html">Percentage</a>
+        <a href="background-motion.html">背景动效</a>
+        <a href="voice-motion.html" aria-current="page">语音输入</a>
+        <a href="conversation-motion.html">对话动效</a>
+      </nav>
+    </div>
+    <div class="lab-chrome">
+      <div class="lab-toolbar-wrap">
+        <div class="toolbar" aria-label="语音动画播放控制">
+          <div class="control-group">
+            <button class="primary" type="button" id="voice-play">播放</button>
+            <button type="button" id="voice-replay">重播</button>
+            <label>速度
+              <select id="voice-speed">
+                <option value="1">1×</option>
+                <option value="0.5">0.5×</option>
+                <option value="0.25">0.25×</option>
+              </select>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <main class="voice-workspace">
+    <h1 class="voice-sr-only">语音输入动效对比</h1>
+    <div class="voice-cases">
+      <section class="voice-case" aria-labelledby="voice-ascii-title" data-voice-style="ascii">
+        <h2 id="voice-ascii-title">A · ASCII 字符</h2>
+        <div class="voice-preview">
+          <div class="voice-heading"><span class="voice-state">模拟语音输入</span><time aria-hidden="true">0:00</time></div>
+          <div class="voice-transcript" aria-hidden="true"></div>
+          <canvas aria-hidden="true"></canvas>
+        </div>
+      </section>
+      <section class="voice-case" aria-labelledby="voice-dots-title" data-voice-style="dots">
+        <h2 id="voice-dots-title">B · 圆点粒子</h2>
+        <div class="voice-preview">
+          <div class="voice-heading"><span class="voice-state">模拟语音输入</span><time aria-hidden="true">0:00</time></div>
+          <div class="voice-transcript" aria-hidden="true"></div>
+          <canvas aria-hidden="true"></canvas>
+        </div>
+      </section>
+    </div>
+    <p class="voice-sr-only" id="voice-announcement" role="status"></p>
+  </main>
+</body>
+</html>

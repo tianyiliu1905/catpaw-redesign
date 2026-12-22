@@ -1,6 +1,7 @@
 (() => {
   const specimenSelector = [
-    ':is(.sample, .button-variants, .demo-shell, .menu-specimens, .upload-progress-specimens, .toast-specimens, .banner-specimens, .dialog-specimens) :is(button, input, textarea, a.ds-button, a.ds-toast-link)',
+    ':is(.sample, .button-variants, .demo-shell, .menu-specimens, .upload-progress-specimens, .toast-specimens, .banner-specimens, .dialog-specimens, .input-specimens) :is(button, input, textarea, a.ds-button, a.ds-toast-link)',
+    '.input-specimens :is(.wecom-secret-wrap, .ds-ped-field, .market-search, .ds-composer-search, .wecom-search-box, .ds-search-bar-field)',
     '.dialog-specimens .ds-dialog-specimen',
     '.upload-progress-specimens .library-upload-progress',
     '.toast-specimens .ds-toast',
@@ -32,6 +33,7 @@
   function textElement(element) {
     if (element.matches('input[type="checkbox"]')) return element.labels[0];
     if (element.matches('input, textarea')) return element;
+    if (element.matches('.wecom-secret-wrap, .ds-ped-field, .market-search, .ds-composer-search, .wecom-search-box, .ds-search-bar-field')) return element.querySelector('input');
     if (element.matches('.ds-dialog-specimen')) return element.querySelector('h2');
     if (element.matches('.ds-toast')) return element.querySelector('.ds-toast-message');
     if (element.matches('.compose')) return element.querySelector('textarea');

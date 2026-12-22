@@ -35,8 +35,8 @@ for(let i=0;i<3;i++){
  const digit=document.createElement('span');digit.className='number-flow-digit';digit.setAttribute('aria-hidden','true');
  numberFlowNode.append(digit);
 }
-function flowAnimate(node,frames,duration=700){
- const animation=node.animate(frames,{duration,easing:'cubic-bezier(.23,1,.32,1)',fill:'both'});
+function flowAnimate(node,frames,duration=700,delay=0){
+ const animation=node.animate(frames,{duration,delay,easing:'cubic-bezier(.23,1,.32,1)',fill:'both'});
  animation.playbackRate=Number(document.getElementById('speed').value);
  if(percentagePaused)animation.pause();
  numberFlowAnimations.add(animation);
@@ -79,22 +79,30 @@ function renderBlurPercentage(node,value,instant=false){
    const digit=document.createElement('span');digit.className='blur-digit';digit.setAttribute('aria-hidden','true');node.append(digit);
   }
  }
- for(const [index,digit] of [...node.children].entries()){
-  if(!instant&&old[index]===next[index]&&digit.firstElementChild)continue;
+ const changedIndices = [];
+ for (let i = 0; i < 3; i++) {
+  if (instant || old[i] !== next[i] || !node.children[i].firstElementChild) changedIndices.push(i);
+ }
+ let staggerOrder = 0;
+ for (const [index, digit] of [...node.children].entries()) {
+  if (!changedIndices.includes(index)) continue;
   digit.getAnimations({subtree:true}).forEach(animation=>animation.cancel());
   const incoming=document.createElement('span');incoming.textContent=next[index]===' '?'\u00a0':next[index];
   digit.replaceChildren(incoming);
   if(previous===undefined||instant||percentageReduced.matches)continue;
   const outgoing=document.createElement('span');outgoing.textContent=old[index]===' '?'\u00a0':old[index];digit.prepend(outgoing);
-  flowAnimate(outgoing,[{opacity:1,filter:'blur(0px)'},{opacity:0,filter:'blur(4px)'}],240);
-  const entry=flowAnimate(incoming,[{opacity:0,filter:'blur(6px)'},{opacity:1,filter:'blur(0px)'}],480);
+  const delay = staggerOrder * 110;
+  staggerOrder += 1;
+  flowAnimate(outgoing,[{opacity:1,filter:'blur(0px)'},{opacity:0,filter:'blur(4px)'}],240,delay);
+  const entry=flowAnimate(incoming,[{opacity:0,filter:'blur(6px)'},{opacity:1,filter:'blur(0px)'}],480,delay);
   entry.finished.then(()=>outgoing.remove(),()=>outgoing.remove());
  }
 }
 let percentageTime=0,percentagePlaying=false,percentagePaused=false,percentageFrame=null,percentageLast=0;
 const percentageDuration=8000;
-const blurProgressSteps=[0,8,17,26,34,41,48,49,58,67,79,88,96,100];
-const percentageRunDuration=Math.max(percentageDuration,(blurProgressSteps.length-1)*2000);
+const blurProgressSteps=[0,4,8,12,17,23,28,34,39,41,46,52,58,63,67,74,79,85,88,94,98,100];
+const blurStepInterval=1400;
+const percentageRunDuration=Math.max(percentageDuration,(blurProgressSteps.length-1)*blurStepInterval);
 function paintPercentage(instant=false){
  const fraction=Math.min(1,percentageTime/percentageDuration);
  for(const panel of percentageGrid.children){
@@ -111,7 +119,7 @@ function paintPercentage(instant=false){
     window.style.opacity=place===1||position>place-1?'1':'0';
    }
   }else if(panel.dataset.kind==='blur-steps'){
-   renderBlurPercentage(number,blurProgressSteps[Math.min(blurProgressSteps.length-1,Math.floor(percentageTime/2000))],instant);
+   renderBlurPercentage(number,blurProgressSteps[Math.min(blurProgressSteps.length-1,Math.floor(percentageTime/blurStepInterval))],instant);
   }else if(panel.dataset.kind==='number-flow'){
    renderNumberFlow([0,17,43,68,84,100][Math.min(5,Math.floor(fraction*5))]);
   }else if(panel.dataset.kind==='eased-updates'){

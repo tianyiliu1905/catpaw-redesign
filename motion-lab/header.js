@@ -36,7 +36,10 @@
   options.setAttribute('aria-label', chinese ? '背景' : 'Background');
   picker.className = 'lab-background-picker';
   picker.append(summary, options);
-  heading.append(picker);
+  const actions = document.createElement('div');
+  actions.className = 'lab-heading-actions';
+  actions.append(picker);
+  heading.append(actions);
 
   const imageUrl = path => `url("${new URL(path, document.baseURI).href}")`;
   for (const background of palette) {
@@ -57,6 +60,7 @@
    const background = palette.find(option => option.id === id);
    if (!background) return;
    root.dataset.labBackground = id;
+   root.dataset.labHasWallpaper = background.image ? '1' : '0';
    root.style.setProperty('--lab-background', background.color);
    root.style.setProperty('--lab-wallpaper', background.image ? imageUrl(background.image) : 'none');
    for (const button of options.children) {
@@ -122,24 +126,57 @@
   showCases();
  }
  const sidebar=document.querySelector('.lab-sidebar');
+ const sidebarStorageKey='motion-lab-sidebar-hidden';
+ const sidebarIcon='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>';
  let sidebarFocus=null;
+ let collapseBtn=null;
+ let reopenBtn=null;
+ function setSidebarHidden(hidden, persist = true) {
+  root.classList.toggle('lab-sidebar-hidden', hidden);
+  if (sidebar) sidebar.inert = hidden;
+  if (collapseBtn) collapseBtn.setAttribute('aria-expanded', String(!hidden));
+  if (reopenBtn) reopenBtn.setAttribute('aria-expanded', String(!hidden));
+  if (persist) { try { localStorage.setItem(sidebarStorageKey, hidden ? '1' : '0'); } catch {} }
+  if (hidden) {
+   if (picker) picker.open = false;
+   if (sidebar?.contains(document.activeElement)) {
+    sidebarFocus = document.activeElement;
+    reopenBtn?.focus({preventScroll:true});
+   }
+  } else if (sidebarFocus?.isConnected) {
+   sidebarFocus.focus({preventScroll:true});
+   sidebarFocus = null;
+  }
+ }
+ if (sidebar) {
+  collapseBtn = document.createElement('button');
+  collapseBtn.type = 'button';
+  collapseBtn.className = 'lab-sidebar-toggle';
+  collapseBtn.title = chinese ? '收起侧栏 (⌘\\)' : 'Hide sidebar (⌘\\)';
+  collapseBtn.setAttribute('aria-label', collapseBtn.title);
+  collapseBtn.innerHTML = sidebarIcon;
+  collapseBtn.addEventListener('click', () => setSidebarHidden(true));
+  const headingActions = heading?.querySelector('.lab-heading-actions') || heading;
+  headingActions?.append(collapseBtn);
+
+  reopenBtn = document.createElement('button');
+  reopenBtn.type = 'button';
+  reopenBtn.className = 'lab-sidebar-reopen';
+  reopenBtn.title = chinese ? '展开侧栏 (⌘\\)' : 'Show sidebar (⌘\\)';
+  reopenBtn.setAttribute('aria-label', reopenBtn.title);
+  reopenBtn.innerHTML = sidebarIcon;
+  reopenBtn.addEventListener('click', () => setSidebarHidden(false));
+  document.body.append(reopenBtn);
+
+  let savedHidden = false;
+  try { savedHidden = localStorage.getItem(sidebarStorageKey) === '1'; } catch {}
+  setSidebarHidden(savedHidden, false);
+ }
  document.addEventListener('keydown',event=>{
   if(!event.metaKey||event.ctrlKey||event.altKey||event.shiftKey||event.repeat||event.isComposing)return;
   if(event.code!=='Backslash'&&event.key!=='\\')return;
   event.preventDefault();
-  const hidden=root.classList.toggle('lab-sidebar-hidden');
-  sidebar.inert=hidden;
-  if(hidden){
-   if(picker)picker.open=false;
-   if(sidebar.contains(document.activeElement)){
-    sidebarFocus=document.activeElement;
-    const main=document.querySelector('main');
-    if(!main.hasAttribute('tabindex'))main.setAttribute('tabindex','-1');
-    main.focus({preventScroll:true});
-   }
-  }else if(sidebarFocus?.isConnected){
-   sidebarFocus.focus({preventScroll:true});sidebarFocus=null;
-  }
+  setSidebarHidden(!root.classList.contains('lab-sidebar-hidden'));
  });
 
 })();

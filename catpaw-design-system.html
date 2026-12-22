@@ -361,8 +361,7 @@ a{color:var(--accent)}button,input,select,textarea{font:inherit}button{font-weig
 :root { --header-height: 56px; --sidebar-width: 216px; --dialog-max-height: 720px; --dialog-window-inset: 32px; }
 .catalog-header { position: sticky; top: 0; z-index: 10; background: var(--paper); border-bottom: 1px solid var(--line); }
 .bar { height: calc(var(--header-height) - 1px); padding-inline: 24px; display: flex; align-items: center; gap: 10px; }
-.wordmark { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: var(--weight-emphasis, 500); text-decoration: none; white-space: nowrap; }
-.wordmark b { color: var(--accent); font-size: 12px; }
+.wordmark { display: inline-flex; align-items: center; color: var(--ink); font-weight: var(--weight-emphasis, 500); text-decoration: none; white-space: nowrap; }
 .bar .theme { margin-inline-start: auto; }
 .skip-link { position: fixed; inset: 8px auto auto 12px; z-index: 4; padding: 8px 12px; background: var(--paper); border-radius: 6px; transform: translateY(-150%); }
 .skip-link:focus { transform: none; }
@@ -370,9 +369,10 @@ a{color:var(--accent)}button,input,select,textarea{font:inherit}button{font-weig
 .catalog-layout { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); align-items: start; }
 .catalog {
   position: sticky; top: var(--header-height); height: calc(100dvh - var(--header-height));
-  padding: 24px 12px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  padding: 24px 12px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
   border-inline-end: 1px solid var(--line); background: var(--paper);
 }
+.catalog::-webkit-scrollbar { display: none; }
 .catalog-title { margin: 0 12px 12px; font-size: 12px; color: var(--muted); }
 .catalog ul { margin: 0; padding: 0; list-style: none; }
 .catalog-groups { display: grid; gap: 4px; }
@@ -385,7 +385,7 @@ a{color:var(--accent)}button,input,select,textarea{font:inherit}button{font-weig
   border-width: 1.5px 1.5px 0 0; transform: rotate(45deg);
 }
 .catalog-groups a[aria-expanded="true"]::after { transform: rotate(135deg); }
-.catalog ul.catalog-children { margin: 4px 0 6px 17px; padding-inline-start: 8px; border-inline-start: 1px solid var(--line); }
+.catalog ul.catalog-children { display: grid; gap: 4px; margin: 4px 0 6px 17px; padding-inline-start: 8px; border-inline-start: 1px solid var(--line); }
 .catalog-children a { position: relative; padding: 8px 10px; font-size: 13px; line-height: 20px; color: var(--ds-text-3); }
 .catalog-children a[aria-current="page"] { color: var(--ink); font-weight: var(--weight-emphasis, 500); background: var(--ds-fill-2); }
 .catalog-children a[aria-current="page"]::before {
@@ -416,8 +416,8 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
 .menu-guide:not(:has([data-topic]:not([hidden]))) { display: none; }
 .topic-view .grid, .topic-view .menu-guide, .topic-view [data-topic] { margin-top: 0 !important; }
 .topic-view .grid > .example, .topic-view .grid > .panel { width: 100%; max-width: 760px; }
-#controls > .grid > .dialog-catalog { grid-column: 1 / -1; }
-.topic-view .grid > .dialog-catalog { max-width: none; }
+#controls > .grid > .dialog-catalog, #controls > .grid > .input-catalog { grid-column: 1 / -1; }
+.topic-view .grid > .dialog-catalog, .topic-view .grid > .input-catalog { max-width: none; }
 @media (max-width: 700px) {
   :root { --header-height: 52px; }
   .bar { padding-inline: 12px; gap: 6px; }
@@ -440,12 +440,60 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
 .button-variants>div{display:grid;justify-items:start;gap:8px}
 .button-rule-list{padding-left:20px;margin:12px 0}.button-rule-list li{margin:6px 0}
 .button-table{overflow-x:auto}.button-table table{min-width:520px}
-.ds-name-field{width:100%;padding:8px 10px;border:1px solid var(--ds-border-3);border-radius:var(--radius-sm);background:var(--ds-background-1);color:var(--text-1)}
-.ds-name-field:focus-visible{outline:0;border-color:var(--ds-text-4)}
+.ds-name-field{width:100%;padding:8px 10px;border:1px solid var(--ds-border-3);border-radius:var(--radius-sm);background:var(--ds-background-1);color:var(--text-1);font:var(--weight-body) var(--type-md)/var(--line-md) var(--font);outline:none}
+.ds-name-field:is(:focus,:focus-visible){outline:none}
+.ds-name-field::placeholder{color:var(--text-4)}
+.input-catalog{margin-top:0}
+.input-group-title{margin:20px 0 10px;font:var(--weight-emphasis) 14px/22px var(--font);color:var(--text-1)}
+.input-group-title:first-of-type{margin-top:16px}
+.input-specimens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;align-items:start}
+.input-well{margin:0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--ds-background-3);display:grid;gap:12px;min-width:0}
+.input-well figcaption{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;line-height:18px;color:var(--muted)}
+.input-well figcaption strong{color:var(--text-1);font-size:13px;font-weight:var(--weight-emphasis)}
+.input-well-stage{padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--ds-background-1);display:grid;gap:8px;min-width:0}
+.input-well-stage.is-popover-bg{background:var(--ds-background-2)}
+.input-well-meta{margin:0;font-size:12px;line-height:18px;color:var(--muted)}
+.input-specimens :is(input,textarea):is(:focus,:focus-visible){outline:none}
+.ds-pcd-input{width:100%;height:40px;padding:0 12px;border:1px solid var(--ds-border-3);border-radius:10px;background:var(--ds-background-1);color:var(--text-1);font:var(--weight-body) var(--type-md)/var(--line-md) var(--font);outline:none}
+.ds-pcd-input::placeholder{color:var(--text-4)}
+.ds-ped-field{display:flex;align-items:center;height:42px;border:1px solid var(--ds-border-3);border-radius:10px;background:var(--ds-background-1);overflow:hidden}
+.ds-ped-icon{display:grid;place-items:center;width:42px;height:100%;flex:none;color:var(--text-2);border-right:1px solid var(--ds-border-2)}
+.ds-ped-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ds-ped-field input{flex:1;min-width:0;height:100%;padding:0 12px;border:0;background:transparent;color:var(--text-1);font:var(--weight-body) var(--type-md)/var(--line-md) var(--font);outline:none}
+.ds-ped-field input::placeholder{color:var(--text-4)}
+.ds-composer-search{position:relative;display:flex;align-items:center;width:100%;height:36px;border:1px solid var(--ds-border-3);border-radius:8px;background:var(--ds-background-1)}
+.ds-composer-search svg{position:absolute;left:10px;width:16px;height:16px;color:var(--text-4);fill:none;pointer-events:none}
+.ds-composer-search input{width:100%;height:100%;padding:0 12px 0 32px;border:0;background:transparent;color:var(--text-1);font:var(--weight-body) var(--type-md)/var(--line-md) var(--font);outline:none}
+.ds-composer-search input::placeholder{color:var(--text-4)}
+.ds-search-bar-field{display:flex;align-items:center;gap:10px;height:44px;padding:0 4px;border-bottom:1px solid var(--ds-border-2);background:transparent}
+.ds-search-bar-field>svg{width:18px;height:18px;flex:none;color:var(--text-3);fill:none}
+.ds-search-bar-field input{flex:1;min-width:0;height:100%;border:0;background:transparent;color:var(--text-1);font:var(--weight-body) 15px/22px var(--font);outline:none}
+.ds-search-bar-field input::placeholder{color:var(--text-4)}
+.ds-search-clear{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--text-3);cursor:pointer}
+.ds-search-clear:hover{background:var(--ds-fill-2);color:var(--text-1)}
+.ds-search-clear[hidden]{display:none}
+.ds-search-clear svg{width:14px;height:14px}
+.ds-textarea-field{width:100%;min-height:88px;padding:8px 10px;border:1px solid var(--ds-border-3);border-radius:var(--radius-sm);background:var(--ds-background-1);color:var(--text-1);font:var(--weight-body) var(--type-md)/var(--line-md) var(--font);resize:vertical;outline:none}
+.ds-textarea-field::placeholder{color:var(--text-4)}
+.input-specimens .market-search{width:100%;max-width:240px}
+.input-specimens .market-search svg{width:16px;height:16px;flex:none;color:var(--text-4)}
+.input-specimens .wecom-search-box{width:100%;max-width:280px}
+.input-specimens .wecom-search-box svg{flex:none;color:var(--text-4)}
+.wecom-secret-toggle:not([aria-pressed="true"]) .eye-slash{display:none}
+:root[data-theme="dark"] .ds-name-field,
+:root[data-theme="dark"] .ds-pcd-input,
+:root[data-theme="dark"] .ds-ped-field,
+:root[data-theme="dark"] .ds-composer-search,
+:root[data-theme="dark"] .ds-textarea-field{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14)}
+:root[data-theme="dark"] .ds-ped-icon{border-right-color:rgba(255,255,255,.1)}
+:root[data-theme="dark"] .ds-search-bar-field{border-bottom-color:rgba(255,255,255,.1)}
 .tooltip-sample{justify-content:center;padding-block:16px 48px}
 .checkbox-sample{display:grid;gap:6px}
 .checkbox-sample label{display:flex;align-items:center;gap:8px;color:var(--text-1);font:var(--weight-body) var(--type-md)/var(--line-md) var(--font);cursor:pointer}
 .checkbox-sample .library-file-icon{width:18px;height:18px;flex:none}
+.tabs-sample{display:grid;gap:14px}
+.tabs-sample-row{display:flex;flex-direction:column;gap:4px}
+.tabs-sample-row small{color:var(--muted);font-size:11px;line-height:16px}
 .checkbox-specs{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:8px 0 0;color:var(--muted);font-size:12px;line-height:19px}
 .checkbox-specs dt{color:var(--text-2);font-weight:var(--weight-emphasis)}
 .checkbox-specs dd{margin:0}
@@ -662,26 +710,25 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
 </style><link rel="stylesheet" href="./tooltip.css?v=20261218-left-placement">
 <link rel="stylesheet" href="./catpaw-action-menu.css?v=20261217-divider-4px">
 <link rel="stylesheet" href="./catpaw-checkbox.css?v=20261217-14px-checkbox">
+<link rel="stylesheet" href="./catpaw-tabs.css?v=20261222-ds-tabs">
 <link rel="stylesheet" href="./catpaw-toast.css?v=20261218-global-toast">
 <link rel="stylesheet" href="./capability-market.css?v=20261218-detail-588">
-<link rel="stylesheet" href="./nocode-page.css?v=20261218-dialog-specimens">
-<link rel="stylesheet" href="./library-page.css?v=20261218-action-pad2">
+<link rel="stylesheet" href="./nocode-page.css?v=20261222-input-no-focus">
+<link rel="stylesheet" href="./library-page.css?v=20261222-eye-icon">
 <link rel="stylesheet" href="./catpaw-primary-button.css">
 <link rel="stylesheet" href="./catpaw-design-inspector.css">
-<script defer src="./catpaw-design-measurements.js?v=20261218-inline-banner"></script>
+<script defer src="./catpaw-design-measurements.js?v=20261222-input-catalog"></script>
 <script defer src="./catpaw-design-inspector.js"></script>
 <link rel="stylesheet" href="./clarification-demo.css">
 <link rel="stylesheet" href="./tool-icon-motion.css">
 <link rel="stylesheet" href="./expert-team-demo.css">
 <link rel="stylesheet" href="./conversation-flow-specimen.css">
-<link rel="stylesheet" href="./conversation-motion-specimen.css">
-<link rel="stylesheet" href="./sanlitun-conversation.css">
-<script defer src="./sanlitun-conversation.js"></script>
-<script defer src="./sanlitun-motion.js"></script>
+<link rel="stylesheet" href="./sanlitun-conversation.css?v=20261222-content-align">
+<script defer src="./sanlitun-conversation.js?v=20261222-download-tip"></script>
+<script defer src="./sanlitun-motion.js?v=20261222-tool-settle-fade"></script>
 <script defer src="./expert-team-catalog.js"></script>
-<script defer src="./expert-team-demo.js"></script>
+<script defer src="./expert-team-demo.js?v=20261222-planner-role"></script>
 <script defer src="./conversation-flow-specimen.js"></script>
-<script defer src="./conversation-motion-specimen.js"></script>
 <style>#ds-question-demo .stage-tool-icon svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6}#ds-question-demo header{position:static;background:transparent}#ds-question-demo .clarify-card{background:var(--ds-background-2)}#ds-question-demo .clarify-hint{color:var(--text-3)}</style>
 </head>
 <body>
@@ -691,7 +738,7 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
     <button type="button" class="catalog-toggle" aria-controls="catalog" aria-expanded="false" aria-label="目录">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
     </button>
-    <a class="wordmark" href="#overview"><b aria-hidden="true">●</b> CatPaw Design System</a>
+    <a class="wordmark" href="#overview">CatPaw Design System</a>
     <button type="button" class="dev-toggle" aria-pressed="false" title="查看控件的尺寸、间距和字体" hidden>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 15 12-12 6 6L9 21zM12 6l2.5 2.5M9 9l1.5 1.5M6 12l2.5 2.5"/></svg>
       <span>研发模式</span>
@@ -749,6 +796,7 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
 <article class="example" id="button-states" data-topic="按钮状态"><h3>状态</h3><div class="sample"><button class="ds-button">重新尝试</button><button class="ds-button" disabled>暂不可用</button><button class="ds-button primary" disabled>下一步</button></div><small>悬停、按下和 Tab 键聚焦均可在此预览。</small></article>
 <article class="example" id="button-sizes" data-topic=""><h3>尺寸对照</h3><div class="sample"><button class="ds-button  xs">XS · 24</button><button class="ds-button  compact">SM · 28</button><button class="ds-button  ">默认 · 32</button><button class="ds-button  large">LG · 40</button></div><div class="sample"><button class="ds-button primary xs">XS · 24</button><button class="ds-button primary compact">SM · 28</button><button class="ds-button primary ">默认 · 32</button><button class="ds-button primary large">LG · 40</button></div><div class="sample"><button class="ds-button icon-only xs" aria-label="添加 · 24px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="ds-button icon-only compact" aria-label="添加 · 28px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="ds-button icon-only " aria-label="添加 · 32px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="ds-button icon-only large" aria-label="添加 · 40px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><small>上方为尺寸对照；实际操作组内保持等高。XS / SM 用于桌面密集场景，触屏操作需扩大点击区域。</small></article></div><div class="panel" style="margin-top:12px" id="button-types" data-topic="按钮类型"><h3>按钮类型 · 与尺寸独立组合</h3><div class="button-variants"><div><button class="ds-button primary">主按钮</button><small>Primary · 当前最重要的操作</small></div><div><button class="ds-button ">线框按钮</button><small>Outline · 取消、跳过、同级选择</small></div><div><button class="ds-button secondary">次级按钮</button><small>Secondary · 浅灰底辅助操作</small></div><div><button class="ds-button ghost">幽灵按钮</button><small>Ghost · 工具栏低强调操作</small></div><div><button class="ds-button destructive">删除</button><small>Destructive · 删除等破坏性操作</small></div><div><a class="ds-button link" href="#sources">查看来源</a><small>Link · 跳转使用链接语义</small></div></div></div>
 <div class="panel" id="button-loading" data-topic="图标与加载"><h3>带图标与加载状态</h3><div class="sample"><button class="ds-button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>新建任务</button><button class="ds-button primary" disabled aria-busy="true"><span class="button-spinner" aria-hidden="true"></span>处理中</button></div><small>加载时保留按钮尺寸并阻止重复提交；不只依赖旋转图标表达状态。</small></div>
+<div class="panel" id="icon-button" data-topic="图标按钮"><h3>图标按钮</h3><div class="sample"><button type="button" class="icon-btn" aria-label="搜索项目"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none"><path d="M16.489 17.5497C14.8753 18.922 12.7843 19.75 10.5 19.75C5.39137 19.75 1.25 15.6086 1.25 10.5C1.25 5.39137 5.39137 1.25 10.5 1.25C15.6086 1.25 19.75 5.39137 19.75 10.5C19.75 12.7843 18.922 14.8753 17.5497 16.489L22.5303 21.4697C22.8232 21.7626 22.8232 22.2374 22.5303 22.5303C22.2374 22.8232 21.7626 22.8232 21.4697 22.5303L16.489 17.5497ZM2.75 10.5C2.75 6.21979 6.21979 2.75 10.5 2.75C14.7802 2.75 18.25 6.21979 18.25 10.5C18.25 12.589 17.4235 14.485 16.0796 15.8788C16.0408 15.905 16.004 15.9353 15.9697 15.9697C15.9353 16.004 15.905 16.0408 15.8788 16.0796C14.485 17.4235 12.589 18.25 10.5 18.25C6.21979 18.25 2.75 14.7802 2.75 10.5Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/></svg></button><button type="button" class="round-btn" aria-label="添加信息"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div><small>侧栏搜索、输入栏添加。紧凑操作使用图标和可访问名称。</small></div>
 <p class="lead" data-category-note style="margin-top:16px">类型与尺寸分离参考 <a href="https://ui.shadcn.com/docs/components/base/button" target="_blank" rel="noopener">shadcn Button</a>；上述像素值为 CatPaw 自身规范，默认保持 32px。</p>
 </section>
 <section id="compact-action-menu">
@@ -816,6 +864,30 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
   <dl class="checkbox-specs">
     <dt>控件规格</dt><dd>14 × 14px，圆角 4px（<code>--checkbox-radius</code>），1px 描边。未选透明底 + <code>--ds-text-5</code> 浅灰框；选中与半选填充 <code>--ds-primary-3</code>，对勾 7 × 3px（线宽 1.5px）、半选横线 8 × 2px，前景色 <code>--ds-text-7</code>。</dd>
     <dt>字体搭配</dt><dd>列表与弹窗统一搭配 <code>14 / 22px</code>（<code>--type-md</code> / <code>--line-md</code>）、常规字重 400（<code>--weight-body</code>），选中不加粗；复选框、18px 文件图标与文字横向间距 <code>8px</code>（<code>--space-2</code>），垂直居中对齐。</dd>
+  </dl>
+</article>
+<article class="example" id="tabs" data-topic="标签页"><h3>标签页（Tab）</h3>
+  <div class="sample tabs-sample">
+    <div class="tabs-sample-row">
+      <small>常规，15 / 26px（资料库：快速访问 / 我的产物 / 团队资料）</small>
+      <div class="ds-tabs" role="tablist" aria-label="资料库分类示例" data-ds-tabs>
+        <button type="button" role="tab" aria-selected="true">最近浏览</button>
+        <button type="button" role="tab" aria-selected="false">与我共享</button>
+        <button type="button" role="tab" aria-selected="false">我收藏的</button>
+      </div>
+    </div>
+    <div class="tabs-sample-row">
+      <small>大号，18 / 32px（能力市场：能力类型 / 资源来源）</small>
+      <div class="ds-tabs ds-tabs-lg" role="tablist" aria-label="能力类型示例" data-ds-tabs>
+        <button type="button" role="tab" aria-selected="true">专家</button>
+        <button type="button" role="tab" aria-selected="false">技能</button>
+        <button type="button" role="tab" aria-selected="false">连接器</button>
+      </div>
+    </div>
+  </div>
+  <dl class="checkbox-specs">
+    <dt>控件规格</dt><dd>纯文字无底部指示线，项间距 <code>24px</code>（窄屏 <code>16px</code>）。提供常规 <code>15 / 26px</code>（高 <code>32px</code>，<code>.ds-tabs</code>）与大号 <code>18 / 32px</code>（<code>.ds-tabs.ds-tabs-lg</code>）两档。</dd>
+    <dt>颜色与状态</dt><dd>选中态 <code>--ds-text-1</code> + 字重 <code>500</code>（<code>--weight-emphasis</code>）；未选中态 <code>--ds-text-4</code>（与下级分类筛选项同级），悬停 <code>--ds-text-3</code>；支持点击与左右方向键切换。</dd>
   </dl>
 </article>
 <article class="panel dialog-catalog" id="dialog-layout" data-topic="弹窗">
@@ -1039,7 +1111,7 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
               <p class="wecom-select-hint">仅展示近期访问的企微文档与表格，未找到可切换<button type="button" class="wecom-inline-link" data-ds-wecom-tab="link">「通过链接导入」</button></p>
               <div class="wecom-select-toolbar">
                 <label class="wecom-search-box">
-                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 4.5 4.5"/></svg>
+                  <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.489 17.5497C14.8753 18.922 12.7843 19.75 10.5 19.75C5.39137 19.75 1.25 15.6086 1.25 10.5C1.25 5.39137 5.39137 1.25 10.5 1.25C15.6086 1.25 19.75 5.39137 19.75 10.5C19.75 12.7843 18.922 14.8753 17.5497 16.489L22.5303 21.4697C22.8232 21.7626 22.8232 22.2374 22.5303 22.5303C22.2374 22.8232 21.7626 22.8232 21.4697 22.5303L16.489 17.5497ZM2.75 10.5C2.75 6.21979 6.21979 2.75 10.5 2.75C14.7802 2.75 18.25 6.21979 18.25 10.5C18.25 12.589 17.4235 14.485 16.0796 15.8788C16.0408 15.905 16.004 15.9353 15.9697 15.9697C15.9353 16.004 15.905 16.0408 15.8788 16.0796C14.485 17.4235 12.589 18.25 10.5 18.25C6.21979 18.25 2.75 14.7802 2.75 10.5Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/></svg>
                   <input type="search" id="dsWecomSearch" placeholder="搜索文档名称" aria-label="搜索文档名称" autocomplete="off">
                 </label>
                 <button type="button" class="wecom-refresh-btn" data-ds-wecom-refresh aria-label="刷新文档列表" data-tooltip="刷新列表" data-tooltip-placement="top">
@@ -1307,18 +1379,133 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
   </div>
   <p class="dialog-demo-feedback" id="dialogDemoFeedback" role="status" hidden></p>
 </article>
-<article class="example" id="dialog-name-field" data-topic=""><h3><label for="name-field-demo">文件名称</label></h3><div class="sample"><input class="ds-name-field" id="name-field-demo" value="无标题文档"></div><small>单行名称输入框 · 圆角 8px · 左右内边距 10px · 上下内边距 8px</small></article>
-<article class="example" id="send-button" data-topic=""><h3>发送按钮</h3><div class="sample demo-shell"><button class="send-btn" aria-label="发送"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button><button class="send-btn" aria-label="不可发送" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div><small>任务对话的圆形主操作。空输入时禁用。</small></article>
-<article class="example" id="icon-button" data-topic=""><h3>图标按钮</h3><div class="sample demo-shell"><button class="icon-btn" aria-label="搜索项目"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg></button><button class="round-btn" aria-label="添加信息"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button></div><small>侧栏搜索、输入栏添加。紧凑操作使用图标和可访问名称。</small></article>
-<article class="example" id="tooltip" data-topic=""><h3>工具提示</h3>
-<div class="sample demo-shell tooltip-sample">
-  <button type="button" class="icon-btn" aria-label="侧边栏打开" data-tooltip="侧边栏打开"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M15 3v18"/></svg></button>
-  <button type="button" class="ds-button" aria-label="管理" aria-description="前往企业管理后台" data-tooltip="前往企业管理后台">管理</button>
-</div>
-<small>悬停或用 Tab 聚焦「管理」时，在按钮下方 8px 处居中显示「前往企业管理后台」。点击按钮无操作。白底，圆角 7px，内边距 6px × 9px，文字 12px / 18px、字重 400。</small>
+<article class="panel input-catalog" id="dialog-name-field" data-topic="输入框">
+  <h3>输入框</h3>
+  <p class="lead">汇总 CatPaw 全局使用的单行输入、搜索框与多行文本域。所有文本输入框在聚焦时保持静息边框宽度与颜色不变，不显示额外聚焦描边或外框，仅通过光标提示当前输入位置。</p>
+
+  <div class="toast-spec-grid">
+    <div class="toast-spec-card">
+      <h4>通用规则</h4>
+      <dl>
+        <dt>聚焦状态</dt><dd>不改变边框颜色与粗细，不加外发光或 <code>outline</code>，保持静息态边框</dd>
+        <dt>基础配色</dt><dd>底色 <code>--ds-background-1</code>，边框 <code>1px solid --ds-border-3</code>，正文 <code>--text-1</code>，占位符 <code>--text-4</code></dd>
+        <dt>文字规格</dt><dd>常规表单 <code>14 / 22px</code>，紧凑工具栏搜索框 <code>13 / 20px</code></dd>
+      </dl>
+    </div>
+    <div class="toast-spec-card">
+      <h4>高度与圆角分档</h4>
+      <dl>
+        <dt>紧凑搜索</dt><dd>高 <code>28px</code>，圆角 <code>6px</code>（能力市场、NoCode 工具栏）</dd>
+        <dt>标准输入</dt><dd>高 <code>34–40px</code>，圆角 <code>8–10px</code>（弹窗名称、表单、浮层搜索、表格搜索）</dd>
+        <dt>复合与顶栏</dt><dd>图标前缀高 <code>42px</code>；全局搜索顶栏高 <code>44px</code>，无外框仅留底部分割线</dd>
+      </dl>
+    </div>
+  </div>
+
+  <h4 class="input-group-title">一、单行文本输入</h4>
+  <div class="input-specimens">
+    <figure class="input-well">
+      <figcaption><strong>1. 轻量单行名称输入</strong><span>圆角 8px，内边距 8 × 10px</span></figcaption>
+      <div class="input-well-stage">
+        <input class="ds-name-field" id="name-field-demo" aria-label="轻量单行名称输入框" value="无标题文档" placeholder="请输入名称">
+      </div>
+      <p class="input-well-meta">用于资料库新建文件/文件夹、重命名，以及 NoCode 应用重命名弹窗。</p>
+    </figure>
+
+    <figure class="input-well">
+      <figcaption><strong>2. 标准表单输入</strong><span>高 40px，圆角 10px，左右内边距 12px</span></figcaption>
+      <div class="input-well-stage">
+        <input type="text" class="ds-pcd-input" aria-label="标准表单输入框" placeholder="输入项目名称，如：Q3 门店巡检">
+      </div>
+      <p class="input-well-meta">用于创建项目名称、企业微信文档链接与 Bot ID 等弹窗表单字段。</p>
+    </figure>
+
+    <figure class="input-well">
+      <figcaption><strong>3. 密钥与密码显隐输入</strong><span>高 38px，圆角 8px，右侧显隐开关</span></figcaption>
+      <div class="input-well-stage">
+        <div class="wecom-secret-wrap" aria-label="密钥显隐输入容器">
+          <input type="password" class="wecom-input" id="dsInputSecret" aria-label="Secret 密钥输入框" value="wk_live_8a9f4c2e10d7" placeholder="请输入 Secret">
+          <button type="button" class="wecom-secret-toggle" id="dsInputSecretToggle" aria-label="显示 Secret" aria-pressed="false">
+            <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8.25C9.92893 8.25 8.25 9.92893 8.25 12C8.25 14.0711 9.92893 15.75 12 15.75C14.0711 15.75 15.75 14.0711 15.75 12C15.75 9.92893 14.0711 8.25 12 8.25ZM9.75 12C9.75 10.7574 10.7574 9.75 12 9.75C13.2426 9.75 14.25 10.7574 14.25 12C14.25 13.2426 13.2426 14.25 12 14.25C10.7574 14.25 9.75 13.2426 9.75 12Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/><path d="M12 3.25C7.48587 3.25 4.44529 5.9542 2.68057 8.24686L2.64874 8.2882C2.24964 8.80653 1.88206 9.28392 1.63269 9.8484C1.36564 10.4529 1.25 11.1117 1.25 12C1.25 12.8883 1.36564 13.5471 1.63269 14.1516C1.88206 14.7161 2.24964 15.1935 2.64875 15.7118L2.68057 15.7531C4.44529 18.0458 7.48587 20.75 12 20.75C16.5141 20.75 19.5547 18.0458 21.3194 15.7531L21.3512 15.7118C21.7504 15.1935 22.1179 14.7161 22.3673 14.1516C22.6344 13.5471 22.75 12.8883 22.75 12C22.75 11.1117 22.6344 10.4529 22.3673 9.8484C22.1179 9.28391 21.7504 8.80652 21.3512 8.28818L21.3194 8.24686C19.5547 5.9542 16.5141 3.25 12 3.25ZM3.86922 9.1618C5.49864 7.04492 8.15036 4.75 12 4.75C15.8496 4.75 18.5014 7.04492 20.1308 9.1618C20.5694 9.73159 20.8263 10.0721 20.9952 10.4545C21.1532 10.812 21.25 11.2489 21.25 12C21.25 12.7511 21.1532 13.188 20.9952 13.5455C20.8263 13.9279 20.5694 14.2684 20.1308 14.8382C18.5014 16.9551 15.8496 19.25 12 19.25C8.15036 19.25 5.49864 16.9551 3.86922 14.8382C3.43064 14.2684 3.17374 13.9279 3.00476 13.5455C2.84684 13.188 2.75 12.7511 2.75 12C2.75 11.2489 2.84684 10.812 3.00476 10.4545C3.17374 10.0721 3.43063 9.73159 3.86922 9.1618Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/><path class="eye-slash" d="M3.46967 3.46967C3.76256 3.17678 4.23744 3.17678 4.53033 3.46967L20.5303 19.4697C20.8232 19.7626 20.8232 20.2374 20.5303 20.5303C20.2374 20.8232 19.7626 20.8232 19.4697 20.5303L3.46967 4.53033C3.17678 4.23744 3.17678 3.76256 3.46967 3.46967Z" fill="currentColor" stroke="none"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="input-well-meta">用于企业微信机器人 Secret 授权配置，右侧图标按钮支持切换明文与密文。</p>
+    </figure>
+
+    <figure class="input-well">
+      <figcaption><strong>4. 图标前缀复合输入</strong><span>高 42px，圆角 10px，左侧 42px 图标位</span></figcaption>
+      <div class="input-well-stage">
+        <div class="ds-ped-field" aria-label="图标前缀项目名称输入">
+          <span class="ds-ped-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4.6a2 2 0 0 1 1.4.6l1.4 1.4a2 2 0 0 0 1.4.6H19a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg></span>
+          <input type="text" aria-label="编辑项目名称输入框" value="三里屯商圈选址评估" placeholder="输入项目名称">
+        </div>
+      </div>
+      <p class="input-well-meta">用于编辑项目弹窗，将项目类型图标与名称输入框合并为单一复合控件。</p>
+    </figure>
+  </div>
+
+  <h4 class="input-group-title">二、搜索输入框</h4>
+  <div class="input-specimens">
+    <figure class="input-well">
+      <figcaption><strong>5. 紧凑工具栏搜索框</strong><span>高 28px，圆角 6px，字号 13 / 20px</span></figcaption>
+      <div class="input-well-stage">
+        <label class="market-search" aria-label="紧凑工具栏搜索框">
+          <svg class="market-control-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.489 17.5497C14.8753 18.922 12.7843 19.75 10.5 19.75C5.39137 19.75 1.25 15.6086 1.25 10.5C1.25 5.39137 5.39137 1.25 10.5 1.25C15.6086 1.25 19.75 5.39137 19.75 10.5C19.75 12.7843 18.922 14.8753 17.5497 16.489L22.5303 21.4697C22.8232 21.7626 22.8232 22.2374 22.5303 22.5303C22.2374 22.8232 21.7626 22.8232 21.4697 22.5303L16.489 17.5497ZM2.75 10.5C2.75 6.21979 6.21979 2.75 10.5 2.75C14.7802 2.75 18.25 6.21979 18.25 10.5C18.25 12.589 17.4235 14.485 16.0796 15.8788C16.0408 15.905 16.004 15.9353 15.9697 15.9697C15.9353 16.004 15.905 16.0408 15.8788 16.0796C14.485 17.4235 12.589 18.25 10.5 18.25C6.21979 18.25 2.75 14.7802 2.75 10.5Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/></svg>
+          <input type="search" aria-label="搜索能力或应用" placeholder="搜索专家、技能、连接器">
+        </label>
+      </div>
+      <p class="input-well-meta">用于能力市场与 NoCode 列表顶栏，匹配 28px 筛选控件高度。</p>
+    </figure>
+
+    <figure class="input-well">
+      <figcaption><strong>6. 浮层内搜索框</strong><span>高 36px，圆角 8px，16px 前置图标</span></figcaption>
+      <div class="input-well-stage is-popover-bg">
+        <div class="ds-composer-search" aria-label="浮层内搜索框">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.489 17.5497C14.8753 18.922 12.7843 19.75 10.5 19.75C5.39137 19.75 1.25 15.6086 1.25 10.5C1.25 5.39137 5.39137 1.25 10.5 1.25C15.6086 1.25 19.75 5.39137 19.75 10.5C19.75 12.7843 18.922 14.8753 17.5497 16.489L22.5303 21.4697C22.8232 21.7626 22.8232 22.2374 22.5303 22.5303C22.2374 22.8232 21.7626 22.8232 21.4697 22.5303L16.489 17.5497ZM2.75 10.5C2.75 6.21979 6.21979 2.75 10.5 2.75C14.7802 2.75 18.25 6.21979 18.25 10.5C18.25 12.589 17.4235 14.485 16.0796 15.8788C16.0408 15.905 16.004 15.9353 15.9697 15.9697C15.9353 16.004 15.905 16.0408 15.8788 16.0796C14.485 17.4235 12.589 18.25 10.5 18.25C6.21979 18.25 2.75 14.7802 2.75 10.5Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/></svg>
+          <input type="text" aria-label="搜索专家输入框" placeholder="搜索专家">
+        </div>
+      </div>
+      <p class="input-well-meta">用于对话输入栏的专家、知识库、技能切换浮层顶部搜索。</p>
+    </figure>
+
+    <figure class="input-well">
+      <figcaption><strong>7. 弹窗表格工具栏搜索框</strong><span>高 34px，圆角 8px，14px 前置图标</span></figcaption>
+      <div class="input-well-stage">
+        <label class="wecom-search-box" aria-label="弹窗表格搜索框">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.489 17.5497C14.8753 18.922 12.7843 19.75 10.5 19.75C5.39137 19.75 1.25 15.6086 1.25 10.5C1.25 5.39137 5.39137 1.25 10.5 1.25C15.6086 1.25 19.75 5.39137 19.75 10.5C19.75 12.7843 18.922 14.8753 17.5497 16.489L22.5303 21.4697C22.8232 21.7626 22.8232 22.2374 22.5303 22.5303C22.2374 22.8232 21.7626 22.8232 21.4697 22.5303L16.489 17.5497ZM2.75 10.5C2.75 6.21979 6.21979 2.75 10.5 2.75C14.7802 2.75 18.25 6.21979 18.25 10.5C18.25 12.589 17.4235 14.485 16.0796 15.8788C16.0408 15.905 16.004 15.9353 15.9697 15.9697C15.9353 16.004 15.905 16.0408 15.8788 16.0796C14.485 17.4235 12.589 18.25 10.5 18.25C6.21979 18.25 2.75 14.7802 2.75 10.5Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/></svg>
+          <input type="search" aria-label="搜索企微文档名称" placeholder="搜索文档名称">
+        </label>
+      </div>
+      <p class="input-well-meta">用于导入企业微信文档弹窗的表格工具栏检索。</p>
+    </figure>
+
+    <figure class="input-well">
+      <figcaption><strong>8. 全局搜索弹窗顶栏输入</strong><span>高 44px，无外框，底部分割线</span></figcaption>
+      <div class="input-well-stage">
+        <div class="ds-search-bar-field" aria-label="全局搜索顶栏输入">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.489 17.5497C14.8753 18.922 12.7843 19.75 10.5 19.75C5.39137 19.75 1.25 15.6086 1.25 10.5C1.25 5.39137 5.39137 1.25 10.5 1.25C15.6086 1.25 19.75 5.39137 19.75 10.5C19.75 12.7843 18.922 14.8753 17.5497 16.489L22.5303 21.4697C22.8232 21.7626 22.8232 22.2374 22.5303 22.5303C22.2374 22.8232 21.7626 22.8232 21.4697 22.5303L16.489 17.5497ZM2.75 10.5C2.75 6.21979 6.21979 2.75 10.5 2.75C14.7802 2.75 18.25 6.21979 18.25 10.5C18.25 12.589 17.4235 14.485 16.0796 15.8788C16.0408 15.905 16.004 15.9353 15.9697 15.9697C15.9353 16.004 15.905 16.0408 15.8788 16.0796C14.485 17.4235 12.589 18.25 10.5 18.25C6.21979 18.25 2.75 14.7802 2.75 10.5Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/></svg>
+          <input type="text" id="dsGlobalSearchInput" aria-label="搜索对话或文件" value="三里屯选址报告" placeholder="搜索任务、项目或资料…">
+          <button type="button" class="ds-search-clear" id="dsGlobalSearchClear" aria-label="清空搜索内容">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="input-well-meta">用于侧栏全局搜索与资料库搜索弹窗顶部，有内容时显示右侧清空按钮。</p>
+    </figure>
+  </div>
+
+  <h4 class="input-group-title">三、多行文本域</h4>
+  <div class="input-specimens">
+    <figure class="input-well">
+      <figcaption><strong>9. 常规多行文本域</strong><span>圆角 8px，内边距 8 × 10px，可纵向拉伸</span></figcaption>
+      <div class="input-well-stage">
+        <textarea class="ds-textarea-field" aria-label="常规多行文本域" placeholder="输入定时任务执行说明、模板内容或补充要求…">每周一上午 9:00 汇总华东区门店履约数据，对比上周异常波动并生成简报。</textarea>
+      </div>
+      <p class="input-well-meta">用于定时任务提示词、模板编辑、SOP 配置与对话补充说明；主对话输入栏见「对话」分组。</p>
+    </figure>
+  </div>
 </article>
-<article class="example" id="capability-entry" data-topic=""><h3>能力入口</h3><div class="sample demo-shell"><button class="composer-quick-add-trigger">专家</button><button class="composer-quick-add-trigger">知识库</button><button class="composer-quick-add-trigger">技能</button></div><small>输入栏内的次级操作。示例展示入口外观。</small></article>
-<article class="example" id="task-list-item" data-topic=""><h3>任务列表项</h3><div class="demo-shell specimen-list" id="task-samples"><button class="task" aria-current="page"><span class="task-name">整理本周门店履约异常明细</span></button><button class="task"><span class="task-name">把季度复盘要点汇总成幻灯片</span></button></div><small>点击可切换当前项，查看侧栏选中底色。</small></article>
 </div>
 <article class="panel inline-banner-catalog" id="inline-banner" data-topic="页内提示条">
   <h3>页内提示条</h3>
@@ -2224,7 +2411,7 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
   </div>
 </article>
 </section>
-<section id="conversation"><h2 id="patterns">对话</h2><p class="lead">对话区域、对话动画效果、输入栏、问答卡与待办进度。</p>
+<section id="conversation"><h2 id="patterns">对话</h2><p class="lead">对话区域、输入栏、问答卡与待办进度。</p>
 <div class="grid"><article class="example" id="task-composer" data-topic=""><h3>任务对话输入栏</h3><div class="demo-shell compose"><textarea id="compose-input" aria-label="任务" placeholder="描述你要完成的任务"></textarea><div><button class="round-btn" aria-label="添加信息"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="send-btn" aria-label="演示发送" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></div></div><small role="status" id="compose-status"></small><small>输入后可试按钮状态，点击在本页反馈。</small></article>
 <article class="example" id="conversation-area" data-topic="对话区域"><h3>对话区域</h3><div id="conversation-flow"></div>
 <details class="flow-guide"><summary>工具与交互类型</summary>
@@ -2238,7 +2425,6 @@ main [id] { scroll-margin-top: calc(var(--header-height) + 16px); }
 <dt>输入区问答</dt><dd>需要补充信息或选择专家团时，问答卡占用输入区。点击推荐的专家团即可开始协作。点击「跳过」、关闭卡片或倒计时结束时，沿用当前配置继续。</dd>
 </dl></details>
 <details class="flow-guide"><summary>布局与状态规范</summary><p>长对话滚动到底时，最后一条回复的操作栏底部与输入框上边缘之间至少留出 <strong>48 px</strong>。从包含复制、点赞、点踩、积分和时间的整行底部起算，窄屏沿用同一间距。</p><h4>专家团执行记录</h4><p>「已招纳专家团」使用与消息标签一致的专家团头像。展开时标题保持原位，在下方直接列出本轮参与的成员；点击成员可查看执行详情。</p><p>执行中按顺序展示正文和工具调用，相邻两项统一间隔 8 px。执行结束后，计划、过程说明、专家协作和工具记录统一收进「已处理」，默认折叠。展开后可查看成员详情。结论、报告和积分展示在折叠区下方。</p></details></article>
-<article class="example" id="conversation-motion" data-topic="对话动画效果"><h3>对话动画效果</h3><div id="conversation-motion-host"></div></article>
 <article class="example" id="conversation-question" data-topic="对话问答卡"><h3>对话问答卡</h3><div id="ds-question-demo"><div id="ds-team-question" hidden></div></div></article>
 <article class="example" id="task-progress" data-topic=""><h3>待办进度</h3><div class="demo-shell"><button class="stage-plan-toggle" aria-expanded="true" aria-controls="plan-demo"><strong>待办任务</strong><span>已完成 1/3</span></button><div class="plan-demo" id="plan-demo"><div class="stage-plan-step" data-state="done"><span class="stage-plan-number">✓</span><span class="stage-plan-title-text">核对资料口径</span></div><div class="stage-plan-step" data-state="current"><span class="stage-plan-number">2</span><span>比较门店跟进优先级</span></div><div class="stage-plan-step"><span class="stage-plan-number">3</span><span>整理处理建议</span></div></div></div><small>点击标题可展开和收起。三行分别示意已完成、进行中、待开始。</small></article></div></section>
 <section id="sources" class="panel"><h2>来源</h2><ul><li>颜色依据提供的设计色板；页面底色保留。字级、间距、圆角和控件结构参考 Demo 的 <code>styles.css</code>。</li><li>按钮、输入栏、侧栏任务和进度示例参考 <code>index.html</code> 与 <code>app.js</code>。</li></ul><a href="http://127.0.0.1:8000/index.html">打开原型 ↗</a></section>
@@ -2412,6 +2598,25 @@ updateColors();
   items.forEach(box => box.addEventListener('change', sync));
   sync();
 })();
+document.querySelectorAll('[data-ds-tabs]').forEach(tablist => {
+  const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+  function selectTab(next, focus = false) {
+    tabs.forEach(tab => tab.setAttribute('aria-selected', String(tab === next)));
+    if (focus) next.focus();
+  }
+  tablist.addEventListener('click', event => {
+    const tab = event.target.closest('[role="tab"]');
+    if (tab) selectTab(tab);
+  });
+  tablist.addEventListener('keydown', event => {
+    const idx = tabs.indexOf(document.activeElement);
+    if (idx < 0) return;
+    if (event.key === 'ArrowRight') { event.preventDefault(); selectTab(tabs[(idx + 1) % tabs.length], true); }
+    else if (event.key === 'ArrowLeft') { event.preventDefault(); selectTab(tabs[(idx - 1 + tabs.length) % tabs.length], true); }
+    else if (event.key === 'Home') { event.preventDefault(); selectTab(tabs[0], true); }
+    else if (event.key === 'End') { event.preventDefault(); selectTab(tabs[tabs.length - 1], true); }
+  });
+});
 document.querySelector('#upload-progress')?.addEventListener('click', event => {
   const toggleBtn = event.target.closest('.upload-progress-toggle');
   if (!toggleBtn) return;
@@ -2459,13 +2664,6 @@ menuSpecimens.addEventListener('click', event => {
   if (!item) return;
   const label = item.querySelector('span').textContent;
   document.querySelector('.menu-result').textContent = '已选择示例操作：' + label;
-});
-const tasks = document.querySelector('#task-samples');
-tasks.addEventListener('click', event => {
-  const selected = event.target.closest('button');
-  if (!selected) return;
-  tasks.querySelector('[aria-current]')?.removeAttribute('aria-current');
-  selected.setAttribute('aria-current', 'page');
 });
 const plan = document.querySelector('#plan-demo');
 const toggle = document.querySelector('[aria-controls="plan-demo"]');
@@ -2787,6 +2985,30 @@ send.addEventListener('click', () => { document.querySelector('#compose-status')
       syncBar();
     }
   });
+})();
+(() => {
+  const secretInput = document.getElementById('dsInputSecret');
+  const secretToggle = document.getElementById('dsInputSecretToggle');
+  if (secretInput && secretToggle) {
+    secretToggle.addEventListener('click', () => {
+      const reveal = secretInput.type === 'password';
+      secretInput.type = reveal ? 'text' : 'password';
+      secretToggle.setAttribute('aria-pressed', String(reveal));
+      secretToggle.setAttribute('aria-label', reveal ? '隐藏 Secret' : '显示 Secret');
+    });
+  }
+  const searchInput = document.getElementById('dsGlobalSearchInput');
+  const searchClear = document.getElementById('dsGlobalSearchClear');
+  if (searchInput && searchClear) {
+    const syncClear = () => { searchClear.hidden = !searchInput.value; };
+    searchInput.addEventListener('input', syncClear);
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      syncClear();
+      searchInput.focus();
+    });
+    syncClear();
+  }
 })();
 </script><script src="./clarification-demo.js"></script>
 </body></html>

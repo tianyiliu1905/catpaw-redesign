@@ -220,7 +220,7 @@
   color: var(--muted);
 }
 
-/* 1. Waiting / Thinking with Rose Curve + Shimmer */
+/* 1. Waiting / Thinking with Cat Paw + Shimmer */
 .cm-thinking {
   display: inline-flex;
   align-items: center;
@@ -228,12 +228,24 @@
   padding-top: 4px;
 }
 
-.cm-rose {
-  width: 18px;
-  height: 18px;
+.cm-paw {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
   flex: none;
-  color: var(--ink);
-  display: block;
+  background: url("assets/chat-status/paw-loading.gif") center/contain no-repeat;
+}
+
+:root[data-theme="dark"] .cm-paw {
+  background-image: url("assets/chat-status/paw-loading-dark.gif");
+}
+
+.cm-paused .cm-paw {
+  background-image: url("assets/chat-status/paw-loading-still.png");
+}
+
+:root[data-theme="dark"] .cm-paused .cm-paw {
+  filter: invert(1);
 }
 
 .cm-thinking-label {
@@ -289,10 +301,10 @@
 @keyframes cm-blur-in {
   0% {
     opacity: 0;
-    filter: blur(5px);
+    filter: blur(2px);
   }
-  60% {
-    opacity: 0.82;
+  55% {
+    opacity: 0.85;
     filter: blur(0px);
   }
   100% {
@@ -374,6 +386,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .cm-paw,
+  :root[data-theme="dark"] .cm-paw {
+    background-image: url("assets/chat-status/paw-loading-still.png");
+  }
+  :root[data-theme="dark"] .cm-paw {
+    filter: invert(1);
+  }
   .cm-thinking-label {
     animation: none;
     background: none;
@@ -382,11 +401,24 @@
   .cm-blur-unit,
   .cm-rise-unit,
   .cm-rise-phrase,
-  .cm-rise-block {
+  .cm-rise-block,
+  .cm-demo-ink {
     animation: none;
     opacity: 1;
     transform: none;
     filter: none;
+  }
+}
+
+.cm-demo-ink {
+  display: inline-block;
+  animation: cm-demo-ink-rise 115ms cubic-bezier(.23, 1, .32, 1) both;
+}
+
+@keyframes cm-demo-ink-rise {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
   }
 }
 

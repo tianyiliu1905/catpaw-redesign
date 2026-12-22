@@ -64,6 +64,24 @@
   max-width: min(var(--toast-max-width), calc(100% - 32px));
 }
 
+.ds-toast-stack {
+  position: fixed;
+  z-index: 60;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(var(--toast-max-width), calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.ds-toast-stack > .ds-toast {
+  pointer-events: auto;
+}
+
 /* Right padding drops from 16px to 8px when a visible close trigger is present. */
 .ds-toast:has(.ds-toast-close:not([hidden])) {
   padding-inline-end: 8px;

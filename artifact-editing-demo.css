@@ -131,7 +131,7 @@
 .artifact-comment-editor[hidden]{display:none}
 .artifact-comment-editor textarea{display:block;width:100%;min-height:88px;max-height:220px;resize:vertical;padding:10px 12px;border:1px solid var(--gray-5);border-radius:8px;background:var(--main-bg);color:var(--text-1);font:inherit;line-height:var(--line-md)}
 .artifact-comment-editor textarea::placeholder{color:var(--ds-text-5)}
-.artifact-comment-editor textarea:focus{outline:2px solid var(--brand-green);outline-offset:1px}
+.artifact-comment-editor textarea:focus{outline:none}
 .artifact-comment-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;color:var(--text-3)}
 .artifact-comment-footer button{padding:4px 6px;background:transparent;color:var(--text-3)}
 .artifact-selection-menu button:focus-visible{outline:2px solid var(--brand-green);outline-offset:2px}
