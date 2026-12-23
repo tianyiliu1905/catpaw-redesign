@@ -22,7 +22,7 @@ button.catpaw-toolbar-create {
 .ds-button:active:not(:disabled){transform:translateY(1px)}
 .ds-button.primary{background:var(--ds-fill-10);border-color:var(--ds-fill-10);color:var(--ds-text-7)}
 .ds-button.primary:hover:not(:disabled){background:var(--ds-fill-8);border-color:var(--ds-fill-8)}
-.ds-button:focus-visible{outline:2px solid var(--ds-primary-6);outline-offset:3px}
+.ds-button:focus-visible{outline:2px solid var(--ds-primary-3);outline-offset:3px}
 .ds-button:disabled{cursor:not-allowed;color:var(--ds-text-6);opacity:1}
 .ds-button.primary:disabled{background:var(--ds-text-5);border-color:var(--ds-text-5);color:var(--ds-text-7)}
 .ds-button.xs{--button-padding-x:8px;height:var(--button-height-xs);padding-inline:8px;font-size:12px;line-height:16px;border-radius:6px}

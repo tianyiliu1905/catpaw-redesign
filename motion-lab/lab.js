@@ -49,9 +49,9 @@ function render(preserveRoll=false){
 function sync(){
  grid.style.setProperty('--shimmer-duration','1800ms');
  grid.classList.toggle('is-motion-paused',paused);
- $('play').textContent=busy?(paused?'Resume':'Pause'):(playing?'Pause':'Autoplay');
+ $('play').textContent=busy?(paused?'继续':'暂停'):(playing?'暂停':'播放');
  $('next').disabled=busy||index===frames.length-1;
- $('status').textContent=(busy?'Transitioning':frames[index].label)+(busy&&paused?' · Paused':'');
+ $('status').textContent=(busy?'切换中':frames[index].label)+(busy&&paused?'，已暂停':'');
 }
 function clearHold(){if(timer!==null){clearTimeout(timer);timer=null;holdRemaining=Math.max(0,holdRemaining-(performance.now()-holdStarted));}}
 function stop(){resumeAuto=playing;paused=true;playing=false;clearHold();animations.forEach(a=>a.pause());sync();}

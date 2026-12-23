@@ -63,7 +63,7 @@
   right: var(--space-2);
   top: calc(var(--space-1) * -1 - .5px);
   height: .5px;
-  background: var(--ds-border-4);
+  background: var(--ds-border-3);
 }
 
 .row-menu-item.danger,

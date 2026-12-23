@@ -77,7 +77,7 @@
       if (shouldPlay && animation.playState === 'paused') animation.play();
       else if (!shouldPlay && animation.playState === 'running') animation.pause();
     }
-    play.textContent = reducedMotion.matches ? '系统已减少动态效果' : playing ? '暂停' : '播放';
+    play.textContent = reducedMotion.matches ? '系统已减少动态效果' : playing ? '暂停' : '继续';
     play.disabled = replay.disabled = speed.disabled = reducedMotion.matches;
   }
 

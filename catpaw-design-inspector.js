@@ -17,6 +17,7 @@
   let frame = 0;
   let lastReport = '';
 
+  const blockSelector = '[data-topic], .panel, .example';
   const number = value => String(Number(value.toFixed(2)));
   const px = value => number(value) + 'px';
 
@@ -30,7 +31,7 @@
   function renderMeasurements() {
     frame = 0;
     if (!selected) return;
-    const topic = selected.closest('[data-topic]');
+    const topic = selected.closest(blockSelector);
     const box = selected.getBoundingClientRect();
     const card = topic.getBoundingClientRect();
     const data = measures.read(selected);
@@ -78,11 +79,11 @@
   }
 
   function select(element) {
-    const topic = element.closest('[data-topic]');
+    const topic = element.closest(blockSelector);
     const list = candidates.get(topic);
     const index = list.indexOf(element);
-    if (selected?.closest('[data-topic]') !== topic) {
-      selected?.closest('[data-topic]').removeAttribute('data-inspecting');
+    if (selected?.closest(blockSelector) !== topic) {
+      selected?.closest(blockSelector).removeAttribute('data-inspecting');
       topic.setAttribute('data-inspecting', '');
       topic.append(guides, inspector);
     }
@@ -103,7 +104,7 @@
     resizeObserver.disconnect();
     cancelAnimationFrame(frame);
     frame = 0;
-    selected?.closest('[data-topic]').removeAttribute('data-inspecting');
+    selected?.closest(blockSelector).removeAttribute('data-inspecting');
     selected = null;
     guides.remove();
     inspector.remove();
@@ -115,7 +116,7 @@
     clearSelection();
     if (!enabled) return;
     const section = main.querySelector('section:not([hidden])');
-    for (const topic of section.querySelectorAll('[data-topic]:not([hidden])')) {
+    for (const topic of section.querySelectorAll(':is([data-topic], .panel, .example):not([hidden])')) {
       const list = measures.targets(topic);
       if (list.length) candidates.set(topic, list);
     }
@@ -134,7 +135,7 @@
 
   function hitTarget(origin) {
     if (!enabled || inspector.contains(origin)) return null;
-    const list = candidates.get(origin.closest('[data-topic]'));
+    const list = candidates.get(origin.closest(blockSelector));
     if (!list) return null;
     const control = origin.closest('label')?.control;
     if (control && list.includes(control)) return control;
@@ -170,7 +171,7 @@
   stepper.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
-    const list = candidates.get(selected.closest('[data-topic]'));
+    const list = candidates.get(selected.closest(blockSelector));
     select(list[list.indexOf(selected) + (button === next ? 1 : -1)]);
     if (button.disabled) (button === next ? previous : next).focus({preventScroll: true});
   });

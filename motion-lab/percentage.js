@@ -135,17 +135,19 @@ function percentageTick(now){
  const elapsed=Math.min(100,Math.max(0,now-percentageLast));percentageLast=now;
  if(!percentagePlaying)return;
  if(!percentagePaused&&!document.hidden){percentageTime=Math.min(percentageRunDuration,percentageTime+elapsed*Number(document.getElementById('speed').value));paintPercentage();}
- if(percentageTime>=percentageRunDuration){percentagePlaying=false;document.getElementById('play').textContent='Autoplay';return;}
+ if(percentageTime>=percentageRunDuration){percentagePlaying=false;document.getElementById('play').textContent='播放';return;}
  percentageFrame=requestAnimationFrame(percentageTick);
 }
 function replayPercentage(){for(const animation of numberFlowAnimations)animation.cancel();numberFlowAnimations.clear();numberFlowValue=null;renderNumberFlow(0,true);percentageTime=0;paintPercentage(true);}
+const percentagePauseBtn=document.getElementById('pause');
 document.getElementById('play').onclick=()=>{
  if(percentagePlaying){percentagePaused=!percentagePaused;}
  else{replayPercentage();percentagePlaying=true;percentagePaused=false;percentageLast=performance.now();cancelAnimationFrame(percentageFrame);percentageFrame=requestAnimationFrame(percentageTick);}
- document.getElementById('play').textContent=percentagePaused?'Resume':'Pause';document.getElementById('pause').textContent=percentagePaused?'Resume':'Pause';for(const animation of numberFlowAnimations)percentagePaused?animation.pause():animation.play();
+ const label=percentagePaused?'继续':'暂停';
+ document.getElementById('play').textContent=label;if(percentagePauseBtn)percentagePauseBtn.textContent=label;for(const animation of numberFlowAnimations)percentagePaused?animation.pause():animation.play();
 };
 document.getElementById('replay').onclick=replayPercentage;
-document.getElementById('pause').onclick=()=>{percentagePaused=!percentagePaused;document.getElementById('pause').textContent=percentagePaused?'Resume':'Pause';if(percentagePlaying)document.getElementById('play').textContent=percentagePaused?'Resume':'Pause';for(const animation of numberFlowAnimations)percentagePaused?animation.pause():animation.play();};
+if(percentagePauseBtn)percentagePauseBtn.onclick=()=>{percentagePaused=!percentagePaused;const label=percentagePaused?'继续':'暂停';percentagePauseBtn.textContent=label;if(percentagePlaying)document.getElementById('play').textContent=label;for(const animation of numberFlowAnimations)percentagePaused?animation.pause():animation.play();};
 paintPercentage();
 
 document.getElementById('speed').addEventListener('change',()=>{for(const animation of numberFlowAnimations)animation.updatePlaybackRate(Number(document.getElementById('speed').value));});

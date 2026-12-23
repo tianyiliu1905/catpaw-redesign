@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Motion Lab · 对话动效</title>
+  <title>Motion Lab 对话动效</title>
   <link rel="stylesheet" href="assets/catpaw-tokens.css">
   <link rel="stylesheet" href="lab.css">
   <link rel="stylesheet" href="header.css?v=20261222-flat-cards">
   <script src="pref.js?v=20261222-no-jank"></script>
-  <link rel="stylesheet" href="../conversation-motion-specimen.css?v=20261222-blur-lighter">
-  <script src="../conversation-motion-specimen.js?v=20261222-demo-ink" defer></script>
-  <script src="header.js?v=20261222-no-jank" defer></script>
+  <link rel="stylesheet" href="../conversation-motion-specimen.css?v=20261223-soft-chevron">
+  <script src="../conversation-motion-specimen.js?v=20261223-no-bounce" defer></script>
+  <script src="header.js?v=20261223-soft-nav" defer></script>
   <style>
     .conversation-motion-page {
       --paper: #ffffff;
@@ -25,22 +25,58 @@
       --font: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
       --weight-emphasis: 500;
     }
-    .conversation-motion-page .comparison > .conversation {
-      min-height: 220px;
-      align-items: center;
-      justify-content: center;
+    .conversation-motion-page .case-study > .comparisons {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 24px;
+    }
+    @media (min-width: 701px) {
+      .conversation-motion-page .case-study > .comparisons:not(.focused) {
+        width: min(96%, 1160px);
+      }
+    }
+    .conversation-motion-page .case-study > .comparisons.focused {
+      grid-template-columns: minmax(0, 1fr);
+      width: min(92%, 760px);
+      margin-inline: auto;
+    }
+    @media (max-width: 960px) {
+      .conversation-motion-page .case-study > .comparisons {
+        grid-template-columns: 1fr;
+      }
+    }
+    .conversation-motion-page .case-study > .comparisons > .comparison > .conversation {
+      flex: 0 0 384px;
+      height: 384px;
+      max-height: 384px;
+      width: 100%;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      overflow: hidden;
+      border-radius: 24px;
+    }
+    .conversation-motion-page .case-study > .comparisons.focused > .comparison > .conversation {
+      flex: 0 0 540px;
+      height: 540px;
+      max-height: 540px;
     }
     .conversation-motion-page .cm-stage {
       width: 100%;
+      margin: 0;
       padding: 0;
       border: 0;
+      border-radius: 0;
       background: transparent;
       min-height: 0;
+      overflow: visible;
     }
-    .conversation-motion-page .comparison[data-effect="waiting"] .cm-stage {
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .cm-sidebar-hint {
+      margin: 0;
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--muted);
     }
   </style>
 </head>
@@ -51,10 +87,10 @@
         <a class="wordmark" href="index.html">Motion Lab</a>
       </div>
       <nav aria-label="测试页面">
-        <a href="index.html">Text &amp; tools</a>
-        <a href="task-plan.html">Task list</a>
-        <a href="agent-motion.html">Subagent motion</a>
-        <a href="percentage.html">Percentage</a>
+        <a href="index.html">文本与工具</a>
+        <a href="task-plan.html">任务列表</a>
+        <a href="agent-motion.html">成员派发</a>
+        <a href="percentage.html">百分比进度</a>
         <a href="background-motion.html">背景动效</a>
         <a href="voice-motion.html">语音输入</a>
         <a href="conversation-motion.html" aria-current="page">对话动效</a>
@@ -66,6 +102,16 @@
           <div class="control-group">
             <button type="button" class="primary" data-cm-action="toggle-pause">暂停</button>
             <button type="button" data-cm-action="replay-all">重播</button>
+          </div>
+          <div class="control-group">
+            <label>滚动方式
+              <select data-cm-scroll-mode>
+                <option value="camera-glide" selected>整屏平滑推进</option>
+                <option value="damped">底部阻尼跟随</option>
+                <option value="step-line">逐行缓动步进</option>
+                <option value="raw">原生硬吸附</option>
+              </select>
+            </label>
           </div>
         </div>
       </div>

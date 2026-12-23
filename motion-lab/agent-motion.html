@@ -1,28 +1,28 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Motion Lab · Subagent motion</title>
+<title>Motion Lab 成员派发</title>
 <link rel="stylesheet" href="assets/catpaw-tokens.css">
 <link rel="stylesheet" href="lab.css">
-<link rel="stylesheet" href="agent-motion.css">
+<link rel="stylesheet" href="agent-motion.css?v=20261223-list-a">
 <link rel="stylesheet" href="header.css?v=20261222-flat-cards2"><script src="pref.js?v=20261222-no-jank"></script><script src="header.js?v=20261222-no-jank" defer></script></head>
-<body class="agent-motion-page"><aside class="lab-sidebar" aria-label="Motion Lab navigation"><div class="lab-navigation-panel"><div class="lab-navigation-heading"><a class="wordmark" href="index.html">Motion Lab</a></div><nav aria-label="Test pages"><a href="index.html">Text & tools</a><a href="task-plan.html">Task list</a><a href="agent-motion.html" aria-current="page">Subagent motion</a><a href="percentage.html">Percentage</a><a href="background-motion.html">背景动效</a><a href="voice-motion.html">语音输入</a><a href="conversation-motion.html">对话动效</a></nav></div>
-<div class="lab-chrome"><div class="lab-toolbar-wrap"><section class="toolbar" aria-label="Playback controls">
-<div class="control-group"><button id="play" class="primary">Pause</button><button id="advance">Advance progress</button><button id="complete">Complete first agent</button><button id="replay">Replay</button></div>
-<div class="control-group"><label>Speed <select id="speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select></label></div>
+<body class="agent-motion-page"><aside class="lab-sidebar" aria-label="Motion Lab 导航"><div class="lab-navigation-panel"><div class="lab-navigation-heading"><a class="wordmark" href="index.html">Motion Lab</a></div><nav aria-label="测试页面"><a href="index.html">文本与工具</a><a href="task-plan.html">任务列表</a><a href="agent-motion.html" aria-current="page">成员派发</a><a href="percentage.html">百分比进度</a><a href="background-motion.html">背景动效</a><a href="voice-motion.html">语音输入</a><a href="conversation-motion.html">对话动效</a></nav></div>
+<div class="lab-chrome"><div class="lab-toolbar-wrap"><section class="toolbar" aria-label="播放控制">
+<div class="control-group"><button id="play" class="primary">暂停</button><button id="replay">重播</button><button id="advance">下一步</button><button id="complete">完成首项</button></div>
+<div class="control-group"><label>速度 <select id="speed"><option value="1">1×</option><option value="0.5">0.5×</option><option value="0.25">0.25×</option></select></label></div>
 </section></div></div>
 </aside>
 <main>
 
 <div class="comparisons">
-<section class="comparison panel" data-mode="current"><div class="conversation"><div class="demo"></div></div><h2 class="case-caption">A · Continuous dispatch</h2></section>
-<section class="comparison panel" data-mode="cards"><div class="conversation"><div class="demo agent-cards-demo"></div></div><h2 class="case-caption">B · Agent cards / Current action</h2></section>
-<section class="comparison panel" data-mode="capsules"><div class="conversation"><div class="demo agent-capsules-demo"></div></div><h2 class="case-caption">C · Agent capsules</h2></section>
-<section class="comparison panel gantt-panel" data-mode="gantt"><div class="conversation"><div class="demo agent-gantt-demo"></div></div><h2 class="case-caption">D · Agent progress</h2></section>
+<section class="comparison panel" data-mode="current"><div class="conversation"><div class="demo"></div></div><h2 class="case-caption">A 持续派发</h2></section>
+<section class="comparison panel" data-mode="cards"><div class="conversation"><div class="demo agent-cards-demo"></div></div><h2 class="case-caption">B 成员卡片 / 当前动作</h2></section>
+<section class="comparison panel" data-mode="capsules"><div class="conversation"><div class="demo agent-capsules-demo"></div></div><h2 class="case-caption">C 成员胶囊</h2></section>
+<section class="comparison panel gantt-panel" data-mode="gantt"><div class="conversation"><div class="demo agent-gantt-demo"></div></div><h2 class="case-caption">D 折叠派发（Demo 应用版）</h2></section>
 </div>
 </main>
 <script src="vendor/gsap.min.js"></script>
-<script src="agent-motion.js"></script>
+<script src="agent-motion.js?v=20261223-list-a"></script>
 </body>
 </html>

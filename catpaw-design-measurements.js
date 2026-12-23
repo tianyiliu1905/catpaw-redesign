@@ -20,11 +20,11 @@
     if (element.hasAttribute('aria-label')) return element.getAttribute('aria-label');
     if (element.labels?.length) return element.labels[0].textContent.trim();
     if (element.matches('.scale i')) {
-      const scaleName = element.closest('[data-topic]').querySelector('h3').textContent;
+      const scaleName = element.closest('[data-topic], .panel, .example').querySelector('h3').textContent;
       return scaleName + ' · ' + element.nextElementSibling.textContent.replace(/px$/, '') + 'px';
     }
     if (element.matches('#type-scale td > span')) return element.closest('tr').querySelector('th').textContent.trim();
-    if (element.matches('.compose')) return element.closest('[data-topic]').querySelector('h3').textContent.trim();
+    if (element.matches('.compose')) return element.closest('[data-topic], .panel, .example').querySelector('h3').textContent.trim();
     if (element.matches('.swatch')) return element.querySelector('strong').textContent.trim();
     if (element.matches('.stage-plan-step')) return element.lastElementChild.textContent.trim();
     return element.textContent.trim();

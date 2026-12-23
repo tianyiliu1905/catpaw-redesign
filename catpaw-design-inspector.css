@@ -44,6 +44,19 @@
   border-color: color-mix(in srgb, var(--measure-line) 55%, var(--paper));
 }
 
+.bar .dev-toggle[data-tooltip]::after {
+  z-index: 20;
+  background: #181818;
+  color: #fff;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 22%);
+}
+
+:root[data-theme="dark"] .bar .dev-toggle[data-tooltip]::after {
+  background: #000;
+  color: #fff;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 12%), 0 6px 18px rgb(0 0 0 / 45%);
+}
+
 .bar .dev-toggle + .theme {
   margin-inline-start: 0;
 }

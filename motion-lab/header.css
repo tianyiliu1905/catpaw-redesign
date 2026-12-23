@@ -3,7 +3,9 @@ body{min-height:100vh;background:transparent;padding:24px}
 .lab-chrome{position:sticky;top:24px;z-index:20;max-width:1376px;margin:0 auto 32px;border:1px solid rgba(255,255,255,.5);border-radius:20px;background:rgba(255,255,255,.68);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:0 8px 32px rgba(25,45,40,.08)}
 .lab-chrome .lab-toolbar-wrap{max-width:none;margin:0;padding:12px 24px 16px}
 .lab-chrome .toolbar,.lab-chrome .controls{margin:0;padding:0;border:0;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.lab-chrome button,.lab-chrome select{background:rgba(255,255,255,.7);border:0}
+.lab-chrome button{background:rgba(255,255,255,.7);border:0}
+.lab-chrome select{background-color:#ffffff;border:1px solid #e5e5e5}
+.lab-chrome select:hover{border-color:#d4d4d4;background-color:#fafafa}
 .lab-chrome button:hover{background:rgba(255,255,255,.95)}
 .lab-chrome button.primary{background:#2b2b2b;color:white;border:0}
 .lab-chrome button.primary:hover{background:#454545}
@@ -35,12 +37,12 @@ body>main{max-width:1376px;margin:0 auto;padding:0 0 24px}
 @media(prefers-reduced-transparency:reduce){.stage>.panel,.case-study .case-caption,.task-case-heading,.comparisons>.comparison>.case-caption{background:rgba(255,255,255,.94)}}
 
 /* Shared select arrow with a reserved slot instead of browser-native edge placement. */
-.lab-chrome select{appearance:none;-webkit-appearance:none;min-width:72px;padding:0 48px 0 12px;background-image:url("../assets/chevron-down-figma.svg");background-repeat:no-repeat;background-size:16px 16px;background-position:right 16px center;line-height:normal}
+.lab-chrome select{appearance:none;-webkit-appearance:none;min-width:72px;padding:0 36px 0 12px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M20.3333 8.6666L12 17L3.6667 8.6666' stroke='%238c8c8c' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-size:12px 12px;background-position:right 12px center;line-height:normal}
 @media(forced-colors:active){.lab-chrome select{appearance:auto;background-image:none;padding-right:12px}}
 
 /* Dock the shared desktop sidebar on the left, flush top-to-bottom with square corners. */
 body{
-  --lab-sidebar-width:196px;
+  --lab-sidebar-width:236px;
   --lab-page-inset:24px;
   --lab-workspace-gap:clamp(24px, 3vw, 40px);
   --lab-workspace-offset:calc(var(--lab-sidebar-width) + var(--lab-workspace-gap) - var(--lab-page-inset));
@@ -70,7 +72,7 @@ body::before{content:"";position:fixed;top:0;left:0;width:100vw;height:100vh;z-i
 /* Unified flat left rail: navigation on top, playback controls below a hairline divider. */
 body>.lab-sidebar{padding:0;border:0;border-right:1px solid rgba(0,0,0,.07);border-radius:0;background:rgba(255,255,255,.86);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:none;gap:0;overflow:visible;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
 .lab-navigation-panel{flex:none;padding:16px 12px 14px;border:0;border-radius:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
-.lab-sidebar .wordmark{font-size:15px;line-height:22px;margin-bottom:0;padding-inline:4px}
+.lab-sidebar .wordmark{font-size:15px;line-height:22px;margin-bottom:0;padding-inline:10px 0}
 .lab-sidebar nav{gap:4px}
 .lab-sidebar nav a{min-height:36px;padding:7px 10px;font-size:13px;border-radius:10px}
 .lab-sidebar>.lab-chrome{position:static;flex:1 1 auto;min-height:0;width:100%;margin:0;border:0;border-top:1px solid rgba(0,0,0,.07);border-radius:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;overflow:auto}
@@ -83,7 +85,7 @@ body>.lab-sidebar{padding:0;border:0;border-right:1px solid rgba(0,0,0,.07);bord
 .lab-sidebar input[type="range"]{width:100%;margin:0;accent-color:var(--text)}
 .lab-sidebar input[type="range"]:focus-visible{outline:2px solid #737373;outline-offset:3px}
 @media(min-width:601px) and (forced-colors:none){
-  .lab-sidebar .lab-chrome select{padding-inline:8px 26px;background-position:right 6px center}
+  .lab-sidebar .lab-chrome select{padding-inline:10px 28px;background-position:right 10px center}
 }
 .lab-sidebar .agent-case-navigation{justify-content:space-between}
 body.agent-motion-page>main{min-height:calc(100dvh - 48px)}
@@ -106,11 +108,12 @@ body::before{background-color:var(--lab-background);background-image:var(--lab-w
 html:not([data-lab-has-wallpaper="1"]) body>.lab-sidebar{background:#ffffff;backdrop-filter:none;-webkit-backdrop-filter:none}
 html:not([data-lab-has-wallpaper="1"]) :is(.task-case,main>.comparisons>.comparison,.stage>.panel,.case-study .case-caption,.lab-chrome){backdrop-filter:none;-webkit-backdrop-filter:none}
 .lab-navigation-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:28px;margin-bottom:12px}
-.lab-navigation-heading .wordmark{margin:0;padding-right:0;white-space:nowrap;flex:1;min-width:0}
+.lab-navigation-heading .wordmark{margin:0;padding-left:10px;padding-right:0;white-space:nowrap;flex:1;min-width:0}
 .lab-heading-actions{display:inline-flex;align-items:center;gap:2px;flex:none}
-.lab-sidebar-toggle{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:8px;background:transparent;color:#505050;cursor:pointer}
-.lab-sidebar-toggle:hover{background:rgba(0,0,0,.05);color:#2b2b2b}
-.lab-sidebar-toggle:focus-visible{outline:2px solid #737373;outline-offset:2px}
+.lab-sidebar-toggle,.lab-lang-toggle{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:8px;background:transparent;color:#505050;cursor:pointer}
+.lab-lang-toggle{font-size:11px;line-height:1;font-weight:500;letter-spacing:-.01em}
+.lab-sidebar-toggle:hover,.lab-lang-toggle:hover{background:rgba(0,0,0,.05);color:#2b2b2b}
+.lab-sidebar-toggle:focus-visible,.lab-lang-toggle:focus-visible{outline:2px solid #737373;outline-offset:2px}
 .lab-sidebar-reopen{position:fixed;top:12px;left:12px;z-index:35;display:none;place-items:center;width:34px;height:34px;padding:0;border:1px solid rgba(0,0,0,.08);border-radius:10px;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#505050;box-shadow:0 4px 14px rgba(0,0,0,.08);cursor:pointer}
 .lab-sidebar-reopen:hover{background:#fff;color:#2b2b2b}
 .lab-sidebar-reopen:focus-visible{outline:2px solid #737373;outline-offset:2px}
@@ -182,11 +185,13 @@ html.lab-sidebar-hidden body>.lab-sidebar{display:none}
 /* Every experiment supports a single focused case or a four-case comparison. */
 .lab-case-navigation{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .lab-case-navigation[hidden]{display:none}
-.lab-case-navigation button{display:grid;place-items:center;width:32px;height:32px;padding:0;font-size:18px}
+.lab-case-navigation button{display:grid;place-items:center;width:30px;height:30px;padding:0;color:#8c8c8c}
+.lab-case-navigation button:hover{color:#2b2b2b}
 .lab-case-navigation #casePosition{min-width:46px;text-align:center;font-size:12px;color:#737373;font-variant-numeric:tabular-nums}
 html[data-case-view="all"] .agent-motion-page .comparisons{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}
 html[data-case-view="all"] body.agent-motion-page>main{align-items:flex-start;min-height:0}
 html[data-case-view="single"] .comparisons,html[data-case-view="single"] .task-experiments{grid-template-columns:minmax(0,1fr)}
+.comparisons>.comparison[hidden],.task-experiments>.task-case[hidden]{display:none!important}
 @media(max-width:850px){html[data-case-view="all"] .agent-motion-page .comparisons{grid-template-columns:minmax(0,1fr)}}
 
 /* Transparent scrollbar tracks preserve the sidebar's glass surface. */

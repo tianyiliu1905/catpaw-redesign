@@ -18,14 +18,18 @@
   };
   let savedBg = 'tulips';
   let savedHidden = false;
+  let savedLang = 'zh';
   try {
     const bg = localStorage.getItem('motion-lab-background');
     if (bg && presets[bg]) savedBg = bg;
     savedHidden = localStorage.getItem('motion-lab-sidebar-hidden') === '1';
+    const lang = localStorage.getItem('motion-lab-lang');
+    if (lang === 'en' || lang === 'zh') savedLang = lang;
   } catch {}
   const [color, image] = presets[savedBg];
   root.dataset.labBackground = savedBg;
   root.dataset.labHasWallpaper = image ? '1' : '0';
+  root.dataset.labLang = savedLang;
   root.style.setProperty('--lab-background', color);
   root.style.setProperty('--lab-wallpaper', image ? `url("${new URL(image, document.baseURI).href}")` : 'none');
   if (savedHidden) root.classList.add('lab-sidebar-hidden');

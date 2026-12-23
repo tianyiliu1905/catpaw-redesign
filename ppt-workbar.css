@@ -55,17 +55,17 @@
 .ppt-page-sidebar .reference-ppt-pages{flex:1;width:100%;border-right:0;background:var(--artifact-preview-bg)}
 .reference-ppt-canvas{justify-content:safe center}
 .ppt-element-hit{position:absolute;cursor:move;outline:1px solid transparent;touch-action:none}
-.ppt-element-hit:hover{outline-color:#4bcc7a88}
-.ppt-element-hit.is-selected{outline:2px solid #4bcc7a}
-.ppt-element-hit:focus-visible{outline:2px solid var(--brand-green)}
-.ppt-resize-handle{position:absolute;right:-5px;bottom:-5px;width:10px;height:10px;padding:0;border:1px solid var(--ds-primary-6);background:#fff;cursor:nwse-resize}
+.ppt-element-hit:hover{outline-color:color-mix(in srgb,var(--ds-primary-3) 55%,transparent)}
+.ppt-element-hit.is-selected{outline:2px solid var(--ds-primary-3)}
+.ppt-element-hit:focus-visible{outline:2px solid var(--ds-primary-3)}
+.ppt-resize-handle{position:absolute;right:-5px;bottom:-5px;width:10px;height:10px;padding:0;border:1px solid var(--ds-primary-3);background:#fff;cursor:nwse-resize}
 .reference-cropping .ppt-element-hit{pointer-events:none;outline:0}
 .reference-cropping .ppt-selection-tools{visibility:hidden}
 .ppt-selection-tools{position:fixed;z-index:250;display:flex;align-items:center;gap:10px;width:max-content;min-height:42px;margin:0;padding:10px 16px;border:1px solid rgba(216,216,216,.6);border-radius:10px;background:var(--surface-bg);box-shadow:0 0 4px rgba(0,0,0,.06);color:var(--text-1);font-size:12px;line-height:20px}
 .ppt-selection-tools[hidden]{display:none}
 .ppt-selection-tools-simple{gap:6px;padding:4px 8px}
 .ppt-selection-tools-simple>span{color:var(--text-3);padding:0 6px;border-right:1px solid var(--gray-5)}
-.ppt-selection-tools-simple [data-ppt-action=reference-element]{color:var(--success-text)}
+.ppt-selection-tools-simple [data-ppt-action=reference-element]{color:var(--ds-primary-6)}
 .ppt-selection-tools-text{flex-wrap:wrap;gap:12px}
 .ppt-selection-tools .ppt-add-reference{display:inline-flex;align-items:center;gap:6px;flex:none;border:0;border-radius:6px;padding:4px 6px;background:transparent;color:var(--text-1);font:inherit;white-space:nowrap;cursor:pointer}
 .ppt-add-reference-icon{display:block;flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -97,7 +97,7 @@
 .ppt-editor-dialog textarea{box-sizing:border-box;width:100%;padding:12px;border:1px solid var(--gray-5);border-radius:8px;background:var(--gray-2);color:var(--text-1);font:14px/1.7 var(--font);resize:vertical}
 .ppt-editor-dialog footer{display:flex;gap:8px;justify-content:flex-end}
 .ppt-editor-dialog button{padding:8px 16px;border:0;border-radius:8px;background:var(--gray-3);color:var(--text-1);cursor:pointer}
-.ppt-editor-dialog [type=submit]{background:var(--success-bg);color:var(--success-text)}
+.ppt-editor-dialog [type=submit]{background:var(--ds-primary-1);color:var(--ds-primary-6)}
 .ppt-editor-dialog .ppt-dialog-error{color:var(--warning-text)}
 .ppt-workbar button:focus-visible,.ppt-edit-tabs button:focus-visible,.ppt-selection-tools button:focus-visible{outline:2px solid var(--brand-green);outline-offset:1px}
 @media(max-width:850px){.ppt-workbar{padding:8px;gap:8px}.ppt-workbar-left{padding-inline:4px}.ppt-workbar-left .ppt-workbar-controls{gap:1px;padding-inline:2px}.ppt-workbar-left .ppt-workbar-group button{width:20px;height:24px}.ppt-workbar-left .ppt-tools-toggle{width:20px;height:24px}.ppt-page-sidebar{width:84px}}

@@ -285,7 +285,7 @@
 .artifact-properties .property-inspector-footer [data-action=apply] { background: var(--ds-fill-10); color: var(--ds-text-7); }
 .artifact-properties .property-inspector-footer [data-action=apply]:hover { background: var(--ds-fill-8); }
 .artifact-properties .property-inspector-footer [data-action=apply]:disabled { background: var(--ds-border-3); color: var(--ds-text-4); }
-.artifact-properties :is(button, summary):focus-visible { outline: 2px solid var(--brand-green-strong); outline-offset: 1px; }
+.artifact-properties :is(button, summary):focus-visible { outline: 2px solid var(--ds-primary-3); outline-offset: 1px; }
 
 @container annotation-properties (max-width: 319px) {
   .property-inspector-row { gap: 6px; }

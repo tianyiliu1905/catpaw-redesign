@@ -165,7 +165,7 @@ function enter(c){
 }
 function stopAutoplay(){
  autoPlaying=false;cancelAnimationFrame(autoFrame);autoFrame=null;
- const button=document.getElementById('autoplay');button.textContent='Autoplay';button.setAttribute('aria-pressed','false');
+ const button=document.getElementById('autoplay');button.textContent='播放';button.setAttribute('aria-pressed','false');
 }
 function autoplayTick(now){
  const elapsed=Math.min(100,Math.max(0,now-autoLastTime));autoLastTime=now;
@@ -182,8 +182,7 @@ function autoplayTick(now){
 }
 function startAutoplay(){
  stopAutoplay();autoPlaying=true;paused=false;
- document.getElementById('pause').textContent='Pause';
- document.getElementById('autoplay').textContent='Stop autoplay';
+ document.getElementById('autoplay').textContent='暂停';
  document.getElementById('autoplay').setAttribute('aria-pressed','true');
  replay();autoLastTime=performance.now();autoFrame=requestAnimationFrame(autoplayTick);
 }
@@ -200,7 +199,8 @@ document.getElementById('autoplay').onclick=()=>autoPlaying?stopAutoplay():start
 document.getElementById('previous').onclick=()=>{stopAutoplay();update(completed-1);};
 document.getElementById('advance').onclick=()=>{stopAutoplay();update(completed+1);};
 document.getElementById('replay').onclick=replay;
-document.getElementById('pause').onclick=()=>{paused=!paused;document.getElementById('pause').textContent=paused?'Resume':'Pause';for(const a of live)paused?a.pause():a.play();for(const entry of strikeTimelines)paused?entry.timeline.pause():entry.timeline.play();};
+const pauseButton=document.getElementById('pause');
+if(pauseButton)pauseButton.onclick=()=>{paused=!paused;pauseButton.textContent=paused?'继续':'暂停';for(const a of live)paused?a.pause():a.play();for(const entry of strikeTimelines)paused?entry.timeline.pause():entry.timeline.play();};
 document.getElementById('taskCount').onchange=event=>{
  cancelMotion();steps=taskSets[Number(event.target.value)];completed=0;
  for(const c of controllers){

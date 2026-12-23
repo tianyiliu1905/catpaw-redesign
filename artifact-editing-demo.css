@@ -242,7 +242,7 @@
 :root[data-theme="dark"] .reference-ppt-canvas{background:var(--artifact-preview-bg)}
 .reference-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:var(--surface-bg);border-bottom:1px solid var(--gray-5);color:var(--text-3);font-size:12px}
 .reference-toolbar button{flex:none;border:0;padding:7px 10px;border-radius:7px;background:var(--gray-3);color:var(--text-1);font:inherit;cursor:pointer}
-.reference-toolbar button[aria-pressed=true]{background:var(--success-bg);color:var(--success-text)}
+.reference-toolbar button[aria-pressed=true]{background:var(--ds-primary-1);color:var(--ds-primary-6)}
 .reference-ppt-layout{display:flex;flex:1;min-height:0}
 .reference-ppt-main{display:flex;flex:1;flex-direction:column;min-width:0;min-height:0}
 .reference-ppt-pages{width:112px;flex:none;overflow:auto;padding:12px 9px 12px 8px;background:var(--artifact-preview-bg);border-right:0}
@@ -260,7 +260,7 @@
 .reference-cropping .word-page,.reference-cropping .word-page *{cursor:crosshair;user-select:none}
 .reference-crop-box{position:absolute;border:2px solid var(--brand-green);background:color-mix(in srgb,var(--brand-green) 12.5%,transparent);box-shadow:0 0 0 1px #fff8;pointer-events:none}
 .reference-crop-box[hidden]{display:none}
-.excel-grid td.reference-cell-selected{background:var(--success-bg)!important;outline:1px solid var(--brand-green);outline-offset:-1px}
+.excel-grid td.reference-cell-selected{background:var(--ds-primary-1)!important;outline:1px solid var(--ds-primary-3);outline-offset:-1px}
 .excel-grid:has(.reference-cell-selected){user-select:none}
 ::highlight(artifact-word-selection){background:var(--ds-primary-2);color:var(--ds-primary-6)}
 @media(max-width:850px){.reference-ppt-pages{width:84px}.reference-ppt-canvas{padding:16px 12px 100px}.reference-toolbar{padding:8px;gap:8px}.artifact-selection-label{max-width:130px}}

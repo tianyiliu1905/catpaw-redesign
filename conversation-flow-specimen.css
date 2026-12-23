@@ -1,4 +1,4 @@
-#conversation-area { grid-column: 1 / -1; padding-inline: clamp(20px, 3.2vw, 40px); }
+#conversation-area { grid-column: 1 / -1; padding-inline: 0; }
 .flow-tabs { display: flex; flex-wrap: wrap; gap: 0 20px; border-bottom: 1px solid var(--line); }
 .flow-tabs button { appearance: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 0; color: var(--muted); background: transparent; cursor: pointer; }
 .flow-tabs [aria-selected="true"] { border-color: var(--ink); color: var(--ink); font-weight: var(--weight-emphasis, 500); }
