@@ -7397,7 +7397,7 @@ const mainView = document.querySelector('.main');
     conversationPrompt.setSelectionRange(0,text.length);
     return true;
   }
-  const queueIds={pip:'browserMessageQueue',summary:'browserSummaryQueue',prompt:'browserPromptQueue'};
+  const queueIds={pip:'browserMessageQueue',summary:'browserSummaryQueue',prompt:'browserPromptQueue',overview:'browserOverviewQueue'};
   const browserQueues=new Map([...browserTasks].map(task=>[task,window.CatPawQueueDemo.createController({
     container:document.getElementById(queueIds[task.dataset.browserPresentation]),thread:conversationThread,
     onEdit:restoreQueuedMessage,onDispatch:beginConversationTurn,

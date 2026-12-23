@@ -42,7 +42,7 @@
     './sidebar-conversation-search.js?v=20261216-search-sidebar-sync',
     './catpaw-toast.js?v=20261222-conversation-fork',
     './conversation-fork.js?v=20261222-conversation-fork',
-    './app.js?v=20261223-terminal-icon',
+    './app.js?v=20261223-overview-queue-fix',
     './credits-demo.js?v=20261209-team-flow',
   ];
 
