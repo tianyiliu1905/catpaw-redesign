@@ -7,6 +7,14 @@ description: Use by default when creating or revising a user-facing HTML demo, i
 
 Start with the user’s brief and the project’s existing components, tokens, type, and grid. Where the project has a `design.md` dictionary, look up the relevant entries. Keep workflow guidance here. The measurements below are starting points for projects without an established pattern.
 
+## CatPaw Design System
+
+When working on CatPaw, use the **CatPaw Design System** for both tokens and components before falling back to the generic defaults below:
+
+- **Reference & catalog:** Check `catpaw-design-system.html` (interactive component and token catalog) and `design.md` (component, layout, and token dictionary).
+- **Tokens:** Reuse the shared tokens in `styles.css` (`--ds-background-*`, `--ds-fill-*`, `--ds-text-*`, `--ds-border-*`, `--ds-primary-*`, `--type-*`, `--line-*`, `--weight-*`, `--space-*`, `--radius-*`, and shadow tokens) across light and dark themes.
+- **Components:** Reuse the shared component modules (`catpaw-primary-button.css`, `catpaw-checkbox.css`, `catpaw-action-menu.css`, `catpaw-tabs.css`, `catpaw-toast.css` / `catpaw-toast.js`, `tooltip.css`, `clarification-demo.css`) rather than rebuilding them. Ignore `icon-preview.html` and do not use it going forward.
+
 ## New page
 
 1. **Choose a direction.** Draft a short plan before coding. Name the audience, their main task, and what they should notice first. Describe the layout, type roles, and key colors using the project’s existing design language. A quick wireframe helps when the layout is the decision.
