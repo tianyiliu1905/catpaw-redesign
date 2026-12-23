@@ -1,14 +1,22 @@
 'use strict';
-const taskSets={
- 3:['Check data consistency','Prioritize store follow-ups','Prepare recommendations and items for review'],
- 8:['Check data consistency','Read order records','Verify order timestamps','Assess affected stores','Investigate recurring issues','Prioritize store follow-ups','Prepare recommendations','Review items needing confirmation']
+const isEn=()=>document.documentElement.dataset.labLang==='en';
+const taskSetsByLang={
+ zh:{
+  3:['核对数据一致性','排定门店跟进优先级','整理处理建议与待确认项'],
+  8:['核对数据一致性','读取本周订单记录','校验到店与出餐时间戳','评估受影响门店范围','排查高频复发异常','排定门店跟进优先级','整理运营改进建议','复核待人工确认事项']
+ },
+ en:{
+  3:['Check data consistency','Prioritize store follow-ups','Prepare recommendations and items for review'],
+  8:['Check data consistency','Read order records','Verify order timestamps','Assess affected stores','Investigate recurring issues','Prioritize store follow-ups','Prepare recommendations','Review items needing confirmation']
+ }
 };
-let steps=taskSets[3];
+const currentTaskSets=()=>taskSetsByLang[isEn()?'en':'zh'];
+let steps=currentTaskSets()[3];
 const variants=[
- {id:'cascade',name:'A · Cascade',note:'Entrance: rise in row by row. Completion: gently introduce the next active task.'},
- {id:'baseline',name:'B · Blur reveal',note:'Entrance: reveal each task label from blurred to clear. Completion: keep numbers and strike through finished tasks.'},
- {id:'focus',name:'C · Focus slide',note:'Entrance: slide in one row at a time from the left. Completion: move focus to the next task.'},
- {id:'check',name:'D · Check handoff',note:'Entrance: two independent sequences — numbers from the left at 200ms intervals; labels from the right at 300ms intervals, starting 100ms later. Completion: check off and hand focus to the next number.'},
+ {id:'cascade',nameZh:'A 级联上浮',nameEn:'A Cascade'},
+ {id:'baseline',nameZh:'B 模糊显现',nameEn:'B Blur reveal'},
+ {id:'focus',nameZh:'C 焦点滑入',nameEn:'C Focus slide'},
+ {id:'check',nameZh:'D 勾选交接',nameEn:'D Check handoff'},
 ];
 const listIcon='<path d="M9 6h11M9 12h11M9 18h11"/><path d="m4 6 1 1 2-2m-3 7 1 1 2-2m-3 7 1 1 2-2"/>';
 const grid=document.getElementById('taskExperiments'),motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
@@ -25,7 +33,7 @@ function cancelMotion(){for(const a of live)a.cancel();live.clear();for(const en
 function renderTaskRows(){return steps.map((title,i)=>`<li class="stage-plan-step" data-index="${i}" data-state="${i===0?'current':'pending'}"><span class="stage-plan-number" aria-hidden="true"><span class="task-completion-fill"></span><span class="stage-plan-digit">${i+1}</span><svg class="task-check" viewBox="0 0 16 16"><path d="m4 8 3 3 5-6" pathLength="1"/></svg></span>${i<steps.length-1?'<span class="task-connector" aria-hidden="true"></span>':''}<span class="stage-plan-title"><span class="stage-plan-title-text">${title}<span class="task-strike" aria-hidden="true"></span></span></span></li>`).join('');}
 for(const variant of variants){
  const panel=document.createElement('section');panel.className='task-case';panel.dataset.mode=variant.id;
- panel.innerHTML=`<header class="task-case-heading"><h2>${variant.name}</h2></header><div class="task-preview"><div class="stage-plan"><button class="stage-plan-toggle" type="button" aria-expanded="true" aria-controls="task-body-${variant.id}"><svg viewBox="0 0 24 24" class="ic stage-plan-icon" aria-hidden="true">${listIcon}</svg><strong>Tasks</strong><span class="task-count"><span class="task-count-label">Completed</span><span class="task-count-value"><span>0</span></span><span class="task-count-total">/${steps.length}</span></span><svg viewBox="0 0 24 24" class="ic stage-plan-chevron" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="stage-plan-body" id="task-body-${variant.id}"><div class="task-list-wrap"><div class="task-focus" aria-hidden="true"></div><ol>${renderTaskRows()}</ol></div>${variant.id==='compact'?'<button class="completed-toggle" type="button" aria-expanded="false" hidden>Show completed</button>':''}</div></div></div>`;
+ panel.innerHTML=`<header class="task-case-heading"><h2>${isEn()?variant.nameEn:variant.nameZh}</h2></header><div class="task-preview"><div class="stage-plan"><button class="stage-plan-toggle" type="button" aria-expanded="true" aria-controls="task-body-${variant.id}"><svg viewBox="0 0 24 24" class="ic stage-plan-icon" aria-hidden="true">${listIcon}</svg><strong class="task-heading-label">${isEn()?'Tasks':'任务列表'}</strong><span class="task-count"><span class="task-count-label">${isEn()?'Completed':'已完成'}</span><span class="task-count-value"><span>0</span></span><span class="task-count-total">/${steps.length}</span></span><svg viewBox="0 0 24 24" class="ic stage-plan-chevron" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="stage-plan-body" id="task-body-${variant.id}"><div class="task-list-wrap"><div class="task-focus" aria-hidden="true"></div><ol>${renderTaskRows()}</ol></div>${variant.id==='compact'?'<button class="completed-toggle" type="button" aria-expanded="false" hidden>Show completed</button>':''}</div></div></div>`;
  panel.append(panel.querySelector('.task-case-heading'));
  grid.append(panel);
  const c={...variant,panel,rows:[...panel.querySelectorAll('.stage-plan-step')],body:panel.querySelector('.stage-plan-body'),focus:panel.querySelector('.task-focus'),count:panel.querySelector('.task-count'),open:true,showCompleted:false};
@@ -202,13 +210,29 @@ document.getElementById('replay').onclick=replay;
 const pauseButton=document.getElementById('pause');
 if(pauseButton)pauseButton.onclick=()=>{paused=!paused;pauseButton.textContent=paused?'继续':'暂停';for(const a of live)paused?a.pause():a.play();for(const entry of strikeTimelines)paused?entry.timeline.pause():entry.timeline.play();};
 document.getElementById('taskCount').onchange=event=>{
- cancelMotion();steps=taskSets[Number(event.target.value)];completed=0;
+ cancelMotion();steps=currentTaskSets()[Number(event.target.value)];completed=0;
  for(const c of controllers){
   c.panel.querySelector('ol').innerHTML=renderTaskRows();
   c.rows=[...c.panel.querySelectorAll('.stage-plan-step')];
  }
  applyNumbering();replay();
 };
+window.addEventListener('lab-lang-change',()=>{
+ cancelMotion();
+ const count=Number(document.getElementById('taskCount').value)||3;
+ steps=currentTaskSets()[count];
+ for(const c of controllers){
+  const h2=c.panel.querySelector('.task-case-heading h2');
+  if(h2)h2.textContent=isEn()?c.nameEn:c.nameZh;
+  const headingLabel=c.panel.querySelector('.task-heading-label');
+  if(headingLabel)headingLabel.textContent=isEn()?'Tasks':'任务列表';
+  const countLabel=c.panel.querySelector('.task-count-label');
+  if(countLabel)countLabel.textContent=isEn()?'Completed':'已完成';
+  c.panel.querySelector('ol').innerHTML=renderTaskRows();
+  c.rows=[...c.panel.querySelectorAll('.stage-plan-step')];
+ }
+ applyNumbering();
+});
 document.getElementById('speed').onchange=()=>{for(const a of live)a.updatePlaybackRate(rate());for(const entry of strikeTimelines)entry.timeline.timeScale(rate());};
 motionQuery.addEventListener('change',()=>{cancelMotion();for(const c of controllers)renderController(c,completed,false);});
 applyNumbering();

@@ -8,8 +8,8 @@
   <link rel="stylesheet" href="lab.css">
   <link rel="stylesheet" href="header.css?v=20261222-flat-cards">
   <script src="pref.js?v=20261222-no-jank"></script>
-  <link rel="stylesheet" href="../conversation-motion-specimen.css?v=20261223-soft-chevron">
-  <script src="../conversation-motion-specimen.js?v=20261223-no-bounce" defer></script>
+  <link rel="stylesheet" href="../conversation-motion-specimen.css?v=20261223-prompt-green">
+  <script src="../conversation-motion-specimen.js?v=20261223-i18n" defer></script>
   <script src="header.js?v=20261223-soft-nav" defer></script>
   <style>
     .conversation-motion-page {
@@ -27,7 +27,7 @@
     }
     .conversation-motion-page .case-study > .comparisons {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px 24px;
+      gap: 18px 24px;
     }
     @media (min-width: 701px) {
       .conversation-motion-page .case-study > .comparisons:not(.focused) {
@@ -45,9 +45,9 @@
       }
     }
     .conversation-motion-page .case-study > .comparisons > .comparison > .conversation {
-      flex: 0 0 384px;
-      height: 384px;
-      max-height: 384px;
+      flex: 0 0 clamp(256px, calc((100dvh - 164px) / 2), 336px);
+      height: clamp(256px, calc((100dvh - 164px) / 2), 336px);
+      max-height: clamp(256px, calc((100dvh - 164px) / 2), 336px);
       width: 100%;
       padding: 0;
       display: flex;
@@ -89,11 +89,11 @@
       <nav aria-label="测试页面">
         <a href="index.html">文本与工具</a>
         <a href="task-plan.html">任务列表</a>
+        <a href="conversation-motion.html" aria-current="page">对话动效</a>
         <a href="agent-motion.html">成员派发</a>
         <a href="percentage.html">百分比进度</a>
         <a href="background-motion.html">背景动效</a>
         <a href="voice-motion.html">语音输入</a>
-        <a href="conversation-motion.html" aria-current="page">对话动效</a>
       </nav>
     </div>
     <div class="lab-chrome">

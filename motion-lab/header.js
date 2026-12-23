@@ -6,7 +6,6 @@
  const picker = heading && document.createElement('details');
  if (picker) {
   const palette = [
-   {id:'tulips', label:chinese ? '郁金香壁纸' : 'Tulip wallpaper', color:'#c6dad4', image:'../assets/desktop-tulips.png'},
    {id:'off-white', label:'#F5F5F5', color:'#f5f5f5'},
    {id:'neutral', label:chinese ? '浅灰' : 'Light gray', color:'#e9e9e7'},
    {id:'blue', label:chinese ? '浅蓝' : 'Soft blue', color:'#cddfee'},
@@ -16,14 +15,20 @@
   ];
   const landscapes = [
    ['emerald-mist-valley-v3', '绿色山谷，薄雾', '#6c9476'],
-   ['lavender-salt-flat', '淡紫盐湖', '#b5a0cc'],
+   ['tulips', chinese ? '郁金香壁纸' : 'Tulip wallpaper', '#c6dad4', '../assets/desktop-tulips.png'],
    ['obsidian-tidal-basin', '墨绿火山海湾', '#3e696c'],
    ['ivory-chalk-valley', '象牙白峡谷', '#d4c8b8'],
    ['wine-clay-badlands', '酒红荒原', '#995d59'],
    ['silver-lichen-highlands', '银灰高地', '#acaaa4'],
   ];
-  for (const [id, label, color] of landscapes) {
-   palette.push({id, label, color, image:`assets/backgrounds/${id}-4k.png`, thumbnail:`assets/backgrounds/thumbnails/${id}.jpg`});
+  for (const [id, label, color, customImage] of landscapes) {
+   palette.push({
+    id,
+    label,
+    color,
+    image: customImage || `assets/backgrounds/${id}-4k.png`,
+    thumbnail: customImage || `assets/backgrounds/thumbnails/${id}.jpg`,
+   });
   }
 
   const summary = document.createElement('summary');
@@ -70,7 +75,7 @@
   const storageKey = 'motion-lab-background';
   let saved;
   try { saved = localStorage.getItem(storageKey); } catch {}
-  apply(palette.some(option => option.id === saved) ? saved : 'tulips');
+  apply(palette.some(option => option.id === saved) ? saved : 'off-white');
 
   picker.addEventListener('click', event => {
    const button = event.target.closest('button[data-lab-background]');

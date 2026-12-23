@@ -28,8 +28,8 @@
     './expert-team-demo.js?v=20261222-panel-capsule-align',
     './supplier-conversation-demo.js?v=ds003',
     './conversation-queue-demo.js',
-    './browser-control-demo.js?v=20261125-browser-only',
-    './recovery-conversation-demo.js?v=20261113-slide-layout',
+    './browser-control-demo.js?v=20261223-summary-scene',
+    './recovery-conversation-demo.js?v=20261223-summary-global-sync',
     './clarification-demo.js?v=20261222-question-outline-icon',
     './capability-market.js?v=20261218-global-toast',
     './nocode-page.js?v=20261218-global-toast',
@@ -42,7 +42,7 @@
     './sidebar-conversation-search.js?v=20261216-search-sidebar-sync',
     './catpaw-toast.js?v=20261222-conversation-fork',
     './conversation-fork.js?v=20261222-conversation-fork',
-    './app.js?v=20261222-expert-order',
+    './app.js?v=20261223-terminal-icon',
     './credits-demo.js?v=20261209-team-flow',
   ];
 

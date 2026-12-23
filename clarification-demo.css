@@ -128,7 +128,7 @@
   color:var(--text-3); -webkit-text-fill-color:currentColor; background:none; animation:none;
 }
 .browser-takeover-card {
-  grid-template-columns:40px minmax(0,1fr) auto; gap:var(--space-2); margin-top:var(--space-5);
+  grid-template-columns:40px minmax(0,1fr) auto; gap:var(--space-2); margin-top:var(--space-3);
   padding-inline:var(--space-3) var(--space-4);
 }
 :root[data-theme="dark"] .browser-takeover-card {background:var(--ds-background-3)}

@@ -1,31 +1,72 @@
 'use strict';
+const isEn = () => document.documentElement.dataset.labLang === 'en';
 const variants = [
- {id:'left',name:'A · Slide left',note:'Current demo: progress exits first, then the tool slides left. New content enters from the right.',timing:'Sequential exit / Slide left',out:'translateX(-14px)',from:'translateX(8px)'},
- {id:'up',name:'B · Slide up',note:'Roll tool calls upward within their own clipped row; progress text fades in place.',timing:'In-place tool roll',out:'translateY(-8px)',from:'translateY(8px)'},
- {id:'scale',name:'C · Subtle scale',note:'Gently shrink the old content and bring the next state in at 98% scale.',timing:'Sequential exit / Subtle scale',out:'scale(.98)',from:'scale(.98)'},
- {id:'blur',name:'D · Blur reveal',note:'Reveal content from left to right as it comes into focus.',timing:'Sequential exit / 2px blur',out:'none',from:'none',blur:true}
+ {id:'left',nameZh:'A 向左滑出',nameEn:'A Slide left',out:'translateX(-14px)',from:'translateX(8px)'},
+ {id:'up',nameZh:'B 向上滚动',nameEn:'B Slide up',out:'translateY(-8px)',from:'translateY(8px)'},
+ {id:'scale',nameZh:'C 轻微缩放',nameEn:'C Subtle scale',out:'scale(.98)',from:'scale(.98)'},
+ {id:'blur',nameZh:'D 模糊显现',nameEn:'D Blur reveal',out:'none',from:'none',blur:true}
 ];
-const workProgress='Reviewing this week’s store fulfillment exceptions to identify priority issues and follow-up actions.';
-const frames = [
- {label:'Reading',progress:workProgress,tool:'Check arrival and preparation timestamps',detail:'Read this week’s orders and check arrival times, preparation times, and missing records.',icon:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'},
- {label:'Analyzing',progress:workProgress,tool:'Compare delays and affected orders',detail:'Group exceptions by store and time slot, prioritizing evening peaks, recurring issues, and wider impact.',icon:'<path d="M4 20h16M7 16v-5m5 5V5m5 11V8"/>'},
- {label:'Preparing',progress:workProgress,tool:'Prepare exception details and follow-up actions',detail:'Prepare the exception report with data sources, causes, and items that need confirmation.',icon:'<path d="M12 3v12m-4-4 4 4 4-4M5 15v5h14v-5"/>'},
- {label:'Completed',result:true}
+const copyByLang = {
+ zh: {
+  workProgress: '正在核查本周门店履约异常记录，识别优先处理事项与后续跟进动作。',
+  resultCopy: '核查已完成。共有 5 项异常需要优先跟进，集中在晚高峰出餐延迟与运力波动。待确认记录与处理建议已整理进报告。',
+  artifactName: '门店履约异常明细.xlsx',
+  artifactTag: '产物',
+  frames: [
+   {label:'读取中',tool:'核对到店与出餐时间戳',detail:'读取本周订单记录，检查到店时间、出餐耗时与缺失字段。'},
+   {label:'分析中',tool:'对比延迟分布与受影响订单',detail:'按门店与时段分组统计异常，优先定位晚高峰与高频复发问题。'},
+   {label:'整理中',tool:'汇总异常明细与跟进建议',detail:'整理异常报告，补充数据来源、成因归类与待人工确认项。'},
+   {label:'已完成',result:true}
+  ]
+ },
+ en: {
+  workProgress: 'Reviewing this week’s store fulfillment exceptions to identify priority issues and follow-up actions.',
+  resultCopy: 'Review complete. Five exceptions need priority follow-up, with a focus on evening delays and delivery capacity. Records requiring confirmation and follow-up actions are included in the report.',
+  artifactName: 'Store fulfillment exceptions.xlsx',
+  artifactTag: 'Output',
+  frames: [
+   {label:'Reading',tool:'Check arrival and preparation timestamps',detail:'Read this week’s orders and check arrival times, preparation times, and missing records.'},
+   {label:'Analyzing',tool:'Compare delays and affected orders',detail:'Group exceptions by store and time slot, prioritizing evening peaks, recurring issues, and wider impact.'},
+   {label:'Preparing',tool:'Prepare exception details and follow-up actions',detail:'Prepare the exception report with data sources, causes, and items that need confirmation.'},
+   {label:'Completed',result:true}
+  ]
+ }
+};
+const frameIcons = [
+ '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+ '<path d="M4 20h16M7 16v-5m5 5V5m5 11V8"/>',
+ '<path d="M12 3v12m-4-4 4 4 4-4M5 15v5h14v-5"/>',
+ ''
 ];
+let frames = [];
+function syncLangData(){
+ const dict = copyByLang[isEn() ? 'en' : 'zh'];
+ frames = dict.frames.map((f, i) => f.result ? {label:f.label,result:true} : {label:f.label,progress:dict.workProgress,tool:f.tool,detail:f.detail,icon:frameIcons[i]});
+}
+syncLangData();
 const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let index=0, target=0, playing=false, busy=false, paused=false, resumeAuto=false, serial=0, animations=[], timer=null, holdRemaining=1600, holdStarted=0;
 const grid=$('comparisons');
 for(const variant of variants){
  const card=document.createElement('section');card.className='comparison';card.dataset.variant=variant.id;
- card.innerHTML=`<div class="conversation"><div class="viewport"></div></div><h2 class="case-caption">${variant.name}</h2>`;
+ card.innerHTML=`<div class="conversation"><div class="viewport"></div></div><h2 class="case-caption">${isEn()?variant.nameEn:variant.nameZh}</h2>`;
  grid.append(card);
 }
 function layer(frame){
+ const dict = copyByLang[isEn() ? 'en' : 'zh'];
  const node=document.createElement('div');node.className='layer'+(frame.result?' result':'');
- node.innerHTML=frame.result?'<p class="result-copy">Review complete. Five exceptions need priority follow-up, with a focus on evening delays and delivery capacity. Records requiring confirmation and follow-up actions are included in the report.</p><div class="artifact"><span class="file-icon" aria-hidden="true">X</span><span><strong>Store fulfillment exceptions.xlsx</strong><small>Output</small></span></div>':`<p class="progress">${frame.progress}</p><details class="tool"><summary><svg viewBox="0 0 24 24" aria-hidden="true">${frame.icon}</svg><span class="tool-label">${frame.tool}</span></summary><p>${frame.detail}</p></details>`;
+ node.innerHTML=frame.result?`<p class="result-copy">${dict.resultCopy}</p><div class="artifact"><span class="file-icon" aria-hidden="true">X</span><span><strong>${dict.artifactName}</strong><small>${dict.artifactTag}</small></span></div>`:`<p class="progress">${frame.progress}</p><details class="tool"><summary><svg viewBox="0 0 24 24" aria-hidden="true">${frame.icon}</svg><span class="tool-label">${frame.tool}</span></summary><p>${frame.detail}</p></details>`;
  return node;
 }
+window.addEventListener('lab-lang-change', () => {
+ syncLangData();
+ [...grid.children].forEach((card, i) => {
+  const cap = card.querySelector('.case-caption');
+  if (cap) cap.textContent = isEn() ? variants[i].nameEn : variants[i].nameZh;
+ });
+ render();
+});
 function rate(){return Number($('speed').value)}
 function baseIndex(){return $('scene').value==='result'?2:0}
 function reserveResultHeight(){

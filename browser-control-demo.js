@@ -9,6 +9,7 @@ window.createBrowserControlDemo = function ({thread, onComplete, syncProgress, p
   const modeLabel=dialog.querySelector('[data-view-mode]');
   const loginForm = dialog.querySelector('form');
   let manualBrowsing=false;
+  let tabView=false;
   const stages = {
     understanding:['理解任务','我会在门店管理后台找到湖滨店，分别核对周六和周日的营业时间，再把结果告诉你。'],
     browsing:['Agent 正在使用浏览器','正在打开门店管理后台，查找湖滨店的营业时间。'],
@@ -25,9 +26,9 @@ window.createBrowserControlDemo = function ({thread, onComplete, syncProgress, p
     return order.indexOf(stage==='signed'?'login':stage);
   }
   const takeoverCard = step => `<div class="browser-takeover-card">
-    <span class="conversation-artifact-icon"><img class="browser-control-monitor" src="./assets/browser-control-monitor.svg" alt=""></span>
+    <span class="conversation-artifact-icon"><img class="browser-control-monitor" src="./assets/browser-control-monitor.svg?v=20261223-device-icon" alt=""></span>
     <div><strong>您可以选择接管浏览器以完成操作</strong><small class="browser-takeover-description">或者以后使用您自己的浏览器</small></div>
-    <button type="button" class="browser-takeover-card-action catpaw-primary-regular" data-browser-step="${step}" aria-controls="browserTakeover" aria-haspopup="dialog">接管</button>
+    <button type="button" class="browser-takeover-card-action ds-button primary compact" data-browser-step="${step}" aria-controls="browserTakeover" aria-haspopup="dialog">接管</button>
   </div>`;
   function browserCardPreview(address) {
     const reading=['reading','signed','done'].includes(stage);
@@ -40,8 +41,24 @@ window.createBrowserControlDemo = function ({thread, onComplete, syncProgress, p
       <div class="browser-takeover-page"><div>${content}</div></div>
     </div></div>`;
   }
+  function locationInDemo() {
+    const atLogin = ['asking', 'login'].includes(stage);
+    const atStore = ['signed', 'reading', 'done'].includes(stage);
+    return {
+      title: atStore ? '湖滨店营业时间' : '门店管理后台',
+      address: 'https://store.example' + (atLogin ? '/login' : atStore ? '/hubin' : ''),
+    };
+  }
+  function computerStatus() {
+    if (stage === 'understanding') return '理解任务';
+    if (stage === 'asking') return '等待你接管';
+    if (userHasControl()) return '你正在控制';
+    if (stage === 'done') return '已完成';
+    return '妙手正在使用浏览器';
+  }
   function render(startBrowsing=false) {
     const presentation=task?.dataset.browserPresentation;
+    const inSummary = presentation === 'summary' || presentation === 'overview';
     summaryEntry.hidden=!active || presentation!=='summary';
     pip.hidden = !active || presentation!=='pip' || stage==='understanding' || stage==='done';
     const card = stage==='asking' ? takeoverCard('take-control') : stage==='login' ? takeoverCard('view') : '';
@@ -54,8 +71,8 @@ window.createBrowserControlDemo = function ({thread, onComplete, syncProgress, p
       const state=initial?'planning':done?'done':needsUser?'waiting':'reading';
       const elapsed=Math.max(0,Math.floor((Date.now()-Number(panel.dataset.startedAt))/1000));
       const statusLine=`<div class="stage-thinking" data-browser-stage="${stage}" data-global-state="${state}"><div class="stage-thinking-status"><span class="global-status-paw" aria-hidden="true"></span><strong class="stage-global-label" role="status">${done?'已完成':status}</strong><span class="stage-elapsed">${elapsed}秒</span></div></div>`;
-      const replyText=presentation==='summary' && stage==='asking' ? reply+' 打开摘要里的「妙手的电脑」即可接管。' : reply;
-      const text=initial?`<article class="md conversation-reply stage-acknowledgement"><p>${renderStageAcknowledgement(reply)}</p></article>`:`<section class="${done?'stage-result':'stage-current'}"><p>${replyText}</p>${presentation==='summary'?'':card}</section>`;
+      const replyText=inSummary && stage==='asking' ? reply+' 打开摘要里的「妙手的电脑」即可接管。' : reply;
+      const text=initial?`<article class="md conversation-reply stage-acknowledgement"><p>${renderStageAcknowledgement(reply)}</p></article>`:`<section class="${done?'stage-result':'stage-current'}"><p>${replyText}</p>${inSummary?'':card}</section>`;
       if(!initial)panel.classList.remove('is-entering');
       const entering = panel.classList.contains('is-entering') && !panel.hasChildNodes();
       replaceStageContent(panel,text+statusLine,panel.hasChildNodes() && !startBrowsing);
@@ -112,12 +129,16 @@ window.createBrowserControlDemo = function ({thread, onComplete, syncProgress, p
     page.querySelector('[data-browser-instruction]').textContent='输入任意演示用户名和密码即可登录。';
 
   }
-  function openBrowser() {
-    if(!dialog.open)dialog.showModal();
+  function openBrowser(view = 'browser') {
+    tabView = view === 'tab';
+    const title = dialog.querySelector('#browserTakeoverTitle');
+    if (title) title.textContent = tabView ? locationInDemo().title : view === 'computer' ? '妙手的电脑' : '妙手的浏览器';
     updateBrowser();
+    if(!dialog.open)dialog.showModal();
     requestAnimationFrame(()=>{
-      const target=stage==='login'?loginForm.querySelector('input'):controlButton;
-      target.focus({preventScroll:true});
+      const target = !tabView && stage === 'login' ? loginForm.querySelector('input')
+        : controlButton.hidden ? dialog.querySelector('[data-browser-step="close"]') : controlButton;
+      target?.focus({preventScroll:true});
     });
   }
   function go(next) {
@@ -142,6 +163,7 @@ window.createBrowserControlDemo = function ({thread, onComplete, syncProgress, p
       manualBrowsing=true;
       render();
       updateBrowser();
+      syncProgress();
     }
     if(key==='open-login' && manualBrowsing)go('login');
     if(key==='take-control' && ['asking','reading'].includes(stage))go(stage==='reading'?'signed':'login');
@@ -153,7 +175,7 @@ window.createBrowserControlDemo = function ({thread, onComplete, syncProgress, p
     if(userHasControl())go(stage==='signed'?'reading':manualBrowsing?'browsing':'asking');
   }
   function closeBrowser(){
-    returnControl();
+    if (!tabView) returnControl();
     dialog.close();
   }
   dialog.addEventListener('cancel',event=>{
@@ -166,6 +188,19 @@ window.createBrowserControlDemo = function ({thread, onComplete, syncProgress, p
   });
   for(const host of [pip,summaryEntry,thread,dialog])host.addEventListener('click',click);
   return {
+    get summary() {
+      if (!active) return null;
+      const location = locationInDemo();
+      return {
+        ...location,
+        get preview() { return browserCardPreview(location.address); },
+        status: computerStatus(),
+        completedSteps: stage === 'done' ? 3 : stage === 'understanding' ? 0 : 1,
+        waiting: stage === 'asking' || userHasControl(),
+      };
+    },
+    viewTab() { if (active) openBrowser('tab'); },
+    viewComputer() { if (active) openBrowser('computer'); },
     get acceptsQueuedMessages(){return active && stage!=='understanding' && stage!=='done';},
     get progress(){
       const index=currentStepIndex();
@@ -182,7 +217,7 @@ window.createBrowserControlDemo = function ({thread, onComplete, syncProgress, p
         loginForm.reset();
         task=nextTask;
         const saved=sessions.get(task);
-        stage=saved?.stage ?? 'understanding';
+        stage=saved?.stage ?? (task?.dataset.browserPresentation === 'overview' ? 'browsing' : 'understanding');
         manualBrowsing=saved?.manualBrowsing ?? false;
       }
       active=Boolean(task);

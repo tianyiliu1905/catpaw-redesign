@@ -530,6 +530,51 @@ function renderGroups() {
     '</body></html>',
   ].join('\n');
 
+  const overviewFolderId = 'summary-scenes';
+  const overviewFile = {
+    name: '湖滨店周末营业时间.docx',
+    type: 'word',
+    artifact: true,
+    sizeBytes: 18600,
+    preview: {
+      kind: 'word',
+      title: '湖滨店周末营业时间',
+      sections: [
+        { heading: '营业时间', paragraphs: ['周六 09:00–21:00，周日 09:00–21:00。'] },
+        { heading: '核对口径', paragraphs: ['以门店管理后台为准。每个工作日核对当周周末的营业安排，有变化时更新到店提醒。'] },
+      ],
+    },
+  };
+  const overviewFiles = [
+    overviewFile,
+    {
+      name: '湖滨店营业时间核对表.xlsx',
+      type: 'excel',
+      artifact: true,
+      preview: {
+        kind: 'excel',
+        sheets: [{
+          name: '周末核对',
+          columns: ['日期', '后台营业时间', '到店提醒', '核对结果'],
+          rows: [
+            ['周六', '09:00–21:00', '09:00–21:00', '一致'],
+            ['周日', '09:00–21:00', '09:00–21:00', '一致'],
+          ],
+        }],
+      },
+    },
+    ...[
+      ['周末到店提醒文案', '提醒内容', '湖滨店周六、周日 09:00–21:00 营业。'],
+      ['营业时间核对清单', '核对步骤', '在门店管理后台分别确认周六和周日的营业时间，再与当前到店提醒对照。'],
+      ['周末复核记录', '复核结果', '后台与现有提醒一致，本次无需更新。'],
+      ['营业时间变更处理说明', '更新步骤', '发现变更时，记录受影响的日期与新时段，同步更新营业时间文档和到店提醒。'],
+    ].map(([title, heading, text]) => ({
+      name: `${title}.docx`,
+      type: 'word',
+      artifact: true,
+      preview: { kind: 'word', title, sections: [{ heading, paragraphs: [text] }] },
+    })),
+  ];
   const FOLDERS = [
     {
       id: 'default', name: '默认文件夹', scope: null, isDefault: true, device: 'local',
@@ -639,6 +684,7 @@ function renderGroups() {
     { id: 'expert-team', name: '专家团', scope: 'office', device: 'cloud', path: '~/CatPaw/专家团', files: [] },
     { id: 'background-work', name: '子智能体和后台进程', scope: 'office', device: 'cloud', path: '~/CatPaw/子智能体和后台进程', files: [] },
     { id: 'chat-components', name: '对话内组件', scope: 'office', device: 'cloud', path: '~/CatPaw/对话内组件', files: [] },
+    { id: overviewFolderId, name: '摘要场景', scope: 'office', device: 'cloud', path: '云电脑/摘要场景', files: overviewFiles },
     { id: 'visual-cases', name: '可视化', scope: 'office', device: 'remote-mbp', path: '~/CatPaw/可视化', files: [] },
     { id: 'exception-cases', name: '异常处理', scope: 'office', device: 'remote-offline', path: '~/CatPaw/异常处理', files: [] },
     {
@@ -889,6 +935,15 @@ return `<img src="assets/artifact-${icon}.svg" alt="" aria-hidden="true">`;
     const files = (folder.files || [])
       .map((f, i) => ({ f, i }))
       .filter(({ f }) => isArtifactNode(f));
+    const summaryArtifactsMore = document.getElementById('summaryArtifactsMore');
+    if (summaryArtifactsMore) {
+      summaryArtifactsMore.hidden = files.length <= 5;
+      if (summaryArtifactsMore.hidden) {
+        fileGrid.dataset.expanded = 'false';
+        summaryArtifactsMore.setAttribute('aria-expanded', 'false');
+        summaryArtifactsMore.textContent = '查看全部';
+      }
+    }
     if (!files.length) {
       fileGrid.innerHTML = '';
       return;
@@ -1142,21 +1197,8 @@ function renderSummaryAgents() {
     const {summaryAgent:title, agentDetail:detail, agentStatus:status} = backgroundAgent.dataset;
     agents.set(title, {title, detail, status, avatarIndex});
   }
-  section.hidden = agents.size === 0;
-  section.querySelector('.summary-section-toggle span').textContent = `子智能体 (${agents.size})`;
-  const more = document.getElementById('summaryAgentsMore');
-  const ownerKey = activeConversationTask?.id || '';
-  if (list.dataset.owner !== ownerKey || list.dataset.count !== String(agents.size)) {
-    list.dataset.expanded = 'false';
-    list.dataset.owner = ownerKey;
-    list.dataset.count = String(agents.size);
-  }
-  more.hidden = agents.size <= 5;
-  more.setAttribute('aria-expanded', String(list.dataset.expanded === 'true'));
-  more.textContent = list.dataset.expanded === 'true' ? '收起' : `展开全部 (${agents.size})`;
-
-  const html = [...agents.values()].map(agent => `<button type="button" class="summary-agent-row" data-summary-agent="${esc(agent.title)}" data-agent-detail="${esc(agent.detail)}" data-agent-status="${agent.status}"><img class="stage-agent-avatar" src="${demoAgentAvatarSrc(agent.avatarIndex || 0)}" width="24" height="24" alt="" aria-hidden="true"><span class="summary-agent-name" title="${esc(agent.detail)}">${esc(agent.title)}</span>${agent.status === '已完成' ? '' : `<small class="summary-agent-status">${agent.status === '执行中' ? '运行中' : esc(agent.status)}</small>`}<img class="summary-agent-open-arrow" src="assets/arrow-up-right-figma.svg" width="16" height="16" alt="" aria-hidden="true"></button>`).join('');
-  if (list.innerHTML !== html) list.innerHTML = html;
+  section.hidden = true;
+  if (list.innerHTML !== '') list.innerHTML = '';
   const child = document.getElementById('subagentConversationPage') || document.querySelector('.subagent-workspace-pane.active .subagent-conversation-page');
   if (child) {
     const agent = agents.get(child.dataset.agentTitle);
@@ -1249,6 +1291,8 @@ function openSubagentConversation(button, workspaceHost = null, returnToParent =
   (child.querySelector('.subagent-back') || child).focus({preventScroll:true});
 }
 
+let renderSummaryActivity = () => {};
+
 function renderSummaryContents() {
 renderSummaryAgents();
 const hasActiveTask = document.querySelector('.main')?.classList.contains('conversation-open');
@@ -1265,7 +1309,7 @@ if (backgroundProcesses.length) {
   button.type = 'button';
   button.className = 'summary-agent-row summary-process-row';
   button.dataset.processTitle = backgroundProcess.dataset.backgroundTitle;
-  button.innerHTML = '<svg viewBox="0 0 24 24" class="ic summary-process-icon" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></svg><span class="summary-agent-name">' + esc(backgroundProcess.dataset.backgroundTitle) + '</span>';
+  button.innerHTML = '<svg viewBox="0 0 24 24" class="ic summary-process-icon" aria-hidden="true"><path d="M6.96967 7.46967C7.26256 7.17678 7.73744 7.17678 8.03033 7.46967L12.0303 11.4697C12.3232 11.7626 12.3232 12.2374 12.0303 12.5303L8.03033 16.5303C7.73744 16.8232 7.26256 16.8232 6.96967 16.5303C6.67678 16.2374 6.67678 15.7626 6.96967 15.4697L10.4393 12L6.96967 8.53033C6.67678 8.23744 6.67678 7.76256 6.96967 7.46967Z" fill="currentColor" stroke="none"/><path d="M11.5 15.25C11.0858 15.25 10.75 15.5858 10.75 16C10.75 16.4142 11.0858 16.75 11.5 16.75H16.5C16.9142 16.75 17.25 16.4142 17.25 16C17.25 15.5858 16.9142 15.25 16.5 15.25H11.5Z" fill="currentColor" stroke="none"/><path d="M8.367 1.25H15.633C16.7251 1.24999 17.5906 1.24999 18.2883 1.30699C19.0017 1.36527 19.6053 1.48688 20.1565 1.76772C21.0502 2.22312 21.7769 2.94978 22.2323 3.84355C22.5131 4.39472 22.6347 4.99834 22.693 5.71173C22.75 6.40935 22.75 7.27484 22.75 8.36698V15.633C22.75 16.7252 22.75 17.5906 22.693 18.2883C22.6347 19.0017 22.5131 19.6053 22.2323 20.1565C21.7769 21.0502 21.0502 21.7769 20.1565 22.2323C19.6053 22.5131 19.0017 22.6347 18.2883 22.693C17.5906 22.75 16.7252 22.75 15.633 22.75H8.36698C7.27484 22.75 6.40935 22.75 5.71173 22.693C4.99834 22.6347 4.39472 22.5131 3.84355 22.2323C2.94978 21.7769 2.22312 21.0502 1.76772 20.1565C1.48688 19.6053 1.36527 19.0017 1.30699 18.2883C1.24999 17.5906 1.24999 16.7252 1.25 15.633V8.367C1.24999 7.27486 1.24999 6.40935 1.30699 5.71173C1.36527 4.99834 1.48688 4.39472 1.76772 3.84355C2.22312 2.94978 2.94978 2.22312 3.84355 1.76772C4.39472 1.48688 4.99834 1.36527 5.71173 1.30699C6.40935 1.24999 7.27486 1.24999 8.367 1.25ZM5.83388 2.80201C5.21325 2.85271 4.829 2.94909 4.52453 3.10423C3.913 3.41582 3.41582 3.913 3.10423 4.52453C2.94909 4.829 2.85271 5.21325 2.80201 5.83388C2.75058 6.46327 2.75 7.26752 2.75 8.4V15.6C2.75 16.7325 2.75058 17.5367 2.80201 18.1661C2.85271 18.7867 2.94909 19.171 3.10423 19.4755C3.41582 20.087 3.913 20.5842 4.52453 20.8958C4.829 21.0509 5.21325 21.1473 5.83388 21.198C6.46327 21.2494 7.26752 21.25 8.4 21.25H15.6C16.7325 21.25 17.5367 21.2494 18.1661 21.198C18.7867 21.1473 19.171 21.0509 19.4755 20.8958C20.087 20.5842 20.5842 20.087 20.8958 19.4755C21.0509 19.171 21.1473 18.7867 21.198 18.1661C21.2494 17.5367 21.25 16.7325 21.25 15.6V8.4C21.25 7.26752 21.2494 6.46327 21.198 5.83388C21.1473 5.21325 21.0509 4.829 20.8958 4.52453C20.5842 3.913 20.087 3.41582 19.4755 3.10423C19.171 2.94909 18.7867 2.85271 18.1661 2.80201C17.5367 2.75058 16.7325 2.75 15.6 2.75H8.4C7.26752 2.75 6.46327 2.75058 5.83388 2.80201Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/></svg><span class="summary-agent-name">' + esc(backgroundProcess.dataset.backgroundTitle) + '</span>';
   button.addEventListener('click', () => {setSummaryOpen(false);backgroundProcess.click();});
   entry.append(button);
   if (backgroundProcess.dataset.agentStatus === '执行中') {
@@ -1302,13 +1346,19 @@ document.getElementById('scheduledSummary').hidden = !scheduled;
 if (scheduled) {
   renderScheduledRunList();
 }
-document.getElementById('summaryArtifactsTitle').textContent = scheduled ? '本次运行产物' : '当前任务产物';
+const summaryArtifactsLabel = document.getElementById('summaryArtifactsLabel');
+const summaryArtifactsCollapsedCount = document.getElementById('summaryArtifactsCollapsedCount');
+if (summaryArtifactsLabel) summaryArtifactsLabel.textContent = scheduled ? '本次运行产物' : '当前任务产物';
+else document.getElementById('summaryArtifactsTitle').textContent = scheduled ? '本次运行产物' : '当前任务产物';
 const folder = currentNode();
 if (!hasActiveTask) fileGrid.innerHTML = '<p class="summary-empty">无</p>';
 else if (scheduled) renderFileGrid({ files: conversationExamples.get(activeConversationTask)?.fileNodes || [] });
 else if (folder) renderFileGrid(folder);
 else fileGrid.innerHTML = '<p class="summary-empty">无</p>';
-document.getElementById('summaryArtifactsTitle').textContent += ` (${fileGrid.querySelectorAll('.summary-file-row').length})`;
+const artifactCount = fileGrid.querySelectorAll('.summary-file-row').length;
+if (summaryArtifactsCollapsedCount) summaryArtifactsCollapsedCount.textContent = artifactCount ? `（${artifactCount}）` : '';
+else document.getElementById('summaryArtifactsTitle').textContent += ` (${artifactCount})`;
+if (typeof renderSummaryActivity === 'function') renderSummaryActivity();
 }
 
   /* 换了归属文件夹就是换了一棵树，层级栈必须重置到根。
@@ -3652,7 +3702,7 @@ const fileDetailsContent = document.getElementById('fileDetailsContent');
     },
     terminal: {
       title: '终端',
-      icon: '<rect x="3" y="4" width="18" height="16" rx="5"/><path d="m7 9 3 3-3 3m6 0h4"/>',
+      icon: '<path d="M6.96967 7.46967C7.26256 7.17678 7.73744 7.17678 8.03033 7.46967L12.0303 11.4697C12.3232 11.7626 12.3232 12.2374 12.0303 12.5303L8.03033 16.5303C7.73744 16.8232 7.26256 16.8232 6.96967 16.5303C6.67678 16.2374 6.67678 15.7626 6.96967 15.4697L10.4393 12L6.96967 8.53033C6.67678 8.23744 6.67678 7.76256 6.96967 7.46967Z" fill="currentColor" stroke="none"/><path d="M11.5 15.25C11.0858 15.25 10.75 15.5858 10.75 16C10.75 16.4142 11.0858 16.75 11.5 16.75H16.5C16.9142 16.75 17.25 16.4142 17.25 16C17.25 15.5858 16.9142 15.25 16.5 15.25H11.5Z" fill="currentColor" stroke="none"/><path d="M8.367 1.25H15.633C16.7251 1.24999 17.5906 1.24999 18.2883 1.30699C19.0017 1.36527 19.6053 1.48688 20.1565 1.76772C21.0502 2.22312 21.7769 2.94978 22.2323 3.84355C22.5131 4.39472 22.6347 4.99834 22.693 5.71173C22.75 6.40935 22.75 7.27484 22.75 8.36698V15.633C22.75 16.7252 22.75 17.5906 22.693 18.2883C22.6347 19.0017 22.5131 19.6053 22.2323 20.1565C21.7769 21.0502 21.0502 21.7769 20.1565 22.2323C19.6053 22.5131 19.0017 22.6347 18.2883 22.693C17.5906 22.75 16.7252 22.75 15.633 22.75H8.36698C7.27484 22.75 6.40935 22.75 5.71173 22.693C4.99834 22.6347 4.39472 22.5131 3.84355 22.2323C2.94978 21.7769 2.22312 21.0502 1.76772 20.1565C1.48688 19.6053 1.36527 19.0017 1.30699 18.2883C1.24999 17.5906 1.24999 16.7252 1.25 15.633V8.367C1.24999 7.27486 1.24999 6.40935 1.30699 5.71173C1.36527 4.99834 1.48688 4.39472 1.76772 3.84355C2.22312 2.94978 2.94978 2.22312 3.84355 1.76772C4.39472 1.48688 4.99834 1.36527 5.71173 1.30699C6.40935 1.24999 7.27486 1.24999 8.367 1.25ZM5.83388 2.80201C5.21325 2.85271 4.829 2.94909 4.52453 3.10423C3.913 3.41582 3.41582 3.913 3.10423 4.52453C2.94909 4.829 2.85271 5.21325 2.80201 5.83388C2.75058 6.46327 2.75 7.26752 2.75 8.4V15.6C2.75 16.7325 2.75058 17.5367 2.80201 18.1661C2.85271 18.7867 2.94909 19.171 3.10423 19.4755C3.41582 20.087 3.913 20.5842 4.52453 20.8958C4.829 21.0509 5.21325 21.1473 5.83388 21.198C6.46327 21.2494 7.26752 21.25 8.4 21.25H15.6C16.7325 21.25 17.5367 21.2494 18.1661 21.198C18.7867 21.1473 19.171 21.0509 19.4755 20.8958C20.087 20.5842 20.5842 20.087 20.8958 19.4755C21.0509 19.171 21.1473 18.7867 21.198 18.1661C21.2494 17.5367 21.25 16.7325 21.25 15.6V8.4C21.25 7.26752 21.2494 6.46327 21.198 5.83388C21.1473 5.21325 21.0509 4.829 20.8958 4.52453C20.5842 3.913 20.087 3.41582 19.4755 3.10423C19.171 2.94909 18.7867 2.85271 18.1661 2.80201C17.5367 2.75058 16.7325 2.75 15.6 2.75H8.4C7.26752 2.75 6.46327 2.75058 5.83388 2.80201Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/>',
     },
   };
   const WORKSPACE_CLOSE = '<svg viewBox="0 0 24 24" class="ic"><path d="M6.5 6.5 17.5 17.5m0-11-11 11"/></svg>';
@@ -5250,7 +5300,8 @@ const preview = node.preview;
     const teamKey = teamPath === undefined ? undefined : button.dataset.etRound + '/' + teamPath;
     const mixedRound = [teamDemo.mixedReview,teamDemo.mixedProcessReview].find(round=>round.id === button.dataset.etRound);
     const mixedReview = Boolean(mixedRound);
-    const owner = mixedReview ? (mixedRound === teamDemo.mixedProcessReview ? expertAgentProcessTask : expertAgentTask) : teamKey === undefined ? activeConversationTask : expertTeamTask;
+    const overviewPartner = button.dataset.etRound === overviewPartnerRound.id;
+    const owner = overviewPartner ? overviewTask : mixedReview ? (mixedRound === teamDemo.mixedProcessReview ? expertAgentProcessTask : expertAgentTask) : teamKey === undefined ? activeConversationTask : expertTeamTask;
     let item = openWorkspaces.find(entry => entry.kind === 'subagent' && entry.owner === owner && entry.title === title && entry.teamKey === teamKey);
     if (!item) {
       openWorkspaces = openWorkspaces.filter(entry => !(entry.kind === 'file' && entry.implicit && !entry.node));
@@ -5261,7 +5312,11 @@ const preview = node.preview;
       pane.dataset.workspaceId = item.id;
       workbench.append(pane);
       openWorkspaces.push(item);
-      if (teamKey !== undefined) {
+      if (overviewPartner) {
+        const idx = Number(teamPath);
+        const status = button.dataset.status || '进行中';
+        pane.innerHTML = teamDemo.panel(overviewPartnerRound, String(idx), status !== '已完成', null, status);
+      } else if (teamKey !== undefined) {
         const round = mixedReview ? mixedRound : teamDemo.rounds[Number(button.dataset.etRound)];
         pane.innerHTML = teamDemo.panel(round,teamPath,mixedReview || (round === teamFlow.round && teamFlow.phase === 2),renderMessageMeta);
         pane.addEventListener('click', event => {
@@ -6285,6 +6340,27 @@ const mainView = document.querySelector('.main');
   const scheduledCardTask = document.getElementById('scheduledCardTask');
   const browserControlTask=document.getElementById('browserControlTask');
   const browserTasks = new Set(document.querySelectorAll('[data-browser-presentation]'));
+  const overviewTask = document.getElementById('summaryOverviewTask');
+  const overviewScheduleKey = 'weekend-store-hours';
+  const overviewGoal = '持续核对周末营业时间，及时更新到店提醒';
+  const overviewPartners = [
+    {
+      name: '经营分析专家',
+      task: '确认湖滨店周末营业时间的核对口径。',
+      result: '已确认以门店管理后台为准，周六、周日分别核对。',
+    },
+    {
+      ...teamDemo.choices[0].members[1],
+      task: '对照门店后台和现有营业时间文档，核对周末两个时段。',
+      result: '已确认周六、周日的营业时间均为 09:00–21:00。',
+    },
+  ];
+  const overviewPartnerRound = { id: 'summary-partners', root: { children: overviewPartners } };
+  const overviewPlan = [
+    { title: '确认湖滨店和核对范围' },
+    { title: '在门店后台核对周末营业时间' },
+    { title: '确认到店提醒的更新时间' },
+  ];
   const extraRecoveryCases = [
     {task:document.getElementById('systemRecoveryTask'), mode:'system', prompt:'整理本周门店经营数据，生成区域经营概况。'},
     {task:document.getElementById('authRecoveryTask'), mode:'auth', prompt:'读取门店巡检规范，结合本月问题更新标准作业流程。'},
@@ -6363,7 +6439,15 @@ const mainView = document.querySelector('.main');
         },
       ],
     }],
-    ...[...browserTasks].map(task=>[task,{folderId:task.closest('[data-folder]')?.dataset.folder || 'default',files:[],turns:[
+    [overviewTask, {
+      folderId: overviewFolderId,
+      files: overviewFiles.map(file => file.name),
+      turns: [
+        { minutesAgo: 12, prompt: overviewGoal, isGoal: true, reply: '目标已设置。每个工作日核对一次，营业时间有变动时更新到店提醒。', files: [overviewFile.name] },
+        { minutesAgo: 2, prompt: '打开门店管理后台，帮我复核湖滨店周末的营业时间。', reply: '' },
+      ],
+    }],
+    ...[...browserTasks].filter(task => task !== overviewTask).map(task=>[task,{folderId:task.closest('[data-folder]')?.dataset.folder || 'default',files:[],turns:[
       {minutesAgo:38,prompt:'我在准备周末的到店提醒，需要跟门店确认哪些信息？',reply:'先确认门店名称和周六、周日各自的营业时间。如果有临时调整，再把调整日期写进提醒。'},
       {minutesAgo:24,prompt:'这次只看湖滨店，两天的时间分开核对。',reply:'好的，我会分别核对湖滨店周六和周日的记录。两天一致时，提醒里可以合并写成一句话。'},
       {minutesAgo:12,prompt:'营业时间以门店管理后台为准。',reply:'明白，以后台的门店详情为准；如果周末有单独排班，就采用当天的排班时间。'},
@@ -6511,6 +6595,9 @@ const mainView = document.querySelector('.main');
     { name:'提醒今日会议与待办', schedule:'每日 08:30', description:'每天早上汇总今日日程、临近截止的任务和需要提前准备的资料，给出一份简短提醒。', reply:'今日日程已整理：优先处理门店履约复盘、供应商报价确认与下午的项目沟通。', runDate:'10月22日 08:30', sentAt:'2026-10-22T08:30:00+08:00' },
     { name:'汇总供应链项目进展', schedule:'每周一 10:00', description:'每周汇总各项目的完成进度、阻塞问题与下一步行动，列出需要我确认的事项。', reply:'本周项目进展已整理：门店履约复盘进入核验阶段，供应链预案待评审。', state:'warning', runDate:'10月19日 10:00', sentAt:'2026-10-19T10:00:00+08:00' },
     { name:'提醒核对上月经营数据', schedule:'每月 1 日 09:00', description:'每月提醒我核对上月经营数据、待完成事项和本月关键节点。', reply:'月度经营提醒已准备，待启用后按月运行。', paused:true },
+    { key: overviewScheduleKey, name: '复核周末营业时间', schedule: '工作日 16:00', folderId: overviewFolderId,
+      description: '核对湖滨店周六和周日的营业时间。发现变化时更新营业时间文档和到店提醒。',
+      reply: '已核对湖滨店周末的营业时间，当前到店提醒无需更新。' },
   ];
   const scheduledCardTasksByKey = new Map();
   scheduledPageSeedSpecs.forEach((spec) => {
@@ -7173,7 +7260,7 @@ const mainView = document.querySelector('.main');
   const forkComposerContexts = new Map();
   const conversationComposerDrafts = new Map();
   const startedConversationDemos = new Set();
-  const conversationGoals = new Map();
+  const conversationGoals = new Map([[overviewTask, overviewGoal]]);
   // Motion Lab / Text & tools / B · Slide up.
   const rollSnapshots = new WeakMap();
   let pendingToolRoll = null;
@@ -7367,6 +7454,260 @@ const mainView = document.querySelector('.main');
     sendConversationMessage();
   }
   window.addEventListener('pagehide',()=>queueDemo.stop());
+
+  const summaryArtifactsMoreBtn = document.getElementById('summaryArtifactsMore');
+  if (summaryArtifactsMoreBtn) {
+    summaryArtifactsMoreBtn.addEventListener('click', () => {
+      const expanded = fileGrid.dataset.expanded !== 'true';
+      fileGrid.dataset.expanded = String(expanded);
+      summaryArtifactsMoreBtn.setAttribute('aria-expanded', String(expanded));
+      summaryArtifactsMoreBtn.textContent = expanded ? '收起' : '查看全部';
+    });
+  }
+
+  const summaryPartnersList = document.getElementById('summaryPartnersList');
+  if (summaryPartnersList) {
+    summaryPartnersList.addEventListener('click', event => {
+      const button = event.target.closest('.summary-partner');
+      if (button && window.openSubagentWorkspace) {
+        setSummaryOpen(false);
+        window.openSubagentWorkspace(button);
+      }
+    });
+  }
+
+  const summaryBrowserPreview = document.getElementById('summaryBrowserPreview');
+  const summaryTodoList = document.getElementById('summaryTodoList');
+  const summaryScheduleOpen = document.getElementById('summaryScheduleOpen');
+  let activeSummaryScheduledTask = null;
+
+  function findSummaryScheduledTask(task) {
+    if (!task) return null;
+    if (task === overviewTask) {
+      const linked = scheduledCardTasksByKey.get(overviewScheduleKey);
+      if (linked && createdScheduledTasks.has(linked)) return linked;
+    }
+    if (createdScheduledTasks.has(task)) return task;
+    if (scheduledRunTasks.has(task)) {
+      const run = scheduledRuns.find(entry => entry.task === task);
+      if (run?.ownerTask && createdScheduledTasks.has(run.ownerTask)) return run.ownerTask;
+    }
+    const example = conversationExamples.get(task);
+    const cardKey = example?.turns?.find(turn => turn.scheduledCard?.taskKey)?.scheduledCard?.taskKey
+      || conversationThread.querySelector('[data-open-scheduled-card]')?.dataset.openScheduledCard;
+    if (cardKey) {
+      const linked = scheduledCardTasksByKey.get(cardKey);
+      if (linked && createdScheduledTasks.has(linked)) return linked;
+    }
+    return null;
+  }
+
+  function renderSummaryPartnersForConversation(task) {
+    const section = document.getElementById('summaryPartnersSection');
+    if (!section || !summaryPartnersList) return;
+    if (!task || conversationPage.hidden) {
+      section.hidden = true;
+      summaryPartnersList.innerHTML = '';
+      return;
+    }
+    if (task === overviewTask) {
+      const browser = browserControlDemo.summary;
+      section.hidden = false;
+      const html = overviewPartners.map((partner, index) => {
+        const status = index === 0 || browser?.completedSteps === overviewPlan.length ? '已完成' : browser?.waiting ? '等待接管' : browser?.completedSteps ? '进行中' : '待开始';
+        return `<button type="button" class="et-member summary-partner" data-summary-agent="${esc(partner.name)}" data-status="${esc(status)}" data-et-round="${overviewPartnerRound.id}" data-et-path="${index}">${teamDemo.avatar(partner)}<span class="summary-partner-name">${esc(partner.name)}</span><small class="summary-partner-status">${esc(status)}</small><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`;
+      }).join('');
+      if (summaryPartnersList.innerHTML !== html) summaryPartnersList.innerHTML = html;
+      return;
+    }
+    const members = new Map();
+    const collect = (node) => {
+      const name = node.dataset.summaryAgent?.trim();
+      if (!name || members.has(name)) return;
+      const img = node.querySelector('img');
+      const avatarSrc = node.dataset.agentAvatar || img?.getAttribute('src') || '';
+      const inCompletedHistory = Boolean(node.closest('.slt-history'));
+      const liveCapsule = document.querySelector(`.background-agent-capsule[data-summary-agent="${CSS.escape(name)}"]`);
+      const status = inCompletedHistory
+        ? '已完成'
+        : liveCapsule?.dataset.agentStatus
+          || node.querySelector('.et-member-status, .summary-partner-status')?.textContent.trim()
+          || node.dataset.agentStatus
+          || '执行中';
+      members.set(name, {
+        name,
+        avatarSrc,
+        status,
+        detail: node.dataset.agentDetail || '',
+        round: node.dataset.etRound || '',
+        path: node.dataset.etPath || '',
+      });
+    };
+    conversationThread.querySelectorAll('.et-member[data-summary-agent], .slt-dispatch-mention[data-summary-agent]').forEach(collect);
+    document.querySelectorAll('.background-work-group .et-member[data-summary-agent]').forEach(collect);
+    conversationThread.querySelectorAll('.stage-delegation-node').forEach((node, idx) => {
+      const name = node.querySelector('.stage-delegation-title')?.textContent?.trim();
+      if (!name || members.has(name)) return;
+      const paused = node.closest('.conversation-stage-demo')?.dataset.pausedAt;
+      const state = node.dataset.state;
+      const avatarIndex = Number(node.dataset.delegationIndex ?? node.querySelector('details')?.dataset.delegationIndex ?? idx);
+      members.set(name, {
+        name,
+        avatarSrc: demoAgentAvatarSrc(avatarIndex),
+        status: state === 'done' ? '已完成' : paused ? '已暂停' : state === 'running' ? '执行中' : '等待中',
+        detail: node.querySelector('.stage-agent-open')?.dataset.agentDetail || node.querySelector('details > p')?.textContent || '',
+        round: '',
+        path: '',
+      });
+    });
+    conversationThread.querySelectorAll('.conversation-subagent').forEach((node, idx) => {
+      const name = node.querySelector('.conversation-activity-detail')?.textContent?.trim();
+      if (!name || members.has(name)) return;
+      members.set(name, {
+        name,
+        avatarSrc: demoAgentAvatarSrc(idx),
+        status: node.querySelector('.is-done') ? '已完成' : '执行中',
+        detail: '',
+        round: '',
+        path: '',
+      });
+    });
+    document.querySelectorAll('.background-agent-capsule[data-background-kind="agent"]').forEach((node, idx) => {
+      const name = node.dataset.summaryAgent?.trim();
+      if (!name || members.has(name)) return;
+      const img = node.querySelector('img');
+      members.set(name, {
+        name,
+        avatarSrc: node.dataset.agentAvatar || img?.getAttribute('src') || demoAgentAvatarSrc(idx),
+        status: node.dataset.agentStatus || '执行中',
+        detail: node.dataset.agentDetail || '',
+        round: '',
+        path: '',
+      });
+    });
+    section.hidden = members.size === 0;
+    if (!members.size) {
+      summaryPartnersList.innerHTML = '';
+      return;
+    }
+    const html = [...members.values()].map(member => {
+      const avatar = member.avatarSrc
+        ? `<img class="stage-agent-avatar" src="${esc(member.avatarSrc)}" alt="" aria-hidden="true">`
+        : `<img class="stage-agent-avatar" src="${demoAgentAvatarSrc(0)}" alt="" aria-hidden="true">`;
+      const attrs = [
+        `data-summary-agent="${esc(member.name)}"`,
+        `data-status="${esc(member.status)}"`,
+        member.detail ? `data-agent-detail="${esc(member.detail)}"` : '',
+        member.avatarSrc ? `data-agent-avatar="${esc(member.avatarSrc)}"` : '',
+        member.round ? `data-et-round="${esc(member.round)}"` : '',
+        member.path !== '' ? `data-et-path="${esc(member.path)}"` : '',
+      ].filter(Boolean).join(' ');
+      return `<button type="button" class="et-member summary-partner" ${attrs}>${avatar}<span class="summary-partner-name">${esc(member.name)}</span><small class="summary-partner-status">${esc(member.status)}</small><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`;
+    }).join('');
+    if (summaryPartnersList.innerHTML !== html) summaryPartnersList.innerHTML = html;
+  }
+
+  renderSummaryActivity = function () {
+    const task = conversationPage.hidden ? null : activeConversationTask;
+
+    // 1. 长期目标
+    const goalSection = document.getElementById('summaryGoalSection');
+    const goal = task ? conversationGoals.get(task) : null;
+    if (goalSection) {
+      goalSection.hidden = !goal;
+      if (goal) {
+        const goalText = document.getElementById('summaryGoalText');
+        goalText.textContent = goal;
+        goalText.title = goal;
+      }
+    }
+
+    // 2. 定时任务
+    const scheduleSection = document.getElementById('summaryScheduleSection');
+    activeSummaryScheduledTask = findSummaryScheduledTask(task);
+    const config = activeSummaryScheduledTask ? createdScheduledTasks.get(activeSummaryScheduledTask) : null;
+    if (scheduleSection) {
+      scheduleSection.hidden = !config;
+      if (config) {
+        const scheduleName = document.getElementById('summaryScheduleName');
+        scheduleName.textContent = config.name;
+        scheduleName.title = config.name;
+        document.getElementById('summaryScheduleTime').textContent = `${config.schedule} ${config.paused ? '已暂停' : '已启用'}`;
+      }
+    }
+
+    // 3. 任务进度
+    const todoSection = document.getElementById('summaryTodoSection');
+    const browser = task && browserTasks.has(task) ? browserControlDemo.summary : null;
+    const frame = task === conversationTask
+      ? conversationStageFrames[Number(conversationThread.querySelector('.conversation-stage-demo')?.dataset.stageFrame)]
+      : null;
+    let todoTitles = null;
+    let todoCompleted = 0;
+    let todoActiveState = 'current';
+    if (browser) {
+      todoTitles = task === overviewTask ? overviewPlan.map(step => step.title) : ['打开门店管理后台', '登录并进入湖滨店详情', '核对周末营业时间并回复'];
+      todoCompleted = browser.completedSteps;
+      todoActiveState = browser.waiting ? 'waiting' : 'current';
+    } else if (frame) {
+      todoTitles = conversationStagePlan.map(step => step.title);
+      todoCompleted = completedStageCount(frame);
+      todoActiveState = 'current';
+    } else if (task) {
+      const plans = conversationThread.querySelectorAll('.stage-plan');
+      const latestPlan = plans.length ? plans[plans.length - 1] : null;
+      const stepNodes = latestPlan ? [...latestPlan.querySelectorAll('.stage-plan-step')] : [];
+      if (stepNodes.length) {
+        todoTitles = stepNodes.map(node => node.querySelector('.stage-plan-title-text')?.textContent.trim() || node.textContent.trim());
+        todoCompleted = stepNodes.filter(node => node.dataset.state === 'done').length;
+        const activeNode = stepNodes.find(node => node.dataset.state !== 'done');
+        todoActiveState = activeNode?.dataset.state || 'pending';
+      }
+    }
+    if (todoSection && summaryTodoList) {
+      todoSection.hidden = !todoTitles?.length;
+      if (todoTitles?.length) {
+        document.getElementById('summaryTodoTitle').textContent = `任务进度（${todoCompleted}/${todoTitles.length}）`;
+        const renderSteps = window.CatPawRecoveryDemo?.renderTodoSteps;
+        if (renderSteps) {
+          const todoMarkup = renderSteps(todoTitles, todoCompleted, todoActiveState);
+          if (summaryTodoList.innerHTML !== todoMarkup) summaryTodoList.innerHTML = todoMarkup;
+        }
+      }
+    }
+
+    // 4. 团队成员
+    renderSummaryPartnersForConversation(task);
+
+    // 5. 浏览器与电脑
+    const opsSection = document.getElementById('summaryOperationsSection');
+    const legacyBrowserSection = document.getElementById('summaryBrowserSection');
+    if (opsSection) {
+      opsSection.hidden = !browser;
+      if (browser) {
+        if (legacyBrowserSection) legacyBrowserSection.hidden = true;
+        document.getElementById('summaryBrowserTabTitle').textContent = browser.title;
+        const tabAddress = document.getElementById('summaryBrowserTabAddress');
+        tabAddress.textContent = browser.address.replace(/^https:\/\//, '');
+        tabAddress.title = browser.address;
+        document.getElementById('summaryComputerStatus').textContent = browser.status;
+        if (summaryBrowserPreview && summaryBrowserPreview.innerHTML !== browser.preview) {
+          summaryBrowserPreview.innerHTML = browser.preview;
+        }
+      }
+    }
+  }
+
+  document.getElementById('summaryBrowserTab')?.addEventListener('click', () => browserControlDemo.viewTab());
+  document.getElementById('summaryComputerView')?.addEventListener('click', () => browserControlDemo.viewComputer());
+  summaryBrowserPreview?.addEventListener('click', () => browserControlDemo.viewComputer());
+  summaryScheduleOpen?.addEventListener('click', () => {
+    if (!activeSummaryScheduledTask) return;
+    setSummaryOpen(false);
+    selectedScheduledTask = activeSummaryScheduledTask;
+    showScheduledTaskDetails(activeSummaryScheduledTask);
+    setScheduledEditing(true, 'edit');
+  });
   function updateSummaryArtifactBadge() {
     const scheduled = mainView.classList.contains('conversation-open') && scheduledRunTasks.has(activeConversationTask);
     content.classList.toggle('scheduled-conversation', scheduled);
@@ -9862,7 +10203,7 @@ const mainView = document.querySelector('.main');
         capsule.className = 'background-agent-capsule' + (inline ? ' background-agent-capsule-inline' : '');
         capsule.type = 'button';
         const backgroundIcon = process
-          ? '<svg class="background-running-icon background-process-avatar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></svg>'
+          ? '<svg class="background-running-icon background-process-avatar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.96967 7.46967C7.26256 7.17678 7.73744 7.17678 8.03033 7.46967L12.0303 11.4697C12.3232 11.7626 12.3232 12.2374 12.0303 12.5303L8.03033 16.5303C7.73744 16.8232 7.26256 16.8232 6.96967 16.5303C6.67678 16.2374 6.67678 15.7626 6.96967 15.4697L10.4393 12L6.96967 8.53033C6.67678 8.23744 6.67678 7.76256 6.96967 7.46967Z" fill="currentColor" stroke="none"/><path d="M11.5 15.25C11.0858 15.25 10.75 15.5858 10.75 16C10.75 16.4142 11.0858 16.75 11.5 16.75H16.5C16.9142 16.75 17.25 16.4142 17.25 16C17.25 15.5858 16.9142 15.25 16.5 15.25H11.5Z" fill="currentColor" stroke="none"/><path d="M8.367 1.25H15.633C16.7251 1.24999 17.5906 1.24999 18.2883 1.30699C19.0017 1.36527 19.6053 1.48688 20.1565 1.76772C21.0502 2.22312 21.7769 2.94978 22.2323 3.84355C22.5131 4.39472 22.6347 4.99834 22.693 5.71173C22.75 6.40935 22.75 7.27484 22.75 8.36698V15.633C22.75 16.7252 22.75 17.5906 22.693 18.2883C22.6347 19.0017 22.5131 19.6053 22.2323 20.1565C21.7769 21.0502 21.0502 21.7769 20.1565 22.2323C19.6053 22.5131 19.0017 22.6347 18.2883 22.693C17.5906 22.75 16.7252 22.75 15.633 22.75H8.36698C7.27484 22.75 6.40935 22.75 5.71173 22.693C4.99834 22.6347 4.39472 22.5131 3.84355 22.2323C2.94978 21.7769 2.22312 21.0502 1.76772 20.1565C1.48688 19.6053 1.36527 19.0017 1.30699 18.2883C1.24999 17.5906 1.24999 16.7252 1.25 15.633V8.367C1.24999 7.27486 1.24999 6.40935 1.30699 5.71173C1.36527 4.99834 1.48688 4.39472 1.76772 3.84355C2.22312 2.94978 2.94978 2.22312 3.84355 1.76772C4.39472 1.48688 4.99834 1.36527 5.71173 1.30699C6.40935 1.24999 7.27486 1.24999 8.367 1.25ZM5.83388 2.80201C5.21325 2.85271 4.829 2.94909 4.52453 3.10423C3.913 3.41582 3.41582 3.913 3.10423 4.52453C2.94909 4.829 2.85271 5.21325 2.80201 5.83388C2.75058 6.46327 2.75 7.26752 2.75 8.4V15.6C2.75 16.7325 2.75058 17.5367 2.80201 18.1661C2.85271 18.7867 2.94909 19.171 3.10423 19.4755C3.41582 20.087 3.913 20.5842 4.52453 20.8958C4.829 21.0509 5.21325 21.1473 5.83388 21.198C6.46327 21.2494 7.26752 21.25 8.4 21.25H15.6C16.7325 21.25 17.5367 21.2494 18.1661 21.198C18.7867 21.1473 19.171 21.0509 19.4755 20.8958C20.087 20.5842 20.5842 20.087 20.8958 19.4755C21.0509 19.171 21.1473 18.7867 21.198 18.1661C21.2494 17.5367 21.25 16.7325 21.25 15.6V8.4C21.25 7.26752 21.2494 6.46327 21.198 5.83388C21.1473 5.21325 21.0509 4.829 20.8958 4.52453C20.5842 3.913 20.087 3.41582 19.4755 3.10423C19.171 2.94909 18.7867 2.85271 18.1661 2.80201C17.5367 2.75058 16.7325 2.75 15.6 2.75H8.4C7.26752 2.75 6.46327 2.75058 5.83388 2.80201Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/></svg>'
           : `<img class="background-running-icon background-subagent-avatar" src="${demoAgentAvatarSrc(Math.max(0, backgroundAgentItems.findIndex(item => item[0] === title)))}" alt="" aria-hidden="true" width="24" height="24">`;
         const singleAgentAction = !process && visibleCount === 1 && !workCompleted ? '运行中' : '';
         const runningArrow = '<span class="background-running-arrow" aria-hidden="true"><img src="assets/arrow-up-right-figma.svg" alt="" width="24" height="24"></span>';
@@ -10410,7 +10751,7 @@ conversationPrompt.style.height = `${Math.min(conversationPrompt.scrollHeight, 1
       if (process) source.dataset.backgroundTitle = node.name;
       const portrait = agent ? `assets/subagent-soft-geometric/${node.avatar}.svg` : node.portrait || round.recruit?.image;
       source.innerHTML = `<img class="background-running-icon background-subagent-avatar" src="${esc(portrait)}" alt="" width="24" height="24"><span class="background-running-label"></span><span class="background-running-arrow" aria-hidden="true"></span>`;
-      if (process) source.querySelector('.background-running-icon').outerHTML = '<svg class="background-running-icon background-process-avatar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 9 3 3-3 3m6 0h4"/></svg>';
+      if (process) source.querySelector('.background-running-icon').outerHTML = '<svg class="background-running-icon background-process-avatar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.96967 7.46967C7.26256 7.17678 7.73744 7.17678 8.03033 7.46967L12.0303 11.4697C12.3232 11.7626 12.3232 12.2374 12.0303 12.5303L8.03033 16.5303C7.73744 16.8232 7.26256 16.8232 6.96967 16.5303C6.67678 16.2374 6.67678 15.7626 6.96967 15.4697L10.4393 12L6.96967 8.53033C6.67678 8.23744 6.67678 7.76256 6.96967 7.46967Z" fill="currentColor" stroke="none"/><path d="M11.5 15.25C11.0858 15.25 10.75 15.5858 10.75 16C10.75 16.4142 11.0858 16.75 11.5 16.75H16.5C16.9142 16.75 17.25 16.4142 17.25 16C17.25 15.5858 16.9142 15.25 16.5 15.25H11.5Z" fill="currentColor" stroke="none"/><path d="M8.367 1.25H15.633C16.7251 1.24999 17.5906 1.24999 18.2883 1.30699C19.0017 1.36527 19.6053 1.48688 20.1565 1.76772C21.0502 2.22312 21.7769 2.94978 22.2323 3.84355C22.5131 4.39472 22.6347 4.99834 22.693 5.71173C22.75 6.40935 22.75 7.27484 22.75 8.36698V15.633C22.75 16.7252 22.75 17.5906 22.693 18.2883C22.6347 19.0017 22.5131 19.6053 22.2323 20.1565C21.7769 21.0502 21.0502 21.7769 20.1565 22.2323C19.6053 22.5131 19.0017 22.6347 18.2883 22.693C17.5906 22.75 16.7252 22.75 15.633 22.75H8.36698C7.27484 22.75 6.40935 22.75 5.71173 22.693C4.99834 22.6347 4.39472 22.5131 3.84355 22.2323C2.94978 21.7769 2.22312 21.0502 1.76772 20.1565C1.48688 19.6053 1.36527 19.0017 1.30699 18.2883C1.24999 17.5906 1.24999 16.7252 1.25 15.633V8.367C1.24999 7.27486 1.24999 6.40935 1.30699 5.71173C1.36527 4.99834 1.48688 4.39472 1.76772 3.84355C2.22312 2.94978 2.94978 2.22312 3.84355 1.76772C4.39472 1.48688 4.99834 1.36527 5.71173 1.30699C6.40935 1.24999 7.27486 1.24999 8.367 1.25ZM5.83388 2.80201C5.21325 2.85271 4.829 2.94909 4.52453 3.10423C3.913 3.41582 3.41582 3.913 3.10423 4.52453C2.94909 4.829 2.85271 5.21325 2.80201 5.83388C2.75058 6.46327 2.75 7.26752 2.75 8.4V15.6C2.75 16.7325 2.75058 17.5367 2.80201 18.1661C2.85271 18.7867 2.94909 19.171 3.10423 19.4755C3.41582 20.087 3.913 20.5842 4.52453 20.8958C4.829 21.0509 5.21325 21.1473 5.83388 21.198C6.46327 21.2494 7.26752 21.25 8.4 21.25H15.6C16.7325 21.25 17.5367 21.2494 18.1661 21.198C18.7867 21.1473 19.171 21.0509 19.4755 20.8958C20.087 20.5842 20.5842 20.087 20.8958 19.4755C21.0509 19.171 21.1473 18.7867 21.198 18.1661C21.2494 17.5367 21.25 16.7325 21.25 15.6V8.4C21.25 7.26752 21.2494 6.46327 21.198 5.83388C21.1473 5.21325 21.0509 4.829 20.8958 4.52453C20.5842 3.913 20.087 3.41582 19.4755 3.10423C19.171 2.94909 18.7867 2.85271 18.1661 2.80201C17.5367 2.75058 16.7325 2.75 15.6 2.75H8.4C7.26752 2.75 6.46327 2.75058 5.83388 2.80201Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/></svg>';
       source.addEventListener('click',()=>process ? window.openBackgroundProcessWorkspace(source) : openSubagentConversation(source));
       group.append(source);
     });
@@ -12305,7 +12646,7 @@ function beginConversationTurn(message) {
     write: '<path d="M5 21h14M6 14l9.5-9.5a2.1 2.1 0 0 1 3 3L9 17l-4 1 1-4Z"/>',
     refresh: '<g transform="translate(0 -.5)"><path d="M20.5 10a9 9 0 1 0 .5 4M20.5 5.5V10H16"/></g>',
     pet: '<path d="M5 9.2V5.5l3.2 2.1a9.3 9.3 0 0 1 7.6 0L19 5.5v3.7a7.5 7.5 0 0 1 1.5 4.6c0 4.1-3.5 7-8.5 7s-8.5-2.9-8.5-7A7.5 7.5 0 0 1 5 9.2Z"/><path d="M9 14h.01M15 14h.01M12 16.6v.1"/>',
-    shortcuts: '<rect x="3" y="4" width="18" height="16" rx="5"/><path d="m7 9 3 3-3 3m6 0h4"/>',
+    shortcuts: '<path d="M6.96967 7.46967C7.26256 7.17678 7.73744 7.17678 8.03033 7.46967L12.0303 11.4697C12.3232 11.7626 12.3232 12.2374 12.0303 12.5303L8.03033 16.5303C7.73744 16.8232 7.26256 16.8232 6.96967 16.5303C6.67678 16.2374 6.67678 15.7626 6.96967 15.4697L10.4393 12L6.96967 8.53033C6.67678 8.23744 6.67678 7.76256 6.96967 7.46967Z" fill="currentColor" stroke="none"/><path d="M11.5 15.25C11.0858 15.25 10.75 15.5858 10.75 16C10.75 16.4142 11.0858 16.75 11.5 16.75H16.5C16.9142 16.75 17.25 16.4142 17.25 16C17.25 15.5858 16.9142 15.25 16.5 15.25H11.5Z" fill="currentColor" stroke="none"/><path d="M8.367 1.25H15.633C16.7251 1.24999 17.5906 1.24999 18.2883 1.30699C19.0017 1.36527 19.6053 1.48688 20.1565 1.76772C21.0502 2.22312 21.7769 2.94978 22.2323 3.84355C22.5131 4.39472 22.6347 4.99834 22.693 5.71173C22.75 6.40935 22.75 7.27484 22.75 8.36698V15.633C22.75 16.7252 22.75 17.5906 22.693 18.2883C22.6347 19.0017 22.5131 19.6053 22.2323 20.1565C21.7769 21.0502 21.0502 21.7769 20.1565 22.2323C19.6053 22.5131 19.0017 22.6347 18.2883 22.693C17.5906 22.75 16.7252 22.75 15.633 22.75H8.36698C7.27484 22.75 6.40935 22.75 5.71173 22.693C4.99834 22.6347 4.39472 22.5131 3.84355 22.2323C2.94978 21.7769 2.22312 21.0502 1.76772 20.1565C1.48688 19.6053 1.36527 19.0017 1.30699 18.2883C1.24999 17.5906 1.24999 16.7252 1.25 15.633V8.367C1.24999 7.27486 1.24999 6.40935 1.30699 5.71173C1.36527 4.99834 1.48688 4.39472 1.76772 3.84355C2.22312 2.94978 2.94978 2.22312 3.84355 1.76772C4.39472 1.48688 4.99834 1.36527 5.71173 1.30699C6.40935 1.24999 7.27486 1.24999 8.367 1.25ZM5.83388 2.80201C5.21325 2.85271 4.829 2.94909 4.52453 3.10423C3.913 3.41582 3.41582 3.913 3.10423 4.52453C2.94909 4.829 2.85271 5.21325 2.80201 5.83388C2.75058 6.46327 2.75 7.26752 2.75 8.4V15.6C2.75 16.7325 2.75058 17.5367 2.80201 18.1661C2.85271 18.7867 2.94909 19.171 3.10423 19.4755C3.41582 20.087 3.913 20.5842 4.52453 20.8958C4.829 21.0509 5.21325 21.1473 5.83388 21.198C6.46327 21.2494 7.26752 21.25 8.4 21.25H15.6C16.7325 21.25 17.5367 21.2494 18.1661 21.198C18.7867 21.1473 19.171 21.0509 19.4755 20.8958C20.087 20.5842 20.5842 20.087 20.8958 19.4755C21.0509 19.171 21.1473 18.7867 21.198 18.1661C21.2494 17.5367 21.25 16.7325 21.25 15.6V8.4C21.25 7.26752 21.2494 6.46327 21.198 5.83388C21.1473 5.21325 21.0509 4.829 20.8958 4.52453C20.5842 3.913 20.087 3.41582 19.4755 3.10423C19.171 2.94909 18.7867 2.85271 18.1661 2.80201C17.5367 2.75058 16.7325 2.75 15.6 2.75H8.4C7.26752 2.75 6.46327 2.75058 5.83388 2.80201Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/>',
   };
   const slashIcon = kind => kind === 'expert' ? addIcon('expert') : `<svg viewBox="0 0 24 24" class="ic" aria-hidden="true">${addIcons[kind] || slashIcons[kind]}</svg>`;
   let slashInput = null;

@@ -180,7 +180,7 @@ Use shared tokens from `styles.css` across pages. When a new semantic role is ne
 
 ### Color
 
-Use semantic colors directly for new UI. The `--ds-background-*`, `--ds-fill-*`, `--ds-text-*`, `--ds-border-*`, and `--ds-primary-*` families map to the corresponding Figma roles in both themes. Legacy aliases such as `--gray-*`, `--text-*`, and `--brand-green` already use these tokens. Reserve custom colors for exceptional states and output content. When changing themes, preserve a file’s original appearance in its preview wherever possible. See the Figma [semantic colors](https://www.figma.com/design/wojWSXcThx3qAUL2NX6VSa/Catpaw-Design-System?node-id=79-11345) and [palette](https://www.figma.com/design/wojWSXcThx3qAUL2NX6VSa/Catpaw-Design-System?node-id=81-11369).
+Use semantic colors directly for new UI. The `--ds-background-*`, `--ds-fill-*`, `--ds-text-*`, `--ds-border-*`, and `--ds-primary-*` families map to the corresponding Figma roles in both themes. User message bubbles (`.message-bubble`) pair `--ds-primary-1` as the background with `--ds-primary-7` (`#00521f` in light mode, `#dff7e6` in dark mode) for the foreground text. Legacy aliases such as `--gray-*`, `--text-*`, and `--brand-green` already use these tokens. Reserve custom colors for exceptional states and output content. When changing themes, preserve a file’s original appearance in its preview wherever possible. See the Figma [semantic colors](https://www.figma.com/design/wojWSXcThx3qAUL2NX6VSa/Catpaw-Design-System?node-id=79-11345) and [palette](https://www.figma.com/design/wojWSXcThx3qAUL2NX6VSa/Catpaw-Design-System?node-id=81-11369).
 
 ### Typography
 

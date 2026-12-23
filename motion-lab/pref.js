@@ -10,13 +10,12 @@
     pink: ['#eed7df', ''],
     slate: ['#555e69', ''],
     'emerald-mist-valley-v3': ['#6c9476', 'assets/backgrounds/emerald-mist-valley-v3-4k.png'],
-    'lavender-salt-flat': ['#b5a0cc', 'assets/backgrounds/lavender-salt-flat-4k.png'],
     'obsidian-tidal-basin': ['#3e696c', 'assets/backgrounds/obsidian-tidal-basin-4k.png'],
     'ivory-chalk-valley': ['#d4c8b8', 'assets/backgrounds/ivory-chalk-valley-4k.png'],
     'wine-clay-badlands': ['#995d59', 'assets/backgrounds/wine-clay-badlands-4k.png'],
     'silver-lichen-highlands': ['#acaaa4', 'assets/backgrounds/silver-lichen-highlands-4k.png'],
   };
-  let savedBg = 'tulips';
+  let savedBg = 'off-white';
   let savedHidden = false;
   let savedLang = 'zh';
   try {

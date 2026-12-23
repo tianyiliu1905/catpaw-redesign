@@ -28,6 +28,15 @@
       },
     };
   }
+  function renderTodoSteps(titles, completed, activeState) {
+    const statusLabels = { done: '已完成', current: '进行中', waiting: '等待接管', pending: '待开始' };
+    return titles.map((title, index) => {
+      const safeTitle = title.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+      const state = index < completed ? 'done' : index === completed ? activeState : 'pending';
+      const icon = state === 'current' ? '<span class="spinner"></span>' : `<span class="stage-plan-digit">${index + 1}</span>`;
+      return `<li class="stage-plan-step" data-state="${state}" aria-label="${safeTitle}，${statusLabels[state]}"${state === 'current' ? ' aria-current="step"' : ''}><span class="stage-plan-number" aria-hidden="true">${icon}</span><span class="stage-plan-title"><span class="stage-plan-title-text">${safeTitle}</span></span></li>`;
+    }).join('');
+  }
   function createController({thread,onChange=()=>{},setTimer=setTimeout,clearTimer=clearTimeout,mode='supplement',stepMotion,actionHost,systemHost}){
     const model=createModel(mode);
     let active=false,timer=null,generation=0;
@@ -214,7 +223,7 @@
     });
     return {initial,activate,act,reset(){stop();model.reset();if(active){render();schedule();}},get stage(){return model.stage;}};
   }
-  const api={stages,createModel,createController};
+  const api={stages,createModel,createController,renderTodoSteps};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
   else root.CatPawRecoveryDemo=api;
 })(typeof window!=='undefined'?window:globalThis);

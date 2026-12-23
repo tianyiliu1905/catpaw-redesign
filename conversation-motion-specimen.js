@@ -8,50 +8,64 @@
     ? new Intl.Segmenter('zh', { granularity: 'grapheme' })
     : null;
 
-  const USER_PROMPT = '帮我梳理一份面向三里屯新茶饮首店的开业前 30 天增长与复购落地方案，包含定位、动线、私域和首月复盘指标。';
+  const isEn = () => document.documentElement.dataset.labLang === 'en';
 
-  const ARTICLE_BLOCKS = [
-    {
-      tag: 'h3',
-      text: '一、首店定位与避战策略'
+  const CONTENT_BY_LANG = {
+    zh: {
+      prompt: '帮我梳理一份面向三里屯新茶饮首店的开业前 30 天增长与复购落地方案，包含定位、动线、私域和首月复盘指标。',
+      blocks: [
+        { tag: 'h3', text: '一、首店定位与避战策略' },
+        { tag: 'p', text: '三里屯商圈五百米内茶饮密度极高，直接做低价券会迅速拉低客单并透支首月口碑。建议把首店切入点收窄为「晚间微醺果茶与轻烘焙」，错开午后高频奶茶厮杀时段，先拿下晚间逛街与加班后的增量需求。' },
+        { tag: 'h3', text: '二、前 14 天到店动线与转化设计' },
+        {
+          tag: 'ul',
+          items: [
+            '门头试饮位前移 1.5 米，用两款高辨识度果茶做 3 秒试饮，把路过人群的停留率拉升到 18% 以上。',
+            '点单屏默认展示三款招牌组合，减少新客决策耗时，把高峰期出杯等待控制在 4 分钟以内。',
+            '取杯台旁边设置立式杯套打卡位，扫码即可领取第二杯半价次卡，而不是当场立减，把优惠留给二次到店。'
+          ]
+        },
+        { tag: 'h3', text: '三、私域承接与 7 日复购节奏' },
+        { tag: 'p', text: '首杯核销后不要立刻群发促销，按消费时段做三次轻触达即可：第 2 天下午推送新品原料短图文，第 5 天傍晚发放限店可用小料券，第 10 天针对未复购人群提醒次卡即将过期。' },
+        { tag: 'pre', text: '首月核心追踪口径\n- 日均有效出杯：320 杯以上\n- 7 日复购率：>= 24%\n- 次卡核销率：>= 38%\n- 晚间时段（18:00-22:00）营收占比：>= 42%' },
+        { tag: 'h3', text: '四、第 21 至 30 天复盘与扩量动作' },
+        { tag: 'p', text: '满三周后按小时拆解排队流失与复购商品排行，淘汰点单占比低于 4% 的长尾 SKU，把原料备货与排班集中到前三款爆品。同时筛选复购三次以上的核心用户组建 50 人品鉴群，在次月上新前完成口味盲测与口碑预热。' }
+      ],
+      status: { following: '跟随底部', detached: '已暂停跟随', done: '输出完成' },
+      jumpLabel: '回到底部'
     },
-    {
-      tag: 'p',
-      text: '三里屯商圈五百米内茶饮密度极高，直接做低价券会迅速拉低客单并透支首月口碑。建议把首店切入点收窄为「晚间微醺果茶与轻烘焙」，错开午后高频奶茶厮杀时段，先拿下晚间逛街与加班后的增量需求。'
-    },
-    {
-      tag: 'h3',
-      text: '二、前 14 天到店动线与转化设计'
-    },
-    {
-      tag: 'ul',
-      items: [
-        '门头试饮位前移 1.5 米，用两款高辨识度果茶做 3 秒试饮，把路过人群的停留率拉升到 18% 以上。',
-        '点单屏默认展示三款招牌组合，减少新客决策耗时，把高峰期出杯等待控制在 4 分钟以内。',
-        '取杯台旁边设置立式杯套打卡位，扫码即可领取第二杯半价次卡，而不是当场立减，把优惠留给二次到店。'
-      ]
-    },
-    {
-      tag: 'h3',
-      text: '三、私域承接与 7 日复购节奏'
-    },
-    {
-      tag: 'p',
-      text: '首杯核销后不要立刻群发促销，按消费时段做三次轻触达即可：第 2 天下午推送新品原料短图文，第 5 天傍晚发放限店可用小料券，第 10 天针对未复购人群提醒次卡即将过期。'
-    },
-    {
-      tag: 'pre',
-      text: '首月核心追踪口径\n- 日均有效出杯：320 杯以上\n- 7 日复购率：>= 24%\n- 次卡核销率：>= 38%\n- 晚间时段（18:00-22:00）营收占比：>= 42%'
-    },
-    {
-      tag: 'h3',
-      text: '四、第 21 至 30 天复盘与扩量动作'
-    },
-    {
-      tag: 'p',
-      text: '满三周后按小时拆解排队流失与复购商品排行，淘汰点单占比低于 4% 的长尾 SKU，把原料备货与排班集中到前三款爆品。同时筛选复购三次以上的核心用户组建 50 人品鉴群，在次月上新前完成口味盲测与口碑预热。'
+    en: {
+      prompt: 'Draft a 30-day pre-launch growth and repeat-purchase plan for our first tea shop in Sanlitun, covering positioning, store flow, CRM cadence, and first-month KPIs.',
+      blocks: [
+        { tag: 'h3', text: '1. Store Positioning & Category Focus' },
+        { tag: 'p', text: 'Beverage density within 500 meters of Sanlitun is intense, so aggressive discounts erode ticket size and launch equity. Focus the flagship on evening fruit teas and light bakes to avoid afternoon milk-tea price wars and capture post-work foot traffic.' },
+        { tag: 'h3', text: '2. First 14 Days: In-Store Flow & Conversion' },
+        {
+          tag: 'ul',
+          items: [
+            'Move the tasting stand 1.5m forward with two signature fruit teas for a 3-second sample, lifting passerby stop rate above 18%.',
+            'Feature three curated bundles on the order screen to cut decision time and keep peak wait times under 4 minutes.',
+            'Place a sleeve photo card by pickup offering a half-off next-visit pass on scan instead of an instant discount, driving a second trip.'
+          ]
+        },
+        { tag: 'h3', text: '3. CRM Follow-Up & 7-Day Repeat Cadence' },
+        { tag: 'p', text: 'Avoid blasting promos right after the first purchase. Send three timed light touches: an ingredient note on Day 2 afternoon, an in-store topping perk on Day 5 evening, and a pass-expiry reminder on Day 10 for non-returning buyers.' },
+        { tag: 'pre', text: 'First-Month Core KPIs\n- Daily cups sold: >= 320\n- 7-day repeat rate: >= 24%\n- Pass redemption rate: >= 38%\n- Evening share (18:00-22:00): >= 42%' },
+        { tag: 'h3', text: '4. Days 21–30: Review & Scale' },
+        { tag: 'p', text: 'After three weeks, review hourly queue drop-off and repeat SKU rankings. Trim tail items below 4% order share and shift prep and staffing to the top three sellers. Invite customers with 3+ orders into a 50-person tasting group ahead of next month’s launch.' }
+      ],
+      status: { following: 'Following', detached: 'Paused follow', done: 'Completed' },
+      jumpLabel: 'Back to bottom'
     }
-  ];
+  };
+
+  function getLangPack() {
+    return CONTENT_BY_LANG[isEn() ? 'en' : 'zh'];
+  }
+
+  let ARTICLE_BLOCKS = [];
+  let FLAT_UNITS = [];
+  let TOTAL_CHARS = 0;
 
   function splitGraphemes(text) {
     if (graphemeSegmenter) {
@@ -60,36 +74,49 @@
     return Array.from(text);
   }
 
-  // Flatten structured article into a sequence of grapheme units with block/item coordinates.
-  const FLAT_UNITS = [];
-  ARTICLE_BLOCKS.forEach((block, blockIdx) => {
-    if (block.tag === 'ul') {
-      block.items.forEach((itemText, itemIdx) => {
-        for (const ch of splitGraphemes(itemText)) {
-          FLAT_UNITS.push({ blockIdx, itemIdx, ch });
+  function rebuildArticleUnits() {
+    ARTICLE_BLOCKS = getLangPack().blocks;
+    FLAT_UNITS = [];
+    ARTICLE_BLOCKS.forEach((block, blockIdx) => {
+      if (block.tag === 'ul') {
+        block.items.forEach((itemText, itemIdx) => {
+          for (const ch of splitGraphemes(itemText)) {
+            FLAT_UNITS.push({ blockIdx, itemIdx, ch });
+          }
+        });
+      } else {
+        for (const ch of splitGraphemes(block.text)) {
+          FLAT_UNITS.push({ blockIdx, itemIdx: -1, ch });
         }
-      });
-    } else {
-      for (const ch of splitGraphemes(block.text)) {
-        FLAT_UNITS.push({ blockIdx, itemIdx: -1, ch });
       }
-    }
-  });
-  const TOTAL_CHARS = FLAT_UNITS.length;
+    });
+    TOTAL_CHARS = FLAT_UNITS.length;
+  }
+
+  rebuildArticleUnits();
 
   const EFFECTS = [
-    { id: 'rise', name: '逐字模糊上浮' },
-    { id: 'demo-ink-rise', name: '逐字清晰上浮（Demo 应用版）' },
-    { id: 'blur-in', name: '模糊淡入' },
-    { id: 'soft-edge', name: '软边' }
+    { id: 'rise', nameZh: '逐字模糊上浮', nameEn: 'Soft blur rise' },
+    { id: 'demo-ink-rise', nameZh: '逐字清晰上浮（Demo 应用版）', nameEn: 'Crisp rise (Live Demo)' },
+    { id: 'blur-in', nameZh: '模糊淡入', nameEn: 'Blur reveal' },
+    { id: 'soft-edge', nameZh: '软边', nameEn: 'Soft edge' }
   ];
 
   const SCROLL_MODES = {
-    'camera-glide': { label: '整屏平滑推进', jumpLabel: '回到底部' },
-    damped: { label: '底部阻尼跟随', jumpLabel: '回到底部' },
-    'step-line': { label: '逐行缓动步进', jumpLabel: '回到底部' },
-    raw: { label: '原生硬吸附', jumpLabel: '回到底部' }
+    'camera-glide': { labelZh: '整屏平滑推进', labelEn: 'Smooth glide' },
+    damped: { labelZh: '底部阻尼跟随', labelEn: 'Damped follow' },
+    'step-line': { labelZh: '逐行缓动步进', labelEn: 'Step by line' },
+    raw: { labelZh: '原生硬吸附', labelEn: 'Raw snap' }
   };
+
+  function effectName(eff) {
+    return isEn() ? eff.nameEn : eff.nameZh;
+  }
+
+  function scrollModeLabel(key) {
+    const info = SCROLL_MODES[key] || SCROLL_MODES.damped;
+    return isEn() ? info.labelEn : info.labelZh;
+  }
 
   const scrollSelect = document.querySelector('[data-cm-scroll-mode]');
 
@@ -309,9 +336,9 @@
       }, 650);
     }
 
-    function setStatus(statusKey, text) {
+    function setStatus(statusKey) {
       statePill.dataset.state = statusKey;
-      stateLabel.textContent = text;
+      stateLabel.textContent = getLangPack().status[statusKey] || '';
     }
 
     function distanceToBottom() {
@@ -343,7 +370,7 @@
         ctrl.stepAnim = null;
         ctrl.cameraVel = 0;
         clearCameraTransform();
-        setStatus('detached', '已暂停跟随');
+        setStatus('detached');
         updateOverflowIndicators();
       }
     }, { passive: true });
@@ -372,13 +399,13 @@
             ctrl.stepAnim = null;
             ctrl.cameraVel = 0;
             clearCameraTransform();
-            setStatus('detached', '已暂停跟随');
+            setStatus('detached');
           }
         } else if (dist <= 8 && !ctrl.done) {
           if (!ctrl.following && state.scrollMode !== 'anchor-top') {
             ctrl.following = true;
             ctrl.scrollFloat = viewport.scrollTop;
-            setStatus('following', '跟随底部');
+            setStatus('following');
           }
         }
       }
@@ -401,7 +428,7 @@
           duration: 0.28
         };
       }
-      setStatus(ctrl.done ? 'done' : 'following', ctrl.done ? '输出完成' : '跟随底部');
+      setStatus(ctrl.done ? 'done' : 'following');
       updateOverflowIndicators();
     });
 
@@ -412,10 +439,9 @@
         cardEl.dataset.cardScrollMode = nextMode;
       },
       reset() {
-        const modeInfo = SCROLL_MODES[ctrl.scrollMode] || SCROLL_MODES.damped;
         modeSelect.value = ctrl.scrollMode;
         cardEl.dataset.cardScrollMode = ctrl.scrollMode;
-        jumpLabelEl.textContent = modeInfo.jumpLabel;
+        jumpLabelEl.textContent = getLangPack().jumpLabel;
         ctrl.done = false;
         ctrl.following = true;
         ctrl.scrollFloat = 0;
@@ -427,14 +453,14 @@
         ctrl.stepAnim = null;
         clearCameraTransform();
         setScrollTopProgrammatic(0);
-        setStatus('following', '跟随底部');
+        setStatus('following');
         updateOverflowIndicators();
       },
       markDone() {
         if (ctrl.done) return;
         ctrl.done = true;
         if (ctrl.following) {
-          setStatus('done', '输出完成');
+          setStatus('done');
         }
       },
       step(dt) {
@@ -769,41 +795,41 @@
   }
 
   function renderScrollModeOptions(selectedKey) {
-    return Object.entries(SCROLL_MODES).map(([key, info]) =>
-      `<option value="${key}"${key === selectedKey ? ' selected' : ''}>${info.label}</option>`
+    return Object.keys(SCROLL_MODES).map((key) =>
+      `<option value="${key}"${key === selectedKey ? ' selected' : ''}>${scrollModeLabel(key)}</option>`
     ).join('');
   }
 
   function renderShell() {
-    const modeInfo = SCROLL_MODES[state.scrollMode] || SCROLL_MODES.damped;
+    const pack = getLangPack();
     host.innerHTML = EFFECTS.map((eff, idx) => `
       <section class="comparison" data-effect="${eff.id}" data-card-scroll-mode="${state.scrollMode}">
         <div class="conversation">
           <div class="cm-card-topbar">
-            <select class="cm-scroll-mode-select" aria-label="${eff.name} 滚动方式">
+            <select class="cm-scroll-mode-select" aria-label="${effectName(eff)}">
               ${renderScrollModeOptions(state.scrollMode)}
             </select>
             <span class="cm-scroll-state" data-state="following">
               <span class="cm-scroll-dot" aria-hidden="true"></span>
-              <span class="cm-scroll-state-label">跟随底部</span>
+              <span class="cm-scroll-state-label">${pack.status.following}</span>
             </span>
           </div>
           <div class="cm-viewport-wrap">
             <div class="cm-edge-fade cm-edge-fade--top" aria-hidden="true"></div>
-            <div class="cm-scroll-viewport" tabindex="0" aria-label="${eff.name} 内容区">
+            <div class="cm-scroll-viewport" tabindex="0" aria-label="${effectName(eff)}">
               <div class="cm-thread">
-                <div class="cm-user-prompt">${USER_PROMPT}</div>
+                <div class="cm-user-prompt">${pack.prompt}</div>
                 <div class="cm-stage" data-stage="${eff.id}"></div>
               </div>
             </div>
             <div class="cm-edge-fade cm-edge-fade--bottom" aria-hidden="true"></div>
             <button type="button" class="cm-jump-btn">
               ${createArrowDownSvg()}
-              <span>${modeInfo.jumpLabel}</span>
+              <span>${pack.jumpLabel}</span>
             </button>
           </div>
         </div>
-        <h2 class="case-caption">${LETTERS[idx]} ${eff.name}</h2>
+        <h2 class="case-caption">${LETTERS[idx]} ${effectName(eff)}</h2>
       </section>
     `).join('');
   }
@@ -885,6 +911,30 @@
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+
+  function syncLanguageUI() {
+    rebuildArticleUnits();
+    const pack = getLangPack();
+    EFFECTS.forEach((eff, idx) => {
+      const cardEl = host.querySelector(`[data-effect="${eff.id}"]`);
+      if (!cardEl) return;
+      const promptEl = cardEl.querySelector('.cm-user-prompt');
+      if (promptEl) promptEl.textContent = pack.prompt;
+      const capEl = cardEl.querySelector('.case-caption');
+      if (capEl) capEl.textContent = `${LETTERS[idx]} ${effectName(eff)}`;
+      const selectEl = cardEl.querySelector('.cm-scroll-mode-select');
+      if (selectEl) {
+        for (const opt of selectEl.options) {
+          opt.textContent = scrollModeLabel(opt.value);
+        }
+      }
+      const jumpSpan = cardEl.querySelector('.cm-jump-btn span');
+      if (jumpSpan) jumpSpan.textContent = pack.jumpLabel;
+    });
+    rebuildAll();
+  }
+
+  window.addEventListener('lab-lang-change', syncLanguageUI);
 
   document.querySelector('main')?.addEventListener('catalogchange', () => {
     if (host.getClientRects().length > 0) {

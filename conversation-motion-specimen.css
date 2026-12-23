@@ -587,7 +587,7 @@
   padding: 9px 14px;
   border-radius: 14px 4px 14px 14px;
   background: var(--ds-primary-1, #ecf7ef);
-  color: var(--ink, #2b2b2b);
+  color: var(--ds-primary-7, #00521f);
   font: 400 14px/22px var(--font);
 }
 
