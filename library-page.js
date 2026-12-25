@@ -110,7 +110,7 @@
  const navIcons={quick:'clock.svg',outputs:'team-space.svg',space:'outputs-box.svg'};
  const navIcon=key=>`<img class="ic library-nav-icon" src="${base+navIcons[key]}" alt="">`;
  const navRow=(key,icon)=>`<button type="button" class="library-nav-row" data-library-section="${key}">${icon?navIcon(icon):''}<span>${sections[key]}</span></button>`;
- const searchButton=`<button type="button" class="icon-btn" data-library-search title="搜索资料库" aria-label="搜索资料库" aria-haspopup="dialog" aria-expanded="false" aria-controls="librarySearchPanel"><img class="library-control-icon" src="${base}search.svg" alt=""></button>`;
+ const searchButton=`<button type="button" class="icon-btn" data-library-search title="搜索资料库" aria-label="搜索资料库" aria-haspopup="dialog" aria-expanded="false" aria-controls="librarySearchPanel"><svg class="ic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M16.489 17.5497C14.8753 18.922 12.7843 19.75 10.5 19.75C5.39137 19.75 1.25 15.6086 1.25 10.5C1.25 5.39137 5.39137 1.25 10.5 1.25C15.6086 1.25 19.75 5.39137 19.75 10.5C19.75 12.7843 18.922 14.8753 17.5497 16.489L22.5303 21.4697C22.8232 21.7626 22.8232 22.2374 22.5303 22.5303C22.2374 22.8232 21.7626 22.8232 21.4697 22.5303L16.489 17.5497ZM2.75 10.5C2.75 6.21979 6.21979 2.75 10.5 2.75C14.7802 2.75 18.25 6.21979 18.25 10.5C18.25 12.589 17.4235 14.485 16.0796 15.8788C16.0408 15.905 16.004 15.9353 15.9697 15.9697C15.9353 16.004 15.905 16.0408 15.8788 16.0796C14.485 17.4235 12.589 18.25 10.5 18.25C6.21979 18.25 2.75 14.7802 2.75 10.5Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/></svg></button>`;
  const notificationButton=`<button type="button" class="icon-btn" data-library-notifications title="通知" aria-label="通知"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect width="24" height="24" fill="currentColor" mask="url(#library-notification-mask)"/></svg></button>`;
  const sourceLabels={all:'全部来源',upload:'个人添加',conversation:'个人聊天'};
  const spaceLabels={all:'全部资料',personal:sections.personal,...Object.fromEntries(teamSpaces.map(key=>[key,sections[key]]))};
@@ -269,7 +269,43 @@
   },
   {
    id:'folder-hq-sop',kind:'folder',section:'headquarters',source:'upload',
-   name:'门店巡检归档',author:'林一',content:'',size:0,updated:Date.parse('2026-11-27T09:00:00'),visited:0
+   name:'门店巡检归档',author:'林一',content:'',size:0,updated:Date.parse('2026-12-20T09:00:00'),visited:0
+  },
+  {
+   id:'folder-hq-ops',kind:'folder',section:'headquarters',source:'upload',
+   name:'门店运营制度',author:'林一',content:'',size:0,updated:Date.parse('2026-12-22T14:20:00'),visited:0
+  },
+  {
+   id:'folder-hq-training',kind:'folder',section:'headquarters',source:'upload',
+   name:'新品与培训素材',author:'陈清',content:'',size:0,updated:Date.parse('2026-12-21T11:30:00'),visited:0
+  },
+  {
+   id:'folder-hq-activity',kind:'folder',section:'headquarters',source:'upload',
+   name:'营销活动方案',author:'林一',content:'',size:0,updated:Date.parse('2026-12-19T16:45:00'),visited:0
+  },
+  {
+   id:'doc-hq-sop-dec',parentId:'folder-hq-sop',section:'headquarters',source:'upload',
+   name:'2026年12月华东区巡检汇总.md',author:'林一',
+   content:'# 2026年12月华东区巡检汇总\n\n本月共抽检 14 家门店，平均分 92.4 分。后厨留样与冷链温控达标率 100%，午市叫号动线整改已全部闭环。\n',
+   size:186,updated:Date.parse('2026-12-20T09:00:00'),visited:0
+  },
+  {
+   id:'doc-hq-ops-shift',parentId:'folder-hq-ops',section:'headquarters',source:'upload',
+   name:'门店值班经理交接规范.md',author:'林一',
+   content:'# 门店值班经理交接规范\n\n早晚班交接需核对营业额、原料估清清单、设备巡检记录与次日预订桌位。\n',
+   size:128,updated:Date.parse('2026-12-22T14:20:00'),visited:0
+  },
+  {
+   id:'doc-hq-training-winter',parentId:'folder-hq-training',section:'headquarters',source:'upload',
+   name:'冬季新品试吃话术指引.md',author:'陈清',
+   content:'# 冬季新品试吃话术指引\n\n向候位及落座顾客重点介绍高山黑糖浆与厚椰乳风味，引导扫码领取新品尝鲜券。\n',
+   size:132,updated:Date.parse('2026-12-21T11:30:00'),visited:0
+  },
+  {
+   id:'doc-hq-activity-newyear',parentId:'folder-hq-activity',section:'headquarters',source:'upload',
+   name:'元旦双人套餐门店执行包.md',author:'林一',
+   content:'# 元旦双人套餐门店执行包\n\n含活动海报张贴位置、收银套餐核销步骤及高峰期出餐优先级说明。\n',
+   size:120,updated:Date.parse('2026-12-19T16:45:00'),visited:0
   }
  ]);
  // Demo topic that cites more sources than the collapsed source list shows.
@@ -377,7 +413,7 @@
  }
  function filterItems(items,tab='edited',query='',sortBy=tab==='viewed'?'visited':'updated',ascending=false){
   const needle=query.trim().toLocaleLowerCase();
-  return items.filter(x=>!x.deleted&&(!needle||x.name.toLocaleLowerCase().includes(needle))&&(tab!=='viewed'||x.visited>0)&&(tab!=='shared'||x.sharedWithMe)&&(tab!=='favorites'||x.favorite)).sort((a,b)=>((b[sortBy]||0)-(a[sortBy]||0))*(ascending?-1:1));
+  return items.filter(x=>!x.deleted&&(!needle||x.name.toLocaleLowerCase().includes(needle))&&(tab!=='viewed'||x.visited>0)&&(tab!=='favorites'||x.favorite)).sort((a,b)=>((b[sortBy]||0)-(a[sortBy]||0))*(ascending?-1:1));
  }
  function create({host,renderMarkdown=escape,onOpen=()=>{},onOpenConversation=()=>{},onAddToTask=()=>{},revealSidebarText=()=>{},cancelSidebarTextMotion=()=>{}}){
   let items=initial.map(x=>({...x}));try{const saved=JSON.parse(localStorage.getItem('catpaw-library-files'));if(Array.isArray(saved))items=saved.filter(x=>x&&typeof x.id==='string'&&typeof x.name==='string'&&typeof x.content==='string'&&Number.isFinite(x.updated));}catch(_){}
@@ -419,11 +455,11 @@
     file.conversationTitle=sampleOutputConversations.get(file.id);
    }
   }
-  const state={section:'quick',tab:'viewed',outputStorage:'local',personalSource:'all',quickSpace:'all',quickSource:'all',query:''};const icon=file=>`<img src="${base+file}" alt="" class="library-control-icon">`;
+  const state={section:'quick',tab:'viewed',outputStorage:'local',personalSource:'all',quickSpace:'all',quickSource:'all',query:'',folderId:null};const pageSize=30;let currentPage=1;const icon=file=>`<img src="${base+file}" alt="" class="library-control-icon">`;
   const page=document.createElement('section');page.className='library-page';page.hidden=true;page.setAttribute('aria-label','资料库');host.appendChild(page);
   const nav=document.getElementById('libraryPageNav');
   const wecomMenuIcon='<svg class="wecom-menu-icon" viewBox="0.3 2.7 30.3 25.8" width="14" height="14" fill="none" aria-hidden="true"><path d="M13.053 2.7c7.033 0 12.754 4.954 12.754 11.084 0 .224-.01.445-.021.667l-.01.136-.102-.09a2.554 2.554 0 0 0-2.532-.504l-.091.03v-.451c-.16-4.558-4.573-8.24-10-8.24-1.13 0-2.217.16-3.232.454l-.43.133C5.673 7.164 3.05 10.241 3.05 13.821c0 2.52 1.3 4.788 3.365 6.348l.094.081a.9.9 0 0 1 .263.667l-.012.124-.351 1.996a.172.172 0 0 0 .254.178l2.293-1.323.085-.042c.2-.088.424-.1.633-.037l.4.115a11.53 11.53 0 0 0 2.98.385 11.59 11.59 0 0 0 3.437-.518l.073-.021.012.076a2.57 2.57 0 0 0 1.63 1.956l.166.064-.167.063a14.35 14.35 0 0 1-5.151.942 14.48 14.48 0 0 1-3.792-.5l-3.79 1.848a.96.96 0 0 1-1.374-.963l.345-3.292C1.9 19.938.3 17.025.3 13.788.3 7.653 6.018 2.7 13.054 2.7z" fill="#0082EF"/><path fill-rule="evenodd" clip-rule="evenodd" d="M25.29 15.105c.315.315.493.714.533 1.13h.003a4.591 4.591 0 0 0 1.42 2.798l.024.024a.467.467 0 0 1-.009.648.459.459 0 0 1-.648.01l-.024-.025c-.03-.036-.064-.07-.094-.103a4.629 4.629 0 0 0-2.686-1.32 1.877 1.877 0 0 1-1.148-.533 1.853 1.853 0 0 1 0-2.626 1.853 1.853 0 0 1 2.626 0l.003-.003z" fill="#2DBC00"/><path fill-rule="evenodd" clip-rule="evenodd" d="M30.275 22.61a1.836 1.836 0 0 1-1.13.533h-.003a4.624 4.624 0 0 0-2.701 1.326 1.291 1.291 0 0 0-.091.097l-.025.024a.467.467 0 0 1-.648-.009.459.459 0 0 1-.009-.648l.024-.024c.037-.03.07-.063.103-.094a4.63 4.63 0 0 0 1.32-2.686 1.877 1.877 0 0 1 .533-1.148 1.854 1.854 0 0 1 2.627 0 1.854 1.854 0 0 1 0 2.626v.003z" fill="#0082EF"/><path fill-rule="evenodd" clip-rule="evenodd" d="M22.773 27.595a1.836 1.836 0 0 1-.533-1.13h-.003a4.592 4.592 0 0 0-1.324-2.707.994.994 0 0 0-.097-.091l-.024-.024a.467.467 0 0 1 .01-.649.459.459 0 0 1 .647-.009l.025.025c.03.036.063.07.093.102a4.628 4.628 0 0 0 2.687 1.321 1.877 1.877 0 0 1 1.148.533 1.853 1.853 0 0 1 0 2.626 1.854 1.854 0 0 1-2.626 0l-.003.003z" fill="#FB6500"/><path fill-rule="evenodd" clip-rule="evenodd" d="M17.785 20.093a1.836 1.836 0 0 1 1.13-.533h.002a4.625 4.625 0 0 0 2.702-1.327c.033-.033.067-.066.09-.097l.025-.024a.467.467 0 0 1 .648.01c.182.181.185.46.01.647l-.025.025c-.036.03-.07.063-.103.093a4.63 4.63 0 0 0-1.32 2.687 1.877 1.877 0 0 1-.533 1.148 1.854 1.854 0 0 1-2.626 0 1.853 1.853 0 0 1 0-2.626v-.003z" fill="#FC0"/></svg>';
-  page.innerHTML=`<div class="library-nav-track"><div class="library-nav-clip">${navigation}</div></div><div class="library-main"><div class="sidebar-panel-actions library-collapsed-head" hidden>${sidebarButton(false)}${notificationButton}</div><header class="nocode-toolbar"><div class="library-heading-group"><h1 data-library-heading>快速访问</h1><span class="team-access-tag" hidden>仅查看</span></div><div class="library-header-actions"><button type="button" class="team-manage" data-team-manage aria-label="管理" aria-description="前往企业管理后台" data-tooltip="前往企业管理后台" hidden>管理</button><span class="library-toolbar-divider" aria-hidden="true"></span>${searchButton}<button type="button" class="library-new-folder" data-output-folder aria-label="新建文件夹" data-tooltip="新建文件夹" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#folder-plus-glyph"/></svg></button><div class="nocode-tools"><div class="library-upload"><button type="button" class="library-upload-trigger" data-library-upload aria-expanded="false" aria-controls="libraryUploadPanel">${icon('upload.svg')}<span>上传</span></button><div class="compact-action-menu library-upload-panel" id="libraryUploadPanel" hidden><button type="button" class="row-menu-item" data-upload-kind="file">${icon('bd52f.svg')}上传文件</button><button type="button" class="row-menu-item" data-upload-kind="folder"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3l2 2h6a2 2 0 0 1 2 2v1M2 8h14M14 17v-6m-3 3 3-3 3 3"/></svg>上传文件夹</button><button type="button" class="row-menu-item" data-upload-kind="wecom" data-divider hidden>${wecomMenuIcon}企业微信文档</button></div></div><div class="library-create"><button type="button" class="nocode-create" data-library-create aria-expanded="false" aria-controls="libraryCreatePanel">${icon('97bb6.svg')}创建</button><div id="libraryCreatePanel" class="compact-action-menu library-upload-panel library-create-panel" hidden>${Object.entries(createTypes).map(([type,entry])=>`<button type="button" class="row-menu-item" data-create-kind="${type}">${fileIcon({name:entry.ext,kind:type})}<span>${entry.label}</span><small>${entry.ext}</small></button>`).join('')}</div></div></div></div></header><div class="library-scroll"><div class="library-team-view" hidden></div><div class="team-switch quick-switch">${filterPicker('source','筛选资料来源',sourceLabels)}<div class="library-tabs quick-tabs" role="tablist" aria-label="资料库分类">${[['viewed','最近浏览'],['shared','与我共享'],['favorites','我收藏的']].map(([id,name])=>`<button type="button" role="tab" data-library-tab="${id}">${name}</button>`).join('')}</div><div class="library-tabs output-tabs" role="tablist" aria-label="产物位置" hidden><button type="button" role="tab" data-output-storage="local">本地</button><button type="button" role="tab" data-output-storage="cloud">云端</button></div><div class="quick-view-actions">${filterPicker('space','筛选归属资料',spaceLabels)}${filterPicker('quickSource','筛选资料来源',sourceLabels)}${columnPicker()}</div></div><p class="ds-inline-banner library-cloud-banner" data-cloud-outputs-banner hidden>${cloudUploadIcon}<span class="ds-inline-banner-text">上传到云端后，可在其他设备登录同一账号继续使用。本地文件会保留。</span></p><div data-personal-wecom-alert></div><table class="library-table"><thead><tr><th scope="col">名称</th><th scope="col" class="library-space">归属资料</th><th scope="col" class="library-source">来源</th><th scope="col" class="library-location">定位</th>${sortHeader('visited','最近浏览时间')}${sortHeader('size','大小')}<th scope="col"><span class="library-visually-hidden">操作</span></th></tr></thead><tbody></tbody></table><p class="library-empty" hidden></p></div></div><div id="libraryFileMenu" class="library-menu compact-action-menu" role="menu" hidden></div><div class="ds-toast ds-toast-floating library-feedback" role="status" aria-atomic="true" hidden></div>`;
+  page.innerHTML=`<div class="library-nav-track"><div class="library-nav-clip">${navigation}</div></div><div class="library-main"><div class="sidebar-panel-actions library-collapsed-head" hidden>${sidebarButton(false)}${notificationButton}</div><header class="nocode-toolbar"><div class="library-heading-group"><h1 data-library-heading>快速访问</h1><span class="team-access-tag" hidden>仅查看</span></div><div class="library-header-actions"><button type="button" class="team-manage" data-team-manage aria-label="管理" aria-description="前往企业管理后台" data-tooltip="前往企业管理后台" hidden>管理</button><span class="library-toolbar-divider" aria-hidden="true"></span>${searchButton}<button type="button" class="library-new-folder" data-output-folder aria-label="新建文件夹" data-tooltip="新建文件夹" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9.37497 1.50003C11.0351 1.50003 12.5692 2.38564 13.3994 3.82327C13.9616 4.79699 15.0006 5.39748 16.125 5.39749H17.7041C18.3561 5.39749 18.8811 5.39726 19.3076 5.42484C19.7402 5.45283 20.1235 5.51105 20.4883 5.65335C21.4648 6.03445 22.237 6.80764 22.6181 7.78421C22.7605 8.149 22.8196 8.53217 22.8476 8.96488C22.8752 9.39139 22.875 9.91621 22.875 10.5684V12C22.875 14.1001 22.8761 15.7511 22.7031 17.0381C22.5271 18.3465 22.1584 19.3905 21.3369 20.2119C20.5154 21.0334 19.4714 21.4022 18.1631 21.5782C16.8761 21.7512 15.2251 21.75 13.125 21.75H10.875C8.77487 21.75 7.12388 21.7512 5.83688 21.5782C4.52855 21.4022 3.48454 21.0334 2.66306 20.2119C1.84159 19.3905 1.4728 18.3465 1.29685 17.0381C1.12382 15.7511 1.12497 14.1001 1.12497 12V8.43167C1.12497 6.92188 1.1171 6.00089 1.34958 5.23148C1.85792 3.54922 3.17416 2.23299 4.85642 1.72464C5.62583 1.49216 6.54681 1.50003 8.05661 1.50003H9.37497ZM8.05661 3.00003C6.43811 3.00003 5.79375 3.00798 5.29001 3.16019C4.08855 3.52331 3.14825 4.46361 2.78513 5.66507C2.63292 6.16881 2.62497 6.81317 2.62497 8.43167V12C2.62497 14.1425 2.62671 15.6741 2.78317 16.8379C2.93675 17.9801 3.22721 18.655 3.7236 19.1514C4.22001 19.6478 4.89493 19.9383 6.03708 20.0918C7.2009 20.2483 8.73246 20.25 10.875 20.25H13.125C15.2675 20.25 16.799 20.2483 17.9629 20.0918C19.105 19.9383 19.7799 19.6478 20.2763 19.1514C20.7728 18.655 21.0632 17.9801 21.2168 16.8379C21.3732 15.6741 21.375 14.1425 21.375 12V10.5684C21.375 9.89677 21.3743 9.42844 21.3506 9.06156C21.3272 8.701 21.2835 8.49025 21.2207 8.32913C20.992 7.74337 20.5291 7.27948 19.9433 7.05081C19.7823 6.98797 19.5713 6.94426 19.2109 6.92093C18.8441 6.89721 18.3755 6.89749 17.7041 6.89749H16.125C14.4647 6.89748 12.9307 6.01109 12.1006 4.57327C11.5383 3.59969 10.4992 3.00003 9.37497 3.00003H8.05661ZM12.025 9.50003C12.453 9.50003 12.8 9.84704 12.8 10.275V12.6H15.125C15.553 12.6 15.9 12.9471 15.9 13.375C15.9 13.8031 15.553 14.15 15.125 14.15H12.8V16.4751C12.8 16.9031 12.453 17.2501 12.025 17.2501C11.597 17.25 11.25 16.9031 11.25 16.4751V14.15H8.92497C8.49697 14.15 8.14997 13.803 8.14997 13.375C8.14999 12.9471 8.49698 12.6001 8.92497 12.6H11.25V10.275C11.25 9.84705 11.597 9.50005 12.025 9.50003Z" fill="currentColor" stroke="none"/></svg></button><div class="nocode-tools"><div class="library-upload"><button type="button" class="library-upload-trigger" data-library-upload aria-expanded="false" aria-controls="libraryUploadPanel">${icon('upload.svg')}<span>上传</span></button><div class="compact-action-menu library-upload-panel" id="libraryUploadPanel" hidden><button type="button" class="row-menu-item" data-upload-kind="file">${icon('bd52f.svg')}上传文件</button><button type="button" class="row-menu-item" data-upload-kind="folder"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 15.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3l2 2h6a2 2 0 0 1 2 2v1M2 8h14M14 17v-6m-3 3 3-3 3 3"/></svg>上传文件夹</button><button type="button" class="row-menu-item" data-upload-kind="wecom" data-divider hidden>${wecomMenuIcon}企业微信文档</button></div></div><div class="library-create"><button type="button" class="nocode-create" data-library-create aria-expanded="false" aria-controls="libraryCreatePanel">${icon('97bb6.svg')}创建</button><div id="libraryCreatePanel" class="compact-action-menu library-upload-panel library-create-panel" hidden>${Object.entries(createTypes).map(([type,entry])=>`<button type="button" class="row-menu-item" data-create-kind="${type}">${fileIcon({name:entry.ext,kind:type})}<span>${entry.label}</span><small>${entry.ext}</small></button>`).join('')}</div></div></div></div></header><div class="library-scroll"><div class="library-team-view" hidden></div><div class="library-list-top"><div class="team-switch quick-switch">${filterPicker('source','筛选资料来源',sourceLabels)}<div class="library-tabs quick-tabs" role="tablist" aria-label="资料库分类">${[['viewed','最近浏览'],['favorites','我收藏的']].map(([id,name])=>`<button type="button" role="tab" data-library-tab="${id}">${name}</button>`).join('')}</div><div class="library-tabs output-tabs" role="tablist" aria-label="产物位置" hidden><button type="button" role="tab" data-output-storage="local">本地</button><button type="button" role="tab" data-output-storage="cloud">云端</button></div><div class="quick-view-actions">${filterPicker('space','筛选归属资料',spaceLabels)}${filterPicker('quickSource','筛选资料来源',sourceLabels)}${columnPicker()}</div></div><p class="ds-inline-banner library-cloud-banner" data-cloud-outputs-banner hidden>${cloudUploadIcon}<span class="ds-inline-banner-text">上传到云端后，可在其他设备登录同一账号继续使用。本地文件会保留。</span></p><div data-personal-wecom-alert></div><nav class="library-breadcrumb" data-library-breadcrumb aria-label="文件路径" hidden></nav></div><div class="library-table-scroll"><table class="library-table"><thead><tr><th scope="col">名称</th><th scope="col" class="library-space">归属资料</th><th scope="col" class="library-source">来源</th><th scope="col" class="library-location">定位</th>${sortHeader('visited','最近浏览时间')}${sortHeader('size','大小')}<th scope="col"><span class="library-visually-hidden">操作</span></th></tr></thead><tbody></tbody></table><p class="library-empty" hidden></p></div></div><nav class="library-pagination" aria-label="分页" hidden></nav></div><div id="libraryFileMenu" class="library-menu compact-action-menu" role="menu" hidden></div><div class="ds-toast ds-toast-floating library-feedback" role="status" aria-atomic="true" hidden></div>`;
   const searchPanel=document.createElement('dialog');
   searchPanel.id='librarySearchPanel';
   searchPanel.className='library-search-dialog';
@@ -548,7 +584,9 @@
    const entry=createTypes[type];
    const section=state.section==='quick'?'personal':state.section;
    const storage=section==='outputs'?state.outputStorage:undefined;
-   const location=section==='personal'?'我的资料':sections[section]+(storage?(storage==='local'?' · 本地':' · 云端'):'');
+   const trail=state.folderId?folderTrail(state.folderId):[];
+   const baseLocation=section==='personal'?'我的资料':sections[section]+(storage?(storage==='local'?' / 本地':' / 云端'):'');
+   const location=[baseLocation,...trail.map(item=>item.name)].join(' / ');
    const folder=type==='folder';
    showCreatePanel(false);
    trigger.focus();
@@ -563,7 +601,7 @@
     let name=input.value.trim();
     if(!name){input.setCustomValidity('请输入名称');input.reportValidity();return;}
     if(!folder&&!name.toLowerCase().endsWith(entry.ext))name+=entry.ext;
-    const item={id:'file-'+crypto.randomUUID(),section,storage,name,size:0,updated:Date.now(),visited:0,author:'我',shared:false,favorite:false,content:''};
+    const item={id:'file-'+crypto.randomUUID(),section,storage,parentId:state.folderId||null,name,size:0,updated:Date.now(),visited:0,author:'我',shared:false,favorite:false,content:''};
     if(folder)item.kind='folder';
     if(entry.asset){
      item.kind=type;
@@ -610,8 +648,6 @@
    const descendants=new Set(roots.flatMap(file=>fileSubtree(file).slice(1).map(child=>child.id)));
    const movingRoots=new Set(roots.filter(file=>!descendants.has(file.id)).map(file=>file.id));
    const targets=[{section:'personal',label:sections.personal},
-    {section:'outputs',storage:'local',label:sections.outputs+' / 本地'},
-    {section:'outputs',storage:'cloud',label:sections.outputs+' / 云端'},
     ...teamSpaces.filter(section=>!viewOnlySpace(section)).map(section=>({section,label:sections[section]}))]
     .map(target=>({...target,name:target.label,parentIndex:-1}));
    const folders=items.filter(item=>item.kind==='folder'&&!item.deleted&&!moving.has(item.id));
@@ -639,7 +675,8 @@
     const crumbs=[];
     for(let i=current;i>=0;i=targets[i].parentIndex)crumbs.unshift(i);
     const crumb=(index,name)=>`<button type="button" data-move-target="${index}"${index===current?' aria-current="location"':''}>${escape(name)}</button>`;
-    form.querySelector('.library-move-breadcrumbs').innerHTML=[crumb(-1,'全部资料'),...crumbs.map(i=>crumb(i,targets[i].name))].join('<span aria-hidden="true">›</span>');
+    const sep='<svg class="library-move-crumb-sep" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.13629 3.13642C8.42919 2.84352 8.90395 2.84353 9.19684 3.13642L17.5298 11.4694C17.6704 11.61 17.7495 11.8009 17.7496 11.9997C17.7496 12.1986 17.6705 12.3893 17.5298 12.53L9.19684 20.864C8.904 21.1566 8.42914 21.1566 8.13629 20.864C7.84347 20.5711 7.8436 20.0963 8.13629 19.8034L15.939 11.9997L8.13629 4.19696C7.8434 3.90407 7.8434 3.42931 8.13629 3.13642Z" fill="currentColor" stroke="none"/></svg>';
+    form.querySelector('.library-move-breadcrumbs').innerHTML=[crumb(-1,'全部资料'),...crumbs.map(i=>crumb(i,targets[i].name))].join(sep);
     const folders=targets.map((target,i)=>({target,i})).filter(({target})=>target.parentIndex===current);
     form.querySelector('.library-move-folders').innerHTML=folders.map(({target,i})=>
      `<button type="button" data-move-target="${i}" title="${escape(target.label)}">${fileIcon({kind:'folder',name:target.name})}<span>${escape(target.name)}</span></button>`
@@ -775,11 +812,14 @@
    if(first.parentId){
     const folder=items.find(item=>item.id===first.parentId&&!item.deleted);
     if(folder){
-     openFile(folder);
-     editor.querySelector(`[data-library-open="${CSS.escape(first.id)}"]`)?.focus();
+     state.folderId=folder.id;
+     closePreview();
+     render();
+     teamView.querySelector(`[data-library-open="${CSS.escape(first.id)}"]`)?.focus();
      return;
     }
    }
+   state.folderId=null;
    closePreview();
    render();
    teamView.querySelector(`[data-library-open="${CSS.escape(first.id)}"]`)?.focus();
@@ -1089,14 +1129,41 @@
    const table=teamSpaces.includes(state.section)?teamView:quickTable;
    table.querySelector(`[data-library-select="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
   });
+  function folderTrail(folderId){
+   const trail=[],seen=new Set();
+   let id=folderId;
+   while(id&&!seen.has(id)){
+    seen.add(id);
+    const folder=items.find(item=>item.id===id&&item.kind==='folder'&&!item.deleted);
+    if(!folder)break;
+    trail.unshift(folder);
+    id=folder.parentId||null;
+   }
+   return trail;
+  }
   function teamFiles(){
-   return filterItems(items.filter(file=>!file.parentId&&file.section===state.section),'edited',state.query,teamSort?.key??'updated',teamSort?.ascending);
+   return filterItems(items.filter(file=>(file.parentId||null)===(state.folderId||null)&&file.section===state.section),'edited',state.query,teamSort?.key??'updated',teamSort?.ascending);
+  }
+  function paginate(list){
+   const totalPages=Math.max(1,Math.ceil(list.length/pageSize));
+   currentPage=Math.min(Math.max(1,currentPage),totalPages);
+   const start=(currentPage-1)*pageSize;
+   return {items:list.slice(start,start+pageSize),total:list.length,page:currentPage,totalPages};
+  }
+  function renderPagination(total,pageNum,totalPages){
+   const pager=page.querySelector('.library-pagination');
+   if(!pager)return;
+   pager.hidden=total===0;
+   if(!total){pager.innerHTML='';return;}
+   pager.innerHTML=`<span class="library-pagination-total">共 ${total} 个</span><div class="library-pagination-controls"><button type="button" class="library-page-btn" data-library-page="prev" aria-label="上一页"${pageNum<=1?' disabled':''}><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span class="library-pagination-status" aria-live="polite">${pageNum} / ${totalPages}</span><button type="button" class="library-page-btn" data-library-page="next" aria-label="下一页"${pageNum>=totalPages?' disabled':''}><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`;
   }
   function teamFileMarkup(){
    const files=teamFiles();
-   prepareSelection(files);
+   const paged=paginate(files);
+   prepareSelection(paged.items);
+   renderPagination(paged.total,paged.page,paged.totalPages);
    if(!files.length)return '<p class="library-empty">没有找到资料</p>';
-   const rows=files.map(file=>{
+   const rows=paged.items.map(file=>{
     const id=escape(file.id),name=escape(file.name);
     return `<tr><td>${selectionCheckbox(file)}${itemButton(file)}</td>
      <td class="library-author">${escape(file.author||'我')}</td><td class="library-updated">${file.updated?visitFormat.format(file.updated):'—'}</td><td class="library-size">${file.kind==='folder'?'—':formatSize(file.size)}</td>
@@ -1169,19 +1236,34 @@
   function observeScrollLabels(container){
    if(labelObserver)container.querySelectorAll('.library-scroll-label, .library-scroll-label>span').forEach(el=>labelObserver.observe(el));
   }
+  const crumbChevronSvg='<svg class="library-crumb-sep" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.13629 3.13642C8.42919 2.84352 8.90395 2.84353 9.19684 3.13642L17.5298 11.4694C17.6704 11.61 17.7495 11.8009 17.7496 11.9997C17.7496 12.1986 17.6705 12.3893 17.5298 12.53L9.19684 20.864C8.904 21.1566 8.42914 21.1566 8.13629 20.864C7.84347 20.5711 7.8436 20.0963 8.13629 19.8034L15.939 11.9997L8.13629 4.19696C7.8434 3.90407 7.8434 3.42931 8.13629 3.13642Z" fill="currentColor" stroke="none"/></svg>';
+  function breadcrumbMarkup(){
+   const trail=state.folderId?folderTrail(state.folderId):[];
+   if(!trail.length)return '';
+   const rootLabel=sections[state.section];
+   const parts=[`<button type="button" class="library-crumb" data-library-folder="">${escape(rootLabel)}</button>`];
+   trail.forEach((folder,i)=>{
+    parts.push(crumbChevronSvg);
+    if(i<trail.length-1)parts.push(`<button type="button" class="library-crumb" data-library-folder="${escape(folder.id)}">${escape(folder.name)}</button>`);
+    else parts.push(`<span class="library-crumb-current" aria-current="location">${escape(folder.name)}</span>`);
+   });
+   return parts.join('');
+  }
   function renderTeam(focusId){
    const snapshot=wiki[state.section],reading=teamTab==='wiki';
    const status=reading?`${pending.has(state.section)?'更新中 · ':''}上次更新 ${visitFormat.format(snapshot.time)}`:'';
+   if(reading)renderPagination(0,1,1);
    const content=reading?knowledgeMarkup(snapshot,status):teamFileMarkup();
    const statusInMenu=reading&&content.includes('class="team-wiki"');
    const editableSpace=!viewOnlySpace(state.section);
    const wecomAlertMarkup=reading?'':wecomAlertBanner(editableSpace);
+   const crumbMarkup=reading?'':breadcrumbMarkup();
    const keepColsOpen=!reading&&Boolean(teamView.querySelector?.('.team-columns')?.open);
    const teamActionsMarkup=`<div class="team-view-actions"><div class="library-batch-actions">${batchMarkup()}</div>${columnPicker(teamColumnOptions,{team:true,hiddenSet:hiddenColumns[state.section],open:keepColsOpen})}</div>`;
-   teamView.innerHTML=`<div class="team-intro"><p>${escape(descriptions[state.section])}</p></div>
+   teamView.innerHTML=`<div class="team-view-top"><div class="team-intro"><p>${escape(descriptions[state.section])}</p></div>
     <div class="team-switch"><div class="library-tabs" role="tablist" aria-label="资料库内容"><button role="tab" data-team-tab="files" aria-selected="${!reading}">资料</button><button role="tab" data-team-tab="wiki" aria-selected="${reading}">AI 知识</button></div>
     ${reading?(statusInMenu?'':`<small>${status}</small>`):teamActionsMarkup}</div>
-    ${wecomAlertMarkup}${content}`;
+    ${wecomAlertMarkup}${crumbMarkup?`<nav class="library-breadcrumb" data-library-breadcrumb aria-label="文件路径">${crumbMarkup}</nav>`:''}</div>${reading?`<div class="team-wiki-wrap">${content}</div>`:`<div class="team-files-scroll">${content}</div>`}`;
    syncSelectionCheckboxes(focusId);
    if(reading)observeScrollLabels(teamView);
   }
@@ -1196,25 +1278,38 @@
   const locations=[];
   let locationIndex=-1;
   function trackLocation(){
-   const {section,tab,outputStorage}=state;
+   const {section,tab,outputStorage,folderId}=state;
    const last=locations[locationIndex];
-   if(!last||last.section!==section||last.tab!==tab||last.outputStorage!==outputStorage||last.teamTab!==teamTab||last.topicId!==topicId){
-    locations.splice(locationIndex+1,Infinity,{section,tab,outputStorage,teamTab,topicId});
+   if(!last||last.section!==section||last.tab!==tab||last.outputStorage!==outputStorage||last.teamTab!==teamTab||last.topicId!==topicId||(last.folderId||null)!==(folderId||null)){
+    locations.splice(locationIndex+1,Infinity,{section,tab,outputStorage,teamTab,topicId,folderId:folderId||null});
     locationIndex++;
    }
    page.querySelector('[data-library-history="back"]').disabled=locationIndex===0;
    page.querySelector('[data-library-history="forward"]').disabled=locationIndex===locations.length-1;
   }
   function render(){
+   if(state.folderId){
+    const currentFolder=items.find(item=>item.id===state.folderId&&item.kind==='folder'&&!item.deleted);
+    if(!currentFolder||(currentFolder.section||'personal')!==state.section||(state.section==='outputs'&&(currentFolder.storage||'local')!==state.outputStorage)){
+     state.folderId=null;
+    }
+   }
+   activeFolderId=state.folderId||null;
    const selectionFocus=document.activeElement?.dataset?.librarySelect;
-   const context=[state.section,state.tab,state.outputStorage,state.personalSource,state.quickSpace,state.quickSource,state.query,teamTab].join('|');
-   if(context!==selectionContext){selectedFiles.clear();selectionContext=context;}
+   const context=[state.section,state.tab,state.outputStorage,state.personalSource,state.quickSpace,state.quickSource,state.query,teamTab,state.folderId||''].join('|');
+   if(context!==selectionContext){selectedFiles.clear();selectionContext=context;currentPage=1;}
    closeMenu();
    labelObserver?.disconnect();
    hideCloudTooltip();
    trackLocation();
    page.querySelectorAll('[data-library-tab]').forEach(button=>button.setAttribute('aria-selected',String(button.dataset.libraryTab===state.tab)));
    page.querySelector('[data-library-heading]').textContent=sections[state.section];
+   const breadcrumb=page.querySelector('[data-library-breadcrumb]');
+   if(breadcrumb){
+    const markup=teamSpaces.includes(state.section)?'':breadcrumbMarkup();
+    breadcrumb.innerHTML=markup;
+    breadcrumb.hidden=!markup;
+   }
    page.querySelectorAll('[data-library-section]').forEach(button=>{
     if(button.dataset.librarySection===state.section)button.setAttribute('aria-current','page');
     else button.removeAttribute('aria-current');
@@ -1268,16 +1363,18 @@
     return;
    }
    const scoped=quick
-    ? items.filter(file=>state.quickSpace==='all'||ownerSpace(file)===state.quickSpace)
-    : items.filter(file=>!file.parentId&&(file.section||'personal')===state.section&&(!outputs||(file.storage||'local')===state.outputStorage));
+    ? items.filter(file=>file.kind!=='folder'&&(state.quickSpace==='all'||ownerSpace(file)===state.quickSpace))
+    : items.filter(file=>(file.parentId||null)===(state.folderId||null)&&(file.section||'personal')===state.section&&(!outputs||(file.storage||'local')===state.outputStorage));
    updateSortHeaders(quickTable,librarySort);
    const source=quick?state.quickSource:personal?state.personalSource:'all';
    const visibleItems=source==='all'?scoped:scoped.filter(file=>fileSource(file)===source);
    const list=filterItems(visibleItems,quick?state.tab:'edited',state.query,librarySort?.key??'visited',librarySort?.ascending);
-   prepareSelection(list);
+   const paged=paginate(list);
+   prepareSelection(paged.items);
+   renderPagination(paged.total,paged.page,paged.totalPages);
    quickTable.querySelector('th:first-child').innerHTML=selectionCheckbox()+'名称';
    const uploadedNames=showCloudHint?new Set(items.filter(item=>!item.deleted&&item.section==='outputs'&&(item.storage||'local')==='cloud'&&!item.parentId).map(item=>item.name)):null;
-   body.innerHTML=list.map(file=>{
+   body.innerHTML=paged.items.map(file=>{
     const locationCell=showLocation?`<td class="library-location">${conversationLocation(file)}</td>`:'';
     const spaceCell=outputs?'':`<td class="library-space">${sections[ownerSpace(file)]}</td>`;
     const sourceCell=showSource?`<td class="library-source">${file.source==='wecom'?'企业微信':(sourceLabels[fileSource(file)]||'—')}</td>`:'';
@@ -1288,7 +1385,7 @@
    syncSelectionCheckboxes(selectionFocus);
    if(showLocation)observeScrollLabels(body);
    const filtered=state.query||source!=='all'||(quick&&state.quickSpace!=='all');
-   const empty=page.querySelector('.library-empty');empty.hidden=Boolean(list.length);empty.textContent=filtered?'没有找到匹配的文件':!quick?'暂无文件':({viewed:'暂无最近浏览的文件',shared:'暂无与我共享的文件',favorites:'暂无收藏的文件'}[state.tab]);
+   const empty=page.querySelector('.library-empty');empty.hidden=Boolean(list.length);empty.textContent=filtered?'没有找到匹配的文件':state.folderId?'此文件夹暂无文件':!quick?'暂无文件':({viewed:'暂无最近浏览的文件',favorites:'暂无收藏的文件'}[state.tab]);
   }
   function focusFileActions(file){
    const table=teamSpaces.includes(state.section)?teamView:quickTable;
@@ -1406,6 +1503,18 @@
   });
   function nameDialog(title,value,submit){rename.innerHTML=`<form><h2>${title}</h2><input name="name" aria-label="文件名称" value="${escape(value)}" maxlength="120" required><div><button type="button" data-library-cancel>取消</button><button type="submit">保存</button></div></form>`;rename.querySelector('[data-library-cancel]').onclick=()=>rename.close();rename.querySelector('form').onsubmit=event=>{event.preventDefault();const name=event.currentTarget.elements.name.value.trim();if(!name)return;submit(name);save();render();rename.close()};rename.showModal();}
   function openFile(file,readOnly=false){
+   if(file.kind==='folder'){
+    file.sampleToday=false;file.sampleVisit=false;file.visited=Date.now();save();
+    closePreview();closeSearch();closeMenu();
+    const targetSection=file.section||'personal';
+    state.section=targetSection;
+    if(targetSection==='outputs')state.outputStorage=file.storage||'local';
+    if(teamSpaces.includes(targetSection))teamTab='files';
+    state.folderId=file.id;
+    state.query='';search.value='';
+    render();
+    return;
+   }
    if(!editor.contains(document.activeElement))previewOrigin=`[data-${readOnly?'source':'library-open'}="${CSS.escape(file.id)}"]`;
    file.sampleToday=false;file.sampleVisit=false;file.visited=Date.now();save();
    const folder=file.kind==='folder';
@@ -1525,6 +1634,21 @@
     }
     return;
    }
+   const crumbBtn=event.target.closest('[data-library-folder]');
+   if(crumbBtn){
+    state.folderId=crumbBtn.dataset.libraryFolder||null;
+    state.query='';search.value='';
+    closeMenu();render();return;
+   }
+   const pageBtn=event.target.closest('[data-library-page]');
+   if(pageBtn){
+    if(pageBtn.disabled)return;
+    currentPage+=pageBtn.dataset.libraryPage==='next'?1:-1;
+    selectedFiles.clear();
+    render();
+    (teamSpaces.includes(state.section)?teamView.querySelector('.team-files-scroll'):page.querySelector('.library-table-scroll'))?.scrollTo?.({top:0});
+    return;
+   }
    const option=event.target.closest('[data-filter-option]');
    if(option){filters[option.dataset.filterKey].select(option.dataset.filterOption);return;}
    const trigger=event.target.closest('[data-library-search]');
@@ -1541,7 +1665,7 @@
    const control=event.target.closest('.library-team-view button');
    if(control){
     const data=control.dataset;
-    if(data.teamTab){teamTab=data.teamTab;topicId=null;state.query='';search.value='';render();return;}
+    if(data.teamTab){teamTab=data.teamTab;if(teamTab==='wiki')state.folderId=null;topicId=null;state.query='';search.value='';render();return;}
     if(data.wikiGroup!==undefined){
      const aside=teamView.querySelector('.team-wiki .wiki-directory');
      const listScroll=aside?.scrollTop??0;
@@ -1595,7 +1719,7 @@
     if(!location)return;
     closePreview();closeSearch();closeMenu();
     locationIndex=next;
-    state.section=location.section;state.tab=location.tab;state.outputStorage=location.outputStorage;teamTab=location.teamTab;topicId=location.topicId;
+    state.section=location.section;state.tab=location.tab;state.outputStorage=location.outputStorage;teamTab=location.teamTab;topicId=location.topicId;state.folderId=location.folderId||null;
     state.query='';search.value='';
     render();return;
    }
@@ -1616,7 +1740,7 @@
     return;
    }
    const section=event.target.closest('[data-library-section]');
-   if(section){closePreview();teamTab='files';topicId=null;teamSort=null;state.query='';search.value='';state.section=section.dataset.librarySection;closeMenu();render();return;}
+   if(section){closePreview();teamTab='files';topicId=null;teamSort=null;state.folderId=null;state.query='';search.value='';state.section=section.dataset.librarySection;closeMenu();render();return;}
    const sort=event.target.closest('[data-library-sort]');
    if(sort){
     const inTeam=teamSpaces.includes(state.section);
@@ -1628,7 +1752,7 @@
     return;
    }
    const storageTab=event.target.closest('[data-output-storage]');
-   if(storageTab){state.outputStorage=storageTab.dataset.outputStorage;closeMenu();closePreview();render();return;}
+   if(storageTab){state.outputStorage=storageTab.dataset.outputStorage;state.folderId=null;closeMenu();closePreview();render();return;}
    const tab=event.target.closest('[data-library-tab]');if(tab){state.tab=tab.dataset.libraryTab;closeMenu();render();return;}
    const cloudUpload=event.target.closest('[data-library-cloud-upload]');
    if(cloudUpload){

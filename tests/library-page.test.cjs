@@ -9,19 +9,18 @@ function setup(saved=null,onOpenConversation){
  return {ctx,api,page,nav,nodes,children,click,flush:()=>timers.splice(0).forEach(fn=>fn()),get opened(){return opened}};
 }
 test('library entry displays sample files and searchable empty state',()=>{
- const h=setup();h.api.open();assert.equal(h.page.hidden,false);assert.equal(h.opened,1);assert.equal(h.nav.attrs['aria-current'],'page');assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,24);
+ const h=setup();h.api.open();assert.equal(h.page.hidden,false);assert.equal(h.opened,1);assert.equal(h.nav.attrs['aria-current'],'page');assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,23);assert.doesNotMatch(h.children.tbody.innerHTML,/folder-meetings/);
  const trigger=h.click('[data-library-search]',{}),dialog=h.nodes.find(n=>n.id==='librarySearchPanel');
  assert.equal(trigger.attrs['aria-expanded'],'true');assert.equal(dialog.open,true);
  const results=h.children['#librarySearchResults'];
  assert.equal(h.children['.library-search-caption'].textContent,'最近浏览');
  h.children.input.value='.html';h.children.input.listeners.input();assert.match(results.innerHTML,/interactive-dashboard.html/);
  h.children.input.value='不存在';h.children.input.listeners.input();assert.match(results.innerHTML,/没有找到匹配的资料/);
- h.page.listeners.keydown({key:'Escape'});assert.equal(trigger.attrs['aria-expanded'],'false');assert.equal(dialog.open,false);assert.equal(h.children.input.value,'');assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,24);
+ h.page.listeners.keydown({key:'Escape'});assert.equal(trigger.attrs['aria-expanded'],'false');assert.equal(dialog.open,false);assert.equal(h.children.input.value,'');assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,23);
  h.api.close();assert.equal(h.page.hidden,true);
 });
-test('favorites, shared and recent-view filters preserve underlying files',()=>{
+test('favorites and recent-view filters preserve underlying files',()=>{
  const h=setup();h.api.open();h.click('[data-library-more]',{libraryMore:'file-0'});h.click('[data-library-action]',{libraryAction:'favorite'});h.click('[data-library-tab]',{libraryTab:'favorites'});assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,1);
- h.click('[data-library-tab]',{libraryTab:'shared'});assert.equal(h.children.tbody.innerHTML,'');
  const result=h.ctx.CatPawLibraryPage.filterItems([{name:'a',visited:4,updated:1},{name:'b',visited:6,updated:2},{name:'c',visited:0,updated:3}],'viewed');assert.deepEqual(Array.from(result,x=>x.name),['b','a']);
 });
 test('File actions use the reference groups and adapt to read-only files and folders',()=>{
@@ -38,7 +37,7 @@ test('File actions use the reference groups and adapt to read-only files and fol
  assert.deepEqual(actions('folder-meetings').slice(-2),[['favorite',false],['remove',true]]);
 });
 test('remove supports restoring the same file',()=>{
- const h=setup();h.api.open();h.click('[data-library-more]',{libraryMore:'file-0'});h.click('[data-library-action]',{libraryAction:'remove'});assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,23);h.children.button.onclick();assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,24);
+ const h=setup();h.api.open();h.click('[data-library-more]',{libraryMore:'file-0'});h.click('[data-library-action]',{libraryAction:'remove'});assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,22);h.children.button.onclick();assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,23);
 });
 test('all three full pages retain distinct rail targets and local design assets',()=>{
  const html=fs.readFileSync('index.html','utf8');for(const id of ['capabilityPageNav','libraryPageNav','nocodePageNav'])assert.ok(html.includes('id="'+id+'"'));
@@ -261,11 +260,11 @@ test('team knowledge opens topics from its directory, cites sources, and republi
  assert.doesNotMatch(view.innerHTML,/data-topic="subtopic:team-checklist"/);
  assert.doesNotMatch(view.innerHTML,/更新中/);
 });
-test('Quick Access defaults to 最近浏览, excludes unopened files and offers sharing and favorites',()=>{
+test('Quick Access defaults to 最近浏览, excludes unopened files and offers favorites',()=>{
  const files=[['new-edit',9,1],['unopened',10,0],['last-opened',2,8]].map(([id,updated,visited])=>({id,name:id+'.md',content:'',updated,visited}));
  const h=setup(files);h.api.open();
  const tabs=Array.from(h.page.innerHTML.matchAll(/data-library-tab="([^"]+)"[^>]*>([^<]+)<\/button>/g),m=>[m[1],m[2]]);
- assert.deepEqual(tabs,[['viewed','最近浏览'],['shared','与我共享'],['favorites','我收藏的']]);
+ assert.deepEqual(tabs,[['viewed','最近浏览'],['favorites','我收藏的']]);
  const order=Array.from(h.children.tbody.innerHTML.matchAll(/data-library-open="([^"]+)"/g),m=>m[1]).filter(id=>files.some(f=>f.id===id));
  assert.deepEqual(order,['last-opened','new-edit']);
 });
@@ -380,14 +379,14 @@ test('Moving a folder commits its descendants together and excludes its subtree 
   {...record,id:'move-child',parentId:'move-parent',name:'第一周',kind:'folder'},
   {...record,id:'move-note',parentId:'move-child',name:'清单.md',content:'保留内容'},
   {...record,id:'move-deleted',parentId:'move-parent',name:'旧版.md',deleted:true},
-  {...record,id:'move-target',section:'outputs',storage:'cloud',name:'归档',kind:'folder'}
+  {...record,id:'move-target',section:'supply',name:'归档',kind:'folder'}
  ];
  const h=setup(saved);h.api.open();
  const picker=movePicker(h,'move-parent');
- const destination='我的产物 / 云端 / 归档';
+ const destination='采购与供应链 / 归档';
  picker.browse('我的资料');
  assert.equal(picker.dialog.querySelector('form').querySelector('[type="submit"]').disabled,true);
- for(const label of picker.options.keys())assert.doesNotMatch(label,/待归档|第一周|门店培训与服务|新店筹备资料库/);
+ for(const label of picker.options.keys())assert.doesNotMatch(label,/待归档|第一周|我的产物|门店培训与服务|新店筹备资料库/);
  const store=h.ctx.localStorage,write=store.setItem;
  store.setItem=()=>{throw Error('storage full')};
  picker.choose(destination);
@@ -399,7 +398,7 @@ test('Moving a folder commits its descendants together and excludes its subtree 
  const result=JSON.parse(store.getItem('catpaw-library-files'));
  for(const before of saved.slice(0,4)){
   const after=result.find(file=>file.id===before.id);
-  assert.equal(after.section,'outputs');assert.equal(after.storage,'cloud');
+  assert.equal(after.section,'supply');
   assert.equal(after.parentId,before.id==='move-parent'?'move-target':before.parentId);
   assert.equal(after.content,before.content);assert.equal(after.deleted,before.deleted);
  }
@@ -480,11 +479,7 @@ test('Quick Access filters tabs by the displayed owning space',()=>{
  pick('personal');tab('favorites');
  assert.match(rows(),/未归档\.md/);assert.match(rows(),/个人产物\.md/);
  pick('supply');assert.equal(rows(),'');
- tab('shared');
- const visibleIds=()=>Array.from(rows().matchAll(/data-library-open="([^"]+)"/g),match=>match[1]);
- assert.deepEqual(visibleIds(),['incoming']);
  pick('all');
- assert.deepEqual(visibleIds(),['incoming']);
  tab('viewed');
  assert.match(rows(),/未归档\.md/);
  assert.doesNotMatch(rows(),/个人产物\.md|收到的团队资料\.md|发给好友的资料\.md/);
@@ -520,15 +515,14 @@ test('Quick Access combines source, space and tab while preserving the independe
  pick('quickSource','upload');pick('space','personal');
  assert.deepEqual(visible(),['personal-upload']);
  tab('favorites');assert.deepEqual(visible(),['personal-upload']);
- tab('shared');assert.deepEqual(visible(),[]);
- pick('space','supply');assert.deepEqual(visible(),['team-upload']);
+ pick('space','supply');assert.deepEqual(visible(),[]);
  section('personal');
  assertSourceControls('source');
  assert.equal(contextCell(h,'personal-upload','source'),'个人添加');
  assert.equal(contextCell(h,'personal-chat','source'),'个人聊天');
  assert.equal(contextCell(h,'manual','source'),'—');
  pick('source','conversation');assert.deepEqual(visible(),['personal-chat']);
- section('quick');tab('shared');
+ section('quick');tab('viewed');
  assert.deepEqual(visible(),['team-upload']);
  pick('space','personal');pick('quickSource','conversation');
  tab('favorites');assert.deepEqual(visible(),['output']);
@@ -574,7 +568,8 @@ test('Batch movement preserves a selected folder hierarchy and retries failed sa
  const h=setup();
  h.ctx.CSS={escape:value=>value};
  h.api.open();
- for(const id of ['folder-meetings','sample-meeting-notes','sample-feedback']){
+ h.click('[data-library-section]',{librarySection:'personal'});
+ for(const id of ['folder-meetings','sample-feedback']){
   h.page.listeners.change({target:{matches:()=>true,dataset:{librarySelect:id},checked:true}});
  }
  h.click('[data-library-batch]',{libraryBatch:'move'});
@@ -1000,4 +995,53 @@ test('Library feedback uses unified global Toast (.ds-toast) structure for notif
  h.click('[data-library-more]',{libraryMore:'file-0'});
  h.click('[data-library-action]',{libraryAction:'remove'});
  assert.match(h.children['.library-feedback'].innerHTML,/assets\/toast\/success\.svg[\s\S]*?class="ds-toast-btn">撤销<\/button>/);
+});
+
+test('Library lists display bottom pagination, navigate across pages, and hide on empty or wiki views',()=>{
+ const extras=Array.from({length:13},(_,i)=>({id:`extra-${i}`,name:`补充资料-${i}.md`,section:'personal',content:'x',updated:i+1,visited:i+1}));
+ const h=setup(extras);
+ h.api.open();
+ const pager=h.children['.library-pagination'];
+ assert.equal(pager.hidden,false);
+ assert.match(pager.innerHTML,/共 31 个/);
+ assert.match(pager.innerHTML,/>1 \/ 2</);
+ assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,30);
+ h.click('[data-library-page]',{libraryPage:'next'});
+ assert.match(pager.innerHTML,/>2 \/ 2</);
+ assert.equal((h.children.tbody.innerHTML.match(/<tr>/g)||[]).length,1);
+ h.click('[data-library-page]',{libraryPage:'prev'});
+ assert.match(pager.innerHTML,/>1 \/ 2</);
+ h.click('[data-library-tab]',{libraryTab:'favorites'});
+ assert.equal(pager.hidden,true);
+ h.click('[data-library-section]',{librarySection:'headquarters'});
+ assert.equal(pager.hidden,false);
+ assert.match(pager.innerHTML,/共 \d+ 个/);
+ h.click('.library-team-view button',{teamTab:'wiki'});
+ assert.equal(pager.hidden,true);
+});
+
+test('Opening a folder navigates to its secondary list view with breadcrumbs above table header and contextual creation',()=>{
+ const h=setup();
+ h.api.open();
+ h.click('[data-library-section]',{librarySection:'personal'});
+ h.click('[data-library-open]',{libraryOpen:'folder-meetings'});
+ const heading=h.children['[data-library-heading]'];
+ const crumb=h.children['[data-library-breadcrumb]'];
+ assert.equal(heading.textContent,'我的资料');
+ assert.equal(crumb.hidden,false);
+ assert.match(crumb.innerHTML,/data-library-folder=""[^>]*>我的资料<\/button>.*library-crumb-sep.*>会议资料</);
+ assert.match(h.children.tbody.innerHTML,/sample-meeting-notes/);
+ assert.doesNotMatch(h.children.tbody.innerHTML,/folder-meetings/);
+ const dialog=h.nodes.find(n=>n.className==='nocode-rename library-create-dialog');
+ const form=dialog.querySelector('form');
+ form.elements={name:{focus(){},select(){}}};
+ h.click('[data-output-folder]',{});
+ assert.match(dialog.innerHTML,/创建位置： 我的资料 \/ 会议资料/);
+ form.onsubmit({preventDefault(){}});
+ const created=JSON.parse(h.ctx.localStorage.getItem('catpaw-library-files')).find(f=>f.parentId==='folder-meetings'&&f.kind==='folder');
+ assert.ok(created);
+ h.click('[data-library-folder]',{libraryFolder:''});
+ assert.equal(heading.textContent,'我的资料');
+ assert.equal(crumb.hidden,true);
+ assert.match(h.children.tbody.innerHTML,/folder-meetings/);
 });
