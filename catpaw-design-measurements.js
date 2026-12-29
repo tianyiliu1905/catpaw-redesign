@@ -6,6 +6,9 @@
     '.upload-progress-specimens .library-upload-progress',
     '.toast-specimens .ds-toast',
     '.banner-specimens .ds-inline-banner',
+    '.ds-summary-popover',
+    '.ds-summary-popover :is(.ds-sum-toggle, .ds-sum-file-row, .ds-sum-todo li, .ds-sum-agent-row, .ds-sum-process-entry, .ds-sum-process-stop)',
+    '#icons :is(.ds-icon-head-actions button, .ds-icon-tab, .ds-icon-card, .ds-icon-well, .ds-icon-select-wrap)',
     '.menu-specimens [role="group"]', '.compose', '.stage-plan-step',
     '.swatch', '#type-scale td > span', '.scale i'
   ].join(', ');
@@ -27,6 +30,16 @@
     if (element.matches('.compose')) return element.closest('[data-topic], .panel, .example').querySelector('h3').textContent.trim();
     if (element.matches('.swatch')) return element.querySelector('strong').textContent.trim();
     if (element.matches('.stage-plan-step')) return element.lastElementChild.textContent.trim();
+    if (element.matches('.ds-sum-agent-row')) {
+      const title = element.querySelector('.ds-sum-agent-name')?.textContent.trim() || '';
+      const status = element.querySelector('.ds-sum-agent-status')?.textContent.trim() || '';
+      return status ? title + '（' + status + '）' : title;
+    }
+    if (element.matches('.ds-sum-todo li')) return element.querySelector('.ds-sum-todo-text')?.textContent.trim() || element.textContent.trim();
+    if (element.matches('.ds-sum-process-entry')) return element.querySelector('.ds-sum-process-copy span')?.textContent.trim() || '后台进程';
+    if (element.matches('.ds-icon-card')) return '图标卡片（' + (element.querySelector('h4')?.textContent.trim() || '') + '）';
+    if (element.matches('.ds-icon-well')) return '图标画布（' + (element.closest('.ds-icon-card')?.querySelector('h4')?.textContent.trim() || '24×24') + '）';
+    if (element.matches('.ds-icon-select-wrap')) return '缩放预览选择器';
     return element.textContent.trim();
   }
 
@@ -36,6 +49,13 @@
     if (element.matches('.wecom-secret-wrap, .ds-ped-field, .market-search, .ds-composer-search, .wecom-search-box, .ds-search-bar-field')) return element.querySelector('input');
     if (element.matches('.ds-dialog-specimen')) return element.querySelector('h2');
     if (element.matches('.ds-toast')) return element.querySelector('.ds-toast-message');
+    if (element.matches('.ds-summary-popover')) return element.querySelector('.ds-sum-toggle');
+    if (element.matches('.ds-sum-agent-row')) return element.querySelector('.ds-sum-agent-name');
+    if (element.matches('.ds-sum-todo li')) return element.querySelector('.ds-sum-todo-text');
+    if (element.matches('.ds-sum-process-entry')) return element.querySelector('.ds-sum-process-copy span');
+    if (element.matches('.ds-icon-card')) return element.querySelector('h4');
+    if (element.matches('.ds-icon-well')) return null;
+    if (element.matches('.ds-icon-select-wrap')) return element.querySelector('select');
     if (element.matches('.compose')) return element.querySelector('textarea');
     if (element.matches('.stage-plan-step')) return element.lastElementChild;
     if (element.matches('.swatch')) return element.querySelector('strong');
@@ -78,7 +98,7 @@
     }
     const peers = [row.nextElementSibling, row.previousElementSibling];
     for (const peer of peers) {
-      if (!peer || !peer.matches('label, button, input, textarea, .ds-button, .stage-plan-step, .swatch') || !peer.getClientRects().length) continue;
+      if (!peer || !peer.matches('label, button, input, textarea, .ds-button, .stage-plan-step, .swatch, .ds-sum-file-row, .ds-sum-todo li, .ds-sum-agent-row') || !peer.getClientRects().length) continue;
       const gap = edgeGap(row.getBoundingClientRect(), peer.getBoundingClientRect());
       if (gap !== null) {
         result.push({label: peer === row.nextElementSibling ? '距下一项' : '距上一项', value: pixels(gap)});

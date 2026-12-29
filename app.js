@@ -1213,13 +1213,28 @@ function renderSummaryAgents() {
 function demoAgentAvatarSrc(index = 0) {
   const selected = ['07.svg', '09.svg', '11.svg', '14-purple.svg', '15.svg', '19-link.svg', '20-warning.svg'];
   const avatar = selected[((index % selected.length) + selected.length) % selected.length];
-  return `assets/subagent-soft-geometric/${avatar}?v=20261119-geometric-gradient-vivid`;
+  return `assets/subagent-soft-geometric/${avatar}?v=20261229-vivid`;
 }
 
+const SUBAGENT_STATUS_META = {
+  unstart:    { label: '未开始',   terminal: false, copy: '已创建子任务，等待开始执行。' },
+  running:    { label: '执行中',   terminal: false, copy: '正在处理这项任务，完成后将结果交回主 Agent。' },
+  cancelling: { label: '取消中',   terminal: false, copy: '正在停止当前子任务并清理中间状态。' },
+  pause:      { label: '等待用户处理', terminal: false, copy: '任务已暂停，正在等待你确认或补充信息后继续处理。' },
+  completed:  { label: '已完成',   terminal: true,  copy: '子任务已完成，结果已交回主 Agent 汇总。' },
+  failed:     { label: '执行失败', terminal: true,  copy: '执行过程中遇到异常，未能完成当前子任务。' },
+  canceled:   { label: '已取消',   terminal: true,  copy: '该子任务已被取消，未生成最终汇总结果。' },
+  archived:   { label: '已归档',   terminal: true,  copy: '子任务已归档，记录仍可随时回看。' }
+};
 function subagentStatusCopy(status) {
-  return status === '已完成' ? '子任务已完成，结果已交回主 Agent 汇总。' :
-    status === '等待中' ? '已收到任务，等待开始执行。' :
-    status === '已暂停' ? '已随主任务暂停，继续主任务后接着处理。' : '正在处理这项任务，完成后将结果交回主 Agent。';
+  if (SUBAGENT_STATUS_META[status]) return SUBAGENT_STATUS_META[status].copy;
+  return status === '已完成' || status === '执行完成' ? SUBAGENT_STATUS_META.completed.copy :
+    status === '未开始' || status === '等待中' ? SUBAGENT_STATUS_META.unstart.copy :
+    status === '取消中' ? SUBAGENT_STATUS_META.cancelling.copy :
+    status === '等待用户处理' || status === '等待处理' || status === '已暂停' ? SUBAGENT_STATUS_META.pause.copy :
+    status === '执行失败' ? SUBAGENT_STATUS_META.failed.copy :
+    status === '已取消' ? SUBAGENT_STATUS_META.canceled.copy :
+    status === '已归档' ? SUBAGENT_STATUS_META.archived.copy : SUBAGENT_STATUS_META.running.copy;
 }
 function closeSubagentConversation() {
   const child = document.getElementById('subagentConversationPage');
@@ -4726,6 +4741,12 @@ let openingFileWorkspace = false;
     fullscreenChatInput.dispatchEvent(new Event('input', { bubbles: true }));
     fullscreenChatInput.focus();
   }
+let summaryPopoverScrollTimer;
+summaryPopover.addEventListener('scroll', () => {
+  summaryPopover.classList.add('is-scrolling');
+  clearTimeout(summaryPopoverScrollTimer);
+  summaryPopoverScrollTimer = setTimeout(() => summaryPopover.classList.remove('is-scrolling'), 650);
+}, { passive: true });
 summaryPopover.addEventListener('click', event => {
   const toggle = event.target.closest('.summary-section-toggle');
   if (!toggle) return;
@@ -7668,34 +7689,21 @@ const mainView = document.querySelector('.main');
       todoSection.hidden = !todoTitles?.length;
       if (todoTitles?.length) {
         document.getElementById('summaryTodoTitle').textContent = `任务进度（${todoCompleted}/${todoTitles.length}）`;
-        const renderSteps = window.CatPawRecoveryDemo?.renderTodoSteps;
-        if (renderSteps) {
-          const todoMarkup = renderSteps(todoTitles, todoCompleted, todoActiveState);
-          if (summaryTodoList.innerHTML !== todoMarkup) summaryTodoList.innerHTML = todoMarkup;
-        }
+        const statusLabels = { done: '已完成', current: '进行中', waiting: '等待接管', pending: '待开始' };
+        const todoMarkup = todoTitles.map((title, index) => {
+          const state = index < todoCompleted ? 'done' : index === todoCompleted ? todoActiveState : 'pending';
+          return `<li class="stage-plan-step" data-state="${state}" aria-label="${esc(title)}，${statusLabels[state] || ''}"${state === 'current' ? ' aria-current="step"' : ''}><span class="stage-plan-number" aria-hidden="true"><span class="stage-plan-digit">${index + 1}</span></span><span class="stage-plan-title"><span class="stage-plan-title-text">${esc(title)}</span></span></li>`;
+        }).join('');
+        if (summaryTodoList.innerHTML !== todoMarkup) summaryTodoList.innerHTML = todoMarkup;
       }
     }
 
     // 4. 团队成员
     renderSummaryPartnersForConversation(task);
 
-    // 5. 浏览器与电脑
+    // 5. 浏览器与电脑（暂不在摘要内展示）
     const opsSection = document.getElementById('summaryOperationsSection');
-    const legacyBrowserSection = document.getElementById('summaryBrowserSection');
-    if (opsSection) {
-      opsSection.hidden = !browser;
-      if (browser) {
-        if (legacyBrowserSection) legacyBrowserSection.hidden = true;
-        document.getElementById('summaryBrowserTabTitle').textContent = browser.title;
-        const tabAddress = document.getElementById('summaryBrowserTabAddress');
-        tabAddress.textContent = browser.address.replace(/^https:\/\//, '');
-        tabAddress.title = browser.address;
-        document.getElementById('summaryComputerStatus').textContent = browser.status;
-        if (summaryBrowserPreview && summaryBrowserPreview.innerHTML !== browser.preview) {
-          summaryBrowserPreview.innerHTML = browser.preview;
-        }
-      }
-    }
+    if (opsSection) opsSection.hidden = true;
   }
 
   document.getElementById('summaryBrowserTab')?.addEventListener('click', () => browserControlDemo.viewTab());
@@ -8228,7 +8236,7 @@ const mainView = document.querySelector('.main');
       .filter(event => event.stage === 'checkpoint')
       .map(event => `<section class="stage-checkpoint" data-completed-group="${event.planCompleted}" aria-label="${esc(planSteps[event.planCompleted - 1].title)}的阶段总结"><p>${esc(event.summary)}</p></section>`).join('');
     const completedMarkup = completedEvents.length || done
-      ? `<div class="stage-thinking-details" id="stageThinkingDetails"${thinkingOpen ? '' : ' inert'}><div class="stage-thinking-details-inner">${done ? checkpointMarkup : ''}<section class="stage-completed" aria-label="已完成的过程"><ol>${completedItems}</ol></section></div></div>`
+      ? `<div class="stage-thinking-details" id="stageThinkingDetails"${thinkingOpen ? '' : ' inert'}><div class="stage-thinking-details-inner">${done ? planMarkup + checkpointMarkup : ''}<section class="stage-completed" aria-label="已完成的过程"><ol>${completedItems}</ol></section></div></div>`
       : '';
     const delegationStage = !scenario && !visibleFrames && (frameIndex === 4 || frameIndex === 5);
     const accumulate = !scenario && !visibleFrames && !strategyScene;
@@ -8237,8 +8245,8 @@ const mainView = document.querySelector('.main');
     const thinkingStatus = `<span class="global-status-paw" aria-hidden="true"></span><strong class="stage-global-label" role="status" aria-live="polite" aria-atomic="true">${esc(conversationGlobalStates[frame.globalState])}</strong><span class="stage-elapsed" aria-label="任务累计用时">${scenario ? formatStageElapsed(scenario.elapsed) : "0秒"}</span>`;
     const thinkingMarkup = `<div class="stage-thinking stage-progress-footer" data-global-state="${esc(frame.globalState)}">${completedEvents.length
       ? `<button class="stage-thinking-status stage-thinking-toggle" type="button" aria-expanded="${thinkingOpen}" aria-controls="stageThinkingDetails">${thinkingStatus}<svg viewBox="0 0 24 24" class="ic stage-thinking-chevron" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>`
-      : `<div class="stage-thinking-status">${thinkingStatus}</div>`}${planMarkup}${completedMarkup}</div>`;
-    return (before || accumulate ? `<article class="md conversation-reply stage-acknowledgement"><p>${renderStageAcknowledgement(frames[0].acknowledgement)}</p></article>` : '') + (done || accumulate ? '' : checkpointMarkup) + currentMarkup + resultMarkup + thinkingMarkup;
+      : `<div class="stage-thinking-status">${thinkingStatus}</div>`}${completedMarkup}</div>`;
+    return (before || accumulate ? `<article class="md conversation-reply stage-acknowledgement"><p>${renderStageAcknowledgement(frames[0].acknowledgement)}</p></article>` : '') + (done ? '' : planMarkup) + (done || accumulate ? '' : checkpointMarkup) + currentMarkup + resultMarkup + thinkingMarkup;
   }
 
   const clarificationPlan = ['确认套餐上线要求', '整理双人套餐搭配', '撰写上架文案并复核'];
@@ -9417,7 +9425,7 @@ const mainView = document.querySelector('.main');
       '<div class="message-bubble sent-annotation-bubble">' +
       `<div class="sent-annotation-details"><button type="button" class="sent-annotation-count" popovertarget="${panelId}" aria-controls="${panelId}">${icon}${annotations.length}条批注</button>` +
       `<div id="${panelId}" class="sent-annotation-panel" popover="auto" role="region" aria-label="批注详情"><ol>${rows}</ol></div></div>` +
-      (prose || isGoal ? `<p class="sent-annotation-prose">${isGoal ? conversationGoalLabel : ''}${esc(prose)}</p>` : '') +
+      (prose ? `<p class="sent-annotation-prose">${esc(prose)}</p>` : '') +
       '</div>';
   }
 
@@ -9427,11 +9435,12 @@ const mainView = document.querySelector('.main');
       : '';
     const annotations = references.filter(isChatAnnotation);
     const otherReferences = annotations.length ? references.filter(ref => !isChatAnnotation(ref)) : references;
-    const messageContent = annotations.length ? renderSentAnnotations(text, annotations, isGoal)
-      : text ? `<div class="message-bubble">${isGoal ? conversationGoalLabel : ''}${esc(text)}</div>` : '';
+    const messageContent = annotations.length ? renderSentAnnotations(text, annotations, false)
+      : text ? `<div class="message-bubble">${esc(text)}</div>` : '';
+    const goalBadge = isGoal ? conversationGoalLabel : '';
     const cards = attachments.length ? `<div class="conversation-sent-attachments">${attachments.map(renderSentAttachment).join('')}</div>` : '';
     const idAttr = messageId ? ` data-message-id="${messageId}"` : '';
-    return `<div class="conversation-message user-message"${idAttr}><div class="conversation-message-body">${artifactSelection?.renderSent(otherReferences) || ''}${messageContent}${cards}${renderMessageMeta('user')}</div></div>`;
+    return `<div class="conversation-message user-message"${idAttr}><div class="conversation-message-body">${goalBadge}${artifactSelection?.renderSent(otherReferences) || ''}${messageContent}${cards}${renderMessageMeta('user')}</div></div>`;
   }
 
   function formatConversationTurnTime(date, now = new Date()) {
@@ -10750,8 +10759,8 @@ conversationPrompt.style.height = `${Math.min(conversationPrompt.scrollHeight, 1
       if (!agent && !process) Object.assign(source.dataset,{etRound:round.id,etPath:index});
       if (process) source.dataset.backgroundTitle = node.name;
       const portrait = agent ? `assets/subagent-soft-geometric/${node.avatar}.svg` : node.portrait || round.recruit?.image;
-      source.innerHTML = `<img class="background-running-icon background-subagent-avatar" src="${esc(portrait)}" alt="" width="24" height="24"><span class="background-running-label"></span><span class="background-running-arrow" aria-hidden="true"></span>`;
-      if (process) source.querySelector('.background-running-icon').outerHTML = '<svg class="background-running-icon background-process-avatar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.96967 7.46967C7.26256 7.17678 7.73744 7.17678 8.03033 7.46967L12.0303 11.4697C12.3232 11.7626 12.3232 12.2374 12.0303 12.5303L8.03033 16.5303C7.73744 16.8232 7.26256 16.8232 6.96967 16.5303C6.67678 16.2374 6.67678 15.7626 6.96967 15.4697L10.4393 12L6.96967 8.53033C6.67678 8.23744 6.67678 7.76256 6.96967 7.46967Z" fill="currentColor" stroke="none"/><path d="M11.5 15.25C11.0858 15.25 10.75 15.5858 10.75 16C10.75 16.4142 11.0858 16.75 11.5 16.75H16.5C16.9142 16.75 17.25 16.4142 17.25 16C17.25 15.5858 16.9142 15.25 16.5 15.25H11.5Z" fill="currentColor" stroke="none"/><path d="M8.367 1.25H15.633C16.7251 1.24999 17.5906 1.24999 18.2883 1.30699C19.0017 1.36527 19.6053 1.48688 20.1565 1.76772C21.0502 2.22312 21.7769 2.94978 22.2323 3.84355C22.5131 4.39472 22.6347 4.99834 22.693 5.71173C22.75 6.40935 22.75 7.27484 22.75 8.36698V15.633C22.75 16.7252 22.75 17.5906 22.693 18.2883C22.6347 19.0017 22.5131 19.6053 22.2323 20.1565C21.7769 21.0502 21.0502 21.7769 20.1565 22.2323C19.6053 22.5131 19.0017 22.6347 18.2883 22.693C17.5906 22.75 16.7252 22.75 15.633 22.75H8.36698C7.27484 22.75 6.40935 22.75 5.71173 22.693C4.99834 22.6347 4.39472 22.5131 3.84355 22.2323C2.94978 21.7769 2.22312 21.0502 1.76772 20.1565C1.48688 19.6053 1.36527 19.0017 1.30699 18.2883C1.24999 17.5906 1.24999 16.7252 1.25 15.633V8.367C1.24999 7.27486 1.24999 6.40935 1.30699 5.71173C1.36527 4.99834 1.48688 4.39472 1.76772 3.84355C2.22312 2.94978 2.94978 2.22312 3.84355 1.76772C4.39472 1.48688 4.99834 1.36527 5.71173 1.30699C6.40935 1.24999 7.27486 1.24999 8.367 1.25ZM5.83388 2.80201C5.21325 2.85271 4.829 2.94909 4.52453 3.10423C3.913 3.41582 3.41582 3.913 3.10423 4.52453C2.94909 4.829 2.85271 5.21325 2.80201 5.83388C2.75058 6.46327 2.75 7.26752 2.75 8.4V15.6C2.75 16.7325 2.75058 17.5367 2.80201 18.1661C2.85271 18.7867 2.94909 19.171 3.10423 19.4755C3.41582 20.087 3.913 20.5842 4.52453 20.8958C4.829 21.0509 5.21325 21.1473 5.83388 21.198C6.46327 21.2494 7.26752 21.25 8.4 21.25H15.6C16.7325 21.25 17.5367 21.2494 18.1661 21.198C18.7867 21.1473 19.171 21.0509 19.4755 20.8958C20.087 20.5842 20.5842 20.087 20.8958 19.4755C21.0509 19.171 21.1473 18.7867 21.198 18.1661C21.2494 17.5367 21.25 16.7325 21.25 15.6V8.4C21.25 7.26752 21.2494 6.46327 21.198 5.83388C21.1473 5.21325 21.0509 4.829 20.8958 4.52453C20.5842 3.913 20.087 3.41582 19.4755 3.10423C19.171 2.94909 18.7867 2.85271 18.1661 2.80201C17.5367 2.75058 16.7325 2.75 15.6 2.75H8.4C7.26752 2.75 6.46327 2.75058 5.83388 2.80201Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/></svg>';
+      const processSvg = '<svg class="background-running-icon background-process-avatar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.96967 7.46967C7.26256 7.17678 7.73744 7.17678 8.03033 7.46967L12.0303 11.4697C12.3232 11.7626 12.3232 12.2374 12.0303 12.5303L8.03033 16.5303C7.73744 16.8232 7.26256 16.8232 6.96967 16.5303C6.67678 16.2374 6.67678 15.7626 6.96967 15.4697L10.4393 12L6.96967 8.53033C6.67678 8.23744 6.67678 7.76256 6.96967 7.46967Z" fill="currentColor" stroke="none"/><path d="M11.5 15.25C11.0858 15.25 10.75 15.5858 10.75 16C10.75 16.4142 11.0858 16.75 11.5 16.75H16.5C16.9142 16.75 17.25 16.4142 17.25 16C17.25 15.5858 16.9142 15.25 16.5 15.25H11.5Z" fill="currentColor" stroke="none"/><path d="M8.367 1.25H15.633C16.7251 1.24999 17.5906 1.24999 18.2883 1.30699C19.0017 1.36527 19.6053 1.48688 20.1565 1.76772C21.0502 2.22312 21.7769 2.94978 22.2323 3.84355C22.5131 4.39472 22.6347 4.99834 22.693 5.71173C22.75 6.40935 22.75 7.27484 22.75 8.36698V15.633C22.75 16.7252 22.75 17.5906 22.693 18.2883C22.6347 19.0017 22.5131 19.6053 22.2323 20.1565C21.7769 21.0502 21.0502 21.7769 20.1565 22.2323C19.6053 22.5131 19.0017 22.6347 18.2883 22.693C17.5906 22.75 16.7252 22.75 15.633 22.75H8.36698C7.27484 22.75 6.40935 22.75 5.71173 22.693C4.99834 22.6347 4.39472 22.5131 3.84355 22.2323C2.94978 21.7769 2.22312 21.0502 1.76772 20.1565C1.48688 19.6053 1.36527 19.0017 1.30699 18.2883C1.24999 17.5906 1.24999 16.7252 1.25 15.633V8.367C1.24999 7.27486 1.24999 6.40935 1.30699 5.71173C1.36527 4.99834 1.48688 4.39472 1.76772 3.84355C2.22312 2.94978 2.94978 2.22312 3.84355 1.76772C4.39472 1.48688 4.99834 1.36527 5.71173 1.30699C6.40935 1.24999 7.27486 1.24999 8.367 1.25ZM5.83388 2.80201C5.21325 2.85271 4.829 2.94909 4.52453 3.10423C3.913 3.41582 3.41582 3.913 3.10423 4.52453C2.94909 4.829 2.85271 5.21325 2.80201 5.83388C2.75058 6.46327 2.75 7.26752 2.75 8.4V15.6C2.75 16.7325 2.75058 17.5367 2.80201 18.1661C2.85271 18.7867 2.94909 19.171 3.10423 19.4755C3.41582 20.087 3.913 20.5842 4.52453 20.8958C4.829 21.0509 5.21325 21.1473 5.83388 21.198C6.46327 21.2494 7.26752 21.25 8.4 21.25H15.6C16.7325 21.25 17.5367 21.2494 18.1661 21.198C18.7867 21.1473 19.171 21.0509 19.4755 20.8958C20.087 20.5842 20.5842 20.087 20.8958 19.4755C21.0509 19.171 21.1473 18.7867 21.198 18.1661C21.2494 17.5367 21.25 16.7325 21.25 15.6V8.4C21.25 7.26752 21.2494 6.46327 21.198 5.83388C21.1473 5.21325 21.0509 4.829 20.8958 4.52453C20.5842 3.913 20.087 3.41582 19.4755 3.10423C19.171 2.94909 18.7867 2.85271 18.1661 2.80201C17.5367 2.75058 16.7325 2.75 15.6 2.75H8.4C7.26752 2.75 6.46327 2.75058 5.83388 2.80201Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor" stroke="none"/></svg>';
+      source.innerHTML = `${process ? processSvg : `<img class="background-running-icon background-subagent-avatar" src="${esc(portrait)}" alt="" width="24" height="24">`}<span class="background-running-label"></span><span class="background-running-arrow" aria-hidden="true"></span>`;
       source.addEventListener('click',()=>process ? window.openBackgroundProcessWorkspace(source) : openSubagentConversation(source));
       group.append(source);
     });
@@ -13220,6 +13229,22 @@ function beginConversationTurn(message) {
   autoResize();
   refreshSendState();
   refreshClipped();
+  let activeSidebarPage = null;
+  let marketPage = null;
+  let appsPage = null;
+  let libraryPage = null;
+  function showSidebarPage(page) {
+    if (activeSidebarPage && activeSidebarPage !== page) activeSidebarPage.close();
+    activeSidebarPage = page;
+    content.hidden = Boolean(page);
+    refreshAnnotationTag();
+  }
+  function enterSidebarPage(page) {
+    setScheduledPageMode(false);
+    setConversationOpen(false);
+    setRightPanel(null);
+    showSidebarPage(page);
+  }
   // Presentation scenes reuse the real interactions, and only play while their slide is active.
   if (strategyScene && window.CatPawStrategyScenes.scenes[strategyScene]) {
     const sceneParams = new URLSearchParams(window.location.search);
@@ -13236,9 +13261,9 @@ function beginConversationTurn(message) {
     let continuedGreetingText = '';
     let promptHoverFrame = null;
     let processPlanningTimer = null;
-    const usesSpotlight = ['2.1-2','2.1-3','2.1-4'].includes(strategyScene);
-    if (usesSpotlight || strategyScene === '2.1-5') document.documentElement.classList.add('strategy-flat-composer');
-    if (strategyScene === '2.1-2') document.documentElement.classList.add('strategy-spotlight-before');
+    const isProcessActionScene = ['2.1-2','2.1-3','2.1-4'].includes(strategyScene);
+    const usesSpotlight = false;
+    if (strategyScene === '2.1-5') document.documentElement.classList.add('strategy-flat-composer');
     let spotlightOverlay = null, spotlightSvg = null, spotlightMaskPath = null, spotlightFrame = null;
     function stopStrategySpotlight() {
       cancelAnimationFrame(spotlightFrame);
@@ -13348,6 +13373,7 @@ function beginConversationTurn(message) {
       const target = category ? primaryPromptButtons.find(button=>button.dataset.promptCategory===category) : primaryPrompts;
       const rect = target.getBoundingClientRect();
       cursor.hidden = false;
+      cursor.classList.remove('is-clicking');
       cursor.classList.toggle('is-moving', Boolean(category));
       cursor.style.setProperty('--cursor-x', `${rect.left + (category ? rect.width * .42 : 24) - 3}px`);
       cursor.style.setProperty('--cursor-y', `${rect.top + (category ? rect.height * .45 : -28) - 3}px`);
@@ -13456,6 +13482,14 @@ function beginConversationTurn(message) {
       if (disclosureSettings.open) disclosureSettings.close();
       disclosureMode = 'work';
       disclosureSettings.querySelector('[value="work"]').checked = true;
+      document.querySelectorAll('dialog[open]').forEach(dialog => {
+        if (dialog !== caseDialog && dialog !== disclosureSettings) dialog.close();
+      });
+      if (activeSidebarPage) showSidebarPage(null);
+      if (scheduledEditDrawer.classList.contains('open')) setScheduledEditing(false);
+      if (scheduledPageMode) setScheduledPageMode(false);
+      if (isScheduledPanelOpen()) setScheduledPanelOpen(false);
+      document.getElementById('expertWorkGroup')?.remove();
       setSummaryOpen(false);
       artifactSelection.clear();
       setConversationOpen(false);
@@ -13643,6 +13677,10 @@ function beginConversationTurn(message) {
           greetingBubble.setAttribute('aria-label',currentGreetingMessage);
           break;
         case 'greeting-zoom-out':
+          if (greetingDemoCursor) {
+            greetingDemoCursor.classList.remove('is-clicking', 'is-moving');
+            greetingDemoCursor.hidden = true;
+          }
           document.documentElement.classList.remove('strategy-greeting-prime');
           document.documentElement.classList.add('strategy-greeting-continuation');
           void win.offsetWidth;
@@ -13981,6 +14019,263 @@ function beginConversationTurn(message) {
           fullscreenChatInput.value = '第 3 页突出区域差异，第 5 页补充对应行动，保留原始数据。';
           fullscreenChatInput.dispatchEvent(new Event('input', {bubbles:true}));
           break;
+        case 'placement-inline-artifacts': {
+          setConversationOpen(true, artifactShowcaseTask);
+          const group = conversationThread.querySelector('.assistant-message:last-child .conversation-artifacts');
+          group?.scrollIntoView({ block: 'center', behavior: 'instant' });
+          break;
+        }
+        case 'placement-inline-pointer': {
+          const btn = conversationThread.querySelector('.conversation-artifacts-more') ||
+            conversationThread.querySelector('.assistant-message:last-child .conversation-artifact-card');
+          if (!btn) break;
+          const rect = btn.getBoundingClientRect();
+          const cursor = ensureStrategyDemoCursor();
+          cursor.hidden = false;
+          cursor.classList.remove('is-clicking');
+          cursor.classList.add('is-moving');
+          cursor.style.setProperty('--cursor-x', `${rect.left + Math.min(rect.width * 0.45, 90)}px`);
+          cursor.style.setProperty('--cursor-y', `${rect.top + rect.height * 0.5}px`);
+          break;
+        }
+        case 'placement-inline-expand': {
+          const btn = conversationThread.querySelector('.conversation-artifacts-more');
+          greetingDemoCursor?.classList.add('is-clicking');
+          btn?.click();
+          if (greetingDemoCursor) greetingDemoCursor.hidden = true;
+          break;
+        }
+        case 'placement-capsule-open': {
+          setConversationOpen(true, expertAgentProcessTask);
+          paintTeamTurn();
+          conversationScroll.scrollTop = conversationScroll.scrollHeight;
+          break;
+        }
+        case 'placement-capsule-expand': {
+          const group = document.getElementById('expertWorkGroup');
+          const toggle = group?.querySelector('.background-work-toggle, summary, [aria-expanded="false"]');
+          if (toggle) {
+            const rect = toggle.getBoundingClientRect();
+            const cursor = ensureStrategyDemoCursor();
+            cursor.hidden = false;
+            cursor.classList.add('is-moving');
+            cursor.style.setProperty('--cursor-x', `${rect.left + Math.min(rect.width * 0.4, 120)}px`);
+            cursor.style.setProperty('--cursor-y', `${rect.top + rect.height * 0.5}px`);
+            if (toggle.tagName === 'SUMMARY') toggle.parentElement.open = true;
+            else if (toggle.getAttribute('aria-expanded') === 'false') toggle.click();
+          }
+          break;
+        }
+        case 'placement-capsule-inspect': {
+          reserveStrategySplit();
+          const mention = conversationThread.querySelector('.slt-dispatch-mention') ||
+            document.querySelector('#expertWorkGroup .background-agent-capsule');
+          mention?.click();
+          if (greetingDemoCursor) greetingDemoCursor.hidden = true;
+          break;
+        }
+        case 'placement-summary-open': {
+          setRightPanel(null);
+          setConversationOpen(true, overviewTask);
+          setSummaryOpen(true);
+          break;
+        }
+        case 'placement-summary-float': {
+          setConversationOpen(true, overviewTask);
+          renderToolTree();
+          setRightPanel('tree');
+          setSummaryOpen(true);
+          break;
+        }
+        case 'nocode-gallery': {
+          appsPage?.open();
+          const firstCard = document.querySelector('.nocode-card');
+          if (firstCard) {
+            const rect = firstCard.getBoundingClientRect();
+            const cursor = ensureStrategyDemoCursor();
+            cursor.hidden = false;
+            cursor.classList.remove('is-clicking');
+            cursor.classList.add('is-moving');
+            cursor.style.setProperty('--cursor-x', `${rect.left + rect.width * 0.5}px`);
+            cursor.style.setProperty('--cursor-y', `${rect.top + rect.height * 0.45}px`);
+          }
+          break;
+        }
+        case 'nocode-open-editor': {
+          if (greetingDemoCursor) greetingDemoCursor.hidden = true;
+          reserveStrategySplit();
+          appsPage?.openAnnotationDemo();
+          setCollapsed(true);
+          setWorkbenchExpanded(false);
+          break;
+        }
+        case 'nocode-mobile-toggle': {
+          const deviceBtn = document.querySelector('.nocode-editor [data-tool="device"]');
+          if (deviceBtn) {
+            const rect = deviceBtn.getBoundingClientRect();
+            const cursor = ensureStrategyDemoCursor();
+            cursor.hidden = false;
+            cursor.classList.add('is-moving', 'is-clicking');
+            cursor.style.setProperty('--cursor-x', `${rect.left + rect.width * 0.5}px`);
+            cursor.style.setProperty('--cursor-y', `${rect.top + rect.height * 0.5}px`);
+            deviceBtn.click();
+          }
+          break;
+        }
+        case 'annotation-scribble': {
+          const canvas = document.querySelector('.artifact-annotation-canvas');
+          if (!canvas) break;
+          const rect = canvas.getBoundingClientRect();
+          const pathPoints = [
+            [0.14, 0.30], [0.24, 0.20], [0.44, 0.18], [0.62, 0.24],
+            [0.68, 0.36], [0.58, 0.48], [0.36, 0.52], [0.16, 0.45],
+            [0.13, 0.32], [0.22, 0.26]
+          ];
+          const cursor = ensureStrategyDemoCursor();
+          cursor.hidden = false;
+          const [sx, sy] = pathPoints[0];
+          const startX = rect.left + rect.width * sx;
+          const startY = rect.top + rect.height * sy;
+          cursor.style.setProperty('--cursor-x', `${startX}px`);
+          cursor.style.setProperty('--cursor-y', `${startY}px`);
+          canvas.dispatchEvent(new PointerEvent('pointerdown', {
+            bubbles: true, button: 0, buttons: 1, pointerId: 92, clientX: startX, clientY: startY,
+          }));
+          for (const [px, py] of pathPoints.slice(1)) {
+            const cx = rect.left + rect.width * px;
+            const cy = rect.top + rect.height * py;
+            await animateAnnotationDrag(canvas, cx, cy, 95, 92);
+          }
+          const [ex, ey] = pathPoints.at(-1);
+          canvas.dispatchEvent(new PointerEvent('pointerup', {
+            bubbles: true, button: 0, buttons: 0, pointerId: 92,
+            clientX: rect.left + rect.width * ex, clientY: rect.top + rect.height * ey,
+          }));
+          break;
+        }
+        case 'annotation-fill-note': {
+          const input = document.getElementById('artifactCommentInput') ||
+            document.querySelector('.artifact-comment-editor textarea');
+          if (input) {
+            input.focus({ preventScroll: true });
+            input.value = step.text;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          break;
+        }
+        case 'library-home-ready': {
+          document.querySelector('.library-page [data-library-section="quick"]')?.click();
+          const rect = card.getBoundingClientRect();
+          const cursor = ensureStrategyDemoCursor();
+          cursor.hidden = false;
+          cursor.classList.remove('is-moving', 'is-clicking');
+          cursor.style.setProperty('--cursor-x', `${Math.max(330, rect.left - 32)}px`);
+          cursor.style.setProperty('--cursor-y', `${Math.max(220, rect.top + 28)}px`);
+          break;
+        }
+        case 'library-rail-pointer': {
+          const nav = document.getElementById('libraryPageNav');
+          if (!nav) break;
+          const rect = nav.getBoundingClientRect();
+          const cursor = ensureStrategyDemoCursor();
+          cursor.hidden = false;
+          cursor.classList.remove('is-clicking');
+          cursor.classList.add('is-moving');
+          cursor.style.setProperty('--cursor-x', `${rect.left + rect.width * 0.5 - 3}px`);
+          cursor.style.setProperty('--cursor-y', `${rect.top + rect.height * 0.5 - 3}px`);
+          break;
+        }
+        case 'library-rail-click': {
+          const nav = document.getElementById('libraryPageNav');
+          if (!nav) break;
+          const cursor = ensureStrategyDemoCursor();
+          cursor.hidden = false;
+          cursor.classList.add('is-clicking');
+          nav.click();
+          break;
+        }
+        case 'library-personal-pointer': {
+          const target = document.querySelector('.library-page [data-library-section="personal"]');
+          if (!target) break;
+          const rect = target.getBoundingClientRect();
+          const cursor = ensureStrategyDemoCursor();
+          cursor.hidden = false;
+          cursor.classList.remove('is-clicking');
+          cursor.classList.add('is-moving');
+          cursor.style.setProperty('--cursor-x', `${rect.left + Math.min(rect.width * 0.45, 76) - 3}px`);
+          cursor.style.setProperty('--cursor-y', `${rect.top + rect.height * 0.5 - 3}px`);
+          break;
+        }
+        case 'library-open-personal': {
+          if (document.querySelector('.library-page')?.hidden) libraryPage?.open();
+          greetingDemoCursor?.classList.add('is-clicking');
+          document.querySelector('.library-page [data-library-section="personal"]')?.click();
+          break;
+        }
+        case 'library-batch-select': {
+          if (greetingDemoCursor) greetingDemoCursor.hidden = true;
+          const ids = [...document.querySelectorAll('.library-page tbody [data-library-select]')]
+            .slice(0, 2)
+            .map(box => box.dataset.librarySelect);
+          ids.forEach(id => {
+            const box = document.querySelector(`.library-page tbody [data-library-select="${CSS.escape(id)}"]`);
+            if (box && !box.checked) {
+              box.checked = true;
+              box.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+          });
+          break;
+        }
+        case 'library-open-move': {
+          const moveBtn = document.querySelector('.library-page [data-library-batch="move"]');
+          if (moveBtn && !moveBtn.disabled) {
+            moveBtn.click();
+            document.querySelector('dialog[open] :focus')?.blur();
+          }
+          break;
+        }
+        case 'library-open-team': {
+          libraryPage?.open();
+          document.querySelector('.library-page [data-library-section="headquarters"]')?.click();
+          break;
+        }
+        case 'library-open-wiki': {
+          document.querySelector('.library-page [data-team-tab="wiki"]')?.click();
+          break;
+        }
+        case 'library-select-topic': {
+          const topics = [...document.querySelectorAll('.library-page .wiki-topic-btn[data-topic]')];
+          const target = topics[1] || topics[0];
+          if (target) {
+            const rect = target.getBoundingClientRect();
+            const cursor = ensureStrategyDemoCursor();
+            cursor.hidden = false;
+            cursor.classList.add('is-moving', 'is-clicking');
+            cursor.style.setProperty('--cursor-x', `${rect.left + Math.min(rect.width * 0.5, 90)}px`);
+            cursor.style.setProperty('--cursor-y', `${rect.top + rect.height * 0.5}px`);
+            target.click();
+          }
+          break;
+        }
+        case 'scheduled-cluster-list': {
+          setScheduledPageMode(true);
+          break;
+        }
+        case 'scheduled-open-runs': {
+          if (!scheduledPageMode) setScheduledPageMode(true);
+          openScheduledOverviewTask(0);
+          setScheduledPanelOpen(true);
+          break;
+        }
+        case 'scheduled-open-drawer': {
+          if (!isScheduledPanelOpen()) {
+            if (!scheduledPageMode) setScheduledPageMode(true);
+            openScheduledOverviewTask(0);
+            setScheduledPanelOpen(true);
+          }
+          setScheduledEditing(true, 'edit');
+          break;
+        }
       }
       await frameReady();
       if (!strategyDemoActive) return;
@@ -13988,7 +14283,7 @@ function beginConversationTurn(message) {
         if (embeddedProcessConversation && step.frame === 0) conversationScroll.scrollTop = 0;
         else conversationScroll.scrollTop += processPanel.getBoundingClientRect().top - conversationScroll.getBoundingClientRect().top - 18;
       }
-      if (usesSpotlight && step.focus) {
+      if (isProcessActionScene && step.focus) {
         const target=conversationThread.querySelector(step.focus);
         if(target){
           const bounds=target.getBoundingClientRect(),clip=conversationScroll.getBoundingClientRect();
@@ -14001,7 +14296,7 @@ function beginConversationTurn(message) {
       }
       if(strategyScene==='1.3-2'&&step.action==='greeting-click')window.parent.postMessage({type:'catpaw:greeting-state',scene:strategyScene,greeting:currentGreetingMessage},'*');
       if (usesSpotlight && step.focus) showStrategySpotlight(step.focus);
-      else if (step.focus) document.querySelector(step.focus)?.classList.add('strategy-demo-focus');
+      else if (step.focus && !isProcessActionScene) document.querySelector(step.focus)?.classList.add('strategy-demo-focus');
       if (step.action === 'process') {
         if(processPanelMode&&document.getElementById('strategyProcessPanel')?.dataset.stageFrame!==String(step.frame))return;
         if(embeddedProcessConversation&&(!processPanel?.isConnected||processPanel.dataset.stageFrame!==String(step.frame)))return;
@@ -14034,26 +14329,13 @@ function beginConversationTurn(message) {
     window.addEventListener('pagehide', () => player.deactivate());
     stopStrategyDemo();
     report('catpaw:scene-ready');
-    if (window.parent === window) player.activate();
-  }
-  let activeSidebarPage = null;
-  function showSidebarPage(page) {
-    if (activeSidebarPage && activeSidebarPage !== page) activeSidebarPage.close();
-    activeSidebarPage = page;
-    content.hidden = Boolean(page);
-    refreshAnnotationTag();
-  }
-  function enterSidebarPage(page) {
-    setScheduledPageMode(false);
-    setConversationOpen(false);
-    setRightPanel(null);
-    showSidebarPage(page);
+    if (window.parent === window) requestAnimationFrame(() => player.activate());
   }
   document.querySelector('.sidebar-rail').addEventListener('click', event => {
     if (!event.target.closest('#capabilityPageNav, #libraryPageNav, #nocodePageNav')) showSidebarPage(null);
   }, true);
   // The capability marketplace shares the composer's installed lists.
-  const marketPage = window.CatPawCapabilityMarket?.create({
+  marketPage = window.CatPawCapabilityMarket?.create({
     host:win,
     onOpen() { enterSidebarPage(marketPage); },
     getOwned(kind) { return installedAddItems[kind] || []; },
@@ -14214,7 +14496,7 @@ function beginConversationTurn(message) {
     reopenSiteConversation(site);
     workspaceTabs.querySelector(`[data-workspace-tab="${workspace.id}"]`)?.focus({ preventScroll: true });
   }
-  const appsPage = window.CatPawNoCodePage?.create({
+  appsPage = window.CatPawNoCodePage?.create({
     host:win,
     onOpen() { enterSidebarPage(appsPage); },
     onEdit: openSiteEditor,
@@ -14459,7 +14741,7 @@ function beginConversationTurn(message) {
     },
   });
 
-  const libraryPage = window.CatPawLibraryPage?.create({
+  libraryPage = window.CatPawLibraryPage?.create({
     host:win,
     renderMarkdown,
     onOpen() { enterSidebarPage(libraryPage); },

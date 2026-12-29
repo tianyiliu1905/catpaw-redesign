@@ -19,23 +19,24 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  margin-inline-start: auto;
-  padding: 6px 10px 6px 8px;
+  padding: 6px 12px 6px 10px;
   color: var(--ink);
-  background: var(--paper);
+  background: var(--shell-stage, var(--paper));
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1.4;
   white-space: nowrap;
   cursor: pointer;
 }
 
 .dev-toggle svg {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
 }
 
 .bar .dev-toggle:hover {
-  background: var(--ds-fill-3);
+  background: var(--shell-active, var(--ds-fill-3));
 }
 
 .bar .dev-toggle[aria-pressed="true"] {
@@ -211,5 +212,5 @@ main [data-inspecting] {
   }
   .bar:has(.dev-toggle) .wordmark b { margin-inline-end: 3px; }
   .bar:has(.dev-toggle) :is(.catalog-toggle, .theme) { flex: none; }
-  .bar .dev-toggle, .bar .dev-toggle + .theme { font-size: 13px; }
+  .bar .dev-toggle, .bar .theme { font-size: 12px; }
 }

@@ -115,7 +115,8 @@
   function inspectPage() {
     clearSelection();
     if (!enabled) return;
-    const section = main.querySelector('section:not([hidden])');
+    const section = main.querySelector(':scope > section:not([hidden])');
+    if (!section) return;
     for (const topic of section.querySelectorAll(':is([data-topic], .panel, .example):not([hidden])')) {
       const list = measures.targets(topic);
       if (list.length) candidates.set(topic, list);
