@@ -1227,8 +1227,9 @@ main [id] { scroll-margin-top: 28px; }
 @keyframes ds-sum-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.ds-sum-agent-row > .ds-sum-agent-status{animation:none;background:none;color:var(--text-4);-webkit-text-fill-color:currentColor}.ds-sum-spinner{animation:none}}
 .ds-sum-agent-row[data-agent-state="unstart"] .ds-sum-agent-avatar{opacity:.6}
-.ds-sum-agent-row:is([data-agent-state="completed"],[data-agent-state="canceled"]) > .ds-sum-agent-status{display:inline-flex;align-items:center;justify-content:center;color:var(--text-4)}
-.ds-sum-agent-row:is([data-agent-state="completed"],[data-agent-state="canceled"]) > .ds-sum-agent-status svg{display:block;width:16px;height:16px}
+.ds-sum-agent-row[data-agent-state="completed"] > .ds-sum-agent-status{display:inline-flex;align-items:center;justify-content:center;color:var(--text-4)}
+.ds-sum-agent-row[data-agent-state="completed"] > .ds-sum-agent-status svg{display:block;width:16px;height:16px}
+.ds-sum-agent-row[data-agent-state="canceled"] > .ds-sum-agent-status{display:none}
 .ds-sum-agent-row[data-agent-state="failed"] > .ds-sum-agent-status{display:inline-flex;align-items:center;justify-content:center;color:var(--ds-danger-5)}
 :root[data-theme="dark"] .ds-sum-agent-row[data-agent-state="failed"] > .ds-sum-agent-status{color:var(--ds-danger-3)}
 .ds-sum-agent-row[data-agent-state="failed"] > .ds-sum-agent-status svg{display:block;width:16px;height:16px}
@@ -3281,7 +3282,6 @@ main [id] { scroll-margin-top: 28px; }
             <button type="button" class="ds-sum-agent-row" data-agent-state="canceled" data-terminal="true" data-agent-status="已取消" data-agent-copy="该子任务已被取消，未生成最终汇总结果。">
               <img class="ds-sum-agent-avatar" src="./assets/subagent-soft-geometric/19-link.svg?v=20261229-vivid" alt="" width="22" height="22">
               <span class="ds-sum-agent-name">生成临时测试版排班表</span>
-              <small class="ds-sum-agent-status" aria-label="已取消" title="已取消"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.75C6.89137 2.75 2.75 6.89137 2.75 12C2.75 17.1086 6.89137 21.25 12 21.25C17.1086 21.25 21.25 17.1086 21.25 12C21.25 6.89137 17.1086 2.75 12 2.75ZM1.25 12C1.25 6.06294 6.06294 1.25 12 1.25C17.9371 1.25 22.75 6.06294 22.75 12C22.75 17.9371 17.9371 22.75 12 22.75C6.06294 22.75 1.25 17.9371 1.25 12Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/><rect x="8.4" y="7.875" width="2.2" height="8.25" rx="1.1" fill="currentColor"/><rect x="13.4" y="7.875" width="2.2" height="8.25" rx="1.1" fill="currentColor"/></svg></small>
               <img class="ds-sum-agent-arrow" src="./assets/arrow-up-right-figma.svg" alt="" width="16" height="16">
               <span class="ds-sum-callout" aria-hidden="true"><code>canceled</code><span>已取消</span></span>
             </button>

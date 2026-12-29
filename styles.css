@@ -9245,8 +9245,9 @@ font-weight:var(--weight-emphasis);
 .summary-agent-icon[data-avatar-index="3"]{background:#fff3e7;color:#da9a50}
 .summary-agent-row:is([data-agent-state="unstart"],[data-agent-status="未开始"],[data-agent-status="等待中"]) .summary-agent-icon{background:var(--ds-fill-2);color:var(--text-4)}
 .summary-agent-row:is([data-agent-state="unstart"],[data-agent-status="未开始"],[data-agent-status="等待中"]) .background-subagent-avatar{opacity:.6}
-.summary-agent-row:is([data-agent-state="completed"],[data-agent-status="已完成"],[data-agent-state="canceled"],[data-agent-status="已取消"]) > .summary-agent-status{display:inline-flex;align-items:center;justify-content:center;color:var(--text-4)}
-.summary-agent-row:is([data-agent-state="completed"],[data-agent-status="已完成"],[data-agent-state="canceled"],[data-agent-status="已取消"]) > .summary-agent-status svg{display:block;width:16px;height:16px}
+.summary-agent-row:is([data-agent-state="completed"],[data-agent-status="已完成"]) > .summary-agent-status{display:inline-flex;align-items:center;justify-content:center;color:var(--text-4)}
+.summary-agent-row:is([data-agent-state="completed"],[data-agent-status="已完成"]) > .summary-agent-status svg{display:block;width:16px;height:16px}
+.summary-agent-row:is([data-agent-state="canceled"],[data-agent-status="已取消"]) > .summary-agent-status{display:none}
 .summary-agent-row:is([data-agent-state="failed"],[data-agent-status="执行失败"]) > .summary-agent-status{display:inline-flex;align-items:center;justify-content:center;color:var(--ds-danger-5)}
 :root[data-theme="dark"] .summary-agent-row:is([data-agent-state="failed"],[data-agent-status="执行失败"]) > .summary-agent-status{color:var(--ds-danger-3)}
 .summary-agent-row:is([data-agent-state="failed"],[data-agent-status="执行失败"]) > .summary-agent-status svg{display:block;width:16px;height:16px}
