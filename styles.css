@@ -2832,7 +2832,7 @@ pointer-events:none;
 .conversation-activity-label{ flex:none; white-space:nowrap; }
 .conversation-activity-detail,.conversation-activity-filename{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .conversation-activity-icon{ display:grid; place-items:center; width:19px; height:19px; flex:none; }
-.conversation-activity-icon .ic{ width:17px; height:17px; }
+.conversation-activity-icon .ic{ width:16px; height:16px; }
 .conversation-activity-icon.is-done{ color:var(--brand-green); }
 .conversation-activity-icon .spinner{ width:15px; height:15px; border-width:1.5px; }
 .conversation-thinking{ display:grid; justify-items:start; min-width:0; }

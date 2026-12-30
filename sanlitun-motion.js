@@ -94,14 +94,27 @@ window.CatPawLineMotion = (() => {
     if (!log) return;
     log.classList.toggle('is-overflow-top', log.scrollHeight > log.clientHeight + 2 && log.scrollTop > 2);
   }
+  const glideStates = new WeakMap();
+  function stopGlide(log) {
+    const st = glideStates.get(log);
+    if (!st) return;
+    cancelAnimationFrame(st.frame);
+    st.frame = 0;
+  }
   function bindLog(log) {
     if (!log || log.dataset.sltScrollBound) return;
     log.dataset.sltScrollBound = '1';
+    log.addEventListener('wheel', (e) => {
+      if (e.deltaY < 0) stopGlide(log);
+    }, {passive: true});
+    log.addEventListener('touchstart', () => stopGlide(log), {passive: true});
+    log.addEventListener('pointerdown', () => stopGlide(log), {passive: true});
     log.addEventListener('scroll', () => syncOverflow(log), {passive: true});
   }
   function followLog(log, force = false) {
     if (!log) return;
     bindLog(log);
+    stopGlide(log);
     if (log.scrollHeight <= log.clientHeight + 2) {
       log.scrollTop = 0;
     } else if (force || log.scrollHeight - log.clientHeight - log.scrollTop <= 64) {
@@ -109,10 +122,54 @@ window.CatPawLineMotion = (() => {
     }
     syncOverflow(log);
   }
+  // Smooth damped chase matching Motion Lab's damped-follow scroll for streaming paragraphs.
+  function glideLog(log, force = false) {
+    if (!log) return;
+    bindLog(log);
+    if (reduced.matches) return followLog(log, force);
+    const maxScroll = Math.max(0, log.scrollHeight - log.clientHeight);
+    if (maxScroll <= 1) {
+      log.scrollTop = 0;
+      syncOverflow(log);
+      return;
+    }
+    if (!force && maxScroll - log.scrollTop > 88) return;
+    let st = glideStates.get(log);
+    if (!st) {
+      st = { frame: 0, pos: log.scrollTop, last: 0 };
+      glideStates.set(log, st);
+    }
+    st.pos = log.scrollTop;
+    if (st.frame) return;
+    st.last = performance.now();
+    function step(now) {
+      if (!log.isConnected) { st.frame = 0; return; }
+      const dt = Math.min(0.05, Math.max(0, (now - st.last) / 1000));
+      st.last = now;
+      if (active?.paused) {
+        st.frame = requestAnimationFrame(step);
+        return;
+      }
+      const target = Math.max(0, log.scrollHeight - log.clientHeight);
+      const factor = 1 - Math.exp(-10 * dt);
+      st.pos += (target - st.pos) * factor;
+      if (Math.abs(target - st.pos) < 0.4) {
+        log.scrollTop = target;
+        syncOverflow(log);
+        st.frame = 0;
+        return;
+      }
+      log.scrollTop = st.pos;
+      syncOverflow(log);
+      st.frame = requestAnimationFrame(step);
+    }
+    st.frame = requestAnimationFrame(step);
+  }
 
   function smoothScrollLog(run, log, duration = 260) {
     if (!log) return Promise.resolve();
     bindLog(log);
+    stopGlide(log);
     const target = Math.max(0, log.scrollHeight - log.clientHeight);
     const start = log.scrollTop;
     const delta = target - start;
@@ -216,7 +273,7 @@ window.CatPawLineMotion = (() => {
     try { await animation.finished; } catch { /* Replaying cancels the current entrance. */ }
   }
 
-  function paragraph(run,node) {
+  function paragraph(run,node,pinToBottom = false) {
     const original = Array.from(node.childNodes);
     const beat = 22;
     const entrance = 115;
@@ -226,10 +283,14 @@ window.CatPawLineMotion = (() => {
       let offset = 0;
       let nextBeat = 0;
       let lastReveal = 0;
+      let growAnim = null;
       function restore() {
         cancelAnimationFrame(frame);
+        growAnim?.cancel();
+        growAnim = null;
         node.classList.remove('slt-motion-paused');
         node.replaceChildren(...original);
+        glideLog(node.closest('.slt-reply.slt-log'));
         run.cancelParagraph = null;
         run.pauseParagraph = null;
         run.resumeParagraph = null;
@@ -238,10 +299,12 @@ window.CatPawLineMotion = (() => {
       run.cancelParagraph = restore;
       run.pauseParagraph = () => {
         cancelAnimationFrame(frame);
+        if (growAnim?.playState === 'running') growAnim.pause();
         node.classList.add('slt-motion-paused');
       };
       run.resumeParagraph = () => {
         node.classList.remove('slt-motion-paused');
+        if (growAnim?.playState === 'paused') growAnim.play();
         nextBeat = performance.now() + beat;
         lastReveal = performance.now();
         frame = requestAnimationFrame(tick);
@@ -274,8 +337,25 @@ window.CatPawLineMotion = (() => {
             if (now - lastReveal >= entrance) return restore();
           } else {
             if (!line.line.parentNode) {
+              const log = node.closest('.slt-reply.slt-log');
+              const prevHeight = node.getBoundingClientRect().height;
+              const isFirstLine = lineIndex === 0;
+              growAnim?.cancel();
               node.append(line.line);
-              followLog(node.closest('.slt-reply.slt-log'));
+              const nextHeight = node.getBoundingClientRect().height;
+              const capped = log && log.scrollHeight > log.clientHeight + 2;
+              if (!capped && nextHeight > prevHeight + 0.5) {
+                const gap = isFirstLine && log ? (parseFloat(getComputedStyle(log).rowGap) || 8) : 0;
+                growAnim = node.animate(
+                  [
+                    { height: `${prevHeight}px`, marginTop: `${-gap}px` },
+                    { height: `${nextHeight}px`, marginTop: '0px' }
+                  ],
+                  { duration: 200, easing: 'cubic-bezier(.22,.68,.3,1)' }
+                );
+              } else if (log) {
+                glideLog(log, pinToBottom && isFirstLine);
+              }
             }
             const unit = line.units[unitIndex++];
             if (unit) {
@@ -341,7 +421,8 @@ window.CatPawLineMotion = (() => {
           if (active !== run || !node.isConnected) break;
         } else {
           node.classList.remove('slt-motion-pending');
-          if (log) followLog(log, pin);
+          const isStreamingParagraph = !reduced.matches && !node.dataset.sltRunning && node.matches('p');
+          if (log && !isStreamingParagraph) glideLog(log, pin);
         }
         if (!node.getClientRects().length) continue;
         if (node.dataset.sltRunning) {
@@ -365,7 +446,7 @@ window.CatPawLineMotion = (() => {
           run.settle();
           run.settle = null;
         } else if (!reduced.matches) {
-          if (node.matches('p')) await paragraph(run,node);
+          if (node.matches('p')) await paragraph(run,node,pin);
           else await enter(run,node);
         }
       }

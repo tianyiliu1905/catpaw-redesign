@@ -1246,6 +1246,22 @@ main [id] { scroll-margin-top: 28px; }
 .ds-sum-process-status{flex:none;font-size:var(--type-sm);line-height:20px;color:var(--text-4)}
 .ds-sum-process-entry[data-process-state="running"] .ds-sum-process-status{background:linear-gradient(110deg,var(--text-4) 0%,var(--text-4) 40%,var(--text-2) 50%,var(--text-4) 60%,var(--text-4) 100%);background-size:250% 100%;background-repeat:no-repeat;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:ds-sum-sheen 2.2s linear infinite}
 .ds-sum-process-stop{position:absolute;right:7px;top:50%;transform:translateY(-50%);display:none;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--text-3);cursor:pointer}
+.ds-member-status-tool{width:min(540px,100%);font:var(--weight-body) 14px/22px var(--font);color:var(--text-1)}
+.ds-member-status-tool>summary{display:flex;align-items:center;gap:6px;width:fit-content;padding:3px 0;color:var(--text-3);list-style:none;cursor:pointer}
+.ds-member-status-tool>summary::-webkit-details-marker{display:none}
+.ds-member-status-tool>summary::after{content:'';width:5px;height:5px;flex:none;border:solid currentColor;border-width:0 1.25px 1.25px 0;transform:rotate(-45deg);transition:transform .16s ease}
+.ds-member-status-tool[open]>summary::after{transform:rotate(45deg)}
+.ds-member-status-tool>summary svg{width:16px;height:16px;flex:none;fill:currentColor}
+.ds-member-status-body{margin:6px 0 0 7.5px;padding-left:13.5px;border-left:1px solid var(--ds-border-3)}
+.ds-member-status-table{display:grid;grid-template-columns:max-content minmax(0,1fr);margin:2px 0;border:1px solid var(--ds-border-3);border-radius:10px;background:var(--paper);overflow:hidden;font:var(--weight-body) 14px/22px var(--font)}
+.ds-member-status-row{display:contents}
+.ds-member-status-key,.ds-member-status-val{border-bottom:1px solid var(--ds-border-2)}
+.ds-member-status-row:last-child>.ds-member-status-key,.ds-member-status-row:last-child>.ds-member-status-val{border-bottom:0}
+.ds-member-status-key{display:flex;align-items:center;padding:8px 14px;margin:0;background:var(--ds-background-3);border-right:1px solid var(--ds-border-2);color:var(--text-3);font-weight:400;white-space:nowrap}
+.ds-member-status-val{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:7px 12px;margin:0;min-width:0}
+.ds-member-status-mention{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 5px 0 3px;margin:0;border:0;border-radius:5px;background:transparent;color:var(--text-1);font:var(--weight-emphasis) 14px/22px var(--font);cursor:pointer;transition:background-color 140ms ease}
+.ds-member-status-mention:hover,.ds-member-status-mention:focus-visible{background:var(--ds-fill-3,rgba(0,0,0,.06));outline:none}
+.ds-member-status-mention img{width:16px;height:16px;border-radius:4px;object-fit:cover;flex:none}
 .ds-sum-process-stop img,.ds-sum-process-stop svg{display:block;width:16px;height:16px}
 .ds-sum-process-stop img{opacity:.65}
 :root[data-theme="dark"] .ds-sum-process-stop img{filter:invert(1);opacity:.78}
@@ -3200,10 +3216,10 @@ main [id] { scroll-margin-top: 28px; }
 </article>
 <article class="panel summary-catalog" id="summary-popover" data-topic="摘要浮窗">
   <h3>摘要浮窗</h3>
-  <p class="lead">锚定在对话主区右上角的轻量任务摘要面板，汇总当前任务产物、任务进度、子智能体状态与后台进程。各分组可独立折叠展开，子智能体支持 <code>GET /api/app/conversation/v1/subagent/list</code> 的全部 8 种状态枚举。</p>
+  <p class="lead">锚定在对话主区右上角的轻量任务摘要面板，汇总当前任务产物、任务进度、团队成员状态与后台进程。各分组可独立折叠展开，团队成员支持 <code>GET /api/app/conversation/v1/subagent/list</code> 的全部 8 种状态枚举。</p>
   <div class="ds-preview-stage">
     <div class="ds-summary-toolbar">
-      <div class="ds-summary-filters" role="group" aria-label="筛选子智能体状态分组">
+      <div class="ds-summary-filters" role="group" aria-label="筛选团队成员状态分组">
         <button type="button" class="ds-summary-filter" data-sum-filter="all" aria-pressed="true">全部状态（8）</button>
         <button type="button" class="ds-summary-filter" data-sum-filter="active" aria-pressed="false">非终态（4）</button>
         <button type="button" class="ds-summary-filter" data-sum-filter="terminal" aria-pressed="false">终态（4）</button>
@@ -3234,7 +3250,7 @@ main [id] { scroll-margin-top: 28px; }
         </div>
         <div class="ds-sum-section">
           <header class="ds-sum-head">
-            <button type="button" class="ds-sum-toggle" data-sum-toggle="dsSumAgents" aria-expanded="true"><span>子智能体</span><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+            <button type="button" class="ds-sum-toggle" data-sum-toggle="dsSumAgents" aria-expanded="true"><span>团队成员</span><svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
           </header>
           <div class="ds-sum-list" id="dsSumAgents">
             <button type="button" class="ds-sum-agent-row" data-agent-state="unstart" data-terminal="false" data-agent-status="未开始" data-agent-copy="已创建子任务，等待开始执行。">
@@ -3314,7 +3330,35 @@ main [id] { scroll-margin-top: 28px; }
   </div>
   <dl class="checkbox-specs">
     <dt>容器规格</dt><dd>宽度 <code>356px</code>（<code>--summary-panel-width</code>），最大高度 <code>min(710px, calc(100dvh - 96px))</code>，圆角 <code>18px</code>（<code>--summary-radius</code>），内边距 <code>12px 16px</code>，使用浮层毛玻璃底色（<code>--floating-bg</code> + <code>blur(20px)</code>）与 <code>0.5px</code> 描边（<code>--gray-5</code>）；分区之间使用 <code>10px</code> 间距与 <code>1px</code> 渐隐分割线。</dd>
-    <dt>分组与交互</dt><dd>分组标题高 <code>24px</code>、字号 <code>12 / 20px</code>，悬停或收起时显示 14px 折叠箭头；所有列表行（产物、任务进度、子智能体、后台进程）统一最小行高 <code>32px</code>、行间距 <code>4px</code>、字号 <code>14 / 22px</code>、图标 <code>16 × 16px</code>、图文间距 <code>6px</code>，可点击行悬停热区向两侧外扩 <code>8px</code>（圆角 <code>10px</code>）；子智能体行悬停时隐藏行尾状态并原位显示打开箭头。</dd>
+    <dt>分组与交互</dt><dd>分组标题高 <code>24px</code>、字号 <code>12 / 20px</code>，悬停或收起时显示 14px 折叠箭头；所有列表行（产物、任务进度、团队成员、后台进程）统一最小行高 <code>32px</code>、行间距 <code>4px</code>、字号 <code>14 / 22px</code>、图标 <code>16 × 16px</code>、图文间距 <code>6px</code>，可点击行悬停热区向两侧外扩 <code>8px</code>（圆角 <code>10px</code>）；团队成员行悬停时隐藏行尾状态并原位显示打开箭头。</dd>
+  </dl>
+</article>
+<article class="panel" id="member-status-tool" data-topic="查询团队成员状态">
+  <h3>查询团队成员状态</h3>
+  <p class="lead">将原始 <code>list_agents</code> 工具输出语义化为两列键值对表格（风格与问答汇总表一致）：左列展示状态，右列横向排列该状态下的可点击团队成员。</p>
+  <div class="ds-preview-stage">
+    <details class="ds-member-status-tool" open>
+      <summary>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.25004C3.5 4.76474 5.51471 2.75 8 2.75C10.4853 2.75 12.5 4.76474 12.5 7.25004C12.5 9.73533 10.4853 11.7501 8 11.7501C5.51471 11.7501 3.5 9.73533 3.5 7.25004ZM8 4.25C6.34315 4.25 5 5.59316 5 7.25004C5 8.90692 6.34315 10.2501 8 10.2501C9.65685 10.2501 11 8.90692 11 7.25004C11 5.59316 9.65685 4.25 8 4.25Z" fill-rule="evenodd" clip-rule="evenodd"/><path d="M15.6032 15.1157C16.174 14.8836 16.8121 14.75 17.5003 14.75C20.2959 14.75 22.25 16.9434 22.25 19C22.25 19.4142 22.5858 19.75 23 19.75C23.4142 19.75 23.75 19.4142 23.75 19C23.75 16.0566 21.0648 13.25 17.5003 13.25C16.6156 13.25 15.7858 13.4222 15.0382 13.7262C14.6545 13.8822 14.4699 14.3197 14.6259 14.7034C14.7819 15.0872 15.2195 15.2717 15.6032 15.1157Z"/><path d="M1.75 20.5C1.75 17.9835 4.29449 15.25 8.00041 15.25C11.7062 15.25 14.25 17.9834 14.25 20.5C14.25 20.9142 14.5858 21.25 15 21.25C15.4142 21.25 15.75 20.9142 15.75 20.5C15.75 17.0166 12.3892 13.75 8.00041 13.75C3.61176 13.75 0.25 17.0165 0.25 20.5C0.25 20.9142 0.585786 21.25 1 21.25C1.41421 21.25 1.75 20.9142 1.75 20.5Z"/><path d="M17.5 4.75C15.567 4.75 14 6.31701 14 8.25C14 10.183 15.567 11.75 17.5 11.75C19.4329 11.75 20.9999 10.183 20.9999 8.25C20.9999 6.31701 19.4329 4.75 17.5 4.75ZM15.5 8.25C15.5 7.14542 16.3954 6.25 17.5 6.25C18.6045 6.25 19.4999 7.14542 19.4999 8.25C19.4999 9.35458 18.6045 10.25 17.5 10.25C16.3954 10.25 15.5 9.35458 15.5 8.25Z" fill-rule="evenodd" clip-rule="evenodd"/></svg>
+        <span>查询团队成员状态</span>
+      </summary>
+      <div class="ds-member-status-body">
+        <dl class="ds-member-status-table">
+          <div class="ds-member-status-row">
+            <dt class="ds-member-status-key">执行中</dt>
+            <dd class="ds-member-status-val"><button type="button" class="ds-member-status-mention"><img src="./assets/expert-teams/data-analyst.jpg" alt="" width="16" height="16"><span>竞争格局专家</span></button><button type="button" class="ds-member-status-mention"><img src="./assets/expert-teams/strategy-advisor.jpg" alt="" width="16" height="16"><span>客群研究专家</span></button></dd>
+          </div>
+          <div class="ds-member-status-row">
+            <dt class="ds-member-status-key">已完成</dt>
+            <dd class="ds-member-status-val"><button type="button" class="ds-member-status-mention"><img src="./assets/expert-teams/group-portraits/location-assessment-v1.png" alt="" width="16" height="16"><span>开店选址评估专家</span></button></dd>
+          </div>
+        </dl>
+      </div>
+    </details>
+  </div>
+  <dl class="checkbox-specs">
+    <dt>表格结构</dt><dd>外框使用 <code>1px solid --ds-border-3</code> 与 <code>10px</code> 圆角，左列按最长状态文案自适应宽度（<code>max-content</code>，浅灰底 <code>--ds-background-3</code> + 右细线），右列横向排列该状态下的团队成员，行间以 <code>1px solid --ds-border-2</code> 分隔。</dd>
+    <dt>行内交互</dt><dd>右侧成员直接复用 <code>.slt-dispatch-mention</code> 标签（<code>16 × 16px</code> 圆角头像 + 名称，成员间以 <code>6px</code> 间距分隔、不加顿号），点击可直接打开对应成员的执行详情。</dd>
   </dl>
 </article>
 </div>

@@ -108,6 +108,40 @@ $ python scripts/search_poi.py --keywords "三里屯"
     }).join('')}</div>`;
     return disclosure(label,body,symbol,false,running);
   }
+  const memberStatusRows = [
+    { name: '竞争格局专家', state: 'running', detail: '正在核对核心圈层同业态竞品名单与近半年新开门店。' },
+    { name: '客群研究专家', state: 'running', detail: '正在按工作日与周末夜间时段拆分 18–34 岁核心客群占比。' },
+    { name: '开店选址评估专家', state: 'completed', detail: '已完成点位与区域客流口径复核，并整理选址评分建议。' }
+  ];
+  const memberStatusLabels = {
+    unstart: '未开始',
+    running: '执行中',
+    cancelling: '取消中',
+    pause: '等待用户处理',
+    completed: '已完成',
+    failed: '执行失败',
+    canceled: '已取消',
+    archived: '已归档'
+  };
+  function memberStatusRecord(rows = memberStatusRows, running = '') {
+    // Group members by status in first-seen order and render inline with the same .slt-dispatch-mention style.
+    const groups = new Map();
+    for (const item of rows) {
+      if (!groups.has(item.state)) groups.set(item.state, []);
+      groups.get(item.state).push(item);
+    }
+    const rowMarkup = [...groups.entries()].map(([state, members]) => {
+      const label = memberStatusLabels[state] || state;
+      const mentions = members.map(item => {
+        const src = item.avatar || memberAvatars[item.name] || '';
+        const avatarImg = src ? `<img class="slt-dispatch-avatar" src="${src}" alt="">` : '';
+        return `<button type="button" class="slt-dispatch-mention" data-summary-agent="${escape(item.name)}" data-agent-detail="${escape(item.detail || '')}" data-agent-status="${escape(label)}" data-agent-avatar="${src}">${avatarImg}<span>${escape(item.name)}</span></button>`;
+      }).join('');
+      return `<div class="slt-status-table-row"><dt class="slt-status-table-key">${escape(label)}</dt><dd class="slt-status-table-val">${mentions}</dd></div>`;
+    }).join('');
+    const body = `<dl class="slt-status-table">${rowMarkup}</dl>`;
+    return disclosure('查询团队成员状态', body, assignIcon, false, running);
+  }
   function assignTeamRecord(rows = assignRows, running = '') {
     return dispatchRecord('指派任务给团队伙伴','指派任务给',assignIcon,rows,running);
   }
@@ -137,7 +171,7 @@ $ python scripts/search_poi.py --keywords "三里屯"
       <p>已找到北京三里屯太古里。接下来按休闲娱乐与生活方式业态提交评估，核对核心圈层的竞品分布和到访客群。</p>
       ${group('已提交选址评估任务',lookup.slice(3,8),false,'正在核对业态并提交选址评估')}
       <p>报告还在生成中（选址报告通常需要几分钟），我继续等待。</p>
-      ${soloReview || !recruitmentRow ? '' : `<p>趁报告生成，我把重点核验要求同步发给竞争格局专家和客群研究专家。</p>${sendMessageRecord(syncMessageRows,'正在发送消息')}`}
+      ${soloReview || !recruitmentRow ? '' : `<p>趁报告生成，我把重点核验要求同步发给竞争格局专家和客群研究专家。</p>${sendMessageRecord(syncMessageRows,'正在发送消息')}${memberStatusRecord(memberStatusRows,'正在查询团队成员状态')}`}
       ${group('已接收选址报告',lookup.slice(8).concat(polling),false,'正在查询后台报告进度')}
       <p>报告已生成完成，正在提取正文。</p>
       ${group('已提取报告正文',extraction,false,'正在提取并检查 Markdown 正文')}
@@ -185,7 +219,7 @@ $ python scripts/search_poi.py --keywords "三里屯"
     return `<div class="slt-reply"><div class="slt-body"><p>${(full?paragraphs:[paragraphs[0],paragraphs[2]]).join('')}</p></div>
     <section class="slt-artifacts artifact-card-list" aria-label="交付文件"><div class="artifact-card-group">${cards}</div></section></div>`;
   }
-  return {title,prompt,intro,soloIntro,reviewNote,browserIcon,assignTeamRecord,sendMessageRecord,liveExecution,processedHistory,execution,delivery};
+  return {title,prompt,intro,soloIntro,reviewNote,browserIcon,assignTeamRecord,sendMessageRecord,memberStatusRecord,liveExecution,processedHistory,execution,delivery};
 })();
 
 document.addEventListener('click',event => {

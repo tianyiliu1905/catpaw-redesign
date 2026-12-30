@@ -5348,9 +5348,9 @@ const preview = node.preview;
             toggle.setAttribute('aria-expanded', String(open));
             return;
           }
-          const child = event.target.closest('[data-et-path], .slt-dispatch-mention');
+          const child = event.target.closest('[data-et-path], .slt-dispatch-mention, .slt-member-status-row');
           if (!child) return;
-          if (child.matches('.slt-dispatch-mention') && !child.dataset.etPath) {
+          if ((child.matches('.slt-dispatch-mention') || child.matches('.slt-member-status-row')) && !child.dataset.etPath) {
             const parentNode = teamPath.split('.').map(Number).reduce((p, i) => p?.children?.[i], round.root);
             const idx = (parentNode?.children || []).findIndex(c => c.name === child.dataset.summaryAgent);
             if (idx >= 0) {
@@ -6405,6 +6405,11 @@ const mainView = document.querySelector('.main');
       ])}<p>我把口径对齐要求同步发给竞争格局专家和竞品数据核对，确保导出明细与报告一致。</p>${window.CatPawSanlitun.sendMessageRecord([
         ['竞争格局专家','请优先确认 500 米内同业态门店口径，并将头部品牌列表同步给后台导出任务。'],
         ['竞品数据核对','设施统计 2,302 家与竞品名单 2,298 家需分别保留口径说明，避免图表与明细表冲突。']
+      ])}${window.CatPawSanlitun.memberStatusRecord([
+        { name: '竞争格局专家', state: 'running', detail: '正在核对 500 米内同业态门店口径并整理头部品牌列表。' },
+        { name: '客群研究专家', state: 'running', detail: '正在对照区域画像与点位到访画像，复核人群、消费和时段差异。' },
+        { name: '竞品数据核对', state: 'running', detail: '正在对齐核心圈层竞品统计范围与距离分档口径。' },
+        { name: '图表核对', state: 'completed', detail: '已完成报告图表与正文数据口径核对。' }
       ])}<p>竞争格局专家和客群研究专家正在复核选址判断。子智能体同步核对竞品与图表数据，后台程序正在导出完整报告与明细。</p></div></div>`,
     }]}],
     [expertAgentTask, {folderId:expertAgentTask.closest('[data-folder]').dataset.folder, files:[], turns:[{
@@ -6417,6 +6422,11 @@ const mainView = document.querySelector('.main');
       ])}<p>我把复核重点发给客群研究专家和图表核对，便于交叉核验周末客流结论。</p>${window.CatPawSanlitun.sendMessageRecord([
         ['客群研究专家','请重点核实周末日均到访高出工作日 54% 的时间段分布，并补充 18–34 岁核心客群占比说明。'],
         ['图表核对','请对照客群研究专家的最新数据，复核评分卡、客群画像和夜间时段图表的数值标注。']
+      ])}${window.CatPawSanlitun.memberStatusRecord([
+        { name: '竞争格局专家', state: 'completed', detail: '周边同业态竞品的距离、数量和业态分布已核对完成。' },
+        { name: '客群研究专家', state: 'running', detail: '正在核实周末与工作日客群差异及 18–34 岁核心客群占比。' },
+        { name: '竞品数据核对', state: 'running', detail: '正在对齐核心圈层竞品统计范围与设施统计口径差异。' },
+        { name: '图表核对', state: 'unstart', detail: '等待客群研究专家返回最新数据后开始核对图表标注。' }
       ])}<p>竞争格局专家和客群研究专家正在复核选址判断。竞品数据核对、图表核对两个子智能体同步检查统计范围和图表口径，供专家交叉验证。</p></div></div>`,
     }]}],
     [expertTeamTask, {folderId:expertTeamTask.closest('[data-folder]').dataset.folder, files:[], turns:[]}],
@@ -10668,9 +10678,9 @@ const mainView = document.querySelector('.main');
     }
   });
   conversationThread.addEventListener('click', event => {
-    const button = event.target.closest('.stage-agent-open, .slt-dispatch-mention');
+    const button = event.target.closest('.stage-agent-open, .slt-dispatch-mention, .slt-member-status-row');
     if (!button) return;
-    if (button.matches('.slt-dispatch-mention')) {
+    if (button.matches('.slt-dispatch-mention, .slt-member-status-row')) {
       const agentName = button.dataset.summaryAgent;
       const round = activeConversationTask === expertAgentProcessTask ? teamDemo.mixedProcessReview
         : activeConversationTask === expertAgentTask ? teamDemo.mixedReview
