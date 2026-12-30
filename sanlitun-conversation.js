@@ -137,9 +137,9 @@ $ python scripts/search_poi.py --keywords "三里屯"
         const avatarImg = src ? `<img class="slt-dispatch-avatar" src="${src}" alt="">` : '';
         return `<button type="button" class="slt-dispatch-mention" data-summary-agent="${escape(item.name)}" data-agent-detail="${escape(item.detail || '')}" data-agent-status="${escape(label)}" data-agent-avatar="${src}">${avatarImg}<span>${escape(item.name)}</span></button>`;
       }).join('');
-      return `<div class="slt-status-table-row"><dt class="slt-status-table-key">${escape(label)}</dt><dd class="slt-status-table-val">${mentions}</dd></div>`;
+      return `<div class="slt-status-row"><span class="slt-status-label">${escape(label)}</span><span class="slt-status-members">${mentions}</span></div>`;
     }).join('');
-    const body = `<dl class="slt-status-table">${rowMarkup}</dl>`;
+    const body = `<div class="slt-status-list">${rowMarkup}</div>`;
     return disclosure('查询团队成员状态', body, assignIcon, false, running);
   }
   function assignTeamRecord(rows = assignRows, running = '') {

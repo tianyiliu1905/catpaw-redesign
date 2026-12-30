@@ -54,15 +54,11 @@
 .slt-dispatch-toggle .slt-icon-collapse { display: none; }
 .slt-dispatch-row.is-expanded .slt-dispatch-toggle .slt-icon-expand { display: none; }
 .slt-dispatch-row.is-expanded .slt-dispatch-toggle .slt-icon-collapse { display: block; }
-.slt-status-table { display: grid; grid-template-columns: max-content minmax(0, 1fr); margin: 2px 0; border: 1px solid var(--ds-border-3, #e5e5e5); border-radius: 10px; background: var(--main-bg, #fff); overflow: hidden; font: 400 var(--type-md)/22px var(--font); }
-.slt-status-table-row { display: contents; }
-.slt-status-table-key,
-.slt-status-table-val { border-bottom: 1px solid var(--ds-border-2, #f2f2f2); }
-.slt-status-table-row:last-child > .slt-status-table-key,
-.slt-status-table-row:last-child > .slt-status-table-val { border-bottom: 0; }
-.slt-status-table-key { display: flex; align-items: center; padding: 8px 14px; margin: 0; background: var(--ds-background-3, #f9f9f9); border-right: 1px solid var(--ds-border-2, #f2f2f2); color: var(--text-3); font-weight: 400; white-space: nowrap; }
-.slt-status-table-val { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 7px 12px; margin: 0; min-width: 0; }
-.slt-status-table-val .slt-dispatch-mention { margin: 0; }
+.slt-status-list { display: grid; gap: 4px; min-width: 0; }
+.slt-status-row { display: flex; align-items: flex-start; gap: 6px; padding: 3px 0; min-width: 0; color: var(--text-3); font: 400 var(--type-md)/22px var(--font); }
+.slt-status-label { flex: none; white-space: nowrap; color: var(--text-3); }
+.slt-status-members { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; }
+.slt-status-members .slt-dispatch-mention { margin: 0; }
 .slt-content { margin: 5px 0 10px 7.5px; padding-inline-start: 13.5px; border-inline-start: 1px solid var(--ds-border-3); }
 .slt-content pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 8px 12px; margin: 0; background: var(--ds-fill-2); border-radius: 8px; color: var(--text-2); font: 13px/1.6 var(--font-code); }
 .slt-artifacts { margin-block: var(--space-4, 16px) var(--space-2, 8px); }

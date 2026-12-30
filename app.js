@@ -682,7 +682,7 @@ function renderGroups() {
       ],
     },
     { id: 'expert-team', name: '专家团', scope: 'office', device: 'cloud', path: '~/CatPaw/专家团', files: [] },
-    { id: 'background-work', name: '子智能体和后台进程', scope: 'office', device: 'cloud', path: '~/CatPaw/子智能体和后台进程', files: [] },
+    { id: 'background-work', name: '团队成员和后台进程', scope: 'office', device: 'cloud', path: '~/CatPaw/团队成员和后台进程', files: [] },
     { id: 'chat-components', name: '对话内组件', scope: 'office', device: 'cloud', path: '~/CatPaw/对话内组件', files: [] },
     { id: overviewFolderId, name: '摘要场景', scope: 'office', device: 'cloud', path: '云电脑/摘要场景', files: overviewFiles },
     { id: 'visual-cases', name: '可视化', scope: 'office', device: 'remote-mbp', path: '~/CatPaw/可视化', files: [] },
@@ -6431,9 +6431,9 @@ const mainView = document.querySelector('.main');
     }]}],
     [expertTeamTask, {folderId:expertTeamTask.closest('[data-folder]').dataset.folder, files:[], turns:[]}],
     [backgroundProcessTask, {folderId:backgroundProcessTask.closest('[data-folder]').dataset.folder,files:[],turns:[{prompt:'先整理本周门店履约概况，把完整明细导出为文件，导出可以在后台继续。',reply:''}]}],
-    [backgroundMixedTask, {folderId:backgroundMixedTask.closest('[data-folder]').dataset.folder,files:[],turns:[{prompt:'先汇总本周门店履约概况，让一个子智能体交叉核查明细，同时在后台导出完整文件。',reply:''}]}],
-    // 回复结尾提示已停用：[backgroundAgentInlineTask,{folderId:'default',files:[],turns:[{prompt:'先汇总本周门店履约情况，明细的交叉核查交给子智能体在后台继续。',reply:''}]}],
-    [backgroundAgentTask, {folderId:backgroundAgentTask.closest('[data-folder]').dataset.folder,files:[],turns:[{prompt:'先汇总本周门店履约情况，明细的交叉核查交给子智能体在后台继续。',reply:''}]}],
+    [backgroundMixedTask, {folderId:backgroundMixedTask.closest('[data-folder]').dataset.folder,files:[],turns:[{prompt:'先汇总本周门店履约概况，让一个团队成员交叉核查明细，同时在后台导出完整文件。',reply:''}]}],
+    // 回复结尾提示已停用：[backgroundAgentInlineTask,{folderId:'default',files:[],turns:[{prompt:'先汇总本周门店履约情况，明细的交叉核查交给团队成员在后台继续。',reply:''}]}],
+    [backgroundAgentTask, {folderId:backgroundAgentTask.closest('[data-folder]').dataset.folder,files:[],turns:[{prompt:'先汇总本周门店履约情况，明细的交叉核查交给团队成员在后台继续。',reply:''}]}],
     [artifactShowcaseTask, {
       folderId: 'chat-components',
       files: chatComponentArtifactNames,
@@ -9974,7 +9974,7 @@ const mainView = document.querySelector('.main');
     }
     const expertCount = runningSources.filter(source=>source.dataset.backgroundKind === 'expert').length;
     const processCount = runningSources.filter(source=>source.dataset.backgroundKind === 'process').length;
-    const aggregateLabel = allWorkTypes ? `${runningCount-processCount} 个团队成员和 ${processCount} 个后台程序 工作中` : kind === 'expert-agent' ? `${runningCount} 个团队成员 工作中` : process && !workCompleted && !allStopped && !inline ? `${visibleCount}个后台进程 运行中` : mixed ? '3个子智能体和1个后台进程 运行中' : `${partial ? runningCount : visibleCount}${process ? '个后台进程' : expert ? ' 个团队成员' : '个子智能体'}${inline ? '' : allStopped ? ' 已终止' : workCompleted ? ' 运行完成' : expert ? ' 工作中' : ' 运行中'}`;
+    const aggregateLabel = allWorkTypes ? `${runningCount-processCount} 个团队成员和 ${processCount} 个后台程序 工作中` : kind === 'expert-agent' ? `${runningCount} 个团队成员 工作中` : process && !workCompleted && !allStopped && !inline ? `${visibleCount}个后台进程 运行中` : mixed ? '3 个团队成员和 1 个后台进程 运行中' : `${partial ? runningCount : visibleCount}${process ? '个后台进程' : ' 个团队成员'}${inline ? '' : allStopped ? ' 已终止' : workCompleted ? ' 运行完成' : expert ? ' 工作中' : ' 运行中'}`;
     const aggregateCopy = aggregateLabel + (process || mixed ? '，后台进程不消耗积分' : '');
     aggregate.querySelector('.background-running-label').innerHTML = esc(aggregateCopy).replace('，后台进程不消耗积分', '<span class="background-credit-note">，后台进程不消耗积分</span>').replace(/(?:运行中|工作中).*$/, '<span class="background-current-action">$&</span>');
     const aggregateState = aggregate.querySelector('.background-artifact-state');
@@ -9984,7 +9984,7 @@ const mainView = document.querySelector('.main');
     const popup = document.createElement('div');
     popup.id = expert ? 'expertProgressChoices' : process ? 'backgroundProcessChoices' : 'backgroundAgentChoices';
     popup.className = 'background-agent-choices';
-    popup.setAttribute('aria-label', allWorkTypes ? '工作中的团队成员和后台程序' : kind === 'expert-agent' ? '工作中的团队成员' : expert ? '执行中的团队成员' : mixed ? '后台运行的子智能体与进程' : process ? '后台运行的进程' : '后台运行的子智能体');
+    popup.setAttribute('aria-label', allWorkTypes ? '工作中的团队成员和后台程序' : kind === 'expert-agent' ? '工作中的团队成员' : expert ? '执行中的团队成员' : mixed ? '后台运行的团队成员与进程' : process ? '后台运行的进程' : '后台运行的团队成员');
     popup.inert = true;
     aggregate.setAttribute('aria-controls', popup.id);
     aggregate.setAttribute('aria-expanded', 'false');
@@ -10152,7 +10152,7 @@ const mainView = document.querySelector('.main');
       document.getElementById('backgroundFollowupTurn')?.remove();
       const content = conversationThread.querySelector('.assistant-content');
       content.innerHTML = `<div class="stage-thinking" data-global-state="${finished ? 'done' : 'running'}"><div class="stage-thinking-status"><span class="global-status-paw" aria-hidden="true"></span><strong>${finished ? '已完成' : '整理中'}</strong></div></div>
-        <article class="md conversation-reply"><p>${mixed ? '本周履约概况已整理完成。3 个子智能体正在交叉核查明细、核对超时时长和评估影响范围，1 个后台进程正在导出文件。你可以继续对话，结果完成后会补充到当前任务。' : process ? (finished ? '本周履约概况已整理完成，完整明细仍在后台导出。你可以继续其他对话，文件生成后会补充到当前任务。' : '我先整理履约概况，并启动完整明细的导出。') : finished ? '本周履约概况已整理完成。明细的交叉核查已交给子智能体在后台继续，你可以继续其他对话，核查结果会在完成后补充。' : '我先整理履约概况，再让子智能体独立核查明细。'}</p></article>
+        <article class="md conversation-reply"><p>${mixed ? '本周履约概况已整理完成。3 个团队成员正在交叉核查明细、核对超时时长和评估影响范围，1 个后台进程正在导出文件。你可以继续对话，结果完成后会补充到当前任务。' : process ? (finished ? '本周履约概况已整理完成，完整明细仍在后台导出。你可以继续其他对话，文件生成后会补充到当前任务。' : '我先整理履约概况，并启动完整明细的导出。') : finished ? '本周履约概况已整理完成。明细的交叉核查已交给团队成员在后台继续，你可以继续其他对话，核查结果会在完成后补充。' : '我先整理履约概况，再让团队成员独立核查明细。'}</p></article>
         ${!process && handedOff && !finished ? '<ul class="background-agent-delegation"><li class="stage-delegation-node" data-state="running"><details><summary><img class="subagent-figma-icon" src="assets/subagent-tool-v2-figma.svg" width="16" height="16" alt=""><span class="stage-delegation-title">交叉核查门店履约明细</span><svg class="ic background-agent-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p>比对订单明细与门店记录，检查缺失时间戳和异常归属。</p></details></li></ul>' : ''}`;
       document.getElementById('backgroundWorkGroup')?.remove();
       const count = mixed ? 4 : backgroundDemoCounts.get(task) || 1;
@@ -10162,11 +10162,11 @@ const mainView = document.querySelector('.main');
       controls.id = 'backgroundCountSwitch';
       controls.className = 'background-count-switch';
       controls.setAttribute('role', 'group');
-      controls.setAttribute('aria-label', process ? '后台进程数量' : '子智能体数量');
+      controls.setAttribute('aria-label', process ? '后台进程数量' : '团队成员数量');
       for (const value of (mixed ? [] : process ? [1, 3] : [1, 4, 5, 'partial', 50])) {
         const button = document.createElement('button');
         button.type = 'button';
-        button.textContent = value === 'partial' ? '5 个 · 1 个已完成' : `${value} 个${process ? '后台进程' : '子智能体'}`;
+        button.textContent = value === 'partial' ? '5 个 · 1 个已完成' : `${value} 个${process ? '后台进程' : '团队成员'}`;
         button.setAttribute('aria-pressed', String(value === 'partial' ? backgroundDemoPartial.has(task) : !backgroundDemoPartial.has(task) && count === value));
         button.addEventListener('click', () => {
           backgroundDemoCounts.set(task, value === 'partial' ? 5 : value);
@@ -10228,7 +10228,7 @@ const mainView = document.querySelector('.main');
         const runningArrow = '<span class="background-running-arrow" aria-hidden="true"><img src="assets/arrow-up-right-figma.svg" alt="" width="24" height="24"></span>';
         capsule.innerHTML = inline
           ? '<span class="background-artifact-icon' + (process ? ' background-process-icon' : '') + '" aria-hidden="true">' + backgroundIcon + '</span><span class="background-artifact-info"><strong class="background-running-label">' + esc(title) + '</strong><small class="background-artifact-state">' + stateCopy + '</small></span>' + runningArrow
-          : backgroundIcon + '<span class="background-running-label">' + esc(singleAgentAction ? '1个子智能体' : process && visibleCount === 1 ? '1个后台进程' : title) + (singleAgentAction ? ' <span class="background-current-action">' + esc(singleAgentAction) + '</span>' : ' <span class="' + (!stopped && !workCompleted ? 'background-current-action' : 'background-status-copy') + '">' + stateMarkup + '</span>') + '</span>' + runningArrow;
+          : backgroundIcon + '<span class="background-running-label">' + esc(singleAgentAction ? '1 个团队成员' : process && visibleCount === 1 ? '1个后台进程' : title) + (singleAgentAction ? ' <span class="background-current-action">' + esc(singleAgentAction) + '</span>' : ' <span class="' + (!stopped && !workCompleted ? 'background-current-action' : 'background-status-copy') + '">' + stateMarkup + '</span>') + '</span>' + runningArrow;
         capsule.dataset.backgroundKind = process ? 'process' : 'agent';
         capsule.dataset.backgroundTitle = title;
         capsule.dataset.summaryAgent = title;
@@ -10291,9 +10291,9 @@ const mainView = document.querySelector('.main');
         turn.id = 'backgroundCompletionTurn';
         turn.setAttribute('aria-live', 'polite');
         const names = process || count === 1 ? ['门店履约异常明细.xlsx'] : ['门店履约异常明细.xlsx', '门店履约分析.docx'];
-        const summary = mixed ? '子智能体交叉核查与后台文件导出均已完成，核查结果和明细文件已补充到当前任务。' : process
+        const summary = mixed ? '团队成员交叉核查与后台文件导出均已完成，核查结果和明细文件已补充到当前任务。' : process
           ? (count === 1 ? '门店履约明细已导出，我把文件补充到这里了。' : '3 个后台进程都已完成：明细导出、区域指标汇总和缺失记录检查已完成，结果已整理到文件中。')
-          : (count === 1 ? '后台交叉核查已完成，我把核查结果整理好了。' : '4 个子智能体都已完成核查，我已汇总超时时长、影响范围与复核结论。');
+          : (count === 1 ? '后台交叉核查已完成，我把核查结果整理好了。' : '4 个团队成员都已完成核查，我已汇总超时时长、影响范围与复核结论。');
         turn.innerHTML = renderConversationTurnTime(backgroundDemoCompleted.get(task)) +
           `<div class="conversation-message assistant-message"><div class="assistant-content">
 

@@ -1253,12 +1253,10 @@ main [id] { scroll-margin-top: 28px; }
 .ds-member-status-tool[open]>summary::after{transform:rotate(45deg)}
 .ds-member-status-tool>summary svg{width:16px;height:16px;flex:none;fill:currentColor}
 .ds-member-status-body{margin:6px 0 0 7.5px;padding-left:13.5px;border-left:1px solid var(--ds-border-3)}
-.ds-member-status-table{display:grid;grid-template-columns:max-content minmax(0,1fr);margin:2px 0;border:1px solid var(--ds-border-3);border-radius:10px;background:var(--paper);overflow:hidden;font:var(--weight-body) 14px/22px var(--font)}
-.ds-member-status-row{display:contents}
-.ds-member-status-key,.ds-member-status-val{border-bottom:1px solid var(--ds-border-2)}
-.ds-member-status-row:last-child>.ds-member-status-key,.ds-member-status-row:last-child>.ds-member-status-val{border-bottom:0}
-.ds-member-status-key{display:flex;align-items:center;padding:8px 14px;margin:0;background:var(--ds-background-3);border-right:1px solid var(--ds-border-2);color:var(--text-3);font-weight:400;white-space:nowrap}
-.ds-member-status-val{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:7px 12px;margin:0;min-width:0}
+.ds-member-status-list{display:grid;gap:4px;min-width:0}
+.ds-member-status-row{display:flex;align-items:flex-start;gap:6px;padding:3px 0;min-width:0;color:var(--text-3);font:var(--weight-body) 14px/22px var(--font)}
+.ds-member-status-label{flex:none;white-space:nowrap;color:var(--text-3)}
+.ds-member-status-members{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
 .ds-member-status-mention{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 5px 0 3px;margin:0;border:0;border-radius:5px;background:transparent;color:var(--text-1);font:var(--weight-emphasis) 14px/22px var(--font);cursor:pointer;transition:background-color 140ms ease}
 .ds-member-status-mention:hover,.ds-member-status-mention:focus-visible{background:var(--ds-fill-3,rgba(0,0,0,.06));outline:none}
 .ds-member-status-mention img{width:16px;height:16px;border-radius:4px;object-fit:cover;flex:none}
@@ -3335,7 +3333,7 @@ main [id] { scroll-margin-top: 28px; }
 </article>
 <article class="panel" id="member-status-tool" data-topic="查询团队成员状态">
   <h3>查询团队成员状态</h3>
-  <p class="lead">将原始 <code>list_agents</code> 工具输出语义化为两列键值对表格（风格与问答汇总表一致）：左列展示状态，右列横向排列该状态下的可点击团队成员。</p>
+  <p class="lead">将原始 <code>list_agents</code> 工具输出语义化为按状态分组的轻量列表：每行以状态文案开头，后接该状态下的可点击团队成员，与指派/发消息工具行保持统一节奏。</p>
   <div class="ds-preview-stage">
     <details class="ds-member-status-tool" open>
       <summary>
@@ -3343,22 +3341,22 @@ main [id] { scroll-margin-top: 28px; }
         <span>查询团队成员状态</span>
       </summary>
       <div class="ds-member-status-body">
-        <dl class="ds-member-status-table">
+        <div class="ds-member-status-list">
           <div class="ds-member-status-row">
-            <dt class="ds-member-status-key">执行中</dt>
-            <dd class="ds-member-status-val"><button type="button" class="ds-member-status-mention"><img src="./assets/expert-teams/data-analyst.jpg" alt="" width="16" height="16"><span>竞争格局专家</span></button><button type="button" class="ds-member-status-mention"><img src="./assets/expert-teams/strategy-advisor.jpg" alt="" width="16" height="16"><span>客群研究专家</span></button></dd>
+            <span class="ds-member-status-label">执行中</span>
+            <span class="ds-member-status-members"><button type="button" class="ds-member-status-mention"><img src="./assets/expert-teams/data-analyst.jpg" alt="" width="16" height="16"><span>竞争格局专家</span></button><button type="button" class="ds-member-status-mention"><img src="./assets/expert-teams/strategy-advisor.jpg" alt="" width="16" height="16"><span>客群研究专家</span></button></span>
           </div>
           <div class="ds-member-status-row">
-            <dt class="ds-member-status-key">已完成</dt>
-            <dd class="ds-member-status-val"><button type="button" class="ds-member-status-mention"><img src="./assets/expert-teams/group-portraits/location-assessment-v1.png" alt="" width="16" height="16"><span>开店选址评估专家</span></button></dd>
+            <span class="ds-member-status-label">已完成</span>
+            <span class="ds-member-status-members"><button type="button" class="ds-member-status-mention"><img src="./assets/expert-teams/group-portraits/location-assessment-v1.png" alt="" width="16" height="16"><span>开店选址评估专家</span></button></span>
           </div>
-        </dl>
+        </div>
       </div>
     </details>
   </div>
   <dl class="checkbox-specs">
-    <dt>表格结构</dt><dd>外框使用 <code>1px solid --ds-border-3</code> 与 <code>10px</code> 圆角，左列按最长状态文案自适应宽度（<code>max-content</code>，浅灰底 <code>--ds-background-3</code> + 右细线），右列横向排列该状态下的团队成员，行间以 <code>1px solid --ds-border-2</code> 分隔。</dd>
-    <dt>行内交互</dt><dd>右侧成员直接复用 <code>.slt-dispatch-mention</code> 标签（<code>16 × 16px</code> 圆角头像 + 名称，成员间以 <code>6px</code> 间距分隔、不加顿号），点击可直接打开对应成员的执行详情。</dd>
+    <dt>分组列表</dt><dd>沿用工具展开区的左侧竖线与缩进，不同状态各占一行（行间距 <code>4px</code>、行内上下 <code>3px</code> 留白），左侧以 <code>--text-3</code> 展示状态文案，右侧间隔 <code>6px</code> 横向排列对应成员。</dd>
+    <dt>行内交互</dt><dd>成员复用 <code>.slt-dispatch-mention</code> 标签（<code>16 × 16px</code> 圆角头像 + 名称，成员间以 <code>6px</code> 间距分隔、不加顿号），点击可直接打开对应成员的执行详情。</dd>
   </dl>
 </article>
 </div>
